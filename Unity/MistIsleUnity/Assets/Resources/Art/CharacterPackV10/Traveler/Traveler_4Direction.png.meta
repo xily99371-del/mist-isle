@@ -1,0 +1,488 @@
+fileFormatVersion: 2
+guid: be8b809b323540848b2b5617186a3791
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2065474572726910652
+    second: Traveler_4Direction_0
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 144
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: traveler_down_idle
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 943
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.47916666, y: 0.07638889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7305b90af6fe5c84a8f0abf78695e644
+      internalID: 426514094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: traveler_down_contact_a
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 943
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.47916666, y: 0.07638889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: feb3807e9a0b3394b9c1b813ae15426a
+      internalID: 815380271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: traveler_down_passing
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 943
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.47916666, y: 0.07638889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be881c1dea0c12a4584d014a58c858ec
+      internalID: -340231763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: traveler_down_contact_b
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 943
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.47916666, y: 0.07638889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db60640e87b648a4ebb50b7b60bff3c2
+      internalID: 103457585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: traveler_left_idle
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 636
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.4409722, y: 0.07638889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d84eb8b7084df63409819d28e445b0ed
+      internalID: -1166915441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: traveler_left_contact_a
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 636
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.4409722, y: 0.07638889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0abeb030b3f57f438c95174dbc7009e
+      internalID: 1905540345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: traveler_left_passing
+      rect:
+        serializedVersion: 2
+        x: 651
+        y: 636
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.4409722, y: 0.07638889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d31f7575a2a60eb42aa1f85134727711
+      internalID: -275849870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: traveler_left_contact_b
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 636
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.4375, y: 0.07638889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 053d9e9bce7141544b1f3b041eb88ac2
+      internalID: 1060102905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: traveler_right_idle
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 322
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5729167, y: 0.07986111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8161c1c5d50eb5f4bb8f326c7db1d96a
+      internalID: -1939563387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: traveler_right_contact_a
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 322
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5729167, y: 0.07986111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4cdb2cd726ba6f64081780252d028692
+      internalID: 951784532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: traveler_right_passing
+      rect:
+        serializedVersion: 2
+        x: 628
+        y: 322
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5729167, y: 0.07986111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a4623dc233bc864fad43792e07a6b6d
+      internalID: 941338883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: traveler_right_contact_b
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 322
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5729167, y: 0.07986111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3bfa8791033bbe48aedc402ba07a647
+      internalID: -1626456943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: traveler_up_idle
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 8
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07986111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd264fb477a1f78418c390afd8895e4a
+      internalID: 1893630086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: traveler_up_contact_a
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 8
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07986111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 066e14fd72495cb4180d3a1dca3af195
+      internalID: -1133272578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: traveler_up_passing
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 8
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07986111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 129d9201445c23d49a394033b390da7e
+      internalID: -2091875977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: traveler_up_contact_b
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 8
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07986111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55fb2ef7c79eccc468ac86849d65fcda
+      internalID: -1584593702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e0aec2884183bb24f8188edfd0c70e40
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      traveler_down_contact_a: 815380271
+      traveler_down_contact_b: 103457585
+      traveler_down_idle: 426514094
+      traveler_down_passing: -340231763
+      traveler_left_contact_a: 1905540345
+      traveler_left_contact_b: 1060102905
+      traveler_left_idle: -1166915441
+      traveler_left_passing: -275849870
+      traveler_right_contact_a: 951784532
+      traveler_right_contact_b: -1626456943
+      traveler_right_idle: -1939563387
+      traveler_right_passing: 941338883
+      traveler_up_contact_a: -1133272578
+      traveler_up_contact_b: -1584593702
+      traveler_up_idle: 1893630086
+      traveler_up_passing: -2091875977
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

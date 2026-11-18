@@ -1,0 +1,723 @@
+{
+  "schemaVersion": "1.0",
+  "characterId": "traveler",
+  "displayName": "旅人",
+  "textureFile": "Traveler_4Direction.png",
+  "textureWidth": 1254,
+  "textureHeight": 1254,
+  "textureSha256": "4c73877973e53502397e26a0880fcda82f2f472f2ea018064a4ab0cc935cee46",
+  "pixelsPerUnit": 144,
+  "walkFps": 8,
+  "frameWidth": 288,
+  "frameHeight": 288,
+  "directionOrder": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "columnOrder": [
+    "idle",
+    "contact_a",
+    "passing",
+    "contact_b"
+  ],
+  "spriteImportMode": "Multiple",
+  "filterMode": "Point",
+  "mipMaps": false,
+  "compression": "None",
+  "sourceArtworkResized": false,
+  "pivotPolicy": "Idle foot midpoint tracked from stable head features within each direction; not per-frame alpha-bounds centering.",
+  "animations": [
+    {
+      "name": "traveler_idle_down",
+      "direction": "down",
+      "mode": "idle",
+      "frameColumns": [
+        0
+      ],
+      "framesPerSecond": 1,
+      "loop": true
+    },
+    {
+      "name": "traveler_walk_down",
+      "direction": "down",
+      "mode": "walk",
+      "frameColumns": [
+        1,
+        2,
+        3,
+        2
+      ],
+      "framesPerSecond": 8,
+      "loop": true
+    },
+    {
+      "name": "traveler_idle_left",
+      "direction": "left",
+      "mode": "idle",
+      "frameColumns": [
+        0
+      ],
+      "framesPerSecond": 1,
+      "loop": true
+    },
+    {
+      "name": "traveler_walk_left",
+      "direction": "left",
+      "mode": "walk",
+      "frameColumns": [
+        1,
+        2,
+        3,
+        2
+      ],
+      "framesPerSecond": 8,
+      "loop": true
+    },
+    {
+      "name": "traveler_idle_right",
+      "direction": "right",
+      "mode": "idle",
+      "frameColumns": [
+        0
+      ],
+      "framesPerSecond": 1,
+      "loop": true
+    },
+    {
+      "name": "traveler_walk_right",
+      "direction": "right",
+      "mode": "walk",
+      "frameColumns": [
+        1,
+        2,
+        3,
+        2
+      ],
+      "framesPerSecond": 8,
+      "loop": true
+    },
+    {
+      "name": "traveler_idle_up",
+      "direction": "up",
+      "mode": "idle",
+      "frameColumns": [
+        0
+      ],
+      "framesPerSecond": 1,
+      "loop": true
+    },
+    {
+      "name": "traveler_walk_up",
+      "direction": "up",
+      "mode": "walk",
+      "frameColumns": [
+        1,
+        2,
+        3,
+        2
+      ],
+      "framesPerSecond": 8,
+      "loop": true
+    }
+  ],
+  "frames": [
+    {
+      "name": "traveler_down_idle",
+      "direction": "down",
+      "column": 0,
+      "phase": "idle",
+      "rect": {
+        "x": 21,
+        "y": 943,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 21,
+        "y": 23,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.47916667,
+        "y": 0.07638889
+      },
+      "rootSourceTopLeft": {
+        "x": 159.0,
+        "y": 289.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 80,
+        "y": 35,
+        "width": 170,
+        "height": 254
+      },
+      "headRegistrationOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "traveler_down_contact_a",
+      "direction": "down",
+      "column": 1,
+      "phase": "contact_a",
+      "rect": {
+        "x": 334,
+        "y": 943,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 334,
+        "y": 23,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.47916667,
+        "y": 0.07638889
+      },
+      "rootSourceTopLeft": {
+        "x": 472.0,
+        "y": 289.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 394,
+        "y": 35,
+        "width": 168,
+        "height": 260
+      },
+      "headRegistrationOffset": {
+        "x": -1,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "traveler_down_passing",
+      "direction": "down",
+      "column": 2,
+      "phase": "passing",
+      "rect": {
+        "x": 648,
+        "y": 943,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 648,
+        "y": 23,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.47916667,
+        "y": 0.07638889
+      },
+      "rootSourceTopLeft": {
+        "x": 786.0,
+        "y": 289.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 708,
+        "y": 35,
+        "width": 168,
+        "height": 254
+      },
+      "headRegistrationOffset": {
+        "x": -1,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "traveler_down_contact_b",
+      "direction": "down",
+      "column": 3,
+      "phase": "contact_b",
+      "rect": {
+        "x": 962,
+        "y": 943,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 962,
+        "y": 23,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.47916667,
+        "y": 0.07638889
+      },
+      "rootSourceTopLeft": {
+        "x": 1100.0,
+        "y": 289.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 1021,
+        "y": 35,
+        "width": 169,
+        "height": 260
+      },
+      "headRegistrationOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "traveler_left_idle",
+      "direction": "left",
+      "column": 0,
+      "phase": "idle",
+      "rect": {
+        "x": 24,
+        "y": 636,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 24,
+        "y": 330,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.44097222,
+        "y": 0.07638889
+      },
+      "rootSourceTopLeft": {
+        "x": 151.0,
+        "y": 596.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 82,
+        "y": 342,
+        "width": 171,
+        "height": 254
+      },
+      "headRegistrationOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "traveler_left_contact_a",
+      "direction": "left",
+      "column": 1,
+      "phase": "contact_a",
+      "rect": {
+        "x": 338,
+        "y": 636,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 338,
+        "y": 330,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.44097222,
+        "y": 0.07638889
+      },
+      "rootSourceTopLeft": {
+        "x": 465.0,
+        "y": 596.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 396,
+        "y": 342,
+        "width": 172,
+        "height": 251
+      },
+      "headRegistrationOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "traveler_left_passing",
+      "direction": "left",
+      "column": 2,
+      "phase": "passing",
+      "rect": {
+        "x": 651,
+        "y": 636,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 651,
+        "y": 330,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.44097222,
+        "y": 0.07638889
+      },
+      "rootSourceTopLeft": {
+        "x": 778.0,
+        "y": 596.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 709,
+        "y": 342,
+        "width": 172,
+        "height": 254
+      },
+      "headRegistrationOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "traveler_left_contact_b",
+      "direction": "left",
+      "column": 3,
+      "phase": "contact_b",
+      "rect": {
+        "x": 966,
+        "y": 636,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 966,
+        "y": 330,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.4375,
+        "y": 0.07638889
+      },
+      "rootSourceTopLeft": {
+        "x": 1092.0,
+        "y": 596.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 1024,
+        "y": 342,
+        "width": 171,
+        "height": 250
+      },
+      "headRegistrationOffset": {
+        "x": -1,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "traveler_right_idle",
+      "direction": "right",
+      "column": 0,
+      "phase": "idle",
+      "rect": {
+        "x": 0,
+        "y": 322,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 0,
+        "y": 644,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.57291667,
+        "y": 0.07986111
+      },
+      "rootSourceTopLeft": {
+        "x": 165.0,
+        "y": 909.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 58,
+        "y": 656,
+        "width": 173,
+        "height": 253
+      },
+      "headRegistrationOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "traveler_right_contact_a",
+      "direction": "right",
+      "column": 1,
+      "phase": "contact_a",
+      "rect": {
+        "x": 314,
+        "y": 322,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 314,
+        "y": 644,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.57291667,
+        "y": 0.07986111
+      },
+      "rootSourceTopLeft": {
+        "x": 479.0,
+        "y": 909.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 371,
+        "y": 656,
+        "width": 173,
+        "height": 250
+      },
+      "headRegistrationOffset": {
+        "x": 1,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "traveler_right_passing",
+      "direction": "right",
+      "column": 2,
+      "phase": "passing",
+      "rect": {
+        "x": 628,
+        "y": 322,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 628,
+        "y": 644,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.57291667,
+        "y": 0.07986111
+      },
+      "rootSourceTopLeft": {
+        "x": 793.0,
+        "y": 909.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 685,
+        "y": 656,
+        "width": 173,
+        "height": 253
+      },
+      "headRegistrationOffset": {
+        "x": 1,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "traveler_right_contact_b",
+      "direction": "right",
+      "column": 3,
+      "phase": "contact_b",
+      "rect": {
+        "x": 941,
+        "y": 322,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 941,
+        "y": 644,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.57291667,
+        "y": 0.07986111
+      },
+      "rootSourceTopLeft": {
+        "x": 1106.0,
+        "y": 909.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 998,
+        "y": 656,
+        "width": 174,
+        "height": 253
+      },
+      "headRegistrationOffset": {
+        "x": 1,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "traveler_up_idle",
+      "direction": "up",
+      "column": 0,
+      "phase": "idle",
+      "rect": {
+        "x": 15,
+        "y": 8,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 15,
+        "y": 958,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.07986111
+      },
+      "rootSourceTopLeft": {
+        "x": 159.0,
+        "y": 1223.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 78,
+        "y": 970,
+        "width": 162,
+        "height": 253
+      },
+      "headRegistrationOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "traveler_up_contact_a",
+      "direction": "up",
+      "column": 1,
+      "phase": "contact_a",
+      "rect": {
+        "x": 328,
+        "y": 8,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 328,
+        "y": 958,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.07986111
+      },
+      "rootSourceTopLeft": {
+        "x": 472.0,
+        "y": 1223.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 391,
+        "y": 970,
+        "width": 161,
+        "height": 253
+      },
+      "headRegistrationOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "traveler_up_passing",
+      "direction": "up",
+      "column": 2,
+      "phase": "passing",
+      "rect": {
+        "x": 642,
+        "y": 8,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 642,
+        "y": 958,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.07986111
+      },
+      "rootSourceTopLeft": {
+        "x": 786.0,
+        "y": 1223.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 705,
+        "y": 970,
+        "width": 161,
+        "height": 253
+      },
+      "headRegistrationOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "traveler_up_contact_b",
+      "direction": "up",
+      "column": 3,
+      "phase": "contact_b",
+      "rect": {
+        "x": 956,
+        "y": 8,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 956,
+        "y": 958,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.07986111
+      },
+      "rootSourceTopLeft": {
+        "x": 1100.0,
+        "y": 1223.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 1018,
+        "y": 970,
+        "width": 163,
+        "height": 253
+      },
+      "headRegistrationOffset": {
+        "x": 1,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    }
+  ],
+  "status": {
+    "art": "generated_and_visually_reviewed",
+    "unityEditorTested": false
+  }
+}

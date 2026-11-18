@@ -1095,13 +1095,13 @@ namespace MistIsle.World
     {
         private SpriteRenderer sprite;
         private SpriteFrameAnimator animator;
-        public void Configure(SpriteRenderer renderer,Sprite[] animationFrames)
+        public void Configure(SpriteRenderer renderer,Sprite[] animationFrames, float framesPerSecond = 8f, int[] walkSequence = null)
         {
             sprite=renderer;
             if(animationFrames!=null&&(animationFrames.Length==12||animationFrames.Length==16))
             {
                 animator=gameObject.AddComponent<SpriteFrameAnimator>();
-                animator.Configure(renderer,animationFrames,animationFrames.Length/4,8f,true);
+                animator.Configure(renderer,animationFrames,animationFrames.Length/4,framesPerSecond,true,walkSequence);
             }
         }
         public void Face(Vector2 facing) => animator?.Face(facing);

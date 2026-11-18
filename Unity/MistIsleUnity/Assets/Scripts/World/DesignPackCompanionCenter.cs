@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MistIsle.Creatures;
+using MistIsle.Player;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -218,14 +219,15 @@ namespace MistIsle.World
             {
                 var renderer = residents[i];
                 Sprite sprite = null;
-                if (i < stored.Count && catalog.TryGetValue(stored[i].speciesId, out var species))
-                    sprite = Resources.Load<Sprite>(species.spriteResourcePath);
+                if (i < stored.Count && catalog.ContainsKey(stored[i].speciesId))
+                    sprite = CreatureWorldPixels.Idle(stored[i].speciesId);
                 if (renderer.sprite == sprite) continue;
                 renderer.sprite = sprite;
                 if (sprite == null) continue;
-                float scale = 1.18f / sprite.bounds.size.y;
+                Rect visible = ActorVisualSizing.GetVisibleLocalBounds(sprite);
+                float scale = 1.18f / visible.height;
                 renderer.transform.localScale = Vector3.one * scale;
-                renderer.transform.localPosition = (Vector3)ResidentFeet[i] - new Vector3(sprite.bounds.center.x, sprite.bounds.min.y) * scale;
+                renderer.transform.localPosition = (Vector3)ResidentFeet[i] - new Vector3(visible.center.x, visible.yMin) * scale;
             }
         }
 

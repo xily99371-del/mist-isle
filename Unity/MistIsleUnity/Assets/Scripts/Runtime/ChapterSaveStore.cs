@@ -99,6 +99,7 @@ namespace MistIsle.Runtime
             data.deployedIds = data.deployedIds ?? new List<string>();
             var partyIds = new HashSet<string>(data.roster.ConvertAll(c => c.instanceId));
             data.deployedIds.RemoveAll(id => !partyIds.Contains(id));
+            if (!partyIds.Contains(data.followingCompanionId)) data.followingCompanionId = null;
             data.collectedNodeIds = data.collectedNodeIds ?? new List<string>();
             data.discoveredSpeciesIds = data.discoveredSpeciesIds ?? new List<string>();
             data.completedFieldIds = data.completedFieldIds ?? new List<string>();

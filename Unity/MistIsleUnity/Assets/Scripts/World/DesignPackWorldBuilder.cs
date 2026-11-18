@@ -398,8 +398,12 @@ namespace MistIsle.World
                     (node.Kind == "encounter" && node.EncounterSpeciesIds.Length == 1);
                 if (actor)
                 {
-                    Sprite[] frames = node.Kind == "npc" ? art.Frames(node.SpriteKey) : new[] { art.Get(node.SpriteKey != "" ? node.SpriteKey : DefaultCreature(map.Id)) };
-                    CreateActor(layers["Characters"], layout, node, frames, local, art.Material, onInteract);
+                    var adoptedArt = node.Id == "shiguang" ? CharacterSpritePack.Load("Shiguang") : null;
+                    Sprite pixel = node.Kind == "starter" ? CreatureWorldPixels.Idle(node.Id)
+                        : node.Kind == "encounter" ? CreatureWorldPixels.Idle(node.EncounterSpeciesIds[0]) : null;
+                    Sprite[] frames = adoptedArt?.Frames ?? (node.Kind == "npc" ? art.Frames(node.SpriteKey)
+                        : new[] { pixel ?? art.Get(node.SpriteKey != "" ? node.SpriteKey : DefaultCreature(map.Id)) });
+                    CreateActor(layers["Characters"], layout, node, frames, local, art.Material, onInteract, adoptedArt, pixel != null);
                     if (wasCollected != null && wasCollected(node.Id)) layout.SetActorVisible(node.Id, false);
                     continue;
                 }
@@ -433,7 +437,7 @@ namespace MistIsle.World
         private static string DefaultCreature(string map) => map == "M01" ? "Creatures/WildBird" : map == "M02" ? "Creatures/wild-04" : "Creatures/wild-07";
 
         private static void CreateActor(Transform parent, CoastalWorldLayout layout, DesignPackNode node, Sprite[] frames, Vector2 point,
-            Material material, Action<string, string> onInteract)
+            Material material, Action<string, string> onInteract, CharacterSpritePack characterPack, bool pixelCreature)
         {
             if (frames.Length == 0 || frames[0] == null) throw new InvalidOperationException("Missing approved world sprite for " + node.Id + ": " + node.SpriteKey);
             var actor = Child(parent, node.Id); actor.localPosition = point;
@@ -442,11 +446,20 @@ namespace MistIsle.World
                 guardian ? GuardianHeight(node.Id, frames[0]) : 1f;
             var sprite = Prop(actor, "Sprite", frames[0], Vector2.zero, height, material);
             var renderer = sprite.GetComponent<SpriteRenderer>();
-            if (node.Kind == "npc") ActorVisualSizing.ApplyHuman(renderer, frames[0]);
+            if (characterPack != null) CharacterSpritePack.FitSceneScale(renderer, frames[0]);
+            else if (node.Kind == "npc") ActorVisualSizing.ApplyHuman(renderer, frames[0]);
+            else if (pixelCreature)
+            {
+                var visible = ActorVisualSizing.GetVisibleLocalBounds(frames[0]);
+                float scale = height / visible.height;
+                renderer.transform.localScale = Vector3.one * scale;
+                renderer.transform.localPosition = new Vector3(-visible.center.x, -visible.yMin) * scale;
+            }
             var foot = actor.gameObject.AddComponent<CapsuleCollider2D>(); foot.direction = CapsuleDirection2D.Horizontal;
             foot.size = node.Kind == "npc" ? new Vector2(.45f, .32f) : guardian ? new Vector2(.84f, .36f) : new Vector2(.4f, .26f);
             foot.offset = Vector2.up * foot.size.y * .5f;
-            actor.gameObject.AddComponent<WorldActorPresentation>().Configure(renderer, frames);
+            actor.gameObject.AddComponent<WorldActorPresentation>().Configure(renderer, frames,
+                characterPack?.FramesPerSecond ?? 8f, characterPack == null ? null : CharacterSpritePack.WalkingColumns);
             var interaction = Interaction(actor, layout, node.Kind, node.Id, node.DisplayName, Vector2.up * .15f, .6f, onInteract);
             interaction.RegisterInteractionBody(foot); layout.RegisterActor(node.Id, actor);
         }

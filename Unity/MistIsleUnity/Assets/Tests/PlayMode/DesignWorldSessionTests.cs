@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using MistIsle.Creatures;
 using MistIsle.Items;
+using MistIsle.Player;
 using MistIsle.Runtime;
 using MistIsle.World;
 using NUnit.Framework;
@@ -313,6 +314,72 @@ namespace MistIsle.Tests
             Assert.That(session.Progress.roomId, Is.EqualTo("camp-0"));
             Assert.That(Vector2.Distance(session.PlayerTransform.position, doorstep), Is.LessThan(.025f));
             Assert.That(session.Party.Members.Single().speciesId, Is.EqualTo("moss-lumi"));
+        }
+
+        [UnityTest]
+        public IEnumerator TheSuppliedCharacterPackDrivesBothActorsAndPlaysBothContactPoses()
+        {
+            ResumeExploration();
+            yield return null;
+            var traveler = session.PlayerTransform.GetComponent<SpriteFrameAnimator>();
+            Assert.That(traveler.FrameCount, Is.EqualTo(16));
+            var playerArt = session.PlayerTransform.GetComponentInChildren<SpriteRenderer>();
+            Assert.That(playerArt.sprite.texture.name, Is.EqualTo("Traveler_4Direction"));
+            Assert.That(playerArt.sprite.pixelsPerUnit, Is.EqualTo(144));
+
+            var guide = session.World.GetActor("shiguang");
+            var animator = guide.GetComponent<SpriteFrameAnimator>();
+            Assert.That(animator.FrameCount, Is.EqualTo(16));
+            var sprite = guide.GetComponentInChildren<SpriteRenderer>();
+            Assert.That(sprite.sprite.texture.name, Is.EqualTo("Shiguang_4Direction"));
+            var changes = new List<int>();
+            animator.SetMotion(Vector2.right, true);
+            float until = Time.time + .59f;
+            while (Time.time < until)
+            {
+                int column = animator.CurrentFrameIndex % 4;
+                if (changes.Count == 0 || changes[changes.Count - 1] != column) changes.Add(column);
+                yield return null;
+            }
+            Assert.That(changes.Take(4), Is.EqualTo(new[] { 1, 2, 3, 2 }));
+            animator.SetMotion(Vector2.right, false);
+            Assert.That(sprite.sprite.name, Is.EqualTo("shiguang_right_idle"));
+            Assert.That(sprite.flipX, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator OneSelectedPixelCompanionFollowsAndSurvivesASaveReload()
+        {
+            ResumeExploration();
+            var selected = new CreatureInstance(session.Catalog["wild-03"], 3, false);
+            Assert.That(session.Party.TryAdd(selected), Is.True);
+            session.OpenParty();
+            session.SelectFollowingCompanion(selected.instanceId);
+            session.ClosePanel();
+            yield return null;
+            var companion = root.GetComponentsInChildren<CompanionTrail>().Single();
+            Assert.That(companion.InstanceId, Is.EqualTo(selected.instanceId));
+            Assert.That(companion.GetComponentInChildren<SpriteRenderer>().sprite.texture.width, Is.EqualTo(64));
+            MovePlayer(new Vector2(26.2f, 15.2f));
+            yield return new WaitForSecondsRealtime(.12f);
+            Vector2 first = companion.transform.position;
+            for (int i = 1; i <= 24; i++)
+            {
+                MovePlayer(new Vector2(26.2f + i * .165f, 15.2f));
+                yield return new WaitForSecondsRealtime(.04f);
+            }
+            yield return new WaitForSecondsRealtime(.36f);
+            Assert.That(Vector2.Distance(first, companion.transform.position), Is.GreaterThan(2f));
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, companion.transform.position), Is.InRange(1.1f, 1.9f));
+            var shadow = companion.transform.Find("Companion ground contact").GetComponent<MeshRenderer>();
+            Assert.That(shadow.enabled, Is.True, "The stationary pixel companion must retain its own dry-ground projection.");
+            session.Save(false);
+            yield return RestartFromDisk();
+            Assert.That(session.FollowingCompanion.instanceId, Is.EqualTo(selected.instanceId));
+            Assert.That(root.GetComponentsInChildren<CompanionTrail>().Single().InstanceId, Is.EqualTo(selected.instanceId));
+            session.Deposit(session.FollowingCompanion);
+            Assert.That(session.FollowingCompanion.isStarter, Is.True);
+            Assert.That(root.GetComponentsInChildren<CompanionTrail>().Single().InstanceId, Is.EqualTo(session.FollowingCompanion.instanceId));
         }
 
         [UnityTest]

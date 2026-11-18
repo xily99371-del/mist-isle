@@ -12,11 +12,14 @@ namespace MistIsle.Player
         private TopDownPlayerMotor motor;
         private SpriteRenderer visual;
         private SpriteFrameAnimator frameAnimator;
+        private Vector2 previous;
+        internal float WalkFps = 8f;
 
         private void Awake()
         {
             motor = GetComponent<TopDownPlayerMotor>();
             visual = GetComponentInChildren<SpriteRenderer>();
+            previous = transform.position;
         }
 
         private void Update()
@@ -28,9 +31,14 @@ namespace MistIsle.Player
                 frames.AddRange(Down); frames.AddRange(Left); frames.AddRange(Right); frames.AddRange(Up);
                 frameAnimator = GetComponent<SpriteFrameAnimator>();
                 if (frameAnimator == null) frameAnimator = gameObject.AddComponent<SpriteFrameAnimator>();
-                frameAnimator.Configure(visual, frames.ToArray(), Down.Length, 8f, false);
+                frameAnimator.Configure(visual, frames.ToArray(), Down.Length, WalkFps, false,
+                    Down.Length == 4 ? CharacterSpritePack.WalkingColumns : null);
             }
-            if (frameAnimator != null) frameAnimator.SetMotion(motor.Facing, motor.IsMoving);
+            Vector2 position = transform.position;
+            float distance = Vector2.Distance(position, previous);
+            previous = position;
+            bool walking = motor.IsMoving && distance > .001f && distance < .75f;
+            if (frameAnimator != null) frameAnimator.SetMotion(motor.Facing, walking);
         }
 
         private void LateUpdate()

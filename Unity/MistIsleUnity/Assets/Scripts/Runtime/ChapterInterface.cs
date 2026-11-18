@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MistIsle.Creatures;
 using MistIsle.Items;
+using MistIsle.Player;
 using MistIsle.World;
 using UnityEngine;
 
@@ -291,8 +292,13 @@ namespace MistIsle.Runtime
                 DrawCreature(c.speciesId, new Rect(x + 7, y + 4, 92, 100));
                 GUI.Label(new Rect(x + 105, y + 6, 350, 32), species.displayName + "  Lv." + c.level + (c.isStarter ? " · 初始伙伴" : ""), body);
                 GUI.Label(new Rect(x + 105, y + 41, 350, 30), "HP " + c.currentHp + "/" + CreatureInstance.MaxHp(species, c.level) + "   亲密 " + c.bond, small);
-                if (GUI.Button(new Rect(x + 105, y + 77, 156, 32), Session.Party.DeployedIds.Contains(c.instanceId) ? "出战中 · 收回" : "加入出战", button)) Session.ToggleDeployment(c);
-                if (species.evolutionTarget != null && GUI.Button(new Rect(x + 273, y + 77, 176, 32), "进化条件 / 进化", button)) Session.Evolve(c);
+                if (GUI.Button(new Rect(x + 105, y + 77, 107, 32), Session.Party.DeployedIds.Contains(c.instanceId) ? "取消出战" : "加入出战", button)) Session.ToggleDeployment(c);
+                bool following = Session.FollowingCompanion == c;
+                bool enabledBefore = GUI.enabled;
+                GUI.enabled = enabledBefore && !following;
+                if (GUI.Button(new Rect(x + 217, y + 77, 112, 32), following ? "跟随中" : "设为跟随", button)) Session.SelectFollowingCompanion(c.instanceId);
+                GUI.enabled = enabledBefore;
+                if (species.evolutionTarget != null && GUI.Button(new Rect(x + 334, y + 77, 117, 32), "进化条件", button)) Session.Evolve(c);
             }
             GUI.Label(new Rect(160, 585, 700, 44), "出战顺序即行动顺序。替换伙伴会消耗战斗中的一次行动。", small);
             if (GUI.Button(new Rect(925, 600, 180, 40), "返回", button)) Session.ReturnFromParty();
@@ -523,7 +529,7 @@ namespace MistIsle.Runtime
         {
             string key = (id ?? "").Trim().ToLowerInvariant();
             if (string.IsNullOrEmpty(key) || key == "narrator" || key == "narration") return false;
-            if (Session.Catalog.ContainsKey(key)) { DrawCreature(key, rect); return true; }
+            if (Session.Catalog.ContainsKey(key)) { DrawCreature(key, rect, true); return true; }
             string resource = key == "shiguang" || key == "拾光" ? "Art/Portraits/ShiguangApproved"
                 : key == "traveler" || key == "traveller" || key == "旅人" ? "Art/Portraits/TravelerApproved"
                 : key == "watcher" ? "Art/Portraits/WatcherApproved" : null;
@@ -558,17 +564,16 @@ namespace MistIsle.Runtime
             return true;
         }
 
-        private void DrawCreature(string id, Rect rect)
+        private void DrawCreature(string id, Rect rect, bool portrait = false)
         {
-            if (!portraits.TryGetValue(id, out var sprite))
+            string key = portrait ? "$creature-portrait:" + id : id;
+            if (!portraits.TryGetValue(key, out var sprite))
             {
-                string originalPixel = id == "moss-lumi" ? "PixelMossLumi" : id == "moatail" ? "PixelMoatail"
-                    : id == "crystal-gecko" ? "PixelCrystalGecko" : id == "wild-03" ? "PixelWildCrab" : null;
-                if (originalPixel != null) sprite = Resources.Load<Sprite>("Art/Creatures/" + originalPixel);
+                sprite = portrait ? null : CreatureWorldPixels.Idle(id);
                 if (sprite == null && Session.Catalog.TryGetValue(id, out var species))
                     sprite = Resources.Load<Sprite>(species.spriteResourcePath);
                 if (sprite == null) sprite = Resources.Load<Sprite>("Art/Creatures/" + id);
-                portraits[id] = sprite;
+                portraits[key] = sprite;
             }
             if (sprite == null)
             {

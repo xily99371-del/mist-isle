@@ -39,6 +39,7 @@ namespace MistIsle.World
         public List<CompanionNurseryPlot> nurseryPlots = new List<CompanionNurseryPlot>();
         public List<string> adoptedSpeciesIds = new List<string>();
         public List<int> claimedCollectionRewards = new List<int>();
+        public string followingCompanionId;
     }
 
     [Serializable]

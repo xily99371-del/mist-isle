@@ -20,6 +20,7 @@ namespace MistIsle.Player
         private bool moving;
         private float elapsed;
         private bool hasPosition;
+        private int[] walkingColumns;
 
         public FacingDirection Facing => facing;
         public bool IsMoving => moving;
@@ -34,15 +35,18 @@ namespace MistIsle.Player
         }
 
         public void Configure(SpriteRenderer renderer, Sprite[] authoredFrames, int directionFrameCount = 3,
-            float framesPerSecond = 7f, bool automaticMovement = true)
+            float framesPerSecond = 7f, bool automaticMovement = true, int[] walkSequence = null)
         {
             if (renderer == null) throw new ArgumentNullException(nameof(renderer));
             if (authoredFrames == null || authoredFrames.Length != directionFrameCount * 4)
                 throw new ArgumentException("Four direction rows of authored frames are required.", nameof(authoredFrames));
+            if (walkSequence != null && (walkSequence.Length == 0 || System.Array.Exists(walkSequence, column => column < 0 || column >= directionFrameCount)))
+                throw new ArgumentException("The walk sequence refers to unavailable frames.", nameof(walkSequence));
             if (!ReferenceEquals(target, renderer)) ActorVisualSizing.RemoveHuman(target);
             target = renderer;
             frames = (Sprite[])authoredFrames.Clone();
             framesPerDirection = directionFrameCount;
+            walkingColumns = walkSequence == null ? null : (int[])walkSequence.Clone();
             walkFramesPerSecond = Mathf.Max(.1f, framesPerSecond);
             inferMotionFromTransform = automaticMovement;
             previousPosition = transform.position;
@@ -123,7 +127,8 @@ namespace MistIsle.Player
                 int step = Mathf.FloorToInt(elapsed * walkFramesPerSecond);
                 // Authored three-column sheets: neutral, first support step, opposite support step.
                 // Passing through neutral between supports avoids a 2 -> 0 -> 1 asymmetric hop.
-                if (framesPerDirection == 3)
+                if (walkingColumns != null) localFrame = walkingColumns[step % walkingColumns.Length];
+                else if (framesPerDirection == 3)
                 {
                     int phase = step % 4;
                     localFrame = phase == 1 ? 1 : phase == 3 ? 2 : 0;

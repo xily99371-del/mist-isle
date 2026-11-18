@@ -4,7 +4,7 @@
 
 Target: Unity **6.3 LTS / 6000.3.28f1**, URP **17.3.0**, Windows x64.
 
-Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.8** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.8/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.8-20261118.zip`. See `Docs/MAP_DESIGN_EXECUTION.md` for remaining map work and `Docs/CHAPTER_ONE_STATUS.md` for verification.
+Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.9** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.9/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.9-20261118.zip`. See `Docs/MAP_DESIGN_EXECUTION.md` for remaining map work and `Docs/CHAPTER_ONE_STATUS.md` for verification.
 
 The current implementation is a playable chapter prototype, not a production-complete release. It connects starter choice, six-member travel party, three active combatants, wild encounters, feeding/capture, campfire crafting, Watcher recovery/storage, XP/evolution, field-ability side paths, four seals, and the Observer's final awakening encounter.
 
@@ -47,6 +47,8 @@ Run `powershell -File Tools/Verify-Unity.ps1 -BuildWindows` to verify an isolate
 0.4.7 builds the camp blueprint's northwest lookout and open stone stair route. The traveler hut has a furnished interior with a voyage log and nautical chart, which renders the live scene. The southwest reef cache contains starter supplies. Standalone art adds depth to the Tidewind deck, the forest trial court, ruin masonry and the lighthouse gate. The dock, parts of the shoreline and the remaining map compositions still require further work against the blueprints.
 
 In 0.4.8, report the first capture to Watcher, then enter the companion center at the storage shed. The adjoining 32×25 courtyard has three nursery plots, storage, healing, training and a collection register. Plant a berry with dew, return after two minutes, and use the pollen to train Harbor Ward. New captures can go to the center when the traveling party is full. The first arrival reveals the courtyard and adds it to the nautical chart.
+
+0.4.9 uses the supplied `MistIsle_Character_Sprites_v1_0` for the traveler and Shiguang, with the original rects and foot pivots. In the party panel, choose exactly one follower with **设为跟随**. This choice is saved separately from battle deployment. All eighteen collectible forms have dedicated map pixels; six candidate designs use one painted pose per direction while the twelve approved forms use directional walk frames.
 
 This is the new production line for 雾屿回响 / Mist Isle. The C + raylib v3.0.1 course edition remains frozen and is not replaced by this project.
 

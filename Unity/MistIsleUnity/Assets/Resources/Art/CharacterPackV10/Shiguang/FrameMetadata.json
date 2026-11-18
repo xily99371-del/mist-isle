@@ -1,0 +1,723 @@
+{
+  "schemaVersion": "1.0",
+  "characterId": "shiguang",
+  "displayName": "拾光",
+  "textureFile": "Shiguang_4Direction.png",
+  "textureWidth": 1254,
+  "textureHeight": 1254,
+  "textureSha256": "a7f540159885fcb55ea43a7aa734ce59131b896fc49e55585466188dfd88af11",
+  "pixelsPerUnit": 144,
+  "walkFps": 8,
+  "frameWidth": 288,
+  "frameHeight": 288,
+  "directionOrder": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "columnOrder": [
+    "idle",
+    "contact_a",
+    "passing",
+    "contact_b"
+  ],
+  "spriteImportMode": "Multiple",
+  "filterMode": "Point",
+  "mipMaps": false,
+  "compression": "None",
+  "sourceArtworkResized": false,
+  "pivotPolicy": "Idle foot midpoint tracked from stable head features within each direction; not per-frame alpha-bounds centering.",
+  "animations": [
+    {
+      "name": "shiguang_idle_down",
+      "direction": "down",
+      "mode": "idle",
+      "frameColumns": [
+        0
+      ],
+      "framesPerSecond": 1,
+      "loop": true
+    },
+    {
+      "name": "shiguang_walk_down",
+      "direction": "down",
+      "mode": "walk",
+      "frameColumns": [
+        1,
+        2,
+        3,
+        2
+      ],
+      "framesPerSecond": 8,
+      "loop": true
+    },
+    {
+      "name": "shiguang_idle_left",
+      "direction": "left",
+      "mode": "idle",
+      "frameColumns": [
+        0
+      ],
+      "framesPerSecond": 1,
+      "loop": true
+    },
+    {
+      "name": "shiguang_walk_left",
+      "direction": "left",
+      "mode": "walk",
+      "frameColumns": [
+        1,
+        2,
+        3,
+        2
+      ],
+      "framesPerSecond": 8,
+      "loop": true
+    },
+    {
+      "name": "shiguang_idle_right",
+      "direction": "right",
+      "mode": "idle",
+      "frameColumns": [
+        0
+      ],
+      "framesPerSecond": 1,
+      "loop": true
+    },
+    {
+      "name": "shiguang_walk_right",
+      "direction": "right",
+      "mode": "walk",
+      "frameColumns": [
+        1,
+        2,
+        3,
+        2
+      ],
+      "framesPerSecond": 8,
+      "loop": true
+    },
+    {
+      "name": "shiguang_idle_up",
+      "direction": "up",
+      "mode": "idle",
+      "frameColumns": [
+        0
+      ],
+      "framesPerSecond": 1,
+      "loop": true
+    },
+    {
+      "name": "shiguang_walk_up",
+      "direction": "up",
+      "mode": "walk",
+      "frameColumns": [
+        1,
+        2,
+        3,
+        2
+      ],
+      "framesPerSecond": 8,
+      "loop": true
+    }
+  ],
+  "frames": [
+    {
+      "name": "shiguang_down_idle",
+      "direction": "down",
+      "column": 0,
+      "phase": "idle",
+      "rect": {
+        "x": 34,
+        "y": 934,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 34,
+        "y": 32,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.53819444,
+        "y": 0.05555556
+      },
+      "rootSourceTopLeft": {
+        "x": 189.0,
+        "y": 304.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 97,
+        "y": 44,
+        "width": 163,
+        "height": 260
+      },
+      "headRegistrationOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "shiguang_down_contact_a",
+      "direction": "down",
+      "column": 1,
+      "phase": "contact_a",
+      "rect": {
+        "x": 334,
+        "y": 933,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 334,
+        "y": 33,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.52777778,
+        "y": 0.05555556
+      },
+      "rootSourceTopLeft": {
+        "x": 486.0,
+        "y": 305.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 396,
+        "y": 45,
+        "width": 163,
+        "height": 265
+      },
+      "headRegistrationOffset": {
+        "x": -2,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "shiguang_down_passing",
+      "direction": "down",
+      "column": 2,
+      "phase": "passing",
+      "rect": {
+        "x": 631,
+        "y": 934,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 631,
+        "y": 32,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.52430556,
+        "y": 0.05208333
+      },
+      "rootSourceTopLeft": {
+        "x": 782.0,
+        "y": 305.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 695,
+        "y": 44,
+        "width": 160,
+        "height": 260
+      },
+      "headRegistrationOffset": {
+        "x": -5,
+        "y": 1
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "shiguang_down_contact_b",
+      "direction": "down",
+      "column": 3,
+      "phase": "contact_b",
+      "rect": {
+        "x": 928,
+        "y": 933,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 928,
+        "y": 33,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.52430556,
+        "y": 0.05555556
+      },
+      "rootSourceTopLeft": {
+        "x": 1079.0,
+        "y": 305.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 990,
+        "y": 45,
+        "width": 163,
+        "height": 265
+      },
+      "headRegistrationOffset": {
+        "x": -3,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "shiguang_left_idle",
+      "direction": "left",
+      "column": 0,
+      "phase": "idle",
+      "rect": {
+        "x": 46,
+        "y": 625,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 46,
+        "y": 341,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.453125,
+        "y": 0.125
+      },
+      "rootSourceTopLeft": {
+        "x": 176.5,
+        "y": 593.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 111,
+        "y": 353,
+        "width": 157,
+        "height": 240
+      },
+      "headRegistrationOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "shiguang_left_contact_a",
+      "direction": "left",
+      "column": 1,
+      "phase": "contact_a",
+      "rect": {
+        "x": 336,
+        "y": 625,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 336,
+        "y": 341,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.46006944,
+        "y": 0.12847222
+      },
+      "rootSourceTopLeft": {
+        "x": 468.5,
+        "y": 592.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 402,
+        "y": 353,
+        "width": 157,
+        "height": 242
+      },
+      "headRegistrationOffset": {
+        "x": 1,
+        "y": -1
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "shiguang_left_passing",
+      "direction": "left",
+      "column": 2,
+      "phase": "passing",
+      "rect": {
+        "x": 634,
+        "y": 624,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 634,
+        "y": 342,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.46006944,
+        "y": 0.12152778
+      },
+      "rootSourceTopLeft": {
+        "x": 766.5,
+        "y": 595.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 701,
+        "y": 354,
+        "width": 154,
+        "height": 235
+      },
+      "headRegistrationOffset": {
+        "x": 0,
+        "y": 1
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "shiguang_left_contact_b",
+      "direction": "left",
+      "column": 3,
+      "phase": "contact_b",
+      "rect": {
+        "x": 934,
+        "y": 624,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 934,
+        "y": 342,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.46006944,
+        "y": 0.125
+      },
+      "rootSourceTopLeft": {
+        "x": 1066.5,
+        "y": 594.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 1000,
+        "y": 354,
+        "width": 156,
+        "height": 235
+      },
+      "headRegistrationOffset": {
+        "x": 1,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "shiguang_right_idle",
+      "direction": "right",
+      "column": 0,
+      "phase": "idle",
+      "rect": {
+        "x": 28,
+        "y": 333,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 28,
+        "y": 633,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.55381944,
+        "y": 0.125
+      },
+      "rootSourceTopLeft": {
+        "x": 187.5,
+        "y": 885.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 94,
+        "y": 645,
+        "width": 157,
+        "height": 240
+      },
+      "headRegistrationOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "shiguang_right_contact_a",
+      "direction": "right",
+      "column": 1,
+      "phase": "contact_a",
+      "rect": {
+        "x": 327,
+        "y": 336,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 327,
+        "y": 630,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.55729167,
+        "y": 0.11458333
+      },
+      "rootSourceTopLeft": {
+        "x": 487.5,
+        "y": 885.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 391,
+        "y": 642,
+        "width": 160,
+        "height": 243
+      },
+      "headRegistrationOffset": {
+        "x": 3,
+        "y": 3
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "shiguang_right_passing",
+      "direction": "right",
+      "column": 2,
+      "phase": "passing",
+      "rect": {
+        "x": 632,
+        "y": 336,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 632,
+        "y": 630,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.55034722,
+        "y": 0.11805556
+      },
+      "rootSourceTopLeft": {
+        "x": 790.5,
+        "y": 884.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 697,
+        "y": 642,
+        "width": 157,
+        "height": 243
+      },
+      "headRegistrationOffset": {
+        "x": 0,
+        "y": 2
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "shiguang_right_contact_b",
+      "direction": "right",
+      "column": 3,
+      "phase": "contact_b",
+      "rect": {
+        "x": 931,
+        "y": 333,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 931,
+        "y": 633,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.546875,
+        "y": 0.12152778
+      },
+      "rootSourceTopLeft": {
+        "x": 1088.5,
+        "y": 886.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 996,
+        "y": 645,
+        "width": 158,
+        "height": 239
+      },
+      "headRegistrationOffset": {
+        "x": -1,
+        "y": 1
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "shiguang_up_idle",
+      "direction": "up",
+      "column": 0,
+      "phase": "idle",
+      "rect": {
+        "x": 37,
+        "y": 43,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 37,
+        "y": 923,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.49305556,
+        "y": 0.06597222
+      },
+      "rootSourceTopLeft": {
+        "x": 179.0,
+        "y": 1192.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 104,
+        "y": 935,
+        "width": 154,
+        "height": 257
+      },
+      "headRegistrationOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "shiguang_up_contact_a",
+      "direction": "up",
+      "column": 1,
+      "phase": "contact_a",
+      "rect": {
+        "x": 333,
+        "y": 44,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 333,
+        "y": 922,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.48958333,
+        "y": 0.0625
+      },
+      "rootSourceTopLeft": {
+        "x": 474.0,
+        "y": 1192.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 397,
+        "y": 934,
+        "width": 160,
+        "height": 258
+      },
+      "headRegistrationOffset": {
+        "x": 2,
+        "y": 1
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "shiguang_up_passing",
+      "direction": "up",
+      "column": 2,
+      "phase": "passing",
+      "rect": {
+        "x": 633,
+        "y": 44,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 633,
+        "y": 922,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.48611111,
+        "y": 0.0625
+      },
+      "rootSourceTopLeft": {
+        "x": 773.0,
+        "y": 1192.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 697,
+        "y": 934,
+        "width": 160,
+        "height": 257
+      },
+      "headRegistrationOffset": {
+        "x": 1,
+        "y": 1
+      },
+      "durationSeconds": 0.125
+    },
+    {
+      "name": "shiguang_up_contact_b",
+      "direction": "up",
+      "column": 3,
+      "phase": "contact_b",
+      "rect": {
+        "x": 933,
+        "y": 45,
+        "width": 288,
+        "height": 288
+      },
+      "sourceRectTopLeft": {
+        "x": 933,
+        "y": 921,
+        "width": 288,
+        "height": 288
+      },
+      "pivot": {
+        "x": 0.48263889,
+        "y": 0.05902778
+      },
+      "rootSourceTopLeft": {
+        "x": 1072.0,
+        "y": 1192.0
+      },
+      "opaqueBoundsTopLeft": {
+        "x": 998,
+        "y": 933,
+        "width": 158,
+        "height": 263
+      },
+      "headRegistrationOffset": {
+        "x": -1,
+        "y": 2
+      },
+      "durationSeconds": 0.125
+    }
+  ],
+  "status": {
+    "art": "generated_and_visually_reviewed",
+    "unityEditorTested": false
+  }
+}

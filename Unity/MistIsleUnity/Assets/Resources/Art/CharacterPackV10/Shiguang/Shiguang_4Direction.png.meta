@@ -1,0 +1,488 @@
+fileFormatVersion: 2
+guid: 55027572bb2f8b9408dfbcc427a64634
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5591541149731056967
+    second: Shiguang_4Direction_0
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 144
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: shiguang_down_idle
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 934
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5381944, y: 0.05555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 027f9abfde5a86b45847453dbc8346ac
+      internalID: 1034202423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shiguang_down_contact_a
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 933
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5277778, y: 0.05555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 489380d310b94da408597019e4db86a0
+      internalID: -869821517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shiguang_down_passing
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 934
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5243056, y: 0.05208333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a08953741beeeda4690c69c02ff4d6de
+      internalID: -342436865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shiguang_down_contact_b
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 933
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5243056, y: 0.05555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83d0fa86430465d41aba5733160c3724
+      internalID: -477438120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shiguang_left_idle
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 625
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.453125, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 608e7c6e2f3ab5345b1f749a7069cc11
+      internalID: -1608232350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shiguang_left_contact_a
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 625
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.46006945, y: 0.12847222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cf8f094ee736ca498ebff91321a5837
+      internalID: 2036213366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shiguang_left_passing
+      rect:
+        serializedVersion: 2
+        x: 634
+        y: 624
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.46006945, y: 0.12152778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5798829b892fdb848b68f8c811fbad03
+      internalID: 775951768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shiguang_left_contact_b
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 624
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.46006945, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 499783768481d2b4fa2714d69b1c8217
+      internalID: 2073558382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shiguang_right_idle
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 333
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5538194, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 000d276dd68be55498acf4958ba01a91
+      internalID: -1415868616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shiguang_right_contact_a
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 336
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5572917, y: 0.11458333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d539672f16b354848b868eae9ae194f7
+      internalID: -914003095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shiguang_right_passing
+      rect:
+        serializedVersion: 2
+        x: 632
+        y: 336
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5503472, y: 0.11805556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f8f985de56afc243bfc3faf72fdfc60
+      internalID: -203518789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shiguang_right_contact_b
+      rect:
+        serializedVersion: 2
+        x: 931
+        y: 333
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.546875, y: 0.12152778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9a037d94de23364bb9e59288686988a
+      internalID: -252378727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shiguang_up_idle
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 43
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.49305555, y: 0.06597222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07969862637de564fa5c6b3a923a9d1e
+      internalID: -970419132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shiguang_up_contact_a
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 44
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.48958334, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52829f8ac953b1648a889285cdd68db5
+      internalID: -2094046111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shiguang_up_passing
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 44
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.4861111, y: 0.0625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3eab37cc278752478689f1e096f031e
+      internalID: -2048424469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shiguang_up_contact_b
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 45
+        width: 288
+        height: 288
+      alignment: 9
+      pivot: {x: 0.4826389, y: 0.05902778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e520d2ec263fcea4e821c19fccc263d0
+      internalID: 2113620702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 6fba7a4e7c3ab714f812107d2278de80
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      shiguang_down_contact_a: -869821517
+      shiguang_down_contact_b: -477438120
+      shiguang_down_idle: 1034202423
+      shiguang_down_passing: -342436865
+      shiguang_left_contact_a: 2036213366
+      shiguang_left_contact_b: 2073558382
+      shiguang_left_idle: -1608232350
+      shiguang_left_passing: 775951768
+      shiguang_right_contact_a: -914003095
+      shiguang_right_contact_b: -252378727
+      shiguang_right_idle: -1415868616
+      shiguang_right_passing: -203518789
+      shiguang_up_contact_a: -2094046111
+      shiguang_up_contact_b: 2113620702
+      shiguang_up_idle: -970419132
+      shiguang_up_passing: -2048424469
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

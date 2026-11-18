@@ -326,53 +326,17 @@ namespace MistIsle.Runtime
         public void RefreshCompanion()
         {
             if (session.Party.Count == 0) { ClearCompanion(); return; }
-            var starter = session.Party.Members.FirstOrDefault(c => c.isStarter) ?? session.Party.Members[0];
+            var member = session.FollowingCompanion;
             if (companion == null)
             {
                 var obj = new GameObject("同行伙伴");
                 obj.transform.SetParent(session.transform, false);
                 companion = obj.AddComponent<CompanionTrail>();
             }
-            companion.Configure(session.PlayerTransform, session.Catalog[starter.speciesId]);
+            companion.Configure(session, member);
             foreach (var id in GameCatalog.StarterIds)
                 session.World.SetActorVisible(id, !session.Party.Members.Any(c => c.speciesId == id || c.speciesId == id + "-evolved"));
         }
     }
 
-    public sealed class CompanionTrail : MonoBehaviour
-    {
-        private Transform leader;
-        private SpriteRenderer visual;
-        private readonly System.Collections.Generic.Queue<Vector2> trail = new System.Collections.Generic.Queue<Vector2>();
-        private Vector2 lastSample;
-        public void Configure(Transform target, CreatureSpecies species)
-        {
-            leader = target;
-            if (visual == null) visual = gameObject.AddComponent<SpriteRenderer>();
-            string pixelKey = species.speciesId == "moss-lumi" ? "PixelMossLumi" : species.speciesId == "moatail" ? "PixelMoatail" : species.speciesId == "crystal-gecko" ? "PixelCrystalGecko" : null;
-            visual.sprite = pixelKey == null ? Resources.Load<Sprite>(species.spriteResourcePath) : Resources.Load<Sprite>("Art/Creatures/" + pixelKey);
-            visual.sharedMaterial = Resources.Load<Material>("Settings/MistIsleSpriteLit");
-            if (visual.sprite != null) transform.localScale = Vector3.one * (1.02f / visual.sprite.bounds.size.y);
-            Snap();
-        }
-        public void Snap()
-        {
-            if (leader == null) return;
-            trail.Clear();
-            transform.position = leader.position + new Vector3(-.65f, -.25f);
-            lastSample = leader.position;
-        }
-        private void LateUpdate()
-        {
-            if (leader == null) return;
-            if (Vector2.Distance(lastSample, leader.position) > .24f) { trail.Enqueue(leader.position); lastSample = leader.position; }
-            while (trail.Count > 70) trail.Dequeue();
-            if (trail.Count > 3)
-            {
-                transform.position = Vector2.MoveTowards(transform.position, trail.Peek(), 4.5f * Time.deltaTime);
-                if (Vector2.Distance(transform.position, trail.Peek()) < .08f) trail.Dequeue();
-            }
-            visual.sortingOrder = Mathf.RoundToInt(-transform.position.y * 100f);
-        }
-    }
 }

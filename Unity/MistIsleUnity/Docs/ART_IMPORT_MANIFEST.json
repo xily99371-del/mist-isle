@@ -208,6 +208,20 @@
     "import": "Static 600 weight from FontTools varLib.instancer. All 30890 Unicode mappings retained.",
     "license": "Assets/StreamingAssets/ThirdPartyNotices/NotoSansSC-OFL.txt"
   },
+  "character_pack_v1_0": {
+    "source": "E:/Projects/MistIsle_Character_Sprites_v1_0",
+    "traveler_texture_sha256": "4c73877973e53502397e26a0880fcda82f2f472f2ea018064a4ab0cc935cee46",
+    "shiguang_texture_sha256": "a7f540159885fcb55ea43a7aa734ce59131b896fc49e55585466188dfd88af11",
+    "resources": "Art/CharacterPackV10/{Traveler,Shiguang}",
+    "import": "MistIsle.Editor.CharacterSpritePackImporter.Import",
+    "validation": "Source PNG bytes unchanged. 32 Sprite rects and pivots verify against FrameMetadata.json. PPU 144, Point, original texture dimensions. Both actors play columns 1, 2, 3, 2 at the supplied walkFps."
+  },
+  "world_companion_pixels": {
+    "import": "MistIsle.Editor.OverworldPixelArtImporter.Import",
+    "outputs": "Art/WorldPixels/Companions/{speciesId}",
+    "original_poses": "144 frames selected from pixel_initial_companition.png and pixel_other.png, normalized to 64px canvases with Point sampling.",
+    "candidate_poses": "24 directional poses from separate generated overworld interpretations of the six existing candidate designs. The concept portraits remain original."
+  },
   "audio": {
     "resource_prefix": "Art/Audio/",
     "source": "assets/audio/sfx/*.wav",

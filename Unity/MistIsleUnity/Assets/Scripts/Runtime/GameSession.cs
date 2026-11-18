@@ -92,26 +92,17 @@ namespace MistIsle.Runtime
             var visual = new GameObject("TravelerSprite", typeof(SpriteRenderer));
             visual.transform.SetParent(player.transform, false);
             var sprite = visual.GetComponent<SpriteRenderer>();
-            var frames = Resources.LoadAll<Sprite>("Art/Actors/ApprovedTraveler");
-            if (frames.Length == 0) throw new InvalidOperationException("The approved pixel_people traveler frames must be imported before play.");
-            // Approved frame names are zero padded; a Unity sprite subasset may also append "_0".
-            Array.Sort(frames, (a, b) => string.CompareOrdinal(a.name, b.name));
+            var artwork = CharacterSpritePack.Load("Traveler");
+            var frames = artwork.Frames;
             sprite.sharedMaterial = Resources.Load<Material>("Settings/MistIsleSpriteLit");
             var animation = player.AddComponent<TravelerPresentation>();
-            if (frames.Length >= 12)
-            {
-                int count = frames.Length / 4;
-                animation.Down = frames.Take(count).ToArray();
-                animation.Left = frames.Skip(count).Take(count).ToArray();
-                animation.Right = frames.Skip(count * 2).Take(count).ToArray();
-                animation.Up = frames.Skip(count * 3).Take(count).ToArray();
-            }
-            else animation.Down = animation.Left = animation.Right = animation.Up = frames;
-            if (frames.Length > 0)
-            {
-                sprite.sprite = frames[0];
-                ActorVisualSizing.ApplyHuman(sprite, frames[0]);
-            }
+            animation.WalkFps = artwork.FramesPerSecond;
+            animation.Down = frames.Take(4).ToArray();
+            animation.Left = frames.Skip(4).Take(4).ToArray();
+            animation.Right = frames.Skip(8).Take(4).ToArray();
+            animation.Up = frames.Skip(12).Take(4).ToArray();
+            sprite.sprite = frames[0];
+            CharacterSpritePack.FitSceneScale(sprite, frames[0]);
         }
 
         private void CreateCamera()
@@ -482,14 +473,20 @@ namespace MistIsle.Runtime
 
         public void Evolve(CreatureInstance creature)
         {
-            if (GrowthRules.TryEvolve(creature, Catalog, out var target)) { Discover(target.speciesId); Notify("伙伴进化为 " + target.displayName + "！"); Save(false); }
+            if (GrowthRules.TryEvolve(creature, Catalog, out var target))
+            { Discover(target.speciesId); opening.RefreshCompanion(); Notify("伙伴进化为 " + target.displayName + "！"); Save(false); }
             else Notify("进化需要达到物种要求的等级与亲密度。 ");
         }
 
         public void OpenStorage() { SetPanel(GamePanel.Storage); }
         public void Deposit(CreatureInstance creature)
         {
-            if (Storage.TryDeposit(Party, creature.instanceId, out var reason)) Save(false);
+            if (Storage.TryDeposit(Party, creature.instanceId, out var reason))
+            {
+                if (Progress.followingCompanionId == creature.instanceId) Progress.followingCompanionId = FollowingCompanion?.instanceId;
+                opening.RefreshCompanion();
+                Save(false);
+            }
             Notify(reason);
         }
         public void Withdraw(CreatureInstance creature)

@@ -478,7 +478,7 @@ namespace MistIsle.Editor
 
         // Flood only the cream paper / printed drop-shadow colors connected to the crop boundary.
         // Enclosed skin, cream clothes, blond hair, bow colors and all outlines retain their exact RGB.
-        private static void ClearConnectedBoardBackground(Color32[] pixels, int width, int height)
+        internal static void ClearConnectedBoardBackground(Color32[] pixels, int width, int height)
         {
             var visited = new bool[pixels.Length];
             var queue = new int[pixels.Length];
@@ -609,7 +609,7 @@ namespace MistIsle.Editor
             finally { UnityEngine.Object.DestroyImmediate(image); }
         }
 
-        private static Texture2D ReadTexture(string path)
+        internal static Texture2D ReadTexture(string path)
         {
             var image = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             if (!ImageConversion.LoadImage(image, File.ReadAllBytes(path), false))
