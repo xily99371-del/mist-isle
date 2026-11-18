@@ -52,10 +52,10 @@ namespace MistIsle.World
             caseMaterial.SetTexture("_Stone", facade.texture);
             caseMaterial.SetFloat("_Mode", 14);
             room.Own(caseMaterial);
-            var shelves = new[]
+            var freestandingShelves = new[]
             {
-                Shelf(room, facade, "West archive bookcase", new Rect(303f, 193f, 257f, 369f)),
-                Shelf(room, facade, "East archive bookcase", new Rect(1235f, 191f, 260f, 372f))
+                Shelf(room, facade, "West freestanding bookcase", new Rect(303f, 193f, 257f, 369f)),
+                Shelf(room, facade, "East freestanding bookcase", new Rect(1235f, 191f, 260f, 372f))
             };
             (Vector2 foot, float height, int shelf)[] cases =
             {
@@ -63,26 +63,22 @@ namespace MistIsle.World
                 (new Vector2(5.45f, 11.53f), 3.13f, 1), (new Vector2(11.88f, 11.53f), 2.90f, 0),
                 (new Vector2(17.78f, 9.21f), 2.75f, 0), (new Vector2(25.42f, 9.21f), 2.63f, 1),
                 (new Vector2(25.42f, 11.73f), 2.57f, 0),
-                (new Vector2(5.28f, 18.86f), 3.5f, 1), (new Vector2(10.26f, 18.86f), 3.55f, 0),
-                (new Vector2(19.77f, 18.86f), 3.55f, 1), (new Vector2(24.75f, 18.86f), 3.5f, 0)
             };
-            BuildLibraryWall(room);
+
+            BuildLibraryWall(room, facade, caseMaterial);
             foreach (var entry in cases)
             {
-                float height = entry.foot.y > 15f ? 4.18f : entry.height + .38f;
-                if (entry.foot.y >= 15f)
-                {
-                    room.Vault("Cut limestone around the recessed bookcase",
-                        entry.foot + Vector2.up * (height * .70f), height * .36f, height * .31f, 0);
-                }
-                else
-                {
-                    float width = height * .63f + .18f;
-                    room.Masonry("Grounded reading-aisle bookcase plinth",
-                        new Rect(entry.foot.x - width * .5f, entry.foot.y - .13f, width, .21f),
-                        new Color(.70f,.62f,.54f), -30758);
-                }
-                room.CutoutProp("Archive arched bookcase", shelves[entry.shelf], caseMaterial, entry.foot, height,
+                float height = entry.height + .38f;
+                float width = height * .63f + .18f;
+                room.Masonry("Dressed stone foot beneath the reading-aisle bookcase",
+                    new Rect(entry.foot.x - width * .5f, entry.foot.y - .17f, width, .29f),
+                    new Color(.65f,.61f,.68f), -30758);
+                room.Masonry("Bookcase plinth bevel",
+                    new Rect(entry.foot.x - width * .5f, entry.foot.y + .02f, width, .105f),
+                    new Color(.83f,.78f,.80f), -30757);
+                room.SurfaceShade("Shadow under the bookcase sill", entry.foot + new Vector2(.05f, -.16f),
+                    new Vector2(width * .62f, .28f), new Color(.16f,.12f,.18f,.48f), -30756);
+                room.CutoutProp("Archive arched bookcase", freestandingShelves[entry.shelf], caseMaterial, entry.foot, height,
                     new Vector2(entry.height * .66f, .65f));
             }
             room.Vault("Entrance gallery vault carried by two piers", new Vector2(15.02f, 9.72f), 2.12f, 1.54f, 0);
@@ -106,55 +102,111 @@ namespace MistIsle.World
             room.Prop("Archive — accession crate", "Environment/Crate", new Vector2(5.25f, 4.03f), .76f, new Vector2(.63f, .42f));
             room.Prop("Archive — preservation barrel", "Environment/Barrel", new Vector2(4.36f, 3.91f), 1.04f, new Vector2(.68f, .48f));
 
-            room.Lamp("Reading aisle amber light", new Vector2(8f, 10.45f), new Color(1f,.84f,.66f), 7.5f, .30f);
+            room.Lamp("Reading aisle amber light", new Vector2(8f, 10.45f), new Color(1f,.89f,.73f), 7.5f, .22f);
             room.Lamp("Arrival aisle lamplight", new Vector2(11.36f, 6.78f), new Color(1f,.85f,.70f), 5.9f, .28f);
-            room.Lamp("Instrument gallery reflected light", new Vector2(18f, 12.27f), new Color(.88f,.79f,1f), 7.2f, .23f);
+            room.Lamp("Instrument gallery reflected light", new Vector2(18f, 12.27f), new Color(.87f,.81f,1f), 7.2f, .27f);
         }
 
-        private static void BuildLibraryWall(DesignPackRuinsInterior room)
+        private static void BuildLibraryWall(DesignPackRuinsInterior room, Sprite facade, Material caseMaterial)
         {
-            var facade = new Color(.96f,.87f,.78f);
-            var recessed = new Color(.76f,.67f,.64f);
-            room.Masonry("Continuous dressed rear archive wall", new Rect(2f,18.6f,26f,5.4f), facade, -30765);
-            room.Masonry("Upper gallery shared plinth shadow", new Rect(2.08f,18.45f,25.84f,.38f), recessed * .86f, -30764);
-            room.Masonry("Dressed gallery sill under all four bookcases", new Rect(2f,18.81f,26f,.27f), facade * .82f, -30763);
-            room.Masonry("Limestone cornice across the entire library", new Rect(2f,23.19f,26f,.61f), facade * .95f, -30763);
-            room.Masonry("Recess beneath the library cornice", new Rect(2f,22.91f,26f,.31f), recessed, -30762);
-            foreach (float x in new[] { 2.75f, 7.77f, 12.04f, 17.96f, 22.26f, 27.25f })
+            var ashlar = new Color(.82f,.79f,.88f);
+            var inset = new Color(.65f,.61f,.72f);
+            var highlight = new Color(.93f,.86f,.90f);
+
+            room.Masonry("Continuous violet-gray ashlar behind the library bays",
+                new Rect(1.95f,18.65f,26.1f,5.35f), ashlar, -30765);
+            room.SurfaceShade("Soft contact between the library wall and raised aisle",
+                new Vector2(15f,18.66f), new Vector2(13.4f,.79f), new Color(.16f,.13f,.23f,.56f), -30764);
+            room.Masonry("Recessed stone face below the continuous sill",
+                new Rect(1.95f,18.66f,26.1f,.28f), inset, -30763);
+            room.Masonry("Dressed stone top of the continuous sill",
+                new Rect(1.95f,18.94f,26.1f,.19f), ashlar, -30762);
+            room.Masonry("Deep stone below the library cornice",
+                new Rect(1.95f,23.39f,26.1f,.28f), inset, -30761);
+            room.Masonry("Upper stone cornice across the side walls",
+                new Rect(1.7f,23.67f,26.6f,.33f), ashlar, -30760);
+            room.Masonry("Light on the top edge of the cornice",
+                new Rect(1.7f,23.84f,26.6f,.1f), highlight, -30759);
+
+            foreach (float x in new[] { 2.56f, 7.77f, 12.06f, 17.96f, 22.26f, 27.44f })
             {
-                room.Masonry("Limestone pilaster between the library niches", new Rect(x - .23f,18.88f,.46f,4.29f), facade, -30761);
-                room.Masonry("Shadow in the dressed pilaster return", new Rect(x + .14f,19.17f,.14f,3.77f), recessed, -30760);
-                room.Masonry("Carved pilaster foot moulding", new Rect(x - .39f,18.88f,.78f,.31f), facade * .92f, -30759);
+                room.Masonry("Masonry return between the library bays",
+                    new Rect(x - .38f,19.1f,.76f,4.31f), inset, -30761);
+                room.Masonry("Dressed stone on the return",
+                    new Rect(x - .34f,19.12f,.41f,4.25f), ashlar, -30760);
             }
-            room.Lamp("Warm reflected light across west library shelves", new Vector2(7.85f,20.9f), new Color(1f,.86f,.70f), 6.5f, .26f);
-            room.Lamp("Warm reflected light across east library shelves", new Vector2(22.18f,20.9f), new Color(1f,.87f,.72f), 6.5f, .25f);
+
+            // The hand-painted arch, jambs, wood and sill are a single cutout for each northern niche.
+            var west = Cutout(room, facade, "Recessed west shelf and fitted masonry", new[]
+            {
+                (74f,351f,570f), (106f,307f,586f), (150f,268f,600f), (200f,249f,610f),
+                (242f,244f,614f), (290f,246f,612f), (487f,246f,612f), (588f,244f,616f)
+            });
+            var east = Cutout(room, facade, "Recessed east shelf and fitted masonry", new[]
+            {
+                (74f,1229f,1464f), (108f,1213f,1495f), (148f,1201f,1516f), (203f,1189f,1538f),
+                (243f,1171f,1548f), (290f,1174f,1546f), (490f,1174f,1549f), (588f,1174f,1552f)
+            });
+
+            (float x, float collisionWidth, Mesh art)[] bays =
+            {
+                (5.28f, 3.5f * .66f, east), (10.26f, 3.55f * .66f, west),
+                (19.77f, 3.55f * .66f, east), (24.75f, 3.5f * .66f, west)
+            };
+            foreach (var bay in bays)
+            {
+                var foot = new Vector2(bay.x,18.86f);
+                room.SurfaceShade("Soft shadow where the recessed masonry meets the wall",
+                    foot + new Vector2(.09f,2.42f), new Vector2(2.48f,2.61f),
+                    new Color(.13f,.1f,.20f,.59f), -30758);
+                room.CutoutProp("Archive arched bookcase", bay.art, caseMaterial, foot, 4.82f,
+                    new Vector2(bay.collisionWidth,.65f));
+            }
+
+            room.Lamp("Warm reflected light on the western shelves and masonry",
+                new Vector2(7.69f,19.57f), new Color(1f,.88f,.75f), 7.3f, .23f);
+            room.Lamp("Warm reflected light on the eastern shelves and masonry",
+                new Vector2(22.33f,19.57f), new Color(1f,.89f,.77f), 7.3f, .22f);
         }
 
         private static Mesh Shelf(DesignPackRuinsInterior room, Sprite facade, string label, Rect fromTop)
         {
-            Rect atlas = facade.rect;
-            var rect = new Rect(atlas.xMin + fromTop.xMin, atlas.yMax - fromTop.yMax, fromTop.width, fromTop.height);
-            // Clip the solid exterior corners in the rendered mesh. The wood pixels and art file remain unchanged.
             var curve = new (float down, float halfWidth)[]
             {
                 (0f,.19f), (.033f,.275f), (.068f,.35f), (.112f,.403f), (.164f,.448f),
                 (.227f,.468f), (.295f,.469f), (.947f,.46f), (.99f,.445f), (1f,.424f)
             };
-            var vertices = new Vector3[curve.Length * 2];
-            var uv = new Vector2[vertices.Length];
-            var triangles = new int[(curve.Length - 1) * 6];
-            float aspect = rect.width / rect.height;
+            var rows = new (float down, float left, float right)[curve.Length];
             for (int row = 0; row < curve.Length; row++)
             {
-                float y = 1f - curve[row].down;
-                float halfWidth = curve[row].halfWidth;
+                float halfWidth = fromTop.width * curve[row].halfWidth;
+                rows[row] = (fromTop.yMin + curve[row].down * fromTop.height,
+                    fromTop.center.x - halfWidth, fromTop.center.x + halfWidth);
+            }
+            return Cutout(room, facade, label, rows);
+        }
+
+        private static Mesh Cutout(DesignPackRuinsInterior room, Sprite facade, string label,
+            (float down, float left, float right)[] rows)
+        {
+            float top = rows[0].down, bottom = rows[rows.Length - 1].down;
+            float height = bottom - top;
+            float center = (rows[rows.Length - 1].left + rows[rows.Length - 1].right) * .5f;
+            var vertices = new Vector3[rows.Length * 2];
+            var uv = new Vector2[vertices.Length];
+            var triangles = new int[(rows.Length - 1) * 6];
+            Rect atlas = facade.rect;
+            for (int row = 0; row < rows.Length; row++)
+            {
+                var (down, left, right) = rows[row];
                 int vertex = row * 2;
-                vertices[vertex] = new Vector3(-aspect * halfWidth, y);
-                vertices[vertex + 1] = new Vector3(aspect * halfWidth, y);
-                float atlasY = (rect.yMin + y * rect.height) / facade.texture.height;
-                uv[vertex] = new Vector2((rect.center.x - halfWidth * rect.width) / facade.texture.width, atlasY);
-                uv[vertex + 1] = new Vector2((rect.center.x + halfWidth * rect.width) / facade.texture.width, atlasY);
-                if (row == curve.Length - 1) continue;
+                float y = (bottom - down) / height;
+                vertices[vertex] = new Vector3((left - center) / height, y);
+                vertices[vertex + 1] = new Vector3((right - center) / height, y);
+                float atlasY = (atlas.yMax - down) / facade.texture.height;
+                uv[vertex] = new Vector2((atlas.xMin + left) / facade.texture.width, atlasY);
+                uv[vertex + 1] = new Vector2((atlas.xMin + right) / facade.texture.width, atlasY);
+                if (row == rows.Length - 1) continue;
                 int triangle = row * 6;
                 triangles[triangle] = vertex;
                 triangles[triangle + 1] = vertex + 1;
@@ -163,9 +215,9 @@ namespace MistIsle.World
                 triangles[triangle + 4] = vertex + 3;
                 triangles[triangle + 5] = vertex + 2;
             }
-            var shelf = new Mesh { name = label, vertices = vertices, uv = uv, triangles = triangles };
-            room.Own(shelf);
-            return shelf;
+            var mesh = new Mesh { name = label, vertices = vertices, uv = uv, triangles = triangles };
+            room.Own(mesh);
+            return mesh;
         }
 
         private static void BuildIndex(DesignPackRuinsInterior room)
@@ -183,7 +235,7 @@ namespace MistIsle.World
             room.Gather("M03_INDEX_CRYSTAL", GatherPosition, Crystal);
 
             room.Lamp("Index lectern light", new Vector2(14.6f, 18.5f), new Color(1f, .77f, .44f), 4.8f, .27f);
-            room.Lamp("High crystal relay light", new Vector2(15f, 21.04f), new Color(.83f,.72f,1f), 5.6f, .38f);
+            room.Lamp("High crystal relay light", new Vector2(15f, 21.04f), new Color(.80f,.72f,1f), 6.9f, .34f);
             room.Lamp("Specimen bay violet light", new Vector2(24.4f,17.55f), new Color(.89f,.76f,1f), 3.65f, .23f);
         }
     }

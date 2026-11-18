@@ -77,8 +77,8 @@ namespace MistIsle.World
             new Color(.81f,.76f,.88f), new Color(.93f,.84f,.70f)
         };
         private static readonly Color[] ArchiveStoneTints = {
-            new Color(.94f, .88f, .81f), new Color(.92f, .86f, .81f),
-            new Color(.95f, .89f, .83f), new Color(.96f, .89f, .81f)
+            new Color(.88f, .83f, .91f), new Color(.87f, .83f, .91f),
+            new Color(.88f, .83f, .92f), new Color(.90f, .84f, .89f)
         };
 
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
@@ -266,6 +266,13 @@ namespace MistIsle.World
         internal void Masonry(string name, Rect area, Color tint, int sortingOrder)
             => Draw(name, area, stone, tint, sortingOrder);
 
+        internal void SurfaceShade(string name, Vector2 center, Vector2 radii, Color tint, int sortingOrder)
+        {
+            var geometry = new DesignPackSurfaceMesh();
+            geometry.Disc(center, radii, tint);
+            Draw(name, geometry, shade, sortingOrder);
+        }
+
         internal void Floor(string name, Rect area, int variant = 0)
             => Masonry(name, area, StoneTint(variant), floorOrder++);
 
@@ -344,10 +351,8 @@ namespace MistIsle.World
             if (footprint.x <= 0f || footprint.y <= 0f) return;
             Vector2 contact = foot + Vector2.up * (footprint.y * .44f);
             Box(name, contact, footprint);
-            var shadow = new DesignPackSurfaceMesh();
-            shadow.Disc(contact + new Vector2(.16f, -.08f), footprint * .7f + new Vector2(.24f, .16f),
-                new Color(.046f,.052f,.075f,.54f));
-            Draw(name + " contact shade", shadow, shade, -30600);
+            SurfaceShade(name + " contact shade", contact + new Vector2(.16f, -.08f),
+                footprint * .7f + new Vector2(.24f, .16f), new Color(.046f,.052f,.075f,.54f), -30600);
         }
 
         internal void Record(string id, Vector2 foot)

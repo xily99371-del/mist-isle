@@ -92,9 +92,11 @@ Shader "MistIsle/Tidal Ruins Masonry"
                 if (_Mode > 13.5)
                 {
                     half4 cutout = SAMPLE_TEXTURE2D(_Stone, sampler_Stone, input.uv);
+                    half gray = dot(cutout.rgb, half3(.213, .715, .072));
+                    half3 material = lerp(cutout.rgb, gray.xxx, .15) * half3(.95, .95, .98);
                     SurfaceData2D surfaceArt;
                     InputData2D lightArt;
-                    InitializeSurfaceData(cutout.rgb * half3(1, .97, .94), cutout.a, half4(1, 1, 1, 1), half3(0, 0, 1), surfaceArt);
+                    InitializeSurfaceData(material, cutout.a, half4(1, 1, 1, 1), half3(0, 0, 1), surfaceArt);
                     InitializeInputData(input.uv, input.lightUV, lightArt);
                     return CombinedShapeLightShared(surfaceArt, lightArt);
                 }
