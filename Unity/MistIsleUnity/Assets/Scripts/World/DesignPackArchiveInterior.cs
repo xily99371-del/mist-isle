@@ -9,248 +9,194 @@ namespace MistIsle.World
         internal static readonly Vector2 GatherPosition = new Vector2(24.08f, 16.85f);
 
         private const string Additions = "MapDesignAdditions/";
-        private const string Column = Additions + "IslandStoneColumnV1";
         private const string Crystal = Additions + "CrystalClusterV1";
         private const string ArchiveArt = Additions + "CrystalArchiveFacadeV1";
-        private static readonly Color TerraceStone = new Color(.74f, .70f, .80f);
-        private static readonly Color TerraceReturn = new Color(.59f, .55f, .67f);
-        private static readonly Color TerraceCoping = new Color(.84f, .80f, .87f);
+        private const float LowerWallFoot = 10.85f;
+        private const float Landing = 14.16f;
+        private const float UpperWallFoot = 18.88f;
+        private const float WestStair = 8.9f;
+        private const float EastStair = 21.25f;
+        private static readonly Color Ashlar = new Color(.66f, .61f, .72f);
+        private static readonly Color WallToe = new Color(.59f, .54f, .67f);
+        private static readonly Color ReturnStone = new Color(.45f, .40f, .54f);
+        private static readonly Color DressedStone = new Color(.92f, .84f, .91f);
 
         internal static void Build(DesignPackRuinsInterior room)
         {
-            BuildTerrace(room);
-            FurnishGalleries(room);
+            var facade = LoadArchiveArt(ArchiveArt);
+            var material = LitArt(room, facade);
+            var shelves = RecessedShelves(room, facade);
+            BuildTerrace(room, facade, material, shelves);
+            BuildLibraryWall(room, material, shelves);
+            FurnishWorkrooms(room);
             BuildIndex(room);
         }
 
-        private static void BuildTerrace(DesignPackRuinsInterior room)
+        private static void BuildTerrace(DesignPackRuinsInterior room, Sprite facade, Material material, Mesh[] shelves)
         {
-            room.Floor("Archive arrival flagstones", new Rect(13.28f, 2.35f, 3.44f, 11.58f), 1);
-            room.Floor("Archive transverse aisle", new Rect(2.65f, 5.28f, 24.7f, 2.4f), 1);
-            room.Floor("Warm limestone reading court", new Rect(3f, 7.68f, 9.9f, 5.83f), 3);
-            room.Floor("Instrument gallery paving", new Rect(17.12f, 7.68f, 9.92f, 5.83f), 2);
-            room.Floor("Raised crystal index floor", new Rect(2.6f, 14.16f, 24.8f, 7.37f), 2);
-            room.Floor("Raised aisle from west stair", new Rect(7.52f, 14.16f, 2.75f, 5.93f), 1);
-            room.Floor("Raised aisle from east stair", new Rect(19.87f, 14.16f, 2.76f, 5.93f), 1);
+            const float stairHalfWidth = 1.43f;
+            room.Floor("Archive entry aisle", new Rect(13.25f, 2.37f, 3.5f, 3.67f), 1);
+            room.Floor("Cross aisle connecting the stairs", new Rect(7.47f, 5.12f, 15.21f, 1.58f), 1);
+            room.Floor("Archive west workroom", new Rect(2f, 6.35f, WestStair - 2f, 4.50f), 3);
+            room.Floor("Archive east specimen workroom", new Rect(EastStair, 6.35f, 28f - EastStair, 4.50f), 2);
+            room.Floor("Archive raised index landing", new Rect(1.95f, Landing, 26.1f, UpperWallFoot - Landing), 2);
 
-            BuildRetainingFace(room, "West bookcase terrace face", new Rect(2.14f, 13.58f, 5.18f, .55f));
-            BuildRetainingFace(room, "Center crystal terrace face", new Rect(10.45f, 13.58f, 9.26f, .55f));
-            BuildRetainingFace(room, "East instrument terrace face", new Rect(22.78f, 13.58f, 5.08f, .55f));
+            var west = Rect.MinMaxRect(1.95f, LowerWallFoot, WestStair - stairHalfWidth, Landing);
+            var center = Rect.MinMaxRect(WestStair + stairHalfWidth, LowerWallFoot, EastStair - stairHalfWidth, Landing);
+            var east = Rect.MinMaxRect(EastStair + stairHalfWidth, LowerWallFoot, 28.05f, Landing);
+            BuildBookWall(room, "West lending wall", west, material, shelves, 3.00f, 3.40f, 5.96f);
+            BuildWall(room, "Central terrace bulkhead", center);
+            BuildBookWall(room, "East specimen wall", east, material, shelves, 3.00f, 24.13f, 26.69f);
 
-            foreach (float stair in new[] { 8.9f, 21.25f })
+            room.Masonry("Terrace relief shadow",
+                new Rect(12.02f, 11.62f, 5.96f, 1.95f), ReturnStone, -30759);
+            room.Masonry("Dressed lintel above the archive seal",
+                new Rect(11.87f, 13.51f, 6.26f, .16f), DressedStone, -30758);
+            room.Masonry("Recessed archive seal panel",
+                new Rect(12.19f, 11.78f, 5.62f, 1.63f), WallToe, -30758);
+            room.Masonry("Recessed archive seal sill",
+                new Rect(11.96f, 11.57f, 6.08f, .16f), Ashlar, -30757);
+            var badge = Cutout(room, facade, "Engraved archive badge from the original facade", new[]
             {
-                var approach = new Rect(stair - 1.42f, 12.7f, 2.84f, 1.68f);
-                room.Stairs("Archive walkable stone stair", approach, 1);
-                room.Box("Archive stair west cheek", new Vector2(approach.xMin + .20f, 13.27f), new Vector2(.34f, .66f));
-                room.Box("Archive stair east cheek", new Vector2(approach.xMax - .20f, 13.27f), new Vector2(.34f, .66f));
+                (57f, 880f, 922f), (67f, 853f, 947f), (85f, 853f, 949f),
+                (139f, 856f, 946f), (156f, 901f, 902f)
+            });
+            room.CutoutProp("Archive seal set into the central bulkhead", badge, material,
+                new Vector2(15f, 12.15f), 1.15f);
+
+            var stairArt = LoadArchiveArt(Additions + "CampHutStoneStairV1");
+            var stairMaterial = LitArt(room, stairArt);
+            const float treadWidth = 2.53f;
+            const float stairFoot = LowerWallFoot - .20f;
+            const float flightHeight = Landing + .01f - stairFoot;
+            // Sample the worn treads from the authored stair sprite, without its outdoor grass and rocks.
+            var treads = Cutout(room, stairArt, "Weathered stone treads", new[]
+            {
+                (116f, 444f, 993f), (713f, 444f, 993f)
+            }, (597f / 549f) * (treadWidth / flightHeight));
+
+            foreach (float stair in new[] { WestStair, EastStair })
+            {
+                float left = stair - stairHalfWidth;
+                float right = stair + stairHalfWidth;
+                room.Floor("Runner leading to the archive stair", new Rect(left, 6.70f, stairHalfWidth * 2f, stairFoot - 6.70f), 1);
+                room.SurfaceShade("Stair to landing contact",
+                    new Vector2(stair, stairFoot + .06f), new Vector2(1.56f, .52f),
+                    new Color(.19f, .16f, .25f, .44f), -30762);
+                room.CutoutProp("Archive fitted stone treads", treads, stairMaterial, new Vector2(stair, stairFoot),
+                    flightHeight, -30760);
+                StairStringer(room, left, stairFoot, flightHeight);
+                StairStringer(room, right - .19f, stairFoot, flightHeight);
             }
         }
 
-        private static void BuildRetainingFace(DesignPackRuinsInterior room, string name, Rect wall)
+        private static void StairStringer(DesignPackRuinsInterior room, float x, float foot, float height)
+        {
+            var cheek = new Rect(x, foot, .19f, height);
+            room.Masonry("Stone stair stringer and landing join", cheek, WallToe, -30759);
+            room.Masonry("Dressed edge of the stair stringer",
+                new Rect(x + .08f, foot, .09f, height), DressedStone, -30758);
+            room.Box("Stone stair stringer", cheek.center, cheek.size);
+        }
+
+        private static void BuildWall(DesignPackRuinsInterior room, string name, Rect wall)
         {
             room.Box(name, wall.center, wall.size);
-            room.SurfaceShade(name + " reflected at the foot of the terrace",
-                new Vector2(wall.center.x, wall.yMin - .54f), new Vector2(wall.width * .58f, .45f),
-                new Color(.25f, .20f, .32f, .27f), -31733);
-            room.Masonry(name + " ashlar courses",
-                new Rect(wall.xMin, wall.yMin - .50f, wall.width, .83f), TerraceStone, -31732);
-            room.Masonry(name + " recessed lower course",
-                new Rect(wall.xMin, wall.yMin - .50f, wall.width, .18f), TerraceReturn, -31731);
-            room.Masonry(name + " continuous dressed coping",
-                new Rect(wall.xMin, wall.yMax - .24f, wall.width, .24f), TerraceCoping, -31730);
+            room.SurfaceShade(name + " contact shadow", new Vector2(wall.center.x, wall.yMin - .10f),
+                new Vector2(wall.width * .56f, .43f), new Color(.18f, .15f, .23f, .49f), -30765);
+            room.Masonry(name + " ashlar face", wall, Ashlar, -30764);
+            room.Masonry(name + " lower ashlar course",
+                new Rect(wall.xMin, wall.yMin, wall.width, .58f), WallToe, -30763);
+            room.Masonry(name + " stepped footing face",
+                new Rect(wall.xMin, wall.yMin - .19f, wall.width, .18f), ReturnStone, -30762);
+            room.Masonry(name + " top of the stepped footing",
+                new Rect(wall.xMin, wall.yMin - .09f, wall.width, .17f), Ashlar, -30761);
+            room.Masonry(name + " shadow below the cornice",
+                new Rect(wall.xMin, wall.yMax - .49f, wall.width, .21f), ReturnStone, -30763);
+            room.Masonry(name + " continuous stone cornice face",
+                new Rect(wall.xMin, wall.yMax - .32f, wall.width, .25f), Ashlar, -30762);
+            room.Masonry(name + " top of the cornice",
+                new Rect(wall.xMin, wall.yMax - .13f, wall.width, .17f), DressedStone, -30761);
         }
 
-        private static void FurnishGalleries(DesignPackRuinsInterior room)
+        private static void BuildBookWall(DesignPackRuinsInterior room, string name, Rect wall,
+            Material material, Mesh[] shelves, float height, params float[] centers)
         {
-            var facade = Resources.Load<Sprite>("Art/" + ArchiveArt);
-            if (facade == null) throw new System.InvalidOperationException("Missing authored crystal archive art.");
-            var caseMaterial = new Material(Resources.Load<Shader>("Art/MapDesignAdditions/RuinsMasonry"))
-                { name = "Lit cutout of the original wooden bookcase" };
-            caseMaterial.SetTexture("_Stone", facade.texture);
-            caseMaterial.SetFloat("_Mode", 14);
-            room.Own(caseMaterial);
-            var freestandingShelves = new[]
-            {
-                Shelf(room, facade, "West aisle shelf face", new Rect(303f, 193f, 257f, 369f)),
-                Shelf(room, facade, "East aisle shelf face", new Rect(1235f, 191f, 260f, 372f))
-            };
-            var bayReturn = Cutout(room, facade, "Dressed stone return from the archive facade", new[]
-            {
-                (245f,249f,312f), (275f,253f,312f), (308f,265f,308f), (482f,265f,307f),
-                (508f,259f,309f), (534f,249f,314f), (578f,247f,315f)
-            });
-            var recessedShelves = RecessedShelves(room, facade);
-            (Vector2 foot, float height, int shelf)[] cases =
-            {
-                (new Vector2(5.45f, 11.53f), 3.13f, 1), (new Vector2(11.88f, 11.53f), 2.90f, 0),
-                (new Vector2(25.42f, 11.73f), 2.57f, 0)
-            };
+            BuildWall(room, name, wall);
+            float sill = wall.yMin + .05f;
+            room.Masonry(name + " continuous shelf sill",
+                new Rect(wall.xMin + .04f, sill - .08f, wall.width - .08f, .12f), DressedStone, -30760);
 
-            BuildLibraryWall(room, caseMaterial, recessedShelves);
-            foreach (var entry in cases)
+            for (int index = 0; index < centers.Length; index++)
             {
-                float height = entry.height + .38f;
-                var shelf = recessedShelves[entry.shelf];
+                float x = centers[index];
+                Mesh shelf = shelves[index % shelves.Length];
                 float halfWidth = shelf.bounds.size.x * height * .5f;
-                BuildTerraceBookcase(room, entry.foot, halfWidth);
-                room.CutoutProp("Archive arched bookcase", shelf, caseMaterial, entry.foot, height,
-                    new Vector2(entry.height * .66f, .65f));
+                room.SurfaceShade(name + " mortar shadow in the shelf recess",
+                    new Vector2(x, sill + height * .46f), new Vector2(halfWidth + .20f, height * .56f),
+                    new Color(.18f, .14f, .24f, .68f), -30759);
+                room.CutoutProp("Archive arched bookcase", shelf, material, new Vector2(x, sill),
+                    height);
             }
-            BuildAisleBay(room, "West lending shelves", caseMaterial, bayReturn,
-                (new Vector2(5.2f, 8.45f), 2.95f, freestandingShelves[0]),
-                (new Vector2(7.55f, 8.45f), 2.62f, freestandingShelves[1]));
-            BuildAisleBay(room, "East specimen shelves", caseMaterial, bayReturn,
-                (new Vector2(22.6f, 8.35f), 2.75f, freestandingShelves[0]),
-                (new Vector2(24.95f, 8.35f), 2.63f, freestandingShelves[1]));
+        }
 
-            foreach (var foot in new[] { new Vector2(4f, 5.5f), new Vector2(12.85f, 5.76f),
-                new Vector2(17.2f, 5.76f), new Vector2(26f, 5.5f), new Vector2(3.67f, 17.35f),
-                new Vector2(26.34f, 17.35f), new Vector2(12.25f, 19.04f), new Vector2(17.75f, 19.04f) })
+        private static void BuildLibraryWall(DesignPackRuinsInterior room, Material material, Mesh[] shelves)
+        {
+            var north = Rect.MinMaxRect(1.95f, UpperWallFoot, 28.05f, 24f);
+            BuildBookWall(room, "North index wall", north, material, shelves, 4.58f,
+                5.12f, 9.88f, 20.12f, 24.88f);
+
+            foreach (float x in new[] { 2.52f, 7.48f, 12.38f, 17.62f, 22.52f, 27.48f })
             {
-                float height = foot.y > 15f ? 4.94f : 4.92f;
-                room.Prop("Archive — load-bearing gallery pier", Column, foot, height,
-                    new Vector2(.78f, .53f));
+                room.Masonry("North shelf wall buttress return",
+                    new Rect(x - .36f, UpperWallFoot, .72f, 4.75f), ReturnStone, -30758);
+                room.Masonry("North shelf wall buttress face",
+                    new Rect(x - .31f, UpperWallFoot + .05f, .48f, 4.67f), Ashlar, -30757);
+                room.Masonry("North shelf wall buttress capital",
+                    new Rect(x - .41f, 23.44f, .82f, .19f), DressedStone, -30756);
             }
+            room.Lamp("Western index niche reflected light",
+                new Vector2(7.38f, 19.60f), new Color(1f, .88f, .75f), 7.3f, .24f);
+            room.Lamp("Eastern index niche reflected light",
+                new Vector2(22.62f, 19.60f), new Color(1f, .89f, .77f), 7.3f, .22f);
+        }
 
+        private static void FurnishWorkrooms(DesignPackRuinsInterior room)
+        {
             var readingDesk = new Vector2(6.72f, 6.42f);
-            room.Prop("Archive — conservation workbench", Additions + "TravelerHutDeskV1", readingDesk, 1.92f,
-                new Vector2(1.8f, .68f));
+            room.Prop("Conservation and lending workbench", Additions + "TravelerHutDeskV1", readingDesk,
+                1.92f, new Vector2(1.8f, .68f));
             room.ArchiveLabel(DesignPackRuinsInterior.ReadingLedger, "西廊借阅簿", readingDesk + Vector2.down * .48f);
-            room.Prop("Archive — mapping crates", "Environment/Crate", new Vector2(3.67f, 8.0f), .92f, new Vector2(.70f, .44f));
-            room.Prop("Archive — survey lamp", "Environment/Lantern", new Vector2(11.34f, 5.91f), 1.32f);
-            room.Prop("Archive — relay crystal in the instrument gallery", Crystal, new Vector2(18.06f, 11.28f), 2.32f,
-                new Vector2(1.54f, .87f));
-            room.Prop("Archive — sealed specimen crate", "Environment/Crate", new Vector2(26.1f, 6.89f), .9f, new Vector2(.66f, .42f));
+            room.Prop("Crate for returned charts", "Environment/Crate", new Vector2(4.58f, 6.91f),
+                .96f, new Vector2(.70f, .44f));
+            room.Prop("Container for preservation supplies", "Environment/Barrel", new Vector2(3.80f, 6.84f),
+                1.14f, new Vector2(.68f, .48f));
+
+            var specimenDesk = new Vector2(24.93f, 7.88f);
+            room.Prop("Archive crystal cataloguing workbench", Additions + "TravelerHutDeskV1", specimenDesk,
+                1.92f, new Vector2(1.8f, .68f));
             room.ArchiveLabel(DesignPackRuinsInterior.SpecimenLabel, "东廊晶样标签", new Vector2(24.93f, 7.25f));
-            room.Prop("Archive — accession crate", "Environment/Crate", new Vector2(5.25f, 4.03f), .76f, new Vector2(.63f, .42f));
-            room.Prop("Archive — preservation barrel", "Environment/Barrel", new Vector2(4.36f, 3.91f), 1.04f, new Vector2(.68f, .48f));
+            room.Prop("Crystal specimen beside the workbench", Crystal, new Vector2(23.16f, 8.08f),
+                1.42f, new Vector2(.85f, .52f));
+            room.Prop("Sealed specimen crate", "Environment/Crate", new Vector2(26.52f, 8.17f),
+                .94f, new Vector2(.66f, .42f));
 
-            room.Lamp("Reading aisle reflected lamplight", new Vector2(6.8f, 8.77f), new Color(.98f,.92f,.85f), 6.4f, .18f);
-            room.Lamp("Arrival aisle lamplight", new Vector2(11.36f, 6.78f), new Color(1f,.85f,.70f), 5.9f, .28f);
-            room.Lamp("Instrument gallery reflected light", new Vector2(20.52f, 10.71f), new Color(.87f,.81f,1f), 7.2f, .25f);
+            room.Lamp("West workroom lantern", new Vector2(6.25f, 7.72f), new Color(1f, .88f, .75f), 6.7f, .26f);
+            room.Lamp("East workroom lantern", new Vector2(24.43f, 9.1f), new Color(.91f, .82f, 1f), 6.7f, .27f);
         }
 
-        private static void BuildTerraceBookcase(DesignPackRuinsInterior room, Vector2 foot, float halfWidth)
+        private static Sprite LoadArchiveArt(string resource)
+            => Resources.Load<Sprite>("Art/" + resource)
+                ?? throw new System.InvalidOperationException("Missing archive sprite " + resource);
+
+        private static Material LitArt(DesignPackRuinsInterior room, Sprite art)
         {
-            const float copingTop = 14.13f;
-            float shoulder = halfWidth + .19f;
-            room.SurfaceShade("Soft return behind the inset terrace shelf",
-                new Vector2(foot.x + .05f, copingTop - .23f), new Vector2(shoulder * 1.2f, 1.18f),
-                new Color(.28f, .23f, .37f, .30f), -30758);
-            room.Masonry("Inset shelf buttress joined to the terrace",
-                new Rect(foot.x - shoulder, foot.y - .04f, shoulder * 2f, copingTop - foot.y - .05f),
-                TerraceStone, -30757);
-            room.Masonry("Shadowed right return of the shelf buttress",
-                new Rect(foot.x + halfWidth - .05f, foot.y + .04f, .24f, copingTop - foot.y - .13f),
-                TerraceReturn, -30756);
-            room.Masonry("Dressed left return of the shelf buttress",
-                new Rect(foot.x - shoulder, foot.y + .04f, .18f, copingTop - foot.y - .13f),
-                TerraceCoping, -30756);
-            room.Masonry("Shelf buttress coping stone fitted to the terrace",
-                new Rect(foot.x - shoulder, copingTop - .24f, shoulder * 2f, .15f),
-                TerraceCoping, -30755);
-            BuildBookcaseFoot(room, foot, shoulder + .05f);
-        }
-
-        private static void BuildAisleBay(DesignPackRuinsInterior room, string name, Material material, Mesh stoneReturn,
-            (Vector2 foot, float height, Mesh face) left, (Vector2 foot, float height, Mesh face) right)
-        {
-            const float archAllowance = .38f;
-            const float collisionDepth = .65f;
-            float ground = left.foot.y;
-            float beam = ground + Mathf.Min(left.height, right.height) * .71f;
-            float west = left.foot.x - left.face.bounds.size.x * (left.height + archAllowance) * .5f - .16f;
-            float east = right.foot.x + right.face.bounds.size.x * (right.height + archAllowance) * .5f + .16f;
-            float span = east - west;
-            float pierX = (left.foot.x + right.foot.x) * .5f;
-
-            room.Masonry(name + " continuous stone front",
-                new Rect(west, ground + .06f, span, beam - ground + .12f), TerraceReturn, -30758);
-            room.Masonry(name + " capstone depth behind the display",
-                new Rect(west + .04f, beam - .06f, span - .08f, .42f), TerraceStone, -30757);
-            room.Masonry(name + " worn top edge of the capstone",
-                new Rect(west + .10f, beam + .28f, span - .20f, .14f), TerraceCoping, -30756);
-            BuildBookcaseFoot(room, new Vector2((west + east) * .5f, ground), span * .5f + .08f);
-
-            // Use the same dressed stone from the archive facade for the three visible supports.
-            float returnHeight = beam - ground + .31f;
-            foreach (float x in new[] { west + .20f, pierX, east - .20f })
-                room.CutoutProp(name + " dressed stone pier", stoneReturn, material,
-                    new Vector2(x, ground + .015f), returnHeight, Vector2.zero);
-
-            PlaceFace(left);
-            PlaceFace(right);
-            room.Box(name + " central pier", new Vector2(pierX, ground + collisionDepth * .44f),
-                new Vector2(.4f, collisionDepth));
-
-            void PlaceFace((Vector2 foot, float height, Mesh face) shelf)
-            {
-                room.CutoutProp("Archive arched bookcase", shelf.face, material, shelf.foot,
-                    shelf.height + archAllowance, Vector2.zero);
-                room.Box("Archive arched bookcase", shelf.foot + Vector2.up * (collisionDepth * .44f),
-                    new Vector2(shelf.height * .66f, collisionDepth));
-            }
-        }
-
-        private static void BuildBookcaseFoot(DesignPackRuinsInterior room, Vector2 foot, float halfWidth)
-        {
-            room.SurfaceShade("Bookcase weight on the aisle paving", foot + new Vector2(.10f, -.12f),
-                new Vector2(halfWidth * 1.12f, .29f), new Color(.29f, .24f, .37f, .32f), -30754);
-            room.Masonry("Dressed stone foot beneath the reading-aisle bookcase",
-                new Rect(foot.x - halfWidth, foot.y - .14f, halfWidth * 2f, .24f), TerraceReturn, -30753);
-            room.Masonry("Bookcase plinth bevel",
-                new Rect(foot.x - halfWidth + .04f, foot.y + .01f, halfWidth * 2f - .08f, .13f),
-                TerraceCoping, -30752);
-        }
-
-        private static void BuildLibraryWall(DesignPackRuinsInterior room, Material caseMaterial, Mesh[] recessedShelves)
-        {
-            var ashlar = new Color(.82f,.79f,.88f);
-            var inset = new Color(.65f,.61f,.72f);
-            var highlight = new Color(.93f,.86f,.90f);
-
-            room.Masonry("Continuous violet-gray ashlar behind the library bays",
-                new Rect(1.95f,18.65f,26.1f,5.35f), ashlar, -30765);
-            room.SurfaceShade("Soft contact between the library wall and raised aisle",
-                new Vector2(15f,18.66f), new Vector2(13.4f,.79f), new Color(.16f,.13f,.23f,.56f), -30764);
-            room.Masonry("Recessed stone face below the continuous sill",
-                new Rect(1.95f,18.66f,26.1f,.28f), inset, -30763);
-            room.Masonry("Dressed stone top of the continuous sill",
-                new Rect(1.95f,18.94f,26.1f,.19f), ashlar, -30762);
-            room.Masonry("Deep stone below the library cornice",
-                new Rect(1.95f,23.39f,26.1f,.28f), inset, -30761);
-            room.Masonry("Upper stone cornice across the side walls",
-                new Rect(1.7f,23.67f,26.6f,.33f), ashlar, -30760);
-            room.Masonry("Light on the top edge of the cornice",
-                new Rect(1.7f,23.84f,26.6f,.1f), highlight, -30759);
-
-            foreach (float x in new[] { 2.56f, 7.77f, 12.06f, 17.96f, 22.26f, 27.44f })
-            {
-                room.Masonry("Masonry return between the library bays",
-                    new Rect(x - .38f,19.1f,.76f,4.31f), inset, -30761);
-                room.Masonry("Dressed stone on the return",
-                    new Rect(x - .34f,19.12f,.41f,4.25f), ashlar, -30760);
-            }
-
-            (float x, float collisionWidth, int shelf)[] bays =
-            {
-                (5.28f, 3.5f * .66f, 1), (10.26f, 3.55f * .66f, 0),
-                (19.77f, 3.55f * .66f, 1), (24.75f, 3.5f * .66f, 0)
-            };
-            foreach (var bay in bays)
-            {
-                var foot = new Vector2(bay.x,18.86f);
-                room.SurfaceShade("Soft shadow where the recessed masonry meets the wall",
-                    foot + new Vector2(.09f,2.42f), new Vector2(2.48f,2.61f),
-                    new Color(.13f,.1f,.20f,.59f), -30758);
-                room.CutoutProp("Archive arched bookcase", recessedShelves[bay.shelf], caseMaterial, foot, 4.82f,
-                    new Vector2(bay.collisionWidth,.65f));
-            }
-
-            room.Lamp("Warm reflected light on the western shelves and masonry",
-                new Vector2(7.69f,19.57f), new Color(1f,.88f,.75f), 7.3f, .23f);
-            room.Lamp("Warm reflected light on the eastern shelves and masonry",
-                new Vector2(22.33f,19.57f), new Color(1f,.89f,.77f), 7.3f, .22f);
+            var material = new Material(Resources.Load<Shader>("Art/MapDesignAdditions/RuinsMasonry"))
+                { name = "Lit archive cutout: " + art.name };
+            material.SetTexture("_Stone", art.texture);
+            material.SetFloat("_Mode", 14);
+            room.Own(material);
+            return material;
         }
 
         private static Mesh[] RecessedShelves(DesignPackRuinsInterior room, Sprite facade)
@@ -271,25 +217,8 @@ namespace MistIsle.World
             };
         }
 
-        private static Mesh Shelf(DesignPackRuinsInterior room, Sprite facade, string label, Rect fromTop)
-        {
-            var curve = new (float down, float halfWidth)[]
-            {
-                (0f,.19f), (.033f,.275f), (.068f,.35f), (.112f,.403f), (.164f,.448f),
-                (.227f,.468f), (.295f,.469f), (.947f,.46f), (.99f,.445f), (1f,.424f)
-            };
-            var rows = new (float down, float left, float right)[curve.Length];
-            for (int row = 0; row < curve.Length; row++)
-            {
-                float halfWidth = fromTop.width * curve[row].halfWidth;
-                rows[row] = (fromTop.yMin + curve[row].down * fromTop.height,
-                    fromTop.center.x - halfWidth, fromTop.center.x + halfWidth);
-            }
-            return Cutout(room, facade, label, rows);
-        }
-
         private static Mesh Cutout(DesignPackRuinsInterior room, Sprite facade, string label,
-            (float down, float left, float right)[] rows)
+            (float down, float left, float right)[] rows, float horizontalScale = 1f)
         {
             float top = rows[0].down, bottom = rows[rows.Length - 1].down;
             float height = bottom - top;
@@ -303,8 +232,8 @@ namespace MistIsle.World
                 var (down, left, right) = rows[row];
                 int vertex = row * 2;
                 float y = (bottom - down) / height;
-                vertices[vertex] = new Vector3((left - center) / height, y);
-                vertices[vertex + 1] = new Vector3((right - center) / height, y);
+                vertices[vertex] = new Vector3((left - center) / height * horizontalScale, y);
+                vertices[vertex + 1] = new Vector3((right - center) / height * horizontalScale, y);
                 float atlasY = (atlas.yMax - down) / facade.texture.height;
                 uv[vertex] = new Vector2((atlas.xMin + left) / facade.texture.width, atlasY);
                 uv[vertex + 1] = new Vector2((atlas.xMin + right) / facade.texture.width, atlasY);
@@ -330,7 +259,7 @@ namespace MistIsle.World
                 new Vector2(15f, 17.24f), 2.02f, new Vector2(1.97f, .69f));
             room.Record("M03_INDEX_RECORD", RecordPosition);
 
-            room.Prop("Archive — central relay crystal", Crystal, new Vector2(15f, 19.27f), 3.38f, new Vector2(2.35f, .81f));
+            room.Prop("Archive — central relay crystal", Crystal, new Vector2(15f, 18.86f), 3.38f);
             room.Prop("Archive — small western relay", Crystal, new Vector2(12.76f, 18.39f), 1.37f, new Vector2(.92f, .52f));
             room.Prop("Archive — small eastern relay", Crystal, new Vector2(17.24f, 18.39f), 1.37f, new Vector2(.92f, .52f));
             room.Floor("Southeast specimen sorting bay", new Rect(22.68f, 15.45f, 3.35f, 2.48f), 3);

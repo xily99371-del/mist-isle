@@ -215,10 +215,14 @@ namespace MistIsle.Editor
             }
 
             Rect archive = layout.GetBounds("tidal-index");
-            camera.transform.position = new Vector3(archive.center.x, archive.yMin + 10.75f, -10f);
-            camera.aspect = 1180f / 430f;
-            camera.orthographicSize = 4.65f;
-            Save(camera, 1180, 430, Path.Combine(directory, "M03-archive-lower-gallery-world-only.png"));
+            camera.transform.position = new Vector3(archive.center.x, archive.yMin + 10.05f, -10f);
+            camera.aspect = 1250f / 570f;
+            camera.orthographicSize = 6.10f;
+            Save(camera, 1250, 570, Path.Combine(directory, "M03-archive-lower-gallery-world-only.png"));
+
+            camera.transform.position = new Vector3(archive.center.x, archive.yMin + 19.55f, -10f);
+            camera.orthographicSize = 6.10f;
+            Save(camera, 1250, 570, Path.Combine(directory, "M03-archive-upper-gallery-world-only.png"));
         }
 
         private static void Save(Camera camera, int width, int height, string path)

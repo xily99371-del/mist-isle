@@ -80,8 +80,8 @@ namespace MistIsle.World
             new Color(.81f,.76f,.88f), new Color(.93f,.84f,.70f)
         };
         private static readonly Color[] ArchiveStoneTints = {
-            new Color(.88f, .83f, .91f), new Color(.87f, .83f, .91f),
-            new Color(.88f, .83f, .92f), new Color(.90f, .84f, .89f)
+            new Color(.88f, .84f, .92f), new Color(.79f, .82f, .91f),
+            new Color(.88f, .84f, .94f), new Color(.91f, .84f, .86f)
         };
 
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
@@ -149,16 +149,9 @@ namespace MistIsle.World
             Color ashlar = Color.Lerp(StoneTint(variant), StoneTint(0), .62f);
             BuildSideWall("West", 0f, false, ashlar);
             BuildSideWall("East", 28f, true, ashlar);
-            Box("Raised north stone wall", new Vector2(15, 23), new Vector2(26, 2));
             Box("South threshold masonry", new Vector2(15, 1.06f), new Vector2(26, 1.88f));
 
-            Draw("Rear ashlar wall", new Rect(2, 21.58f, 26, 2.42f), stone, ashlar * .79f, -31762);
-            Draw("Continuous rear wall footing", new Rect(2, 21.57f, 26, .42f), stone, ashlar * .60f, -31759);
-            Draw("Rear wall impost course", new Rect(2, 23.75f, 26, .25f), stone, ashlar * 1.04f, -31758);
-            foreach (float x in new[] { 3.7f, 9.3f, 20.7f, 26.3f })
-                Pilaster("Rear buttress", x, 21.61f, .86f, 2.39f, ashlar, -31757);
-            foreach (float x in new[] { 6.50f, 23.50f })
-                Recess("Recessed blind arch", new Vector2(x, 22.03f), 1.7f, 1.03f, ashlar);
+            if (layoutData == Cistern) BuildCisternRearWall(ashlar);
 
             // The front wall is sectioned to keep the traveler and exit prompt visible.
             var lower = new DesignPackSurfaceMesh();
@@ -175,6 +168,18 @@ namespace MistIsle.World
             Prop("West threshold lamp", "Environment/Lantern", new Vector2(12.43f, 2.18f), 1.71f);
             Prop("East threshold lamp", "Environment/Lantern", new Vector2(17.57f, 2.18f), 1.71f);
             Lamp("Threshold lamplight", new Vector2(15f, 3.9f), new Color(1f,.77f,.46f), 6.3f, .39f);
+        }
+
+        private void BuildCisternRearWall(Color ashlar)
+        {
+            Box("Raised north stone wall", new Vector2(15, 23), new Vector2(26, 2));
+            Draw("Rear ashlar wall", new Rect(2, 21.58f, 26, 2.42f), stone, ashlar * .79f, -31762);
+            Draw("Continuous rear wall footing", new Rect(2, 21.57f, 26, .42f), stone, ashlar * .60f, -31759);
+            Draw("Rear wall impost course", new Rect(2, 23.75f, 26, .25f), stone, ashlar * 1.04f, -31758);
+            foreach (float x in new[] { 3.7f, 9.3f, 20.7f, 26.3f })
+                Pilaster("Rear buttress", x, 21.61f, .86f, 2.39f, ashlar, -31757);
+            foreach (float x in new[] { 6.50f, 23.50f })
+                Recess("Recessed blind arch", new Vector2(x, 22.03f), 1.7f, 1.03f, ashlar);
         }
 
         private void BuildSideWall(string side, float x, bool east, Color ashlar)
@@ -336,7 +341,7 @@ namespace MistIsle.World
             FurnishingContact(name, foot, footprint);
         }
 
-        internal void CutoutProp(string name, Mesh mesh, Material material, Vector2 foot, float height, Vector2 footprint)
+        internal void CutoutProp(string name, Mesh mesh, Material material, Vector2 foot, float height, int? sortingOrder = null)
         {
             var host = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             host.transform.SetParent(Root, false);
@@ -345,8 +350,7 @@ namespace MistIsle.World
             host.GetComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = host.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
-            renderer.sortingOrder = Mathf.RoundToInt(-(Root.position.y + foot.y) * 100f);
-            FurnishingContact(name, foot, footprint);
+            renderer.sortingOrder = sortingOrder ?? Mathf.RoundToInt(-(Root.position.y + foot.y) * 100f);
         }
 
         private void FurnishingContact(string name, Vector2 foot, Vector2 footprint)

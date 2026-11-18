@@ -208,9 +208,24 @@ namespace MistIsle.Tests
                         Is.True, $"Furniture blocks stair at local {stair}, {y}.");
             var bookcases = root.GetComponentsInChildren<MeshFilter>()
                 .Where(renderer => renderer.name == "Archive arched bookcase").ToArray();
-            Assert.That(bookcases, Has.Length.EqualTo(11));
-            Assert.That(bookcases.All(renderer => renderer.sharedMesh.vertexCount > 4), Is.True,
-                "The bookcases must follow their arched outlines instead of drawing opaque facade corners.");
+            Assert.That(bookcases, Has.Length.EqualTo(8));
+            var archiveWalls = root.GetComponentsInChildren<BoxCollider2D>()
+                .Where(collider => collider.name == "Foundation-West lending wall"
+                    || collider.name == "Foundation-East specimen wall"
+                    || collider.name == "Foundation-North index wall").ToArray();
+            Assert.That(archiveWalls, Has.Length.EqualTo(3));
+            foreach (var shelf in bookcases)
+            {
+                Assert.That(shelf.sharedMesh.vertexCount, Is.GreaterThan(4));
+                var position = (Vector2)shelf.transform.position;
+                var wall = archiveWalls.Single(collider => collider.OverlapPoint(position));
+                Assert.That(position.y - wall.bounds.min.y, Is.InRange(0f, .11f),
+                    "The shelf should rest on the sill of a continuous masonry wall.");
+            }
+            foreach (var point in new[] { new Vector2(15f, 9.9f), new Vector2(5.7f, 9.9f),
+                new Vector2(24.3f, 9.9f), new Vector2(10.65f, 15.4f), new Vector2(19.2f, 15.4f) })
+                Assert.That(PlayerFootprintSafety.IsClear(feet, index.min + point, index), Is.True,
+                    $"Archive approach {point} must remain clear.");
             Assert.That(session.Progress.visitedMapIds, Does.Contain("tidal-index"));
             Assert.That(session.Progress.visitedMapIds, Does.Not.Contain("tidal-cistern"));
             foreach (string label in new[] { "M03_INDEX_READING_LEDGER", "M03_INDEX_SPECIMEN_LABEL" })
