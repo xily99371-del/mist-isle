@@ -1,0 +1,78 @@
+using UnityEngine;
+
+namespace MistIsle.World
+{
+    internal static class DesignPackTidewindGeometry
+    {
+        internal const string VineShortcut = "M01_VINE_SHORTCUT";
+        internal const string RockShortcut = "M01_ROCK_SHORTCUT";
+        internal static readonly Rect BridgeDeck = new Rect(33f, 29f, 10f, 2f);
+        internal static readonly Rect LookoutDeck = new Rect(57f, 41f, 8f, 6f);
+
+        // Y, channel centre, half-width, from the lower pool to the headwater.
+        private static readonly Vector3[] Channel = {
+            new Vector3(0, 28.5f, 2.3f), new Vector3(10, 31.15f, 2.85f),
+            new Vector3(17, 32.7f, 4f), new Vector3(23, 34f, 3.1f),
+            new Vector3(29, 38f, 2.25f), new Vector3(31, 38f, 2.25f),
+            new Vector3(39, 34.6f, 2.15f), new Vector3(46, 30.2f, 2.35f),
+            new Vector3(51, 28.2f, 2.15f), new Vector3(56, 26.6f, 2.15f)
+        };
+
+        internal static readonly Vector2[][] Paths = {
+            new[] { new Vector2(28,34), new Vector2(33,31), new Vector2(35,30), new Vector2(41,30), new Vector2(43,26) },
+            new[] { new Vector2(12,28), new Vector2(12,23), new Vector2(15,19), new Vector2(21,18), new Vector2(27,21),
+                new Vector2(27,24), new Vector2(25.65f,24), new Vector2(25.65f,29), new Vector2(28,34) },
+            new[] { new Vector2(20,28), new Vector2(20,24), new Vector2(20,18) },
+            new[] { new Vector2(51,28), new Vector2(57,34), new Vector2(61,38), new Vector2(61,43) },
+            new[] { new Vector2(56,28), new Vector2(57,23), new Vector2(61,19), new Vector2(68,18),
+                new Vector2(73,20), new Vector2(76.5f,23), new Vector2(76.5f,28) },
+            new[] { new Vector2(68.5f,28), new Vector2(68.5f,24), new Vector2(68,18) }
+        };
+
+        // Both shortcuts cut a direct gap through a shelf. The dry paths wrap
+        // around the ends of those shelves even while both gaps are blocked.
+        internal static readonly Rect[] Shelves = {
+            new Rect(0,54,35,2), new Rect(45,54,35,2),
+            new Rect(0,0,80,2), new Rect(0,2,2,22), new Rect(0,32,2,24),
+            new Rect(78,2,2,22), new Rect(78,32,2,24),
+            new Rect(4,23,6,2), new Rect(14,23,4,2), new Rect(22,23,4,2),
+            new Rect(59,23,7,2), new Rect(71,23,5,2),
+            new Rect(4,46,21,2), new Rect(4,51,20,2), new Rect(32,46,4,2),
+            new Rect(52,39,7,2), new Rect(63,39,7,2),
+            new Rect(27,25,5,3), new Rect(47,32,4,3)
+        };
+
+        internal static Vector2 Stream(float y)
+        {
+            for (int i = 1; i < Channel.Length; i++)
+            {
+                Vector3 a = Channel[i - 1], b = Channel[i];
+                if (y > b.x) continue;
+                float t = Mathf.InverseLerp(a.x, b.x, y);
+                return Vector2.Lerp(new Vector2(a.y, a.z), new Vector2(b.y, b.z), t);
+            }
+            Vector3 end = Channel[Channel.Length - 1];
+            return new Vector2(end.y, end.z);
+        }
+
+        internal static bool Water(Vector2 point)
+        {
+            Vector2 channel = Stream(point.y);
+            return Mathf.Abs(point.x - channel.x) < channel.y;
+        }
+
+        internal static bool Ford(Vector2 point)
+        {
+            if (point.y < 13f || point.y >= 21f) return false;
+            Vector2 channel = Stream(point.y);
+            return Mathf.Abs(point.x - channel.x) > channel.y - .95f;
+        }
+
+        internal static bool Wall(Vector2 point)
+        {
+            foreach (Rect shelf in Shelves)
+                if (shelf.Contains(point)) return true;
+            return false;
+        }
+    }
+}

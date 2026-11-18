@@ -136,12 +136,23 @@ namespace MistIsle.Tests
             var grid = root.transform.Find("DesignPackWorld/M01 — " + DesignPackCatalog.GetMap("M01").Name);
             var water = grid.Find("Water").GetComponent<UnityEngine.Tilemaps.Tilemap>();
             var collision = grid.Find("Collision").GetComponent<UnityEngine.Tilemaps.Tilemap>();
-            foreach (var point in new[] {new Vector3Int(35,24,0),new Vector3Int(43,38,0)})
+            var atmosphere = grid.GetComponentInChildren<DesignPackAtmosphere>();
+            Assert.That(atmosphere.HasAnimatedWater, Is.True);
+            Assert.That(atmosphere.FoamSegmentCount, Is.Zero, "Tile-edge foam overlays the continuous creek.");
+            foreach (var point in new[] {new Vector3Int(35,24,0),new Vector3Int(34,38,0)})
             {
                 Assert.That(water.HasTile(point), Is.True, "The bridge no longer connects visible banks.");
                 Assert.That(collision.HasTile(point), Is.True, "Stream is only a decorative surface.");
             }
-            yield return ClearLeg(origin + new Vector2(34f,29f),origin + new Vector2(42f,29f));
+            var span = new Vector3Int(38,29,0);
+            Assert.That(water.HasTile(span), Is.True, "Crossing visually drains the creek under the planks.");
+            Assert.That(collision.HasTile(span), Is.False, "The deck has no walking surface.");
+            var shallow = new Vector3Int(29,17,0);
+            Assert.That(water.HasTile(shallow), Is.True);
+            Assert.That(collision.HasTile(shallow), Is.False, "The shallow bank is dry or impassable.");
+            yield return ClearLeg(origin + new Vector2(34f,29.35f), origin + new Vector2(42f,29.35f));
+            yield return SolidLeg(origin + new Vector2(31f,33.4f), origin + new Vector2(37f,33.4f), collision.GetComponent<CompositeCollider2D>());
+            yield return ClearLeg(origin + new Vector2(61f,38.15f), origin + new Vector2(61f,43.2f));
         }
 
         [UnityTest]
@@ -157,7 +168,7 @@ namespace MistIsle.Tests
             yield return null; session.NewJourney(); yield return null;
             Assert.That((Vector2)session.PlayerTransform.position, Is.EqualTo(new Vector2(9f,5f)));
             var traveler = session.PlayerTransform.GetComponentInChildren<SpriteRenderer>();
-            foreach (string name in new[] { "M00_SPAWN_DOCK_Art", "M01_BRIDGE_Art", "M01_LOOKOUT_Art" })
+            foreach (string name in new[] { "M00_SPAWN_DOCK_Art", "M01_BRIDGE_Art" })
             {
                 var floor = root.GetComponentsInChildren<SpriteRenderer>().Single(renderer => renderer.name == name);
                 Assert.That(floor.sortingOrder, Is.LessThan(traveler.sortingOrder), name + " is drawn in front of the spawned traveler.");
@@ -167,7 +178,10 @@ namespace MistIsle.Tests
             var bridge = root.GetComponentsInChildren<SpriteRenderer>().Single(renderer => renderer.name == "M01_BRIDGE_Art");
             Assert.That(Resources.Load<Sprite>("Art/MapDesignAdditions/Dock"), Is.Not.Null, "The standalone approved dock was not imported.");
             Assert.That(dock.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/Dock")), "The spawn dock silently fell back to the old rope-platform image.");
-            Assert.That(bridge.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/Bridge")));
+            Assert.That(bridge.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/TidewindFootbridgeV1")));
+            var timberDeck = root.GetComponentsInChildren<MeshRenderer>().Single(value => value.name == "M01_LOOKOUT_Art");
+            Assert.That(timberDeck.sortingOrder, Is.InRange(-31499, traveler.sortingOrder - 1));
+            Assert.That(timberDeck.bounds.size.x, Is.EqualTo(8f).Within(.01f));
             var lookout = root.GetComponentsInChildren<MeshRenderer>().Single(value => value.name == "Round stone waterfall overlook");
             Assert.That(lookout.sortingOrder, Is.LessThan(traveler.sortingOrder), "The new stone lookout is in front of the traveler.");
             Assert.That(lookout.bounds.size.x, Is.InRange(7.3f,8f), "The supplied eight-tile lookout lost its walking surface.");

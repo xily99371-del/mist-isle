@@ -112,7 +112,7 @@ namespace MistIsle.Tests
                 world.SetCollected(id); var resource = world.Interactions.Single(node => node.Id == id);
                 Assert.That(resource.CanInteract, Is.False); Assert.That(resource.GetComponent<Collider2D>().enabled, Is.False);
             }
-            foreach (string id in new[] { "M02_ROOT_BRIDGE", "M03_WATER_CHANNEL", "M03_CONDUIT", "M04_THREE_SEAL_GATE" }) {
+            foreach (string id in new[] { "M01_VINE_SHORTCUT", "M01_ROCK_SHORTCUT", "M02_ROOT_BRIDGE", "M03_WATER_CHANNEL", "M03_CONDUIT", "M04_THREE_SEAL_GATE" }) {
                 var barrier = root.GetComponentsInChildren<BoxCollider2D>().Single(body => body.name == "FieldBarrier-" + id);
                 Assert.That(barrier.gameObject.activeInHierarchy, Is.True);
                 Assert.That(world.OpenField(id), Is.True); Physics2D.SyncTransforms();
@@ -153,9 +153,10 @@ namespace MistIsle.Tests
         [UnityTest]
         public IEnumerator EveryInteractionAndReturnArrivalConnectsToTheMapEntrance()
         {
-            // Progression is tested in the session. Here unlocked doors isolate geometry errors
-            // from intentional state gates, while actor feet and building/water collision stay real.
-            world.ResetFields(_ => true); Physics2D.SyncTransforms();
+            // Major progression doors are open. Keep the optional Tidewind shortcuts shut
+            // so the real land and water footprints must still lead to every destination.
+            world.ResetFields(id => id != "M01_VINE_SHORTCUT" && id != "M01_ROCK_SHORTCUT");
+            Physics2D.SyncTransforms();
             foreach (var map in DesignPackCatalog.Maps)
             {
                 var walkable = new bool[map.Width, map.Height];

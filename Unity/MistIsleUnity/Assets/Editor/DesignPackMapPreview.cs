@@ -57,6 +57,7 @@ namespace MistIsle.Editor
                 var bridge = layout.GetLandmarkPosition("M02_ROOT_BRIDGE");
                 camera.transform.position = new Vector3(bridge.x, bridge.y, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M02_ROOT_BRIDGE-restored-world-only.png"));
+                CaptureTidewind(camera, directory);
                 CaptureTidalRuins(camera, layout, directory);
                 CaptureLighthouse(camera, layout, root, directory);
                 File.WriteAllText(Path.Combine(directory, "capture-mode.txt"), "WORLD ONLY: Camera.Render in isolated temporary preview scene. No HUD, session progression or keyboard verification.\n");
@@ -67,6 +68,21 @@ namespace MistIsle.Editor
                 if (scene.IsValid() && scene.isLoaded) EditorSceneManager.ClosePreviewScene(scene);
                 foreach (var tile in Resources.FindObjectsOfTypeAll<Tile>()) if (tile != null && !previousTiles.Contains(tile) && !AssetDatabase.Contains(tile)) UnityEngine.Object.DestroyImmediate(tile);
             }
+        }
+
+        private static void CaptureTidewind(Camera camera, string directory)
+        {
+            Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;
+            camera.aspect = 16f / 9f;
+            camera.orthographicSize = 7.2f;
+            void Shot(string name, Vector2 point)
+            {
+                camera.transform.position = new Vector3(origin.x + point.x, origin.y + point.y, -10f);
+                Save(camera, 1280, 720, Path.Combine(directory, "M01-" + name + "-world-only.png"));
+            }
+            Shot("crossing", new Vector2(37, 31.2f));
+            Shot("headwater", new Vector2(27.5f, 47.5f));
+            Shot("lookout", new Vector2(61, 42.35f));
         }
 
         private static void CaptureLighthouse(Camera camera, CoastalWorldLayout layout, GameObject root, string directory)

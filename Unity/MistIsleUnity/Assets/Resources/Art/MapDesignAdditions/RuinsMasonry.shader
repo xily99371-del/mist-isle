@@ -6,6 +6,7 @@ Shader "MistIsle/Tidal Ruins Masonry"
         _Shoreline("Tilemap shoreline", 2D) = "black" {}
         _MapExtent("Width and height of shoreline mask", Vector) = (112,80,0,0)
         _ClifftopGrass("M04 vegetation outside paved routes", Float) = 0
+        _Meadow("Tidewind grass, soil and freshwater", Float) = 0
         _Mode("Ground, faces, paving, mosaics, falls, canal, cliffs, seals", Float) = 0
     }
     SubShader
@@ -38,6 +39,7 @@ Shader "MistIsle/Tidal Ruins Masonry"
                 float4 _MapExtent;
                 half _Mode;
                 half _ClifftopGrass;
+                half _Meadow;
             CBUFFER_END
 
             Varyings Vert(Attributes input)
@@ -79,7 +81,7 @@ Shader "MistIsle/Tidal Ruins Masonry"
 
             half4 Frag(Varyings input):SV_Target
             {
-                if (_Mode > 8.5)
+                if (_Mode > 8.5 && _Mode < 9.5)
                 {
                     half width = smoothstep(0, .28, input.uv.y) * smoothstep(0, .28, 1 - input.uv.y);
                     half haze = (1 - smoothstep(.28, 1, input.uv.x)) * (.53 + .47 * (1 - input.uv.x));
@@ -88,7 +90,16 @@ Shader "MistIsle/Tidal Ruins Masonry"
                 float2 p = floor(input.local * 24) / 24;
                 half3 albedo = Flagstone(p) * input.color.rgb;
                 half alpha = 1;
-                if (_Mode < .5)
+                if (_Mode > 9.5)
+                {
+                    float2 wood = p * float2(.32, 5.3);
+                    wood.x += Weather(wood * float2(.5, .24)) * .17;
+                    half fiber = Weather(wood * float2(1.3, 4.5));
+                    half knots = sin(wood.x * 19 + Weather(wood) * 4);
+                    albedo = input.color.rgb * (.82 + fiber * .13 + knots * .05 + input.uv.y * .12);
+                    alpha = input.color.a;
+                }
+                else if (_Mode < .5)
                 {
                     half4 surfaceMask = SAMPLE_TEXTURE2D(_Shoreline, sampler_Shoreline, p / _MapExtent.xy);
                     half edge = surfaceMask.r;
@@ -101,6 +112,18 @@ Shader "MistIsle/Tidal Ruins Masonry"
                     half3 heather = lerp(half3(.29,.43,.22),half3(.5,.61,.32),t);
                     heather *= .88 + .18 * Weather(p * 3.4);
                     albedo = lerp(albedo, heather, _ClifftopGrass * grass * .95);
+                    if (_Meadow > .5)
+                    {
+                        half trail = smoothstep(.21, .77, surfaceMask.g + (t - .5) * .45);
+                        half blades = Weather(p * float2(4.8, 2.5));
+                        half3 meadow = lerp(half3(.20,.39,.24), half3(.56,.66,.32), saturate(t * 1.35 - .12));
+                        meadow *= .90 + blades * .2;
+                        half3 earth = lerp(half3(.63,.48,.29), half3(.83,.70,.46), t);
+                        earth += (Grain(p) - .5) * .045;
+                        half bank = 1 - smoothstep(.12, .9, edge);
+                        half3 shore = lerp(meadow, half3(.64,.59,.37), bank * surfaceMask.b * .8);
+                        albedo = lerp(shore, earth, trail);
+                    }
                 }
                 else if (_Mode < 1.5)
                 {
@@ -150,10 +173,18 @@ Shader "MistIsle/Tidal Ruins Masonry"
                     float broad = Weather(flow * .23);
                     half3 deep = lerp(half3(.033, .15, .25), half3(.039, .225, .34), broad);
                     half3 teal = lerp(half3(.052, .33, .43), half3(.12, .53, .56), broad);
+                    teal = lerp(teal, lerp(half3(.11,.49,.54), half3(.24,.69,.68), broad), _Meadow);
                     albedo = lerp(deep, teal, saturate(shallows * 1.5 + .08));
                     albedo += half3(.16, .31, .31) * ripple * (.22 + shallows * .58);
                     half foam = smoothstep(.21, .46, bank.b) * (1 - smoothstep(.47, .69, bank.b));
                     albedo = lerp(albedo, half3(.51, .78, .77), foam * (.23 + ripple * .31));
+                    if (_Meadow > .5)
+                    {
+                        half edge = smoothstep(.47, .61, bank.b) * (1 - smoothstep(.63, .87, bank.b));
+                        float drift = Weather(float2(p.x * 3, p.y * 1.8 + time * .42));
+                        half whitewater = edge * smoothstep(.41, .76, drift) * (.34 + ripple * .43);
+                        albedo = lerp(albedo, half3(.77, .94, .86), whitewater);
+                    }
                     alpha = smoothstep(.25, .72, bank.b);
                 }
                 else if (_Mode > 5.5 && _Mode < 6.5)

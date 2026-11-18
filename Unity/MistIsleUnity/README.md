@@ -4,7 +4,7 @@
 
 Target: Unity **6.3 LTS / 6000.3.28f1**, URP **17.3.0**, Windows x64.
 
-Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.4** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.4/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.4-20261118.zip`. See `Docs/MAP_DESIGN_EXECUTION.md` for remaining map work and `Docs/CHAPTER_ONE_STATUS.md` for verification.
+Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.5** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.5/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.5-20261118.zip`. See `Docs/MAP_DESIGN_EXECUTION.md` for remaining map work and `Docs/CHAPTER_ONE_STATUS.md` for verification.
 
 The current implementation is a playable chapter prototype, not a production-complete release. It connects starter choice, six-member travel party, three active combatants, wild encounters, feeding/capture, campfire crafting, Watcher recovery/storage, XP/evolution, field-ability side paths, four seals, and the Observer's final awakening encounter.
 
@@ -44,7 +44,7 @@ Editor commands: `Mist Isle > Build Chapter One Content`, `Import Approved Art`,
 
 Run `powershell -File Tools/Verify-Unity.ps1 -BuildWindows` to verify an isolated project copy. Add `-VisualReplay` to run normal Editor Play Mode and capture the opening's UI with the application's own frame capture. This replay uses session commands and explicit placement; physical keyboard/mouse playthrough remains a separate check. The tool retains the copy, logs, NUnit reports and captures for inspection. See `Docs/CHAPTER_ONE_STATUS.md` for current verification and remaining work.
 
-0.4.4 verification covered 110 EditMode tests, 45 focused PlayMode tests and two later finale regression tests. The Windows run used an isolated lighthouse save to exercise the doors, both Observer phases, awakening, chapter completion and the real return route. First-chapter pacing and the remaining map art need further acceptance.
+0.4.5 rebuilds Tidewind Path around its creek, wooden crossing, lookout and optional companion shortcuts. The targeted PlayMode run covers the opening, physical routes, shortcut abilities and save restoration. The Windows run uses an isolated post-tutorial save. First-chapter pacing and the remaining map art need further acceptance.
 
 This is the new production line for 雾屿回响 / Mist Isle. The C + raylib v3.0.1 course edition remains frozen and is not replaced by this project.
 

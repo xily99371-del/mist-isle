@@ -205,8 +205,21 @@ namespace MistIsle.Runtime
                 || required == "crystal" && Catalog[creature.speciesId].primaryElement == ElementType.Crystal));
             if (!available)
             {
-                Say("与伙伴合作", "这里需要一位还能行动的" + (required == "verdant" ? "苔藓系伙伴恢复根桥" : required == "tide" ? "潮汐系伙伴接回水路" : "晶能系伙伴疏通导能")
-                    + "。潮风小径与遗迹浅湾都有可以结识的新伙伴；可以先探索另一条路。 ");
+                string hint;
+                switch (node.Id)
+                {
+                    case DesignPackTidewindGeometry.VineShortcut:
+                        hint = "还能行动的苔藓系伙伴可以引开这些藤条。沿栅坡向西找缺口，也能走到草甸。";
+                        break;
+                    case DesignPackTidewindGeometry.RockShortcut:
+                        hint = "还能行动的晶能系伙伴可以震松这些碎石。从石坡东西两头都能绕去补给箱。";
+                        break;
+                    default:
+                        hint = "这里需要一位还能行动的" + (required == "verdant" ? "苔藓系伙伴恢复根桥" : required == "tide" ? "潮汐系伙伴接回水路" : "晶能系伙伴疏通导能")
+                            + "。潮风小径与遗迹浅湾都有可以结识的新伙伴；可以先探索另一条路。 ";
+                        break;
+                }
+                Say("与伙伴合作", hint);
                 return true;
             }
             Progress.completedFieldIds.Add(node.Id); World.OpenField(node.Id);

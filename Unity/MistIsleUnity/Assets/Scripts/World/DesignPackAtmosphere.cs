@@ -34,6 +34,7 @@ namespace MistIsle.World
         private Vector2[] conduitPoints;
         private float[] conduitDistances;
         private Transform sourceMapRoot;
+        private bool tidewindSurface;
         public string MapId { get; private set; }
         public int LocalLightCount => lamps.Count + (beacon != null ? 1 : 0);
         public int DynamicParticleCount => motes.Count;
@@ -66,6 +67,7 @@ namespace MistIsle.World
         private void Initialize(Transform mapRoot, string id, Rect worldBounds)
         {
             MapId = id; bounds = worldBounds; sourceMapRoot = mapRoot;
+            tidewindSurface = mapRoot.GetComponentInChildren<DesignPackTidewindScene>() != null;
             random = new System.Random(3819 + id[2] * 97);
             effects = new GameObject("Local lights and layered motion").transform;
             effects.SetParent(transform, false);
@@ -74,8 +76,16 @@ namespace MistIsle.World
             fxMaterial = new Material(shader) { name = "Mist Isle map-local FX " + id };
             ownedAssets.Add(fxMaterial);
             softSprite = CreateSprite(true); pixelSprite = CreateSprite(false);
-            ConfigureTerrain(mapRoot);
-            ConfigureWater(mapRoot);
+            if (tidewindSurface)
+            {
+                HasSoftTerrain = true;
+                animatedWater = true;
+            }
+            else
+            {
+                ConfigureTerrain(mapRoot);
+                ConfigureWater(mapRoot);
+            }
             ApplyRegionalGroundColor(mapRoot);
             AddAuthoredLights(mapRoot);
             if (id == "M01") AddMotes("Sea-breeze pollen", Point(.5f, .5f), new Vector2(bounds.width * .82f, bounds.height * .76f), 26, MoteKind.Pollen);
@@ -148,6 +158,7 @@ namespace MistIsle.World
         /// <summary>Call after a water-level mechanism changes the Water tilemap. Collision remains the mechanism's responsibility.</summary>
         public void RefreshWaterBanks()
         {
+            if (tidewindSurface) return;
             if (sourceMapRoot == null || effects == null) return;
             foreach (var batch in foamBatches)
             {

@@ -113,11 +113,11 @@ namespace MistIsle.Tests
             Physics2D.SyncTransforms();
         }
 
-        private IEnumerator Interact(WorldInteraction target)
+        private IEnumerator Interact(WorldInteraction target, Vector2? offset = null)
         {
             Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
             Assert.That(target.CanInteract, Is.True, target.Id);
-            MovePlayer((Vector2)target.transform.position + Vector2.down * .8f);
+            MovePlayer((Vector2)target.transform.position + (offset ?? Vector2.down * .8f));
             // Honour the real post-dialogue input suppression, then query the real sensor.
             yield return new WaitForSecondsRealtime(.24f);
             var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
@@ -280,6 +280,38 @@ namespace MistIsle.Tests
             Assert.That(Target("M02_ROOT_BRIDGE").CanInteract, Is.False);
             Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(36));
             Assert.That(session.Party.Members.Single(value => value.instanceId == helper.instanceId).bond, Is.EqualTo(3));
+        }
+
+        [UnityTest]
+        public IEnumerator TidewindLookoutAndBothOptionalShortcutsUseTheNormalSessionAndSave()
+        {
+            ResumeExploration("crystal-gecko", "coast-0");
+            yield return Interact(Target("M01_LOOKOUT"));
+            Assert.That(session.DialogueText, Does.Contain("望远镜"));
+            yield return ReadDialogue();
+            var fromTrail = Vector2.up * .7f;
+            var vine = Target("M01_VINE_SHORTCUT");
+            var rock = Target("M01_ROCK_SHORTCUT");
+            yield return Interact(vine, fromTrail);
+            Assert.That(session.World.IsFieldOpen(vine.Id), Is.False);
+            Assert.That(session.DialogueText, Does.Contain("苔藓系"));
+            yield return ReadDialogue();
+            yield return Interact(rock, fromTrail);
+            Assert.That(session.World.IsFieldOpen(rock.Id), Is.True);
+            Assert.That(session.World.IsFieldOpen(vine.Id), Is.False);
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(36));
+            yield return ReadDialogue();
+
+            var helper = new CreatureInstance(session.Catalog["wild-01"], 3, false);
+            Assert.That(session.Party.TryAdd(helper), Is.True);
+            yield return Interact(vine, fromTrail);
+            Assert.That(session.World.IsFieldOpen(vine.Id), Is.True);
+            yield return ReadDialogue();
+            yield return RestartFromDisk();
+            Assert.That(session.World.IsFieldOpen(vine.Id) && session.World.IsFieldOpen(rock.Id), Is.True);
+            Assert.That(Target(vine.Id).CanInteract || Target(rock.Id).CanInteract, Is.False);
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(48));
+            Assert.That(session.Progress.storyFlags, Does.Contain("M01_LOOKOUT"));
         }
 
         [UnityTest]
