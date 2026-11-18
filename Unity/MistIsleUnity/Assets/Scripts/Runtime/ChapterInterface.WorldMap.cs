@@ -17,6 +17,8 @@ namespace MistIsle.Runtime
         private Camera chartCamera;
         private GUIStyle lighthouseMapLabel;
         private static readonly Color ReturnTrailColor = new Color(.77f, .58f, 1f);
+        private static readonly Color WaypointPinColor = new Color(1f, .56f, .44f);
+        private const string WaypointLegend = "橙色菱形：已登记的巡路锚点";
 
         private void DrawWorldMap()
         {
@@ -51,6 +53,8 @@ namespace MistIsle.Runtime
                 }
             }
             else shownChamber = null;
+            var waypoints = revealed && !showCenterMap && shownChamber == null
+                ? DesignPackWaypoints.ForRoom(selectedRegion.RoomId) : null;
             if (lighthouseChart) DrawLighthouseChartNotes(revealed, returnOpen);
             else
             {
@@ -59,7 +63,9 @@ namespace MistIsle.Runtime
                 GUI.Label(new Rect(163, 351, 388, 106), shownChamber?.Description ?? (showCenterMap ? "西侧栖息庭，东侧苗圃。\n石阶上设有照护、训练和收藏服务。" : Session.HasThreeSeals
                     ? "三处守护已经回应，遗迹北口通往灯塔。"
                     : "林地与遗迹可以自由选择先后。\n森印、潮印与晶印齐全后，灯塔通路开启。"), body);
-                GUI.Label(new Rect(163, 478, 388, 91), "金色：你的位置\n蓝色：出入口　绿色：营地服务\n地图会随抵达区域展开。", small);
+                string mapLegend = waypoints != null && waypoints.Count > 0
+                    ? WaypointLegend : "地图会随抵达区域展开。";
+                GUI.Label(new Rect(163, 478, 388, 91), "金色：你的位置\n蓝色：出入口　绿色：营地服务\n" + mapLegend, small);
             }
             var area = new Rect(588, 266, 508, 317);
             GUI.Box(area, GUIContent.none, card);
@@ -99,6 +105,10 @@ namespace MistIsle.Runtime
                         && DesignPackCatalog.TryGetInteraction(DesignPackCompanionCenter.DoorIn, out var entrance))
                         MapDot(mapRect, bounds, entrance.ApproachPosition, new Color(.54f, 1f, .63f), 6);
                 }
+                if (waypoints != null && Event.current.type == EventType.Repaint)
+                    foreach (var waypoint in waypoints)
+                        if (Session.IsWaypointUnlocked(waypoint.Id))
+                            DrawWaypointPin(mapRect, bounds, waypoint.Position);
                 if (bounds.Contains(Session.PlayerTransform.position))
                     MapDot(mapRect, bounds, Session.PlayerTransform.position, new Color(1f, .83f, .26f), 8);
                 else if (shownChamber == null && selectedRegion.Id == "M03"
@@ -110,7 +120,39 @@ namespace MistIsle.Runtime
                     && DesignPackCatalog.TryGetInteraction(DesignPackCompanionCenter.DoorIn, out var marked))
                     MapDot(mapRect, bounds, marked.ApproachPosition, new Color(1f, .83f, .26f), 8);
             }
+            if (waypoints != null) DrawWaypointTravel(waypoints);
             CloseButton();
+        }
+
+        private void DrawWaypointTravel(IReadOnlyList<WorldWaypoint> waypoints)
+        {
+            if (waypoints.Count == 0) return;
+            if (!Session.CanUseWaypoints)
+            {
+                GUI.Label(new Rect(588, 589, 319, 63), "完成捕获教学并向 Watcher 回报后，\n可以登记巡路锚点。", small);
+                return;
+            }
+            for (int i = 0; i < waypoints.Count; i++)
+            {
+                var waypoint = waypoints[i];
+                var row = new Rect(588, 589 + i * 33, 319, 30);
+                if (!Session.IsWaypointUnlocked(waypoint.Id))
+                    GUI.Label(row, waypoint.Name + " · 靠近后按 E 登记", small);
+                else if (!Session.CanTravelToWaypoint(waypoint.Id))
+                    GUI.Label(row, waypoint.Name + " · 暂不可前往", small);
+                else if (GUI.Button(row, "前往 " + waypoint.Name, button) && Session.TravelToWaypoint(waypoint.Id))
+                    return;
+            }
+        }
+
+        private static void DrawWaypointPin(Rect mapRect, Rect bounds, Vector2 waypoint)
+        {
+            Vector2 point = MapPoint(mapRect, bounds, waypoint);
+            Matrix4x4 matrix = GUI.matrix;
+            GUIUtility.RotateAroundPivot(45f, point);
+            DrawRule(new Rect(point.x - 6f, point.y - 6f, 12f, 12f), new Color(.16f, .11f, .18f));
+            DrawRule(new Rect(point.x - 4f, point.y - 4f, 8f, 8f), WaypointPinColor);
+            GUI.matrix = matrix;
         }
 
         private void DrawLighthouseChartNotes(bool revealed, bool returnOpen)
@@ -137,8 +179,8 @@ namespace MistIsle.Runtime
 
             if (revealed)
                 GUI.Label(new Rect(163, 478, 388, 91), returnOpen
-                    ? "金色：你的位置　蓝色：南入口\n绿色：半山营地　紫色虚线：东阶回程"
-                    : "金色：你的位置　蓝色：南入口\n绿色：半山营地", small);
+                    ? "金色：你的位置　蓝色：南入口\n绿色：半山营地　紫色虚线：东阶回程\n" + WaypointLegend
+                    : "金色：你的位置　蓝色：南入口\n绿色：半山营地\n" + WaypointLegend, small);
         }
 
         private void DrawLighthouseLandmarks(Rect mapRect, Rect bounds)

@@ -54,6 +54,9 @@ namespace MistIsle.World
         internal const string RuinsRoom = "tidal-0";
         internal const string CisternId = "tidal-cistern";
         internal const string IndexId = "tidal-index";
+        internal const string ReadingLedger = "M03_INDEX_READING_LEDGER";
+        internal const string SpecimenLabel = "M03_INDEX_SPECIMEN_LABEL";
+        internal const string ArchiveLabelKind = "archive-label";
         internal static readonly Vector2 RuinsOrigin = new Vector2(768f, 0f);
         internal static readonly Vector2 Spawn = new Vector2(15f, 3.7f);
         internal static readonly Vector2 ReturnDoor = new Vector2(15f, 2.25f);
@@ -354,6 +357,10 @@ namespace MistIsle.World
             SurfaceShade(name + " contact shade", contact + new Vector2(.16f, -.08f),
                 footprint * .7f + new Vector2(.24f, .16f), new Color(.046f,.052f,.075f,.54f), -30600);
         }
+
+        internal void ArchiveLabel(string id, string title, Vector2 foot)
+            => DesignPackWorldBuilder.Interaction(Root, world, ArchiveLabelKind, id, "查看" + title,
+                foot, .48f, onInteract);
 
         internal void Record(string id, Vector2 foot)
         {

@@ -58,6 +58,7 @@ namespace MistIsle.Runtime
             SyncDesignExitGates();
             foreach (var target in World.Interactions.Where(value => value.Kind == "encounter"))
                 target.SetAvailable(NodeAvailable(target.Id));
+            RefreshWaypointMarkers();
             RefreshDesignWorldConsequences();
         }
 
@@ -98,6 +99,18 @@ namespace MistIsle.Runtime
 
         private bool HandleDesignAction(string kind, string id)
         {
+            if (kind == DesignPackWaypoints.Kind)
+            {
+                UseWaypoint(id);
+                return true;
+            }
+            if (kind == DesignPackRuinsInterior.ArchiveLabelKind)
+            {
+                if (Progress.roomId == DesignPackRuinsInterior.IndexId
+                    && (id == DesignPackRuinsInterior.ReadingLedger || id == DesignPackRuinsInterior.SpecimenLabel))
+                    ObserveDesignStory(id);
+                return true;
+            }
             if (kind == "ruins-door")
             {
                 if (DesignPackCatalog.TryGetExitById(id, out var door) && door.SourceRoom == Progress.roomId)

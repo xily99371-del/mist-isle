@@ -48,7 +48,7 @@ namespace MistIsle.Runtime
                 L("shiguang", "潮风小径是分路口。向北进辉光林地，能找到照看根系的花冠鹿灵；向东是潮汐遗迹，水路与晶体导能都在那里。两条路都可以先走。"),
                 L("watcher", "守卫一直在护着各自的地方。先看看那里需要什么，再去请求它们的认可。三处守护的回应，才足以让灯塔听见整座岛。"),
                 L("traveler", "那就由我们自己选第一条路。每打开一段，都让需要它的人和伙伴也能回来。"),
-                L("shiguang", "去吧。采下用得到的材料，和愿意同行的伙伴结伴；需要补给就来营地。Watcher 和我都在这里。"),
+                L("shiguang", "离开前记下篝火东边的巡路锚点吧。旧巡路员沿途留了几处石座，走到跟前点亮，就能从航图回去。需要补给，Watcher 和我都在营地。"),
                 L("watcher", "储物棚后面有个伙伴中心。门已经给你留开了。把野莓和露水带去苗圃，收来的花粉可以换训练。暂时不上路的伙伴也能在那里休息。"));
             return story;
         }
@@ -216,6 +216,12 @@ namespace MistIsle.Runtime
                 case "M03_CISTERN_RECORD": return Lines(
                     L("narrator", "水位尺边画着三段水路。急流引到闸下，平缓的水留下给贝床和卵。巡路人在背面写了交接的话：东边的控水台，需要懂潮水的伙伴一起操作。"),
                     L("traveler", "我们要恢复水流，也要给水里的伙伴留下能安静长大的地方。"));
+                case DesignPackRuinsInterior.ReadingLedger: return Lines(
+                    L("narrator", "西架的册子收着各段水道的巡路日志。这张桌子留给来抄航单的人，借阅簿上还有几个未划掉的名字。"),
+                    L("traveler", "借阅簿最后写着：导能图原件与返航记录都存放在楼上的总索引。我要去那里查。"));
+                case DesignPackRuinsInterior.SpecimenLabel: return Lines(
+                    L("narrator", "东架的晶样按回声强弱归存。旧标签旁留了一句提醒：接通水上中继前，先用这里的样本核对刻度。"),
+                    L("traveler", "如果连一条求援也被听成杂音，等在海上的船就收不到回应了。"));
                 case "M03_INDEX_RECORD": return Lines(
                     L("narrator", "记录写着，三盏晶灯曾和水上的导能石一同亮起。灯下压着一张巡路图，印记一直连到室外东侧的控制台。接通那里，晶能才能送过断桥。"),
                     L("traveler", "让晶能系的伙伴听听控制台的声音。桥通了，再去向守卫确认这条路。"));

@@ -105,6 +105,8 @@ namespace MistIsle.Editor
                 Save(camera, 1280, 720, Path.Combine(directory, "M01-" + name + "-world-only.png"));
             }
             Shot("crossing", new Vector2(37, 31.2f));
+            Shot("east-bank", new Vector2(48.7f, 32f));
+            Shot("lookout-steps", new Vector2(60.8f, 39.5f));
             Shot("headwater", new Vector2(27.5f, 47.5f));
             Shot("lookout", new Vector2(61, 42.35f));
         }
@@ -194,6 +196,12 @@ namespace MistIsle.Editor
                 camera.orthographicSize = room.height * .5f;
                 Save(camera, 1250, 1000, Path.Combine(directory, "M03-" + roomId + "-world-only.png"));
             }
+
+            Rect archive = layout.GetBounds("tidal-index");
+            camera.transform.position = new Vector3(archive.center.x, archive.yMin + 10.75f, -10f);
+            camera.aspect = 1180f / 430f;
+            camera.orthographicSize = 4.65f;
+            Save(camera, 1180, 430, Path.Combine(directory, "M03-archive-lower-gallery-world-only.png"));
         }
 
         private static void Save(Camera camera, int width, int height, string path)

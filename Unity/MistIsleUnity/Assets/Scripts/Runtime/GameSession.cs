@@ -33,6 +33,7 @@ namespace MistIsle.Runtime
             : Progress.roomId == "lighthouse-0" && World != null ? LighthouseObjective()
             : CurrentRouteObjective();
 
+        private const float WorldInteractionRadius = 1.8f;
         private TopDownPlayerMotor motor;
         private PlayerInteractionSensor sensor;
         private CoastalCamera follow;
@@ -88,7 +89,7 @@ namespace MistIsle.Runtime
             collider.sharedMaterial = material;
             motor = player.AddComponent<TopDownPlayerMotor>();
             sensor = player.AddComponent<PlayerInteractionSensor>();
-            sensor.Configure(LayerMask.NameToLayer("Interactable") >= 0 ? LayerMask.GetMask("Interactable") : Physics2D.AllLayers, 1.8f);
+            sensor.Configure(LayerMask.NameToLayer("Interactable") >= 0 ? LayerMask.GetMask("Interactable") : Physics2D.AllLayers, WorldInteractionRadius);
             var visual = new GameObject("TravelerSprite", typeof(SpriteRenderer));
             visual.transform.SetParent(player.transform, false);
             var sprite = visual.GetComponent<SpriteRenderer>();
@@ -296,6 +297,9 @@ namespace MistIsle.Runtime
         }
 
         public bool ChangeRoom(string roomId, bool save, string enteringFromRoomId = null)
+            => ChangeRoom(roomId, save, enteringFromRoomId, null);
+
+        private bool ChangeRoom(string roomId, bool save, string enteringFromRoomId, WorldWaypoint waypoint)
         {
             if (IsWorldInputPaused) return false;
             if (string.IsNullOrEmpty(roomId) || !World.RoomIds.Contains(roomId)) roomId = "camp-0";
@@ -306,23 +310,31 @@ namespace MistIsle.Runtime
             if (roomId == "lighthouse-0" && !HasThreeSeals)
             { Say("三印仍未齐全", "灯塔通路需要森印、潮印与晶印。\n\n" + Objective); return false; }
             var connection = TravelConnection(enteringFromRoomId, roomId);
-            if (!TryRoomArrival(roomId, connection, out var spawn))
-            { Notify("入口暂时被阻挡，请稍后再试。 "); return false; }
+            bool hasArrival = waypoint == null
+                ? TryRoomArrival(roomId, connection, out var spawn)
+                : TrySafeMapPosition(roomId, waypoint.Arrival, out spawn) && spawn == waypoint.Arrival;
+            if (!hasArrival)
+            {
+                Notify(waypoint == null ? "入口暂时被阻挡，请稍后再试。 " : "锚点落脚处暂时被阻挡，请稍后再试。");
+                return false;
+            }
             RememberMapDeparture(connection);
             Progress.roomId = roomId;
             motor.GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
             motor.GetComponent<Rigidbody2D>().position = spawn;
             motor.transform.position = spawn;
-            if (connection != null)
+            if (connection != null || waypoint != null)
             {
-                motor.SetFacing(connection.Facing);
-                motor.GetComponent<SpriteFrameAnimator>()?.Face(connection.Facing);
+                Vector2 facing = connection?.Facing ?? Vector2.down;
+                motor.SetFacing(facing);
+                motor.GetComponent<SpriteFrameAnimator>()?.Face(facing);
             }
             Physics2D.SyncTransforms();
             sensor?.SuppressInteraction();
             follow.Bounds = World.GetBounds(roomId);
             follow.RevealLighthouseSummit = roomId == "lighthouse-0";
             follow.RevealRuinsGate = roomId == DesignPackRuinsInterior.RuinsRoom;
+            if (waypoint != null) follow.ClearFocus();
             follow.Snap();
             ChangeMusic(region);
             opening?.OnRoomEntered();

@@ -306,5 +306,107 @@ namespace MistIsle.Tests
             yield return new WaitForSecondsRealtime(.85f);
             Assert.That(session.Progress.roomId, Is.EqualTo("coast-0"));
         }
+
+        [UnityTest]
+        public IEnumerator FiveWaypointsRegisterFromTheirRealTriggersAndTravelToClearApproaches()
+        {
+            // Visiting a region before this feature shipped must not silently register its beacon.
+            Assert.That(session.ChangeRoom("coast-0", false), Is.True);
+            MovePlayer(Local("coast-0", 40.5f, 52.8f));
+            Travel("glowglade-0");
+            string returnMemory = JsonUtility.ToJson(session.Progress.mapReturnPoints.Single());
+            session.SetPanel(GamePanel.WorldMap);
+            Assert.That(session.TravelToWaypoint("east-bridge"), Is.False);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.WorldMap));
+            session.SetPanel(GamePanel.Explore);
+
+            foreach (string guardian in new[] { "glowglade-warden", "tidal-warden", "crystal-warden" })
+                session.Progress.seals.RecordGuardianVictory(guardian);
+            (string room, string id, float x, float y)[] sites =
+            {
+                ("camp-0", "campfire", 34.5f, 25f), ("coast-0", "east-bridge", 46f, 27.22f),
+                ("glowglade-0", "ancient-grove", 42.2f, 35.2f), ("tidal-0", "ruins-court", 20.6f, 37.55f),
+                ("lighthouse-0", "midway", 24.5f, 32.12f)
+            };
+            var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+            foreach (var site in sites)
+            {
+                Assert.That(session.ChangeRoom(site.room, false), Is.True);
+                Vector2 approach = Local(site.room, site.x, site.y);
+                var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+                Assert.That(PlayerFootprintSafety.IsClear(feet, approach, session.World.GetBounds(site.room)), Is.True, site.id);
+                MovePlayer(approach);
+                yield return new WaitForSecondsRealtime(.25f);
+                var waypoint = session.World.Interactions.Single(target => target.Kind == "waypoint" && target.Id == site.id);
+                Assert.That(sensor.Current, Is.SameAs(waypoint), site.id);
+                Assert.That(sensor.TryInteractCurrent(), Is.True);
+                Assert.That(session.IsWaypointUnlocked(site.id), Is.True, site.id);
+                Assert.That(waypoint.InteractionPrompt, Is.EqualTo("打开航图"));
+            }
+
+            yield return Restart();
+            Assert.That(session.World.IsFieldOpen("M04_THREE_SEAL_GATE"), Is.False);
+            foreach (var site in sites)
+            {
+                Assert.That(session.IsWaypointUnlocked(site.id), Is.True, site.id);
+                session.SetPanel(GamePanel.WorldMap);
+                Assert.That(session.TravelToWaypoint(site.id), Is.True, site.id);
+                Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+                Assert.That(session.Progress.roomId, Is.EqualTo(site.room));
+                AssertAt(Local(site.room, site.x, site.y));
+                Assert.That(JsonUtility.ToJson(session.Progress.mapReturnPoints.Single()), Is.EqualTo(returnMemory));
+            }
+            Assert.That(session.World.IsFieldOpen("M04_THREE_SEAL_GATE"), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator EarlyLessonAndMissingSealsPreventWaypointShortcuts()
+        {
+            var camp = session.World.Interactions.Single(target => target.Kind == "waypoint" && target.Id == "campfire");
+            MovePlayer(Local("camp-0", 34.5f, 25f));
+            session.Progress.openingStage = (int)OpeningStage.ReportWatcher;
+            camp.Interact();
+            Assert.That(session.IsWaypointUnlocked("campfire"), Is.False);
+            Assert.That(session.Toast, Does.Contain("Watcher"));
+
+            session.Progress.storyFlags.Add("waypoint:campfire");
+            session.SetPanel(GamePanel.WorldMap);
+            Assert.That(session.TravelToWaypoint("campfire"), Is.False);
+            session.Progress.openingStage = (int)OpeningStage.Complete;
+            session.Progress.visitedMapIds.Add("lighthouse-0");
+            session.Progress.storyFlags.Add("waypoint:midway");
+            Assert.That(session.TravelToWaypoint("midway"), Is.False);
+            Assert.That(session.TravelToWaypoint("unknown"), Is.False);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.WorldMap));
+            Assert.That(session.Progress.roomId, Is.EqualTo("camp-0"));
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ABlockedWaypointArrivalKeepsTheCurrentRoomAndCanBeRetried()
+        {
+            Assert.That(session.ChangeRoom("coast-0", false), Is.True);
+            session.Progress.storyFlags.Add("waypoint:campfire");
+            Vector2 before = session.PlayerTransform.position;
+            var obstruction = new GameObject("Temporary blocker at beacon arrival", typeof(BoxCollider2D));
+            obstruction.transform.SetParent(root.transform);
+            obstruction.transform.position = Local("camp-0", 34.5f, 24.8f);
+            var shape = obstruction.GetComponent<BoxCollider2D>();
+            shape.size = Vector2.one;
+            Physics2D.SyncTransforms();
+
+            session.SetPanel(GamePanel.WorldMap);
+            Assert.That(session.TravelToWaypoint("campfire"), Is.False);
+            Assert.That(session.Toast, Does.Contain("暂时被阻挡"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.WorldMap));
+            Assert.That(session.Progress.roomId, Is.EqualTo("coast-0"));
+            AssertAt(before);
+
+            shape.enabled = false;
+            Physics2D.SyncTransforms();
+            Assert.That(session.TravelToWaypoint("campfire"), Is.True);
+            AssertAt(Local("camp-0", 34.5f, 25f));
+            yield return null;
+        }
     }
 }

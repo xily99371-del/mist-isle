@@ -180,6 +180,11 @@ namespace MistIsle.Tests
             Assert.That(session.Progress.roomId, Is.EqualTo("tidal-index"));
             var index = session.World.GetBounds("tidal-index");
             Assert.That(index.Contains(session.PlayerTransform.position), Is.True);
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            foreach (float stair in new[] { 8.9f, 21.25f })
+                for (float y = 4.85f; y <= 16.3f; y += .25f)
+                    Assert.That(PlayerFootprintSafety.IsClear(feet, index.min + new Vector2(stair, y), index),
+                        Is.True, $"Furniture blocks stair at local {stair}, {y}.");
             var bookcases = root.GetComponentsInChildren<MeshFilter>()
                 .Where(renderer => renderer.name == "Archive arched bookcase").ToArray();
             Assert.That(bookcases, Has.Length.EqualTo(11));
@@ -187,6 +192,13 @@ namespace MistIsle.Tests
                 "The bookcases must follow their arched outlines instead of drawing opaque facade corners.");
             Assert.That(session.Progress.visitedMapIds, Does.Contain("tidal-index"));
             Assert.That(session.Progress.visitedMapIds, Does.Not.Contain("tidal-cistern"));
+            foreach (string label in new[] { "M03_INDEX_READING_LEDGER", "M03_INDEX_SPECIMEN_LABEL" })
+            {
+                yield return Interact(label);
+                Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+                yield return OpeningTestDriver.FinishDialogue(session);
+                Assert.That(session.Progress.storyFlags, Does.Contain(label));
+            }
             yield return Interact("M03_INDEX_RECORD");
             Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
             yield return OpeningTestDriver.FinishDialogue(session);

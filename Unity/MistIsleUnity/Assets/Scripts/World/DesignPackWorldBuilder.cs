@@ -48,7 +48,11 @@ namespace MistIsle.World
                 if (map.Id == "M02") DesignPackWorldConsequences.Attach(mapRoot);
                 BuildExits(map, layers["Triggers"], layout, art, onInteract);
                 SetOpeningLandmarks(map, layout);
-                if (map.Id == "M01") DesignPackTidewindScene.Attach(mapRoot);
+                if (map.Id == "M01")
+                {
+                    DesignPackTidewindScene.Attach(mapRoot);
+                    DesignPackTidewindRiverCourt.Attach(mapRoot, art.Material);
+                }
                 if (map.Id == "M02")
                 {
                     DesignPackForestComposition.Attach(mapRoot);
@@ -72,6 +76,7 @@ namespace MistIsle.World
                         layout.Interactions.Single(item => item.Id == DesignPackRuinsGeometry.Ferry),
                         layout.Interactions.Single(item => item.Id == DesignPackRuinsGeometry.EastLanding));
                 }
+                DesignPackWaypoints.Attach(mapRoot, map, layout, art.Material, onInteract);
                 DesignPackGrounding.Attach(mapRoot);
             }
             DesignPackTravelerHut.Attach(root, layout, art.Material, onInteract);
