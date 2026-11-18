@@ -32,6 +32,8 @@ namespace MistIsle.World
         private bool animatedWater;
         private GameObject conduitFlow;
         private Light2D conduitLight;
+        private Vector2[] conduitPoints;
+        private float[] conduitDistances;
         private Transform sourceMapRoot;
         public string MapId { get; private set; }
         public int LocalLightCount => lamps.Count + (beacon != null ? 1 : 0);
@@ -88,11 +90,10 @@ namespace MistIsle.World
             }
             if (id == "M03")
             {
-                AddEnergyFlow(Local(91, 34), Local(91, 54));
+                AddEnergyFlow(DesignPackRuinsGeometry.ConduitRoute);
                 AddLamp("Tide-channel reflection", Local(38, 56), new Color(.28f, .84f, 1f), 5.5f, .25f, false);
                 conduitLight = AddLamp("Crystal conduit glow", Local(91, 34), new Color(.68f, .52f, 1f), 4.5f, .34f, false);
                 SetConduitPowered(false);
-                AddMotes("Canal ground mist", Local(52, 44), new Vector2(24, 6), 15, MoteKind.Mist);
             }
             if (id == "M04")
             {
@@ -283,20 +284,44 @@ namespace MistIsle.World
             }
         }
 
-        private void AddEnergyFlow(Vector2 from, Vector2 to)
+        private void AddEnergyFlow(Vector2[] localRoute)
         {
             var path = new GameObject("Crystal conduit energy flow").transform; path.SetParent(effects, false);
             conduitFlow = path.gameObject;
-            Vector2 bend = new Vector2(to.x - 2f, (from.y + to.y) * .5f);
-            var line = path.gameObject.AddComponent<LineRenderer>(); line.sharedMaterial = fxMaterial;
-            line.useWorldSpace = true; line.positionCount = 3; line.SetPositions(new[] { (Vector3)from, (Vector3)bend, (Vector3)to });
-            line.startWidth = .045f; line.endWidth = .045f; line.startColor = new Color(.43f, .78f, 1f, .22f); line.endColor = new Color(.78f, .53f, 1f, .22f); line.sortingOrder = -31200;
+            conduitPoints = new Vector2[localRoute.Length];
+            conduitDistances = new float[localRoute.Length];
+            var line = path.gameObject.AddComponent<LineRenderer>();
+            line.sharedMaterial = fxMaterial;
+            line.useWorldSpace = true;
+            line.positionCount = localRoute.Length;
+            for (int i = 0; i < localRoute.Length; ++i)
+            {
+                conduitPoints[i] = Local(localRoute[i].x, localRoute[i].y);
+                line.SetPosition(i, conduitPoints[i]);
+                if (i > 0) conduitDistances[i] = conduitDistances[i - 1] + Vector2.Distance(conduitPoints[i - 1], conduitPoints[i]);
+            }
+            line.startWidth = .15f;
+            line.endWidth = .13f;
+            line.startColor = new Color(.58f, .82f, 1f, .77f);
+            line.endColor = new Color(.88f, .64f, 1f, .88f);
+            line.numCornerVertices = 3;
+            line.sortingOrder = -30933;
             for (int i = 0; i < 8; i++)
             {
                 var mote = new GameObject("Conduit pulse " + i).transform; mote.SetParent(path, false);
-                var renderer = mote.gameObject.AddComponent<SpriteRenderer>(); renderer.sprite = softSprite; renderer.sharedMaterial = fxMaterial; renderer.sortingOrder = -31190;
-                motes.Add(new Mote { Sprite = renderer, Center = from, Bend = bend, Area = to - from, Seed = i / 8f, Phase = i, Kind = MoteKind.Energy });
+                var renderer = mote.gameObject.AddComponent<SpriteRenderer>(); renderer.sprite = softSprite; renderer.sharedMaterial = fxMaterial; renderer.sortingOrder = -30932;
+                motes.Add(new Mote { Sprite = renderer, Seed = i / 8f, Phase = i, Kind = MoteKind.Energy });
             }
+        }
+
+        private Vector2 ConduitPoint(float fraction)
+        {
+            float distance = fraction * conduitDistances[conduitDistances.Length - 1];
+            for (int i = 1; i < conduitDistances.Length; ++i)
+                if (distance <= conduitDistances[i])
+                    return Vector2.Lerp(conduitPoints[i - 1], conduitPoints[i],
+                        Mathf.InverseLerp(conduitDistances[i - 1], conduitDistances[i], distance));
+            return conduitPoints[conduitPoints.Length - 1];
         }
 
         private void LateUpdate()
@@ -336,10 +361,8 @@ namespace MistIsle.World
                 }
                 else if (mote.Kind == MoteKind.Energy)
                 {
-                    // Follow the visible conduit instead of cutting straight across its bend.
-                    position = cycle < .5f ? Vector2.Lerp(mote.Center, mote.Bend, cycle * 2f)
-                        : Vector2.Lerp(mote.Bend, mote.Center + mote.Area, (cycle - .5f) * 2f);
-                    color = new Color(.63f, .74f, 1f, .68f); size = Vector2.one * .22f;
+                    position = ConduitPoint(cycle);
+                    color = new Color(.75f, .83f, 1f, .78f); size = Vector2.one * .32f;
                 }
                 else
                 {
@@ -365,7 +388,7 @@ namespace MistIsle.World
         { if (Application.isPlaying) Destroy(asset); else DestroyImmediate(asset); }
 
         private enum MoteKind { Ember, Pollen, Firefly, Mist, Energy }
-        private sealed class Mote { public SpriteRenderer Sprite; public Vector2 Center; public Vector2 Bend; public Vector2 Area; public float Phase; public float Seed; public MoteKind Kind; }
+        private sealed class Mote { public SpriteRenderer Sprite; public Vector2 Center; public Vector2 Area; public float Phase; public float Seed; public MoteKind Kind; }
         private sealed class Lamp { public Light2D Light; public float Intensity; public float Phase; public bool Flicker; }
         private sealed class WaterSurface { public TilemapRenderer Renderer; public Material Original; }
         private sealed class TerrainTint { public Tilemap Map; public Color Original; }

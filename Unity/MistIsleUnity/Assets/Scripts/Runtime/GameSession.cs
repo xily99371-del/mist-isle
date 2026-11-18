@@ -54,6 +54,7 @@ namespace MistIsle.Runtime
             if (authoredRecipes.Length > 0) Recipes = new List<CampfireRecipe>(authoredRecipes);
             Saves = new ChapterSaveStore(SaveDirectoryOverride ?? Environment.GetEnvironmentVariable("MIST_ISLE_SAVE_DIRECTORY"));
             World = DesignPackWorldBuilder.Build(transform, HandleWorldAction, id => !NodeAvailable(id));
+            tideFerry = GetComponentInChildren<DesignPackTideFerry>();
             CreatePlayer();
             DesignPackEncounterZone.Install(this, transform);
             CreateCamera();
@@ -121,6 +122,12 @@ namespace MistIsle.Runtime
         private void Update()
         {
             if (Catalog == null) return;
+            if (IsFerryRiding)
+            {
+                Progress.playSeconds += Time.unscaledDeltaTime;
+                if (Input.GetKeyDown(KeyCode.F5)) Save();
+                return;
+            }
             if (Panel == GamePanel.WorldMap && Input.GetKeyDown(KeyCode.M)) { SetPanel(GamePanel.Explore); return; }
             RefreshDesignNodes();
             if (Panel == GamePanel.Dialogue && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)))
@@ -200,8 +207,8 @@ namespace MistIsle.Runtime
         public void SetPanel(GamePanel panel)
         {
             Panel = panel;
-            if (motor != null) motor.InputEnabled = panel == GamePanel.Explore;
-            if (sensor != null) sensor.InputEnabled = panel == GamePanel.Explore;
+            if (motor != null) motor.InputEnabled = panel == GamePanel.Explore && !IsFerryRiding;
+            if (sensor != null) sensor.InputEnabled = panel == GamePanel.Explore && !IsFerryRiding;
             if (panel != GamePanel.Explore && motor != null) motor.GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
         }
 
@@ -230,7 +237,7 @@ namespace MistIsle.Runtime
 
         public void HandleWorldAction(string kind, string id)
         {
-            if (Panel != GamePanel.Explore) return;
+            if (Panel != GamePanel.Explore || IsFerryRiding) return;
             if (opening.HandleInteraction(kind, id)) return;
             PlaySound(kind == "resource" ? "pickup" : "interact");
             if (HandleDesignAction(kind, id)) return;
@@ -269,6 +276,7 @@ namespace MistIsle.Runtime
 
         public bool ChangeRoom(string roomId, bool save, string enteringFromRoomId = null)
         {
+            if (IsFerryRiding) return false;
             if (!World.RoomIds.Contains(roomId)) roomId = "camp-0";
             if (opening != null && !opening.CanTravel(roomId)) return false;
             string region = roomId.Split('-')[0];
@@ -492,8 +500,9 @@ namespace MistIsle.Runtime
             Progress.inventoryItemIds.Clear();
             Progress.inventoryCounts.Clear();
             foreach (var stack in Inventory.Entries) { Progress.inventoryItemIds.Add(stack.itemId); Progress.inventoryCounts.Add(stack.count); }
-            Progress.playerX = motor.transform.position.x;
-            Progress.playerY = motor.transform.position.y;
+            Vector2 savePosition = IsFerryRiding ? tideFerry.SafeSavePosition : (Vector2)motor.transform.position;
+            Progress.playerX = savePosition.x;
+            Progress.playerY = savePosition.y;
             Progress.hasPosition = true;
             Progress.schemaVersion = WorldSaveData.CurrentSchemaVersion;
             if (!Saves.Save(Progress, out var error)) Notify(error);

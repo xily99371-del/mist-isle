@@ -111,8 +111,9 @@ namespace MistIsle.Tests
             foreach (var pulse in pulses)
             {
                 Vector2 point = pulse.transform.position;
-                float distance = Mathf.Min(DistanceToSegment(point, line.GetPosition(0), line.GetPosition(1)),
-                    DistanceToSegment(point, line.GetPosition(1), line.GetPosition(2)));
+                float distance = float.MaxValue;
+                for (int i = 1; i < line.positionCount; ++i)
+                    distance = Mathf.Min(distance, DistanceToSegment(point, line.GetPosition(i - 1), line.GetPosition(i)));
                 Assert.That(distance, Is.LessThan(.001f), pulse.name + " left the drawn conduit.");
             }
             atmosphere.SetConduitPowered(false);

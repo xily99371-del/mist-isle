@@ -1,0 +1,268 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using MistIsle.Creatures;
+using MistIsle.Player;
+using MistIsle.Runtime;
+using MistIsle.World;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.Tilemaps;
+using Object = UnityEngine.Object;
+
+namespace MistIsle.Tests
+{
+    public sealed class TidalRuinsJourneyTests
+    {
+        private const string WaterGate = "M03_WATER_CHANNEL";
+        private const string Conduit = "M03_CONDUIT";
+        private const string WestPier = "M03_FLOATING_PLATFORMS";
+        private const string EastPier = "M03_FLOATING_PLATFORMS_EAST";
+        private const string Shells = "M03_TIDE_RESTORED_SHELLS";
+        private const string Prism = "M03_CRYSTAL_RESTORED_PRISM";
+        private GameObject root;
+        private GameSession session;
+        private Transform ruins;
+        private Vector2 origin;
+        private string saveDirectory;
+        private readonly Dictionary<Camera, bool> cameras = new Dictionary<Camera, bool>();
+        private readonly Dictionary<AudioListener, bool> listeners = new Dictionary<AudioListener, bool>();
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            saveDirectory = Path.Combine(Path.GetTempPath(), "MistIsle-RuinsJourney-" + Guid.NewGuid().ToString("N"));
+            foreach (var camera in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
+            { cameras.Add(camera, camera.enabled); camera.enabled = false; }
+            foreach (var listener in Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+            { listeners.Add(listener, listener.enabled); listener.enabled = false; }
+            yield return CreateSession();
+            var save = new WorldSaveData
+            {
+                roomId = "tidal-0", openingStage = (int)OpeningStage.Complete,
+                captureTutorialCompleted = true, selectedStarterSpeciesId = "moatail"
+            };
+            foreach (string id in new[] { "moatail", "crystal-gecko" })
+            {
+                var companion = new CreatureInstance(session.Catalog[id], 20, id == "moatail");
+                save.roster.Add(companion);
+                save.deployedIds.Add(companion.instanceId);
+            }
+            Assert.That(session.Saves.Save(save, out var error), Is.True, error);
+            session.ContinueJourney();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            RemoveSession();
+            yield return null;
+            foreach (var pair in cameras) if (pair.Key != null) pair.Key.enabled = pair.Value;
+            foreach (var pair in listeners) if (pair.Key != null) pair.Key.enabled = pair.Value;
+            cameras.Clear(); listeners.Clear();
+            string full = Path.GetFullPath(saveDirectory);
+            string parent = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar);
+            Assert.That(full.StartsWith(parent + Path.DirectorySeparatorChar + "MistIsle-RuinsJourney-", StringComparison.Ordinal));
+            if (Directory.Exists(full)) Directory.Delete(full, true);
+        }
+
+        [UnityTest]
+        public IEnumerator RuinsBranchesAreReachableInEitherOrderAndTheCrystalBridgeSurvivesReload()
+        {
+            var walkable = ReachableFromArrival();
+            foreach (string id in new[] { "M03_TIDE_TEMPLE", WaterGate, WestPier, "M03_CRYSTAL_ARCHIVE", Conduit, "M03_CAUSEWAY_CACHE" })
+                Assert.That(walkable, Does.Contain(Cell((Vector2)Target(id).transform.position - origin)), "No dry foot route to " + id);
+            Assert.That(walkable.Contains(new Vector2Int(66, 43)), Is.False, "The tide island can be entered around the ferry.");
+            Assert.That(walkable.Contains(new Vector2Int(91, 54)), Is.False, "The crystal island can be entered across the unpowered gap.");
+
+            yield return Interact(Conduit);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.World.IsFieldOpen(Conduit), Is.True);
+            Assert.That(session.World.IsFieldOpen(WaterGate), Is.False);
+            var bridge = new Vector3Int(91, 48, 0);
+            Assert.That(ruins.Find("Water").GetComponent<Tilemap>().HasTile(bridge), Is.True);
+            Assert.That(ruins.Find("Collision").GetComponent<Tilemap>().HasTile(bridge), Is.False);
+            Assert.That(ReachableFromArrival(), Does.Contain(new Vector2Int(91, 54)));
+
+            Vector2 savedOnBridge = origin + new Vector2(91.5f, 48.5f);
+            Move(savedOnBridge);
+            session.Save(false);
+            yield return Restart();
+            Assert.That(session.World.IsFieldOpen(Conduit), Is.True);
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, savedOnBridge), Is.LessThan(.01f));
+            Assert.That(ruins.GetComponentsInChildren<MeshRenderer>().Any(mesh => mesh.name == "Raised crystal causeway"), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator SluiceUnlocksARealRoundTripFerryAndMidTripSaveUsesDryBank()
+        {
+            var ferry = root.GetComponentInChildren<DesignPackTideFerry>();
+            yield return Interact(WestPier);
+            Assert.That(ferry.IsMoving, Is.False);
+            Assert.That(session.Toast, Does.Contain("搁浅"));
+            yield return Interact(WaterGate);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.World.IsFieldOpen(WaterGate), Is.True);
+            Assert.That(session.World.IsFieldOpen(Conduit), Is.False);
+
+            Vector2 departure = (Vector2)Target(WestPier).transform.position + Vector2.down * .8f;
+            yield return Interact(WestPier);
+            Assert.That(ferry.IsRiding, Is.True);
+            yield return new WaitForSeconds(1.45f);
+            Vector2 aboard = session.PlayerTransform.position;
+            Assert.That(aboard.x - origin.x, Is.InRange(50f, 59.5f));
+            Assert.That(Vector2.Distance(aboard, ferry.transform.position), Is.LessThan(.04f));
+            Assert.That(session.PlayerTransform.GetComponent<Rigidbody2D>().simulated, Is.False);
+            session.Save(false);
+            Assert.That(session.Saves.TryLoad(session.Catalog, out var midway, out var error), Is.True, error);
+            Assert.That(Vector2.Distance(departure, new Vector2(midway.playerX, midway.playerY)), Is.LessThan(.01f));
+            yield return WaitForDock(ferry);
+            Assert.That(session.PlayerTransform.GetComponent<Rigidbody2D>().simulated, Is.True);
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, Target(EastPier).transform.position), Is.LessThan(.025f));
+            Assert.That(session.PlayerTransform.GetComponent<TopDownPlayerMotor>().InputEnabled, Is.True);
+
+            yield return Restart();
+            ferry = root.GetComponentInChildren<DesignPackTideFerry>();
+            Assert.That(Target(EastPier).Prompt, Does.Contain("召回"));
+            yield return Interact(EastPier);
+            Assert.That(ferry.IsMoving, Is.True);
+            Assert.That(ferry.IsRiding, Is.False);
+            yield return WaitForDock(ferry);
+            yield return Interact(EastPier);
+            Assert.That(ferry.IsRiding, Is.True);
+            yield return WaitForDock(ferry);
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, Target(WestPier).transform.position), Is.LessThan(.025f));
+        }
+
+        [UnityTest]
+        public IEnumerator WinningEachGuardianUnlocksOnlyItsOwnVisibleRecoveryAndHarvest()
+        {
+            var composition = root.GetComponentInChildren<DesignPackRuinsComposition>();
+            Assert.That(Target(Shells).CanInteract || Target(Prism).CanInteract, Is.False);
+            yield return Interact(Conduit);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            yield return WinGuardian("crystal-warden");
+            Assert.That(composition.CrystalRecovered, Is.True);
+            Assert.That(composition.TideRecovered, Is.False);
+            Assert.That(Target(Prism).CanInteract, Is.True);
+            Assert.That(Target(Shells).CanInteract, Is.False);
+            yield return Interact(Prism);
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(3));
+            Assert.That(Target(Prism).CanInteract, Is.False);
+
+            yield return Interact(WaterGate);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            yield return WinGuardian("tidal-warden");
+            Assert.That(composition.TideRecovered, Is.True);
+            yield return Interact(Shells);
+            Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(3));
+            yield return Restart();
+            composition = root.GetComponentInChildren<DesignPackRuinsComposition>();
+            Assert.That(composition.TideRecovered && composition.CrystalRecovered, Is.True);
+            Assert.That(Target(Shells).CanInteract || Target(Prism).CanInteract, Is.False);
+            Assert.That(session.Progress.seals.Count, Is.EqualTo(2));
+            Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(3));
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(3));
+            Assert.That(session.Party.Count, Is.EqualTo(2));
+        }
+
+        private IEnumerator WinGuardian(string id)
+        {
+            yield return Interact(id);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Battle));
+            for (int i = 0; i < 80 && session.Battle.Outcome == BattleOutcome.Ongoing; i++) session.Act(BattleAction.Attack);
+            Assert.That(session.Battle.Outcome, Is.EqualTo(BattleOutcome.Victory));
+            session.LeaveBattle();
+            yield return OpeningTestDriver.FinishDialogue(session);
+        }
+
+        private static IEnumerator WaitForDock(DesignPackTideFerry ferry)
+        {
+            float timeout = Time.realtimeSinceStartup + 7f;
+            while (ferry.IsMoving && Time.realtimeSinceStartup < timeout) yield return null;
+            Assert.That(ferry.IsMoving, Is.False, "The real floating deck failed to dock.");
+        }
+
+        private IEnumerator Interact(string id)
+        {
+            var target = Target(id);
+            Assert.That(target.CanInteract, Is.True, id);
+            Move((Vector2)target.transform.position + Vector2.down * .8f);
+            yield return new WaitForSecondsRealtime(.24f);
+            var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+            Assert.That(sensor.Current, Is.SameAs(target), "Real interaction sensor cannot reach " + id);
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+        }
+
+        private void Move(Vector2 point)
+        {
+            var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            body.linearVelocity = Vector2.zero;
+            body.position = point;
+            body.transform.position = point;
+            Physics2D.SyncTransforms();
+        }
+
+        private IEnumerator CreateSession()
+        {
+            root = new GameObject("Isolated Tidal Ruins journey");
+            session = root.AddComponent<GameSession>();
+            session.SaveDirectoryOverride = saveDirectory;
+            yield return null;
+            var map = DesignPackCatalog.GetMap("M03");
+            origin = map.Origin;
+            ruins = root.transform.Find("DesignPackWorld/" + map.Id + " — " + map.Name);
+        }
+
+        private IEnumerator Restart()
+        {
+            RemoveSession();
+            yield return null;
+            yield return CreateSession();
+            session.ContinueJourney();
+            yield return null;
+        }
+
+        private void RemoveSession()
+        {
+            if (root != null) Object.Destroy(root);
+            foreach (var camera in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
+                if (!cameras.ContainsKey(camera)) Object.Destroy(camera.gameObject);
+        }
+
+        private WorldInteraction Target(string id) => session.World.Interactions.Single(interaction => interaction.Id == id);
+        private static Vector2Int Cell(Vector2 point) => Vector2Int.FloorToInt(point);
+
+        private HashSet<Vector2Int> ReachableFromArrival()
+        {
+            var map = DesignPackCatalog.GetMap("M03");
+            var tiles = ruins.Find("Collision").GetComponent<Tilemap>();
+            var boxes = ruins.GetComponentsInChildren<BoxCollider2D>().Where(box => !box.isTrigger).ToArray();
+            var directions = new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+            var pending = new Queue<Vector2Int>();
+            var reachable = new HashSet<Vector2Int>();
+            var start = Cell(session.World.GetSpawn("tidal-0") - origin);
+            pending.Enqueue(start); reachable.Add(start);
+            while (pending.Count > 0)
+            {
+                Vector2Int from = pending.Dequeue();
+                foreach (var direction in directions)
+                {
+                    var next = from + direction;
+                    if (next.x < 0 || next.y < 0 || next.x >= map.Width || next.y >= map.Height || reachable.Contains(next)) continue;
+                    if (tiles.HasTile(new Vector3Int(next.x, next.y, 0))) continue;
+                    Vector2 centre = origin + (Vector2)next + new Vector2(.5f, .67f);
+                    if (boxes.Any(box => box.OverlapPoint(centre))) continue;
+                    reachable.Add(next); pending.Enqueue(next);
+                }
+            }
+            return reachable;
+        }
+    }
+}

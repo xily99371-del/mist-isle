@@ -10,6 +10,8 @@ namespace MistIsle.Runtime
     public sealed partial class GameSession
     {
         private float nextNodeRefresh;
+        private DesignPackTideFerry tideFerry;
+        public bool IsFerryRiding => tideFerry != null && tideFerry.IsRiding;
         public bool HasThreeSeals => Progress.seals.HasSeal("glowglade-warden") && Progress.seals.HasSeal("tidal-warden") && Progress.seals.HasSeal("crystal-warden");
 
         public bool NodeAvailable(string id)
@@ -47,6 +49,7 @@ namespace MistIsle.Runtime
 
         private void RestoreDesignObjects()
         {
+            tideFerry?.ResetAtWestBank();
             foreach (var target in World.Interactions.Where(value => value.Kind == "chest"))
                 target.SetAvailable(!Progress.openedChestIds.Contains(target.Id));
             World.ResetFields(id => Progress.completedFieldIds.Contains(id));
@@ -62,9 +65,12 @@ namespace MistIsle.Runtime
             bool forest = Progress.seals.HasSeal("glowglade-warden");
             foreach (var consequence in GetComponentsInChildren<DesignPackWorldConsequences>(true))
                 consequence.ApplyForestRecovery(forest);
+            foreach (var ruins in GetComponentsInChildren<DesignPackRuinsComposition>(true))
+                ruins.ApplyGuardianRecovery(Progress.seals.HasSeal("tidal-warden"), Progress.seals.HasSeal("crystal-warden"));
             if (World == null) return;
-            foreach (var target in World.Interactions.Where(value => value.Id == "M02_RECOVERY_HERBS"))
-                target.SetAvailable(NodeAvailable(target.Id));
+            foreach (var target in World.Interactions.Where(value => value.Kind == "resource"))
+                if (DesignPackCatalog.TryGetInteraction(target.Id, out var node) && !string.IsNullOrEmpty(node.RequiredGuardianId))
+                    target.SetAvailable(NodeAvailable(target.Id));
         }
 
         private void SyncDesignExitGates()
@@ -79,6 +85,21 @@ namespace MistIsle.Runtime
 
         private bool HandleDesignAction(string kind, string id)
         {
+            if (kind == "ferry" && Progress.roomId == "tidal-0" && tideFerry != null)
+            {
+                string message = tideFerry.Use(id, motor, arrived =>
+                {
+                    if (!isActiveAndEnabled || Panel != GamePanel.Explore) return;
+                    SetPanel(GamePanel.Explore);
+                    sensor.SuppressInteraction();
+                    if (!arrived) return;
+                    Notify("浮台已靠岸。可以继续探索，也可以从这里返回。 ");
+                    Save(false);
+                });
+                if (IsFerryRiding) sensor.InputEnabled = false;
+                Notify(message);
+                return true;
+            }
             if (kind == "npc" && (id == "watcher" || id == "shiguang")
                 && (OpeningPhase == OpeningStage.None || OpeningPhase == OpeningStage.Complete))
             {

@@ -1136,6 +1136,7 @@ namespace MistIsle.World
         internal void Initialize(string kind, string id, string prompt, Action<string, string> onInteract, GameObject representation)
         { Kind = kind; Id = id; Prompt = prompt; callback = onInteract; visual = representation; }
         public void Interact() { if (CanInteract) callback?.Invoke(Kind, Id); }
+        internal void SetPrompt(string prompt) => Prompt = prompt;
         public void RegisterInteractionBody(Collider2D collider) { if(collider!=null) interactionBodies.Add(collider); }
         public bool OwnsCollider(Collider2D collider) => collider!=null &&
             (interactionBodies.Contains(collider)||collider.transform==transform||collider.transform.IsChildOf(transform));

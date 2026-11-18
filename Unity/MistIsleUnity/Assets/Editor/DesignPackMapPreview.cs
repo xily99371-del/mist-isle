@@ -55,6 +55,7 @@ namespace MistIsle.Editor
                 var bridge = layout.GetLandmarkPosition("M02_ROOT_BRIDGE");
                 camera.transform.position = new Vector3(bridge.x, bridge.y, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M02_ROOT_BRIDGE-restored-world-only.png"));
+                CaptureTidalRuins(camera, layout, directory);
                 File.WriteAllText(Path.Combine(directory, "capture-mode.txt"), "WORLD ONLY: Camera.Render in isolated temporary preview scene. No HUD, session progression or keyboard verification.\n");
                 Debug.Log("MIST_ISLE_DESIGN_PACK_PREVIEWS: " + directory);
             }
@@ -64,6 +65,28 @@ namespace MistIsle.Editor
                 foreach (var tile in Resources.FindObjectsOfTypeAll<Tile>()) if (tile != null && !previousTiles.Contains(tile) && !AssetDatabase.Contains(tile)) UnityEngine.Object.DestroyImmediate(tile);
             }
         }
+
+        private static void CaptureTidalRuins(Camera camera, CoastalWorldLayout layout, string directory)
+        {
+            Vector2 origin = DesignPackCatalog.GetMap("M03").Origin;
+            camera.aspect = 16f / 9f;
+            camera.orthographicSize = 8.2f;
+            void Shot(string name, Vector2 local)
+            {
+                camera.transform.position = new Vector3(origin.x + local.x, origin.y + local.y, -10f);
+                Save(camera, 1600, 900, Path.Combine(directory, "M03-" + name + "-world-only.png"));
+            }
+            Shot("temple", new Vector2(31, 59.1f));
+            Shot("archive", new Vector2(91, 39.2f));
+            Shot("sluice-before", new Vector2(38, 54f));
+            Shot("crystal-court-before", new Vector2(91, 52));
+            layout.OpenField("M03_WATER_CHANNEL");
+            layout.OpenField("M03_CONDUIT");
+            Shot("sluice-after", new Vector2(38, 54f));
+            Shot("crystal-court-after", new Vector2(91, 52));
+            Shot("central-canal", new Vector2(54.5f, 43));
+        }
+
         private static void Save(Camera camera, int width, int height, string path)
         {
             var target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);

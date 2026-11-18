@@ -1,0 +1,85 @@
+using UnityEngine;
+
+namespace MistIsle.World
+{
+    /// <summary>Additional shoreline and crossing coordinates for the M03 blueprint.</summary>
+    internal static class DesignPackRuinsGeometry
+    {
+        internal const string WaterGate = "M03_WATER_CHANNEL";
+        internal const string Conduit = "M03_CONDUIT";
+        internal const string Ferry = "M03_FLOATING_PLATFORMS";
+        internal const string EastLanding = "M03_FLOATING_PLATFORMS_EAST";
+        internal static readonly Vector2 WestPier = new Vector2(48.55f, 43f);
+        internal static readonly Vector2 EastPier = new Vector2(61.45f, 43f);
+        internal static readonly Vector2 TideCourt = new Vector2(66, 45);
+        internal static readonly Vector2 CrystalCourt = new Vector2(91, 56);
+        internal static readonly Rect SluiceBed = new Rect(34, 52, 8, 4);
+        internal static readonly Rect CrystalSpan = new Rect(89, 45, 4, 7);
+
+        // The layout establishes the landmark and route anchors. The plan leaves
+        // water margins and platform endpoints to scene authoring.
+        internal static readonly Vector2[] SouthCrossing = {
+            new Vector2(34, 31), new Vector2(42, 30), new Vector2(48, 27),
+            new Vector2(62, 27), new Vector2(71, 30), new Vector2(77, 36)
+        };
+        internal static readonly Vector2[] WestPierPath = {
+            new Vector2(45, 34), new Vector2(47, 38), WestPier, new Vector2(44, 47), new Vector2(41, 50), new Vector2(38, 51)
+        };
+        internal static readonly Vector2[] ArchivePath = {
+            new Vector2(89, 32), new Vector2(99.5f, 34), new Vector2(102, 40), new Vector2(99, 43), new Vector2(91, 43.75f)
+        };
+        internal static readonly Vector2[] NorthPass = {
+            new Vector2(40, 64), new Vector2(52, 66), new Vector2(56, 70), new Vector2(56, 77.3f)
+        };
+        internal static readonly Vector2[] ConduitRoute = {
+            new Vector2(91, 34), new Vector2(99.15f, 35.25f), new Vector2(101.75f, 40),
+            new Vector2(99.2f, 43.8f), new Vector2(91, 44), new Vector2(91, 55.3f)
+        };
+
+        internal static bool Water(Vector2 p, bool nearRoute)
+        {
+            // The river is physically deep at the ferry and in both machinery gaps.
+            // Only the southern stone causeway connects the lower wings before either puzzle.
+            if (SluiceBed.Contains(p) || CrystalSpan.Contains(p)) return true;
+            if (Along(p, SouthCrossing, 1.75f) || Along(p, NorthPass, 2.25f)) return false;
+            if (p.x >= 50f && p.x < 60f && p.y < 64f) return true;
+            if (p.x >= 79f && p.y >= 45f && p.y < 52f) return true;
+            if (p.x >= 73f && p.x < 79f && p.y >= 39.5f && p.y < 52f) return true;
+            if (p.y >= 52f && p.y < 70f && p.x >= 73f && p.x < 83f) return true;
+            if (p.x >= 83f && p.y >= 52f && p.y < 72f)
+                return !(Ellipse(p, CrystalCourt + new Vector2(4.8f, 1.5f), 13.2f, 8.7f) || nearRoute);
+            // Keep the tide arena an island. It is not a back entrance from the lower causeway.
+            if (p.x >= 60f && p.x < 79f && ((p.y >= 34f && p.y < 39.5f && p.x < 73.5f)
+                || (p.y >= 52f && p.y < 65f))) return true;
+            if (nearRoute || Along(p, WestPierPath, 2.15f) || Along(p, ArchivePath, 2.25f)) return false;
+            return !(Ellipse(p, new Vector2(15, 39), 15, 9)
+                || Ellipse(p, new Vector2(28, 35), 14, 10)
+                || Ellipse(p, new Vector2(36, 56), 14.5f, 13.5f)
+                || Ellipse(p, new Vector2(28, 64), 12, 10)
+                || Ellipse(p, new Vector2(44, 20), 7.5f, 8)
+                || Ellipse(p, TideCourt, 9, 6.5f)
+                || Ellipse(p, new Vector2(92, 34.5f), 15.5f, 10.7f)
+                || Ellipse(p, new Vector2(61, 72.5f), 16, 6.1f)
+                || Ellipse(p, new Vector2(23, 76), 23, 5.7f)
+                || Ellipse(p, new Vector2(89, 76), 20, 5.1f));
+        }
+
+        private static bool Ellipse(Vector2 p, Vector2 centre, float radiusX, float radiusY)
+        {
+            Vector2 d = p - centre;
+            return d.x * d.x / (radiusX * radiusX) + d.y * d.y / (radiusY * radiusY) < 1f;
+        }
+
+        internal static bool Along(Vector2 p, Vector2[] path, float radius)
+        {
+            for (int i = 1; i < path.Length; ++i)
+            {
+                Vector2 start = path[i - 1];
+                Vector2 leg = path[i] - start;
+                Vector2 nearest = start + leg * Mathf.Clamp01(Vector2.Dot(p - start, leg) / leg.sqrMagnitude);
+                if ((p - nearest).sqrMagnitude < radius * radius) return true;
+            }
+            return false;
+        }
+    }
+}

@@ -36,17 +36,18 @@ namespace MistIsle.World
             originalDeckColor = deck.color;
             Vector2 centre = node.Position - DesignPackCatalog.GetMap(node.MapId).Origin;
             LocalFootprint = new Rect(centre - node.Footprint * .5f, node.Footprint);
-            if (GateId == "M02_ROOT_BRIDGE" || GateId == "M03_WATER_CHANNEL")
+            Rect changedCells = GateId == DesignPackRuinsGeometry.Conduit ? DesignPackRuinsGeometry.CrystalSpan : LocalFootprint;
+            if (GateId == "M02_ROOT_BRIDGE" || GateId == DesignPackRuinsGeometry.WaterGate || GateId == DesignPackRuinsGeometry.Conduit)
             {
                 Physics2D.SyncTransforms();
                 var tileCollider = collision.GetComponent<TilemapCollider2D>();
                 var composite = collision.GetComponent<CompositeCollider2D>();
-                for (int y = Mathf.FloorToInt(LocalFootprint.yMin); y < Mathf.CeilToInt(LocalFootprint.yMax); y++)
-                    for (int x = Mathf.FloorToInt(LocalFootprint.xMin); x < Mathf.CeilToInt(LocalFootprint.xMax); x++)
+                for (int y = Mathf.FloorToInt(changedCells.yMin); y < Mathf.CeilToInt(changedCells.yMax); y++)
+                    for (int x = Mathf.FloorToInt(changedCells.xMin); x < Mathf.CeilToInt(changedCells.xMax); x++)
                     {
                         var cell = new Vector3Int(x, y, 0);
                         Vector2 localCentre = new Vector2(x + .5f, y + .5f);
-                        if (!LocalFootprint.Contains(localCentre) || !water.HasTile(cell)) continue;
+                        if (!changedCells.Contains(localCentre) || !water.HasTile(cell)) continue;
                         // Drain only actual water cells, never a building/trunk/other independent footprint.
                         bool occupied = false;
                         foreach (var body in Physics2D.OverlapBoxAll(water.GetCellCenterWorld(cell), new Vector2(.94f, .94f), 0f))
@@ -77,16 +78,17 @@ namespace MistIsle.World
         private void Apply(bool open)
         {
             if (IsOpen == open || mapRoot == null) return;
+            bool bridge = GateId == "M02_ROOT_BRIDGE" || GateId == DesignPackRuinsGeometry.Conduit;
             foreach (var state in cells)
             {
                 // Living roots span flowing water; opening this bridge must not drain its river.
-                water.SetTile(state.Cell, open && GateId != "M02_ROOT_BRIDGE" ? null : state.Water);
+                water.SetTile(state.Cell, open && !bridge ? null : state.Water);
                 collision.SetTile(state.Cell, open ? null : state.Collision);
-                if (GateId == "M02_ROOT_BRIDGE") deck.SetTile(state.Cell, open ? passage : state.Deck);
+                if (bridge) deck.SetTile(state.Cell, open ? passage : state.Deck);
                 else ground.SetTile(state.Cell, open ? passage : state.Ground);
             }
             // Floor cells support traversal/receivers; the standalone root sprite supplies their art.
-            if (GateId == "M02_ROOT_BRIDGE") deck.color = open ? Color.clear : originalDeckColor;
+            if (bridge) deck.color = open ? Color.clear : originalDeckColor;
             IsOpen = open;
             if (cells.Count > 0)
             {
@@ -95,8 +97,18 @@ namespace MistIsle.World
                 Physics2D.SyncTransforms();
             }
             var atmosphere = mapRoot.GetComponentInChildren<DesignPackAtmosphere>(true);
-            if (GateId == "M03_CONDUIT") atmosphere?.SetConduitPowered(open);
-            if (cells.Count > 0) atmosphere?.RefreshWaterBanks();
+            var ruins = mapRoot.GetComponentInChildren<DesignPackRuinsComposition>(true);
+            if (GateId == DesignPackRuinsGeometry.Conduit)
+            {
+                atmosphere?.SetConduitPowered(open);
+                ruins?.SetConduitPowered(open);
+            }
+            if (GateId == DesignPackRuinsGeometry.WaterGate)
+            {
+                ruins?.SetSluiceOpen(open);
+                mapRoot.GetComponentInChildren<DesignPackTideFerry>(true)?.SetCanalOpen(open);
+            }
+            if (!bridge && cells.Count > 0) atmosphere?.RefreshWaterBanks();
         }
 
         private sealed class CellState

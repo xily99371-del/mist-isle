@@ -191,7 +191,7 @@ namespace MistIsle.Runtime
                     L("traveler", "这里调节的也是栖地。动机关前，要看清水会去哪里。"));
                 case "M03_WATER_CHANNEL": return Lines(
                     L("narrator", "控水机关回应了伙伴，旧石槽间重新响起连续的水声。渠道把急流引向深处，也让较平缓的一段留给通行与栖息。"),
-                    L("traveler", "水路接回来了。等去见蟹王时，把这份变化也带给它看。"));
+                    L("traveler", "水路接回来了。沿神殿东南的石路到西岸浮台，坐过水去，把这份变化带给蟹王看。"));
                 case "M03_FLOATING_PLATFORMS": return Lines(
                     L("narrator", "平台边缘刻着随着水位移动的标记。旧巡检记录说：‘岸可以固定，潮水不行。让通道随着它调整。’"),
                     L("traveler", "回来的路也要记住。水在变化，我们就留心它的节奏。"));
@@ -202,8 +202,10 @@ namespace MistIsle.Runtime
                     L("traveler", "求援不是没有送到。它被当成了需要继续关门的理由。我们得把完整的消息送上去。"));
                 case "M03_CONDUIT": return Lines(
                     L("narrator", "导能机关接上了伙伴的共鸣，过量的折光散去，脉冲开始顺着导槽流向灯塔。林地与水道的回报终于有了一条送达的线路。"),
-                    L("traveler", "让它们各自的声音都传过去。等灯塔听全了，我们再问它，为什么迟迟不肯回应。"));
+                    L("traveler", "档案馆后面的晶桥升起来了。绕东侧回廊过去，先把接通线路的消息带给棱晶蛇王。"));
                 case "M03_CRYSTAL_GUARDIAN": return BeforeGuardian("crystal-warden");
+                case "M03_CAUSEWAY_CACHE": return Lines(
+                    L("narrator", "石桥下的旧巡路补给箱还封着。盖内写着：‘走南桥的请取所需，留一份给下一位。’"));
                 case "M03_NORTH_EXIT": return Lines(
                     L("narrator", "通往灯塔庭院的石门留着森、潮、晶三道印槽。旁边的文字说明：只有各处守护都愿意作证，复航请求才能送到灯芯。"),
                     L("traveler", "还没有集齐，就先回分路口补足。每一枚印记，都对应着仍在等回应的地方。"));

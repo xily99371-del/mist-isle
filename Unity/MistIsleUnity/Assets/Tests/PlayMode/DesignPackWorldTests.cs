@@ -151,7 +151,7 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
-        public IEnumerator EveryInteractionAndReturnArrivalHasAWalkableConnectionToTheMapEntrance()
+        public IEnumerator EveryInteractionAndReturnArrivalConnectsToTheMapEntrance()
         {
             // Progression is tested in the session. Here unlocked doors isolate geometry errors
             // from intentional state gates, while actor feet and building/water collision stay real.
@@ -164,13 +164,22 @@ namespace MistIsle.Tests
                 var reached = new bool[map.Width, map.Height]; var queue = new Queue<Vector2Int>();
                 var start = Vector2Int.FloorToInt(map.Spawn - map.Origin); queue.Enqueue(start); reached[start.x, start.y] = true;
                 Vector2Int[] directions = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+                // The unlocked M03 ferry adds a transport connection between two
+                // actual dry landings. The journey test drives the timed crossing.
+                bool ferryAvailable = map.Id == "M03" && world.IsFieldOpen("M03_WATER_CHANNEL");
+                Vector2Int westPier = ferryAvailable ? Vector2Int.FloorToInt(world.GetLandmarkPosition("M03_FLOATING_PLATFORMS") - map.Origin) : default;
+                Vector2Int eastPier = ferryAvailable ? Vector2Int.FloorToInt(world.GetLandmarkPosition("M03_FLOATING_PLATFORMS_EAST") - map.Origin) : default;
+                void Visit(Vector2Int next)
+                {
+                    if (next.x < 0 || next.y < 0 || next.x >= map.Width || next.y >= map.Height || reached[next.x, next.y] || !walkable[next.x, next.y]) return;
+                    reached[next.x, next.y] = true;
+                    queue.Enqueue(next);
+                }
                 while (queue.Count > 0) {
                     var point = queue.Dequeue();
-                    foreach (var direction in directions) {
-                        var next = point + direction;
-                        if (next.x < 0 || next.y < 0 || next.x >= map.Width || next.y >= map.Height || reached[next.x, next.y] || !walkable[next.x, next.y]) continue;
-                        reached[next.x, next.y] = true; queue.Enqueue(next);
-                    }
+                    foreach (var direction in directions) Visit(point + direction);
+                    if (ferryAvailable && point == westPier) Visit(eastPier);
+                    if (ferryAvailable && point == eastPier) Visit(westPier);
                 }
                 var targets = world.Interactions.Where(item => world.GetRoomId(item.transform.position) == map.RoomId)
                     .Select(item => new KeyValuePair<string, Vector2>(item.Id, item.transform.position)).ToList();

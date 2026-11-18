@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-18",
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M03_TidalRuins/Blueprint.png",
+    "Docs/MapDesignSource/v01/03_Objects/TidalRuins/Objects_Ruins_Architecture.png"
+  ],
+  "assets": [
+    {
+      "id": "TideTempleColonnadeV1",
+      "generator": "built-in image_gen, independent transparent prop from the authored M03 reference",
+      "source": "Assets/Art/MapDesignAdditions/Source/TideTempleColonnadeV1-source.png",
+      "sourceSHA256": "d0be5e7f04b17714e347ac8f576e18cf60500d2a759f4db25c7aa6f9076c8ccc",
+      "runtime": "Assets/Resources/Art/MapDesignAdditions/TideTempleColonnadeV1.png",
+      "import": "Visible alpha 16 trim, one-pixel clear margin, PPU16, point filtering, uncompressed, bottom pivot",
+      "prompt": "Use case: precise-object-edit and asset extraction. Derive ONE standalone, transparent ENVIRONMENT PROP for the user's original Unity 2D pixel RPG Mist Isle. Image 1 is the author's scene blueprint. Use ONLY its A 潮汐神殿 upper-left large semicircular stone colonnade and central watergate landmark as shape and palette reference. Image 2 supplies the stone prop style, not a layout to copy into the output.\n\nCreate a centered wide ruin facade from a three-quarter overhead south/front viewpoint: weathered light blue gray limestone, tall open arches on the left and right curving around a central large blue tide gate, broken ivy-covered column tops, restrained turquoise seal in the center. Cohesive pixel-RPG painting, deliberate crisp fine pixel clusters and edge pixels, warm sun on top planes, deep shadow under each arch, cool stone faces, occasional bright green ivy and a few tiny pale flowers. Each back arch opening and gaps between columns have real alpha; central arched blue shutter is solid. Wide LOW silhouette roughly 2.4:1 overall width to height, ALL columns and facade ends fully inside a transparent safety margin. Front sides terminate at their individual column bases on roughly one horizontal ground line. Frame this as the rear facade around a separate walkable stone temple court that Unity draws; output ONLY the facade. Do not attach the court, giant floor island, waterfalls, water plane, sky, hills, cast-shadow cutout, text, labels, borders, UI, people, enemies, or another object. A little integrated moss at the small bases is appropriate. Real RGBA transparency, clean pixelated edge, no colored matte. One complete isolated game asset."
+    },
+    {
+      "id": "CrystalArchiveFacadeV1",
+      "generator": "built-in image_gen, independent transparent prop from the authored M03 reference",
+      "source": "Assets/Art/MapDesignAdditions/Source/CrystalArchiveFacadeV1-source.png",
+      "sourceSHA256": "2ed7251db8e81867834a8bf2314d0f9ed5bf786d43ee0220ae431bc2ad4c29b8",
+      "runtime": "Assets/Resources/Art/MapDesignAdditions/CrystalArchiveFacadeV1.png",
+      "import": "Visible alpha 16 trim, one-pixel clear margin, PPU16, point filtering, uncompressed, bottom pivot",
+      "prompt": "Use case: precise-object-edit and asset extraction. Derive ONE standalone transparent ENVIRONMENT PROP for the user's original Unity 2D pixel RPG Mist Isle. Image 1 is the author's M03 blueprint; extract the identity of B 晶簇档案馆 archive frontage near the lower center and its asset-strip Archive Shelves. Image 2 supplies the author's limestone ruin prop texture/shading style. The output is ONLY a coherent archive facade in isolation.\n\nThree-quarter overhead view from the south/front, wide LOW facade width about 2.45 times height. Three tall weathered lilac-gray limestone arched bays, with embedded ancient carved wood shelves of beautiful golden-brown and desaturated blue books in the left and right bays, crystalline purple archive door/sigil in recessed center. Broken edges, a few vines/moss, pale engraved motifs, violet crystal growth with restrained luminous edges near each side and shallow cobalt stone recesses for depth. The arch silhouettes and side supports must be distinct from the blue tide temple, with high quality readable illustrated PIXEL RPG shading, crisp deliberate fine pixel clusters, sun on top planes and deep occlusion. At the lower silhouette, small individual supports and front edges only, at nearly the same baseline. Unity provides the independent paving and live conduit; do not add a floor apron, landscape, water backdrop, scenery, platforms, signage, letters, map labels, UI, people, creatures, shadows outside the silhouette, or another object. Fully framed with clear safety margins. True RGBA transparent background around silhouette and gaps, no flat colored matte. One complete finished prop."
+    }
+  ]
+}

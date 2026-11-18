@@ -186,7 +186,7 @@ namespace MistIsle.Runtime
             GUI.Label(new Rect(37, 61, 686, 32), Session.Objective, accent);
             GUI.DrawTexture(new Rect(1054, 18, 204, 80), dark);
             GUI.Label(new Rect(1074, 25, 165, 28), "区域封印  " + Session.Progress.seals.Count + " / 4", accent);
-            if (Session.Panel == GamePanel.Explore && GUI.Button(new Rect(1073, 59, 166, 30), "伙伴旅队 · Tab", button)) Session.OpenParty();
+            if (Session.Panel == GamePanel.Explore && !Session.IsFerryRiding && GUI.Button(new Rect(1073, 59, 166, 30), "伙伴旅队 · Tab", button)) Session.OpenParty();
             if (Session.Panel == GamePanel.Explore && !string.IsNullOrEmpty(Session.TutorialHint))
             {
                 GUI.DrawTexture(new Rect(20, 112, 601, 65), dark);
