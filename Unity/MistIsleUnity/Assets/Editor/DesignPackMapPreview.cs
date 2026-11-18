@@ -44,6 +44,17 @@ namespace MistIsle.Editor
                     camera.transform.position = new Vector3(point.x, point.y, -10f);
                     Save(camera, 1600, 900, Path.Combine(directory, landmark + "-player-world-only.png"));
                 }
+                foreach (string landmark in new[] { "M02_ANCIENT_GROVE", "M02_WATERFALL_LOOKOUT", "M02_ROOT_BRIDGE" }) {
+                    Vector2 point = layout.GetLandmarkPosition(landmark);
+                    camera.orthographicSize = landmark == "M02_WATERFALL_LOOKOUT" ? 7.2f : 6.5f;
+                    camera.aspect = 16f / 9f;
+                    camera.transform.position = new Vector3(point.x, point.y + (landmark == "M02_ANCIENT_GROVE" ? 4f : 0f), -10f);
+                    Save(camera, 1600, 900, Path.Combine(directory, landmark + "-world-only.png"));
+                }
+                layout.OpenField("M02_ROOT_BRIDGE");
+                var bridge = layout.GetLandmarkPosition("M02_ROOT_BRIDGE");
+                camera.transform.position = new Vector3(bridge.x, bridge.y, -10f);
+                Save(camera, 1600, 900, Path.Combine(directory, "M02_ROOT_BRIDGE-restored-world-only.png"));
                 File.WriteAllText(Path.Combine(directory, "capture-mode.txt"), "WORLD ONLY: Camera.Render in isolated temporary preview scene. No HUD, session progression or keyboard verification.\n");
                 Debug.Log("MIST_ISLE_DESIGN_PACK_PREVIEWS: " + directory);
             }

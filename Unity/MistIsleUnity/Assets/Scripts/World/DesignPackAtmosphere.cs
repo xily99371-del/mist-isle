@@ -82,7 +82,8 @@ namespace MistIsle.World
             {
                 AddMotes("Forest fireflies", Point(.5f, .48f), new Vector2(bounds.width * .86f, bounds.height * .8f), 56, MoteKind.Firefly);
                 AddMotes("Firefly meadow", Local(22, 20), new Vector2(20, 13), 24, MoteKind.Firefly);
-                AddMotes("Waterfall spray", Local(24, 56), new Vector2(7, 3), 15, MoteKind.Mist);
+                // The forest composition owns spray at the actual plunge pool.
+                // The former landmark-centred mist covered the lookout and its stairs.
                 AddLamp("Ancient grove glow", Local(47, 42), new Color(.66f, 1f, .52f), 5.2f, .24f, false);
             }
             if (id == "M03")

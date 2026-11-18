@@ -189,11 +189,7 @@ namespace MistIsle.Runtime
             RestoreDesignObjects();
             World.ResetFields(id => Progress.completedFieldIds.Contains(id));
             if (!ChangeRoom(Progress.roomId, false)) ChangeRoom("camp-0", false);
-            var savedPoint = new Vector2(Progress.playerX, Progress.playerY);
-            bool blocked = Physics2D.OverlapCircleAll(savedPoint + new Vector2(0f, .17f), .3f)
-                .Any(shape => !shape.isTrigger && !shape.transform.IsChildOf(motor.transform));
-            if (Progress.hasPosition && follow.Bounds.Contains(savedPoint) && !blocked)
-            { motor.GetComponent<Rigidbody2D>().position = savedPoint; motor.transform.position = savedPoint; }
+            RestoreSavedMapPosition();
             follow.Snap();
             SetPanel(GamePanel.Explore);
             opening.Restore();
@@ -278,12 +274,21 @@ namespace MistIsle.Runtime
             string region = roomId.Split('-')[0];
             if (roomId == "lighthouse-0" && !HasThreeSeals)
             { Say("三印仍未齐全", "灯塔通路需要森印、潮印与晶印。\n\n" + Objective); return false; }
+            var connection = TravelConnection(enteringFromRoomId, roomId);
+            if (!TryRoomArrival(roomId, connection, out var spawn))
+            { Notify("入口暂时被阻挡，请稍后再试。 "); return false; }
+            RememberMapDeparture(connection);
             Progress.roomId = roomId;
             motor.GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
-            var spawn = RoomArrival(roomId, enteringFromRoomId);
             motor.GetComponent<Rigidbody2D>().position = spawn;
             motor.transform.position = spawn;
+            if (connection != null)
+            {
+                motor.SetFacing(connection.Facing);
+                motor.GetComponent<SpriteFrameAnimator>()?.Face(connection.Facing);
+            }
             Physics2D.SyncTransforms();
+            sensor?.SuppressInteraction();
             follow.Bounds = World.GetBounds(roomId);
             follow.Snap();
             ChangeMusic(region);
@@ -291,33 +296,6 @@ namespace MistIsle.Runtime
             if (!Progress.visitedMapIds.Contains(roomId)) Progress.visitedMapIds.Add(roomId);
             if (save) { Notify(RoomName); Save(false); }
             return true;
-        }
-
-        private Vector2 RoomArrival(string roomId, string enteringFromRoomId)
-        {
-            Vector2 fallback = World.GetSpawn(roomId);
-            // Initial arrival, saved-position restoration and defeat recovery keep their authored spawn.
-            if (string.IsNullOrEmpty(enteringFromRoomId)) return fallback;
-            var connection = DesignPackCatalog.GetExit(enteringFromRoomId, roomId);
-            if (connection != null)
-            {
-                motor.SetFacing(connection.Facing);
-                motor.GetComponent<SpriteFrameAnimator>()?.Face(connection.Facing);
-                return connection.Spawn;
-            }
-            var reverseExit = World.Interactions.FirstOrDefault(target => target.Kind == "exit"
-                && target.Id == enteringFromRoomId && World.GetRoomId(target.transform.position) == roomId);
-            if (reverseExit == null) return fallback;
-            Vector2 entrance = reverseExit.transform.position;
-            Vector2 inward = (World.GetBounds(roomId).center - entrance).normalized;
-            for (float distance = 1.3f; distance <= 2.51f; distance += .4f)
-            {
-                Vector2 candidate = entrance + inward * distance;
-                bool blocked = Physics2D.OverlapCircleAll(candidate + new Vector2(0f, .17f), .3f)
-                    .Any(shape => !shape.isTrigger && !shape.transform.IsChildOf(motor.transform));
-                if (!blocked) return candidate;
-            }
-            return fallback;
         }
 
         private void PlaySound(string key)

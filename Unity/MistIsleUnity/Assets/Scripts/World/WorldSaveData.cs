@@ -34,6 +34,8 @@ namespace MistIsle.World
         public List<string> openedChestIds = new List<string>();
         public List<NodeRefreshState> nodeRefreshStates = new List<NodeRefreshState>();
         public string pendingStoryId;
+        // Optional schema-4 extension. Coordinates are local to the map, independently for each exit.
+        public List<MapReturnPoint> mapReturnPoints = new List<MapReturnPoint>();
     }
 
     [Serializable]
@@ -41,5 +43,14 @@ namespace MistIsle.World
     {
         public string id;
         public long availableAtUtc;
+    }
+
+    [Serializable]
+    public sealed class MapReturnPoint
+    {
+        public string roomId;
+        public string sourceExitId;
+        public float localX;
+        public float localY;
     }
 }

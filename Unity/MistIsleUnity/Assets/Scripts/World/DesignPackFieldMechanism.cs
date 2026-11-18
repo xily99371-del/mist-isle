@@ -16,6 +16,7 @@ namespace MistIsle.World
         private Tilemap ground;
         private Tilemap deck;
         private TileBase passage;
+        private Color originalDeckColor;
         private bool configured;
         private bool quitting;
         public string GateId { get; private set; }
@@ -32,6 +33,7 @@ namespace MistIsle.World
             collision = mapRoot.Find("Collision").GetComponent<Tilemap>();
             ground = mapRoot.Find("Ground").GetComponent<Tilemap>();
             deck = mapRoot.Find("Objects").GetComponent<Tilemap>();
+            originalDeckColor = deck.color;
             Vector2 centre = node.Position - DesignPackCatalog.GetMap(node.MapId).Origin;
             LocalFootprint = new Rect(centre - node.Footprint * .5f, node.Footprint);
             if (GateId == "M02_ROOT_BRIDGE" || GateId == "M03_WATER_CHANNEL")
@@ -77,11 +79,14 @@ namespace MistIsle.World
             if (IsOpen == open || mapRoot == null) return;
             foreach (var state in cells)
             {
-                water.SetTile(state.Cell, open ? null : state.Water);
+                // Living roots span flowing water; opening this bridge must not drain its river.
+                water.SetTile(state.Cell, open && GateId != "M02_ROOT_BRIDGE" ? null : state.Water);
                 collision.SetTile(state.Cell, open ? null : state.Collision);
                 if (GateId == "M02_ROOT_BRIDGE") deck.SetTile(state.Cell, open ? passage : state.Deck);
                 else ground.SetTile(state.Cell, open ? passage : state.Ground);
             }
+            // Floor cells support traversal/receivers; the standalone root sprite supplies their art.
+            if (GateId == "M02_ROOT_BRIDGE") deck.color = open ? Color.clear : originalDeckColor;
             IsOpen = open;
             if (cells.Count > 0)
             {

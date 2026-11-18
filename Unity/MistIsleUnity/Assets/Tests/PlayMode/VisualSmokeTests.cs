@@ -120,6 +120,21 @@ namespace MistIsle.Tests
             session.SetPanel(GamePanel.WorldMap);
             yield return Capture("14-camp-world-map", GamePanel.WorldMap);
             session.ClosePanel();
+            Assert.That(session.ChangeRoom("glowglade-0",false), Is.True);
+            PlaceTraveler(session.World.GetLandmarkPosition("M02_ANCIENT_GROVE") + Vector2.down);
+            yield return Capture("16-ancient-grove",GamePanel.Explore);
+            PlaceTraveler(session.World.GetLandmarkPosition("M02_WATERFALL_LOOKOUT"));
+            yield return Capture("17-waterfall-lookout",GamePanel.Explore);
+            var rootBridge = session.World.Interactions.Single(value => value.Id == "M02_ROOT_BRIDGE");
+            PlaceTraveler((Vector2)rootBridge.transform.position + Vector2.left * .8f);
+            yield return Capture("18-root-bridge-closed",GamePanel.Explore);
+            rootBridge.Interact();
+            yield return Capture("19-root-bridge-restored",GamePanel.Dialogue);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.World.IsFieldOpen("M02_ROOT_BRIDGE"),Is.True);
+            Assert.That(MistIsle.World.DesignPackCatalog.TryGetInteraction("M02_ROOT_BRIDGE",out var bridgeNode),Is.True);
+            PlaceTraveler(bridgeNode.Position);
+            yield return Capture("20-root-bridge-crossing",GamePanel.Explore);
             Assert.That(session.ChangeRoom("coast-0", false), Is.True);
             var encounter = session.World.Interactions.First(item => item.Kind == "encounter" &&
                 item.Id != "tutorial-coast-crab" && session.World.GetRoomId(item.transform.position) == "coast-0");

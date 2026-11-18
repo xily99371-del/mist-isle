@@ -42,13 +42,20 @@ namespace MistIsle.Tests
             Assert.That(water.HasTile(gap), Is.True); Assert.That(solid.HasTile(gap), Is.True);
             Assert.That(Blocking(map, water.GetCellCenterWorld(gap)), Is.True);
             Assert.That(deck.HasTile(gap), Is.False);
+            var riverBesideBridge = new Vector3Int(60,33,0);
+            Assert.That(water.HasTile(riverBesideBridge) && solid.HasTile(riverBesideBridge), Is.True,
+                "The approach spur cut a second crossing outside the source bridge.");
             var closedWater = water.GetTile(gap); var closedSolid = solid.GetTile(gap);
 
             Assert.That(world.OpenField("M02_ROOT_BRIDGE"), Is.True);
             Assert.That(mechanism.IsOpen, Is.True);
-            Assert.That(water.HasTile(gap), Is.False); Assert.That(solid.HasTile(gap), Is.False);
+            Assert.That(water.GetTile(gap), Is.SameAs(closedWater), "The root bridge drained the river instead of spanning it.");
+            Assert.That(solid.HasTile(gap), Is.False);
             Assert.That(deck.HasTile(gap), Is.True, "Unlocking showed a dialogue but did not build a traversable bridge floor.");
+            Assert.That(deck.color.a, Is.Zero, "Unrelated plank art remains beneath the independent roots.");
             Assert.That(Blocking(map, water.GetCellCenterWorld(gap)), Is.False);
+            Assert.That(water.HasTile(riverBesideBridge) && solid.HasTile(riverBesideBridge), Is.True,
+                "Opening the root bridge drained the surrounding valley.");
             var bridgeFloor = deck.GetTile(gap);
             world.OpenField("M02_ROOT_BRIDGE");
             Assert.That(deck.GetTile(gap), Is.SameAs(bridgeFloor), "Opening twice accumulated or replaced the floor.");
@@ -57,6 +64,7 @@ namespace MistIsle.Tests
             Assert.That(mechanism.IsOpen, Is.False);
             Assert.That(water.GetTile(gap), Is.SameAs(closedWater)); Assert.That(solid.GetTile(gap), Is.SameAs(closedSolid));
             Assert.That(deck.HasTile(gap), Is.False); Assert.That(Blocking(map, water.GetCellCenterWorld(gap)), Is.True);
+            Assert.That(deck.color.a, Is.EqualTo(1f));
             yield return null;
         }
 

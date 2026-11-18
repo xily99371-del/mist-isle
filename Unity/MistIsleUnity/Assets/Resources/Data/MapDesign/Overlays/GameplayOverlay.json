@@ -12,6 +12,7 @@
     "M01_TREASURE": { "item_id": "berry", "amount": 3, "reward": "coastal-cache" },
     "M02_FIREFLY_MEADOW": { "encounter_species_ids": ["wild-04", "wild-05", "wild-06"], "min_level": 3, "max_level": 6 },
     "M02_ROOT_BRIDGE": { "field_ability": "verdant", "reward": "root-bridge-shortcut" },
+    "M02_WATERFALL_LOOKOUT": { "kind": "story" },
     "M03_CRYSTAL_ARCHIVE": { "kind": "story", "narrative_record": true, "approach_xy": [88, 33] },
     "M04_ASCENT": { "kind": "story", "narrative_record": true },
     "M04_FORECOURT": { "kind": "story", "narrative_record": true },

@@ -84,8 +84,13 @@ namespace MistIsle.Tests
             yield return ClearLeg(new Vector2(24.05f,36.45f),new Vector2(24.05f,40.1f));
             yield return ClearLeg(new Vector2(34.6f,36.45f),new Vector2(34.6f,40.1f));
             yield return ClearLeg(new Vector2(24.05f,40.1f),new Vector2(34.6f,40.1f));
+            var house = root.GetComponentsInChildren<SpriteRenderer>().Single(value => value.name == "M00_TRAVELER_HUT_Art");
+            Assert.That(house.sortingOrder, Is.GreaterThan(Mathf.RoundToInt(-body.position.y * 100f)), "The roof must occlude a traveler behind the house.");
             foreach (var point in new[] {new Vector2(26.2f,37.5f),new Vector2(29f,38f),new Vector2(31.5f,37.6f)})
+            {
                 yield return SolidLeg(new Vector2(point.x,36f),point,polygon);
+                Assert.That(house.sortingOrder, Is.LessThan(Mathf.RoundToInt(-body.position.y * 100f)), "The house apron hides a traveler physically stopped at its front wall.");
+            }
             Assert.That(polygon.OverlapPoint(new Vector2(24.2f,41.5f)), Is.False);
             Assert.That(polygon.OverlapPoint(new Vector2(33.7f,42.3f)), Is.False);
         }
@@ -152,7 +157,7 @@ namespace MistIsle.Tests
             yield return null; session.NewJourney(); yield return null;
             Assert.That((Vector2)session.PlayerTransform.position, Is.EqualTo(new Vector2(9f,5f)));
             var traveler = session.PlayerTransform.GetComponentInChildren<SpriteRenderer>();
-            foreach (string name in new[] { "M00_SPAWN_DOCK_Art", "M01_BRIDGE_Art", "M01_LOOKOUT_Art", "M02_WATERFALL_LOOKOUT_Art" })
+            foreach (string name in new[] { "M00_SPAWN_DOCK_Art", "M01_BRIDGE_Art", "M01_LOOKOUT_Art" })
             {
                 var floor = root.GetComponentsInChildren<SpriteRenderer>().Single(renderer => renderer.name == name);
                 Assert.That(floor.sortingOrder, Is.LessThan(traveler.sortingOrder), name + " is drawn in front of the spawned traveler.");
@@ -163,6 +168,9 @@ namespace MistIsle.Tests
             Assert.That(Resources.Load<Sprite>("Art/MapDesignAdditions/Dock"), Is.Not.Null, "The standalone approved dock was not imported.");
             Assert.That(dock.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/Dock")), "The spawn dock silently fell back to the old rope-platform image.");
             Assert.That(bridge.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/Bridge")));
+            var lookout = root.GetComponentsInChildren<MeshRenderer>().Single(value => value.name == "Round stone waterfall overlook");
+            Assert.That(lookout.sortingOrder, Is.LessThan(traveler.sortingOrder), "The new stone lookout is in front of the traveler.");
+            Assert.That(lookout.bounds.size.x, Is.InRange(7.3f,8f), "The supplied eight-tile lookout lost its walking surface.");
         }
 
         private PolygonCollider2D Foundation(string id)

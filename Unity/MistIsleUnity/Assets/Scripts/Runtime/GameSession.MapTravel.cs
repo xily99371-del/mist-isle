@@ -1,0 +1,105 @@
+using System.Linq;
+using MistIsle.World;
+using UnityEngine;
+
+namespace MistIsle.Runtime
+{
+    public sealed partial class GameSession
+    {
+        private CapsuleCollider2D TravelerFeet => motor.GetComponent<CapsuleCollider2D>();
+
+        private DesignPackExit TravelConnection(string sourceRoom, string targetRoom)
+            => DesignPackCatalog.Maps.SelectMany(map => map.Exits)
+                .FirstOrDefault(exit => exit.SourceRoom == sourceRoom && exit.TargetRoom == targetRoom);
+
+        private bool ClearMapPosition(string roomId, Vector2 point)
+            => PlayerFootprintSafety.IsClear(TravelerFeet, point, World.GetBounds(roomId));
+
+        private bool OverlapsMapExit(string roomId, Vector2 point)
+        {
+            Rect feet = PlayerFootprintSafety.BoundsAt(TravelerFeet, point);
+            return DesignPackCatalog.GetMap(roomId).Exits.Any(exit => feet.Overlaps(exit.TriggerRect));
+        }
+
+        private static bool NearExitApproach(DesignPackExit exit, Vector2 point)
+        {
+            // Covers the real 1.8-unit E sensor and boundary entry. Remote scripted jumps do not record false departures.
+            Rect approach = exit.TriggerRect;
+            approach.position -= Vector2.one * 2f; approach.size += Vector2.one * 4f;
+            return approach.Contains(point);
+        }
+
+        private void RememberMapDeparture(DesignPackExit outgoing)
+        {
+            if (outgoing == null || Progress.roomId != outgoing.SourceRoom) return;
+            Vector2 position = motor.transform.position;
+            if (!NearExitApproach(outgoing, position) || !ClearMapPosition(outgoing.SourceRoom, position)) return;
+            Vector2 local = position - DesignPackCatalog.GetMap(outgoing.SourceRoom).Origin;
+            var existing = Progress.mapReturnPoints.FirstOrDefault(point => point.roomId == outgoing.SourceRoom
+                && point.sourceExitId == outgoing.SourceExitId);
+            if (existing == null)
+            {
+                existing = new MapReturnPoint { roomId = outgoing.SourceRoom, sourceExitId = outgoing.SourceExitId };
+                Progress.mapReturnPoints.Add(existing);
+            }
+            existing.localX = local.x; existing.localY = local.y;
+        }
+
+        private bool TryRememberedArrival(DesignPackExit incoming, out Vector2 point)
+        {
+            point = default;
+            var memory = Progress.mapReturnPoints.LastOrDefault(value => value.roomId == incoming.TargetRoom
+                && value.sourceExitId == incoming.TargetEntryId);
+            if (memory == null) return false;
+            var map = DesignPackCatalog.GetMap(incoming.TargetRoom);
+            var entry = map.Exits.FirstOrDefault(exit => exit.SourceExitId == incoming.TargetEntryId);
+            if (entry == null) return false;
+            Vector2 candidate = map.Origin + new Vector2(memory.localX, memory.localY);
+            if (!PlayerFootprintSafety.IsFinite(candidate) || !NearExitApproach(entry, candidate)) return false;
+            return TrySafeMapPosition(incoming.TargetRoom, candidate, out point);
+        }
+
+        private bool TrySafeMapPosition(string roomId, Vector2 candidate, out Vector2 point)
+        {
+            point = candidate;
+            if (!PlayerFootprintSafety.IsFinite(candidate)) return false;
+            foreach (var exit in DesignPackCatalog.GetMap(roomId).Exits)
+            {
+                Rect feet = PlayerFootprintSafety.BoundsAt(TravelerFeet, point);
+                if (!feet.Overlaps(exit.TriggerRect)) continue;
+                // The reverse connection supplies the authoritative direction into this map.
+                var incoming = DesignPackCatalog.Maps.SelectMany(map => map.Exits).FirstOrDefault(value =>
+                    value.TargetRoom == roomId && value.TargetEntryId == exit.SourceExitId);
+                if (incoming == null) return false;
+                const float margin = .1f;
+                Vector2 direction = incoming.Facing;
+                if (direction.x > .5f) point.x += Mathf.Max(0f, exit.TriggerRect.xMax + margin - feet.xMin);
+                else if (direction.x < -.5f) point.x -= Mathf.Max(0f, feet.xMax - exit.TriggerRect.xMin + margin);
+                else if (direction.y > .5f) point.y += Mathf.Max(0f, exit.TriggerRect.yMax + margin - feet.yMin);
+                else point.y -= Mathf.Max(0f, feet.yMax - exit.TriggerRect.yMin + margin);
+            }
+            return ClearMapPosition(roomId, point) && !OverlapsMapExit(roomId, point);
+        }
+
+        private bool TryRoomArrival(string roomId, DesignPackExit incoming, out Vector2 point)
+        {
+            if (incoming != null && TryRememberedArrival(incoming, out point)) return true;
+            Vector2 canonical = incoming != null ? incoming.Spawn : World.GetSpawn(roomId);
+            if (TrySafeMapPosition(roomId, canonical, out point)) return true;
+            // A moving NPC may occupy the exact authored spawn. Stay in its entrance corridor, never choose another exit.
+            if (incoming == null) return false;
+            for (float distance = .4f; distance <= 2.01f; distance += .4f)
+                if (TrySafeMapPosition(roomId, canonical + incoming.Facing * distance, out point)) return true;
+            return false;
+        }
+
+        private void RestoreSavedMapPosition()
+        {
+            if (!Progress.hasPosition) return;
+            if (!TrySafeMapPosition(Progress.roomId, new Vector2(Progress.playerX, Progress.playerY), out var point)) return;
+            motor.GetComponent<Rigidbody2D>().position = point;
+            motor.transform.position = point;
+            Physics2D.SyncTransforms();
+        }
+    }
+}

@@ -11,3 +11,4 @@
 # Keep the supplied design reference and runtime source copies byte-identical to the archive.
 /Docs/MapDesignSource/v01/** -text
 /Assets/Resources/Data/MapDesign/** -text
+/Assets/Resources/Data/MapDesign/Overlays/** text eol=lf

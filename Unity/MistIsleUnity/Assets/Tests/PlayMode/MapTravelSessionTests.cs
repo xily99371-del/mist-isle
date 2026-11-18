@@ -1,0 +1,289 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using MistIsle.Creatures;
+using MistIsle.Runtime;
+using MistIsle.World;
+using MistIsle.Player;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace MistIsle.Tests
+{
+    public sealed class MapTravelSessionTests
+    {
+        private GameObject root;
+        private GameSession session;
+        private string saveDirectory;
+        private string temporaryLeaf;
+        private readonly Dictionary<Camera, bool> cameras = new Dictionary<Camera, bool>();
+        private readonly Dictionary<AudioListener, bool> listeners = new Dictionary<AudioListener, bool>();
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            temporaryLeaf = "MistIsle-MapTravel-" + Guid.NewGuid().ToString("N");
+            saveDirectory = Path.GetFullPath(Path.Combine(Path.GetTempPath(), temporaryLeaf));
+            foreach (var camera in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
+            { cameras.Add(camera, camera.enabled); camera.enabled = false; }
+            foreach (var listener in Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+            { listeners.Add(listener, listener.enabled); listener.enabled = false; }
+            yield return CreateSession();
+            var data = new WorldSaveData { selectedStarterSpeciesId = "moss-lumi", openingStage = (int)OpeningStage.Complete, captureTutorialCompleted = true };
+            var companion = new CreatureInstance(session.Catalog["moss-lumi"], 3, true);
+            data.roster.Add(companion); data.deployedIds.Add(companion.instanceId);
+            Assert.That(session.Saves.Save(data, out var reason), Is.True, reason);
+            session.ContinueJourney();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+        }
+
+        private IEnumerator CreateSession()
+        {
+            root = new GameObject("Isolated map travel session");
+            session = root.AddComponent<GameSession>();
+            session.SaveDirectoryOverride = saveDirectory;
+            yield return null;
+            Assert.That(session.Saves.Path, Is.EqualTo(Path.Combine(saveDirectory, "chapter-01.json")));
+        }
+
+        private void MovePlayer(Vector2 point)
+        {
+            var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            body.linearVelocity = Vector2.zero; body.position = point;
+            session.PlayerTransform.position = point;
+            Physics2D.SyncTransforms();
+        }
+
+        private void DestroySession()
+        {
+            if (root != null) Object.Destroy(root);
+            foreach (var camera in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
+                if (!cameras.ContainsKey(camera)) Object.Destroy(camera.gameObject);
+        }
+
+        private IEnumerator Restart()
+        {
+            DestroySession(); yield return null;
+            yield return CreateSession();
+            session.ContinueJourney(); yield return null;
+        }
+
+        private Vector2 Local(string room, float x, float y) => DesignPackCatalog.GetMap(room).Origin + new Vector2(x, y);
+
+        private void Travel(string target)
+        {
+            string source = session.Progress.roomId;
+            var exit = session.World.Interactions.Single(value => value.Kind == "exit" && value.Id == target
+                && session.World.GetRoomId(value.transform.position) == source);
+            exit.Interact();
+            Assert.That(session.Progress.roomId, Is.EqualTo(target));
+        }
+
+        private void AssertAt(Vector2 point)
+            => Assert.That(Vector2.Distance(session.PlayerTransform.position, point), Is.LessThan(.01f));
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            DestroySession(); yield return null;
+            foreach (var pair in cameras) if (pair.Key != null) pair.Key.enabled = pair.Value;
+            foreach (var pair in listeners) if (pair.Key != null) pair.Key.enabled = pair.Value;
+            cameras.Clear(); listeners.Clear();
+            if (!Directory.Exists(saveDirectory)) yield break;
+            string allowed = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            if (!string.Equals(saveDirectory, Path.Combine(allowed, temporaryLeaf), StringComparison.OrdinalIgnoreCase)
+                || !saveDirectory.StartsWith(allowed, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Refusing to remove an unverified map-travel test directory.");
+            Directory.Delete(saveDirectory, true);
+        }
+
+        [UnityTest]
+        public IEnumerator ContinueRetainsALegalWallAdjacentFootPosition()
+        {
+            var wall = new GameObject("Authored low wall", typeof(BoxCollider2D));
+            wall.transform.SetParent(root.transform, false);
+            wall.transform.position = new Vector2(34f, 16f);
+            wall.GetComponent<BoxCollider2D>().size = new Vector2(4f, .5f);
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            foreach (var point in new[] { new Vector2(34f, 16.28f), new Vector2(34f, 15.38f),
+                new Vector2(31.71f, 16.05f), new Vector2(36.29f, 16.05f) })
+            {
+                MovePlayer(point);
+                Assert.That(Physics2D.OverlapCapsuleAll(point + feet.offset, feet.size, feet.direction, 0f)
+                    .Any(shape => !shape.isTrigger && !shape.transform.IsChildOf(session.PlayerTransform)), Is.False,
+                    "The real player capsule must be clear before saving the wall-adjacent position.");
+                Assert.That(Physics2D.OverlapCircleAll(point + feet.offset, .3f), Does.Contain(wall.GetComponent<BoxCollider2D>()),
+                    "This setup must reproduce the former oversized-circle rejection.");
+                session.Save(false);
+                MovePlayer(session.World.GetSpawn("camp-0"));
+                session.ContinueJourney();
+                yield return null;
+                AssertAt(point);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator SeparateHubExitsReturnToTheirOwnLeavingPositionsAndKeepInwardFacing()
+        {
+            Assert.That(session.ChangeRoom("coast-0", false), Is.True);
+            Vector2 north = Local("coast-0", 40.5f, 52.8f);
+            MovePlayer(north); Travel("glowglade-0");
+            AssertAt(DesignPackCatalog.GetExit("coast-0", "glowglade-0").Spawn);
+            Assert.That(session.PlayerTransform.GetComponent<TopDownPlayerMotor>().Facing, Is.EqualTo(Vector2.up));
+            MovePlayer(Local("glowglade-0", 46.6f, 3.3f)); Travel("coast-0");
+            AssertAt(north);
+            Assert.That(session.PlayerTransform.GetComponent<TopDownPlayerMotor>().Facing, Is.EqualTo(Vector2.down));
+
+            Vector2 east = Local("coast-0", 76.4f, 30.2f);
+            MovePlayer(east); Travel("tidal-0");
+            AssertAt(DesignPackCatalog.GetExit("coast-0", "tidal-0").Spawn);
+            Travel("coast-0"); AssertAt(east);
+            Assert.That(session.PlayerTransform.GetComponent<TopDownPlayerMotor>().Facing, Is.EqualTo(Vector2.left));
+            var points = session.Progress.mapReturnPoints.Where(point => point.roomId == "coast-0").ToArray();
+            Assert.That(points.Length, Is.EqualTo(2));
+            Assert.That(points.Select(point => point.sourceExitId), Is.EquivalentTo(new[] { "NORTH_01", "EAST_01" }));
+            MovePlayer(north); Travel("glowglade-0");
+            AssertAt(Local("glowglade-0", 46.6f, 3.3f));
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator LeavingPositionSurvivesARealSaveAndDestroyedSession()
+        {
+            Assert.That(session.ChangeRoom("coast-0", false), Is.True);
+            Vector2 north = Local("coast-0", 39.4f, 52.7f);
+            MovePlayer(north); Travel("glowglade-0");
+            yield return Restart();
+            Assert.That(session.Progress.roomId, Is.EqualTo("glowglade-0"));
+            Assert.That(session.Progress.mapReturnPoints.Single().sourceExitId, Is.EqualTo("NORTH_01"));
+            MovePlayer(Local("glowglade-0", 47f, 3.4f)); Travel("coast-0");
+            AssertAt(north);
+        }
+
+        [UnityTest]
+        public IEnumerator ALeavingFootprintInsideTheExitReturnsInwardWithoutAutomaticBounce()
+        {
+            Assert.That(session.ChangeRoom("coast-0", false), Is.True);
+            MovePlayer(Local("coast-0", 40f, 54.1f)); Travel("glowglade-0");
+            Travel("coast-0");
+            var incoming = DesignPackCatalog.GetExit("glowglade-0", "coast-0");
+            var exit = DesignPackCatalog.GetExit("coast-0", "glowglade-0");
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            Assert.That(PlayerFootprintSafety.BoundsAt(feet, session.PlayerTransform.position).Overlaps(exit.TriggerRect), Is.False);
+            Assert.That(session.PlayerTransform.position.y, Is.GreaterThan(incoming.Spawn.y), "The valid exit-adjacent return should be minimally adjusted, not reset.");
+            yield return new WaitForSecondsRealtime(.85f);
+            Assert.That(session.Progress.roomId, Is.EqualTo("coast-0"), "A remembered exit position immediately sent the traveler back into the forest.");
+        }
+
+        [UnityTest]
+        public IEnumerator ABlockedOrInvalidMemoryFallsBackToTheCorrectCanonicalEntrance()
+        {
+            Assert.That(session.ChangeRoom("coast-0", false), Is.True);
+            Vector2 north = Local("coast-0", 40f, 52.9f);
+            MovePlayer(north); Travel("glowglade-0");
+            var wall = new GameObject("New obstruction at former leaving point", typeof(BoxCollider2D));
+            wall.transform.SetParent(root.transform, false);
+            wall.transform.position = north + Vector2.up * .17f;
+            wall.GetComponent<BoxCollider2D>().size = new Vector2(.6f, .6f);
+            Physics2D.SyncTransforms();
+            Travel("coast-0");
+            AssertAt(DesignPackCatalog.GetExit("glowglade-0", "coast-0").Spawn);
+            var memory = session.Progress.mapReturnPoints.Single(point => point.roomId == "coast-0");
+            memory.localX = 4000f;
+            MovePlayer(north - Vector2.up * 1.5f); Travel("glowglade-0");
+            // Make the memory invalid after the fresh departure, rather than relying on an invalid scene teleport.
+            memory.localX = float.NaN;
+            Travel("coast-0");
+            AssertAt(DesignPackCatalog.GetExit("glowglade-0", "coast-0").Spawn);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator RejectedSealGateChangesNeitherDepartureMemoryNorPositionNorSaveFile()
+        {
+            Assert.That(session.ChangeRoom("tidal-0", false), Is.True);
+            Vector2 point = Local("tidal-0", 56f, 77.3f);
+            MovePlayer(point);
+            string before = JsonUtility.ToJson(session.Progress);
+            byte[] saved = File.ReadAllBytes(session.Saves.Path);
+            Assert.That(session.ChangeRoom("lighthouse-0", true, "tidal-0"), Is.False);
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
+            AssertAt(point);
+            Assert.That(JsonUtility.ToJson(session.Progress), Is.EqualTo(before));
+            Assert.That(File.ReadAllBytes(session.Saves.Path), Is.EqualTo(saved));
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ContinueRestoresAnOpenBridgeBeforeCheckingItsSavedFootPosition()
+        {
+            Assert.That(session.ChangeRoom("glowglade-0", false), Is.True);
+            Assert.That(DesignPackCatalog.TryGetInteraction("M02_ROOT_BRIDGE", out var node), Is.True);
+            session.Progress.completedFieldIds.Add(node.Id); session.World.OpenField(node.Id);
+            Vector2 point = node.Position + new Vector2(0f, .2f);
+            MovePlayer(point);
+            Assert.That(PlayerFootprintSafety.IsClear(session.PlayerTransform.GetComponent<CapsuleCollider2D>(), point,
+                session.World.GetBounds("glowglade-0")), Is.True);
+            session.Save(false);
+            session.Progress.completedFieldIds.Clear(); session.World.ResetFields(_ => false);
+            MovePlayer(session.World.GetSpawn("glowglade-0"));
+            session.ContinueJourney();
+            Assert.That(session.World.IsFieldOpen(node.Id), Is.True);
+            AssertAt(point);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator APositionOnAClosedBridgeIsRejectedInsteadOfPassingThroughWater()
+        {
+            Assert.That(session.ChangeRoom("glowglade-0", false), Is.True);
+            Assert.That(DesignPackCatalog.TryGetInteraction("M02_ROOT_BRIDGE", out var node), Is.True);
+            MovePlayer(node.Position); session.Save(false);
+            MovePlayer(session.World.GetSpawn("glowglade-0"));
+            session.ContinueJourney();
+            AssertAt(session.World.GetSpawn("glowglade-0"));
+            Assert.That(session.World.IsFieldOpen(node.Id), Is.False);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ContinueMovesAnExitOverlappingSaveInwardAndKeepsTheMap()
+        {
+            Assert.That(session.ChangeRoom("coast-0", false), Is.True);
+            MovePlayer(Local("coast-0", 40f, 54.1f)); session.Save(false);
+            MovePlayer(Local("coast-0", 3f, 28f)); session.ContinueJourney();
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            Assert.That(PlayerFootprintSafety.BoundsAt(feet, session.PlayerTransform.position)
+                .Overlaps(DesignPackCatalog.GetExit("coast-0", "glowglade-0").TriggerRect), Is.False);
+            yield return new WaitForSecondsRealtime(.85f);
+            Assert.That(session.Progress.roomId, Is.EqualTo("coast-0"));
+        }
+
+        [UnityTest]
+        public IEnumerator ActualBoundaryDepartureAndSensorReturnRememberTheFootPositionWithoutBounce()
+        {
+            Assert.That(session.ChangeRoom("coast-0", false), Is.True);
+            yield return new WaitForSecondsRealtime(.75f);
+            MovePlayer(Local("coast-0", 40f, 54.1f));
+            yield return new WaitForFixedUpdate(); yield return null;
+            Assert.That(session.Progress.roomId, Is.EqualTo("glowglade-0"), "The real exit trigger did not travel into the forest.");
+            var memory = session.Progress.mapReturnPoints.Single(value => value.roomId == "coast-0");
+            Assert.That(memory.localY, Is.EqualTo(54.1f).Within(.01f));
+            yield return new WaitForSecondsRealtime(.24f);
+            var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+            var exit = session.World.Interactions.Single(value => value.Kind == "exit" && value.Id == "coast-0"
+                && session.World.GetRoomId(value.transform.position) == "glowglade-0");
+            Assert.That(sensor.Current, Is.SameAs(exit), "The canonical forest arrival must allow the real return interaction.");
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+            Assert.That(session.Progress.roomId, Is.EqualTo("coast-0"));
+            Assert.That(PlayerFootprintSafety.BoundsAt(session.PlayerTransform.GetComponent<CapsuleCollider2D>(), session.PlayerTransform.position)
+                .Overlaps(DesignPackCatalog.GetExit("coast-0", "glowglade-0").TriggerRect), Is.False);
+            yield return new WaitForSecondsRealtime(.85f);
+            Assert.That(session.Progress.roomId, Is.EqualTo("coast-0"));
+        }
+    }
+}

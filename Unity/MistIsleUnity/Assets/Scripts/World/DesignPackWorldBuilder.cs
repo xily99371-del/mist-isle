@@ -48,7 +48,13 @@ namespace MistIsle.World
                 BuildExits(map, layers["Triggers"], layout, art, onInteract);
                 SetOpeningLandmarks(map, layout);
                 DesignPackAtmosphere.Attach(mapRoot, map.Id, map.Bounds);
-                if (map.Id == "M00") DesignPackCoastalComposition.Attach(mapRoot);
+                if (map.Id == "M00") {
+                    DesignPackCoastalComposition.Attach(mapRoot);
+                    DesignPackCampTerraces.Attach(mapRoot);
+                    DesignPackCampBoundaryCliffs.Attach(mapRoot);
+                }
+                if (map.Id == "M02") DesignPackForestComposition.Attach(mapRoot);
+                if (map.Id == "M00" || map.Id == "M02") DesignPackGrounding.Attach(mapRoot);
             }
             layout.Spawn = layout.GetSpawn("camp-0");
             layout.CameraBounds = layout.GetBounds("camp-0");
@@ -92,9 +98,10 @@ namespace MistIsle.World
                     bool rootGap = plan.RootBridgeGap(point);
                     bool dockRamp = map.Index == 0 && point.y < 11f && point.x > 5f && point.x < 13f;
                     bool coastalDeepWater = map.Index == 0 && wet && !dockRamp;
+                    bool rootValley = map.Id == "M02" && DesignPackForestGeometry.InRootValley(point);
                     // Access spurs lead to shore pickups; they must not create new piers
                     // or punch holes in deep-water collision beside the one authored dock.
-                    if (coastalDeepWater) route = false;
+                    if (coastalDeepWater || rootValley) route = false;
                     int variant = (x * 3 + y * 5) % 4;
                     int row = 0;
                     if (map.Index == 0 && point.y < 12f) row = 2;
@@ -106,7 +113,7 @@ namespace MistIsle.World
                     int cell = row == 1 ? 12 + (variant % 2) : row == 0 ? 4 : row * 8 + variant;
                     ground[index] = tiles[cell];
                     if (wet && (!route || rootGap)) water[index] = tiles[44 + variant % 2];
-                    if (coastalDeepWater || plan.Blocked(point))
+                    if (coastalDeepWater || rootValley || plan.Blocked(point))
                     {
                         collision[index] = collider;
                         if (!wet) cliff[index] = tiles[6 * 8 + variant];
@@ -168,8 +175,7 @@ namespace MistIsle.World
                     case "M00_NOTICE": sprite = art.Get("Environment/Signpost"); height = 1.7f; break;
                     case "M01_BRIDGE": sprite = art.Get("MapDesignAdditions/Bridge") ?? art.Get("Environment/DockPlatform"); height = 3.5f; placement = new Vector2(38f, 28.5f); break;
                     case "M01_LOOKOUT": sprite = art.Get("Environment/DockPlatform"); height = 5f; placement = new Vector2(61f, 41f); break;
-                    case "M02_ANCIENT_GROVE": sprite = art.Get("Environment/Tree"); height = 10f; placement = new Vector2(47f, 45f); break;
-                    case "M02_WATERFALL_LOOKOUT": sprite = art.Get("Environment/DockPlatform"); height = 4f; break;
+                    case "M02_ANCIENT_GROVE": sprite = art.Get("MapDesignAdditions/AncientGroveTreeV1"); height = 14f; placement = new Vector2(47f, 43f); break;
                     case "M03_TIDE_TEMPLE": sprite = art.Get("Environment/StoneWall"); height = 1f; placement = new Vector2(29f, 61f); break;
                     case "M03_CRYSTAL_ARCHIVE": sprite = art.Get("Environment/StoneWall"); height = 1f; placement = new Vector2(91f, 40f); break;
                     case "M03_FLOATING_PLATFORMS": sprite = art.Get("Environment/DockPlatform"); height = 3f; break;
@@ -177,6 +183,12 @@ namespace MistIsle.World
                 if (sprite != null)
                 {
                     var visual = Prop(layers["PropsBack"], node.SourceId + "_Art", sprite, placement, height, art.Material);
+                    var foundation = layers["Collision"].Find("Foundation-" + node.SourceId)?.GetComponent<PolygonCollider2D>();
+                    if (foundation != null)
+                        // A sprite's decorative apron can extend south of its solid walls.
+                        // Sort at the actual ground wall so a traveler touching it stays visible.
+                        visual.GetComponent<SpriteRenderer>().sortingOrder = Mathf.RoundToInt(
+                            -(foundation.transform.position.y + foundation.points.Min(point => point.y)) * 100f);
                     if (node.SourceId == "M00_SPAWN_DOCK" || node.SourceId == "M01_BRIDGE" || node.SourceId == "M01_LOOKOUT" || node.SourceId == "M02_WATERFALL_LOOKOUT")
                         visual.GetComponent<SpriteRenderer>().sortingOrder = -29900;
                 }
@@ -189,7 +201,15 @@ namespace MistIsle.World
                     Box(layers["Collision"], "GuideStationRightPost", new Vector2(47.15f,32.15f), new Vector2(.35f,.5f));
                 }
                 if (node.SourceId == "M02_ANCIENT_GROVE")
-                    Box(layers["Collision"], "AncientTreeTrunk", placement + Vector2.up * .45f, new Vector2(1.8f, .9f));
+                {
+                    Foundation(layers["Collision"], "AncientTreeLeftButtress", new[] {
+                        new Vector2(42.7f,43.4f),new Vector2(45.5f,43.3f),new Vector2(46.1f,44.6f),
+                        new Vector2(46.2f,46.7f),new Vector2(45.5f,47.7f),new Vector2(44.6f,46.8f),new Vector2(43.6f,45.9f) });
+                    Foundation(layers["Collision"], "AncientTreeRightButtress", new[] {
+                        new Vector2(48.2f,43.2f),new Vector2(50.8f,43.4f),new Vector2(50f,45.2f),
+                        new Vector2(48.4f,47.6f),new Vector2(47.7f,46.8f),new Vector2(47.9f,44.7f) });
+                    Box(layers["Collision"], "AncientTreeTrunk", new Vector2(47f,46.9f), new Vector2(1.7f,.4f));
+                }
                 if (node.SourceId == "M00_SPAWN_DOCK")
                     Prop(layers["PropsBack"], "ArrivalBoat", art.Get("Environment/HarborBoat"), new Vector2(13f, 3.2f), 3.8f, art.Material);
             }
@@ -249,6 +269,15 @@ namespace MistIsle.World
                     if (plan.NearNode(point, 3f) || plan.Water(point)) continue;
                     Prop(layers["PropsBack"], "RouteFlowerClump", art.Get(map.Index >= 2 ? "Environment/FlowerBlue" : "Environment/FlowerWhite"), point, 1.15f, art.Material);
                     Prop(layers["PropsBack"], "RouteStone", art.Get("Environment/RockSmall"), point + new Vector2(.85f, .4f), .65f, art.Material);
+                }
+            if (map.Id == "M02")
+                foreach (var point in DesignPackForestGeometry.InteriorGroves)
+                {
+                    if (plan.OnRoute(point,4.1f) || plan.NearNode(point,5f) || plan.Water(point)) continue;
+                    var crown = Prop(layers["PropsFront"], "InteriorForestGrove", art.Get("Environment/Tree"), point,6.4f,art.Material);
+                    crown.GetComponent<SpriteRenderer>().color = new Color(.87f,.96f,.92f);
+                    Box(layers["Collision"], "InteriorForestTrunk",point + Vector2.up * .3f,new Vector2(.9f,.6f));
+                    Prop(layers["PropsBack"], "InteriorForestUnderstory",art.Get("Environment/BushWhite"),point + new Vector2(1.4f,-.25f),1.1f,art.Material);
                 }
         }
 
@@ -329,10 +358,14 @@ namespace MistIsle.World
             }
             if (node.Id == "M04_THREE_SEAL_GATE")
                 Prop(barrier, "ThreeSealGateStoneFrame", art.Get("MapDesignAdditions/StoneArch"), Vector2.down * .3f, 6f, art.Material);
-            var open = Prop(parent, "OpenGate-" + node.Id, art.Get("Environment/FlowerBlue"), point, .8f, art.Material);
+            bool rootBridge = node.Id == "M02_ROOT_BRIDGE";
+            var open = Prop(parent, "OpenGate-" + node.Id,
+                art.Get(rootBridge ? "MapDesignAdditions/RootBridgeV1" : "Environment/FlowerBlue"),
+                rootBridge ? point + Vector2.down * 1.5f : point, rootBridge ? 2.9f : .8f, art.Material);
+            if (rootBridge && open != null) open.GetComponent<SpriteRenderer>().sortingOrder = -29900;
             if (open != null) open.SetActive(false);
-            float bankOffset = node.Id == "M02_ROOT_BRIDGE" ? node.Footprint.y * .5f + 1.1f : 1.1f;
-            var interaction = Interaction(parent, layout, node.Kind, node.Id, node.DisplayName, point + Vector2.down * bankOffset, .65f, onInteract);
+            Vector2 approach = rootBridge ? point + Vector2.left * (node.Footprint.x * .5f + 1.1f) : point + Vector2.down * 1.1f;
+            var interaction = Interaction(parent, layout, node.Kind, node.Id, node.DisplayName, approach, .65f, onInteract);
             interaction.RegisterInteractionBody(body);
             layout.RegisterField(node.Id, barrier.gameObject, interaction, open);
             var mechanism = barrier.gameObject.AddComponent<DesignPackFieldMechanism>();
@@ -461,6 +494,7 @@ namespace MistIsle.World
                 }
                 if (map.Id == "M00") corridors.Add(new[] { new Vector2(32f, 22.3f), new Vector2(50f, 25f), new Vector2(59f, 25.8f) });
                 if (map.Id == "M01") corridors.Add(new[] { new Vector2(3f, 29f), new Vector2(12f, 28f), new Vector2(19f, 32f), new Vector2(28f, 34f), new Vector2(31f, 35f) });
+                if (map.Id == "M02") { corridors.Add(DesignPackForestGeometry.LookoutAscent); corridors.Add(DesignPackForestGeometry.EastReturn); corridors.Add(DesignPackForestGeometry.BridgeApproach); }
             }
             public bool NearNode(Vector2 point, float radius) => map.Nodes.Any(node => Vector2.Distance(point, node.ApproachPosition - map.Origin) < radius);
             public bool OnRoute(Vector2 point, float radius)
@@ -497,8 +531,7 @@ namespace MistIsle.World
                             : point.y <= 38f ? Mathf.Lerp(38f, 43f, (point.y - 30f) / 8f)
                             : Mathf.Lerp(43f, 49f, (point.y - 38f) / 18f);
                         return Mathf.Abs(point.x - streamX) < 2f;
-                    case "M02": return new Rect(18f, 54f, 9f, 14f).Contains(point) ||
-                        (point.y > 26f && point.y < 59f && Mathf.Abs(point.x - (25f + Mathf.Sin(point.y * .2f) * 3f)) < 1.6f);
+                    case "M02": return DesignPackForestGeometry.Water(point);
                     case "M03": return new Rect(51f, 9f, 9f, 66f).Contains(point) || new Rect(35f, 49f, 64f, 4f).Contains(point) ||
                         new Rect(12f, 46f, 7f, 25f).Contains(point) || new Rect(77f, 18f, 28f, 4f).Contains(point);
                     default: return point.x < 5f || point.x > map.Width - 5f;
@@ -507,6 +540,8 @@ namespace MistIsle.World
             public bool Blocked(Vector2 point)
             {
                 if (RootBridgeGap(point)) return true;
+                if (map.Id == "M02" && DesignPackForestGeometry.RockFaceAt(point)
+                    && !OnRoute(point,1.4f) && !NearNode(point,1.6f)) return true;
                 foreach (var exit in map.Exits) {
                     Rect apron = exit.TriggerRect; apron.position -= map.Origin + Vector2.one; apron.size += Vector2.one * 2f;
                     if (apron.Contains(point)) return false;

@@ -109,6 +109,16 @@ namespace MistIsle.Runtime
             data.openedChestIds = data.openedChestIds ?? new List<string>();
             data.nodeRefreshStates = data.nodeRefreshStates ?? new List<NodeRefreshState>();
             data.nodeRefreshStates.RemoveAll(state => state == null || string.IsNullOrEmpty(state.id));
+            data.mapReturnPoints = data.mapReturnPoints ?? new List<MapReturnPoint>();
+            var returnKeys = new HashSet<string>();
+            for (int i = data.mapReturnPoints.Count - 1; i >= 0; i--)
+            {
+                var point = data.mapReturnPoints[i];
+                if (point == null || string.IsNullOrEmpty(point.roomId) || string.IsNullOrEmpty(point.sourceExitId)
+                    || float.IsNaN(point.localX) || float.IsInfinity(point.localX)
+                    || float.IsNaN(point.localY) || float.IsInfinity(point.localY)
+                    || !returnKeys.Add(point.roomId + "\0" + point.sourceExitId)) data.mapReturnPoints.RemoveAt(i);
+            }
             if (string.IsNullOrEmpty(data.roomId)) data.roomId = "camp-0";
             if (legacyMap)
             {
@@ -118,6 +128,7 @@ namespace MistIsle.Runtime
                     : prefix == "glowglade" ? "glowglade-0" : prefix == "lighthouse" ? "lighthouse-0"
                     : prefix == "coast" ? "coast-0" : "camp-0";
                 data.hasPosition = false;
+                data.mapReturnPoints.Clear();
                 // The old world refreshed on rest and had no deadlines. Preserve its collected flags,
                 // but give them a finite recovery time under the new real-time refresh rules.
                 long refreshAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 120;
