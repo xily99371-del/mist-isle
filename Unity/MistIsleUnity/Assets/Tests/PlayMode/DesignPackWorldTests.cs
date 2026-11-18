@@ -27,7 +27,7 @@ namespace MistIsle.Tests
         [UnityTest]
         public IEnumerator FullMapsHaveTenIndependentLayersAndCompositeWaterCollision()
         {
-            Assert.That(world.RoomIds, Is.EquivalentTo(new[] { "camp-0", "coast-0", "glowglade-0", "tidal-0", "lighthouse-0" }));
+            Assert.That(world.RoomIds, Is.EquivalentTo(new[] { "camp-0", "coast-0", "glowglade-0", "tidal-0", "lighthouse-0", "camp-hut" }));
             Assert.That(root.GetComponentsInChildren<Tilemap>().Length, Is.EqualTo(50));
             Assert.That(root.GetComponentsInChildren<CompositeCollider2D>().Length, Is.EqualTo(5));
             foreach (var map in DesignPackCatalog.Maps) {
@@ -50,6 +50,27 @@ namespace MistIsle.Tests
                     Assert.That(SolidsAt(exit.Spawn, .24f), Is.Empty, "Blocked paired spawn " + exit.Id);
                     Assert.That(SolidsAt(exit.TriggerRect.center, .24f), Is.Empty, "Coarse boundary masks the exit " + exit.Id);
                 }
+            }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator HutHasPairedDoorsOpenApproachesAndSolidFurniture()
+        {
+            var doorIn = DesignPackCatalog.GetExit("camp-0", "camp-hut");
+            var doorOut = DesignPackCatalog.GetExit("camp-hut", "camp-0");
+            Assert.That(doorIn.TargetEntryId, Is.EqualTo(doorOut.SourceExitId));
+            Assert.That(doorOut.TargetEntryId, Is.EqualTo(doorIn.SourceExitId));
+            Assert.That(DesignPackCatalog.GetMapId("camp-hut"), Is.EqualTo("M00"));
+            foreach (var doorway in new[] { doorIn, doorOut })
+            {
+                Assert.That(SolidsAt(doorway.Spawn, .24f), Is.Empty);
+                Assert.That(SolidsAt(doorway.TriggerRect.center, .2f), Is.Empty);
+            }
+            foreach (string fixture in new[] { "Foundation-Writing desk feet", "Foundation-Bed and headboard", "Foundation-South sill" })
+            {
+                var shape = root.GetComponentsInChildren<BoxCollider2D>().Single(body => body.name == fixture);
+                Assert.That(SolidsAt(shape.bounds.center, .16f), Does.Contain(shape));
             }
             yield return null;
         }

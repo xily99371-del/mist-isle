@@ -11,8 +11,6 @@ namespace MistIsle.World
         private const int TerrainOrder = -31999;
         private const int FloorOrder = -29900;
         private static readonly Color Stone = new Color(.91f, .97f, 1f);
-        private static readonly Color Timber = new Color(.73f, .47f, .25f);
-        private static readonly Color DarkTimber = new Color(.44f, .28f, .17f);
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
         private readonly Dictionary<int, Material> surfaces = new Dictionary<int, Material>();
         private readonly System.Random detail = new System.Random(1097);
@@ -46,14 +44,16 @@ namespace MistIsle.World
             var mask = BuildMask();
             var shader = Resources.Load<Shader>("Art/MapDesignAdditions/RuinsMasonry");
             var stone = Resources.Load<Texture2D>("Art/DesignPack/Tiles/Coastal/Tile_049");
-            foreach (int mode in new[] { 0, 4, 5, 6, 10 })
+            var cliff = Sprite("MapDesignAdditions/CoastalSlateFaceV1").texture;
+            foreach (int mode in new[] { 0, 4, 5, 6 })
             {
                 var material = new Material(shader) { name = "Tidewind surface " + mode };
                 material.SetFloat("_Mode", mode);
                 material.SetFloat("_Meadow", 1f);
                 material.SetVector("_MapExtent", new Vector4(map.Width, map.Height, 0, 0));
-                material.SetTexture("_Stone", stone);
+                material.SetTexture("_Stone", mode == 6 ? cliff : stone);
                 material.SetTexture("_Shoreline", mask);
+                material.SetTexture("_MeadowArt", Sprite("DesignPack/Tiles/Coastal/Tile_006").texture);
                 owned.Add(material);
                 surfaces.Add(mode, material);
             }
@@ -177,62 +177,36 @@ namespace MistIsle.World
         private void BuildLookout()
         {
             Rect deck = DesignPackTidewindGeometry.LookoutDeck;
-            var wood = new DesignPackSurfaceMesh();
-            for (int row = 0; row < 10; row++)
-            {
-                float y = deck.yMin + row * .6f;
-                float chamfer = row == 0 || row == 9 ? .22f : 0;
-                wood.Rect(new Rect(deck.xMin + chamfer, y, deck.width - chamfer * 2, .6f), DarkTimber);
-                wood.Rect(new Rect(deck.xMin + chamfer, y + .06f, deck.width - chamfer * 2, .54f),
-                    Color.Lerp(Timber, DarkTimber, .27f * (row % 3) / 2f));
-            }
-            wood.Rect(new Rect(57.2f, 40.61f, 2.17f, .43f), DarkTimber);
-            wood.Rect(new Rect(62.63f, 40.61f, 2.17f, .43f), DarkTimber);
-            Color riser = new Color(.48f, .49f, .49f), tread = new Color(.7f, .69f, .62f);
-            for (int step = 0; step < 8; step++)
-            {
-                float y = deck.yMin - 2.8f + step * .35f;
-                float width = 3.75f - step * .13f;
-                wood.Rect(new Rect(deck.center.x - width * .5f, y, width, .35f), riser);
-                wood.Rect(new Rect(deck.center.x - width * .5f, y + .08f, width, .27f), tread);
-            }
-            Draw("M01_LOOKOUT_Art", wood, 10, FloorOrder);
-            var buriedStairs = new DesignPackSurfaceMesh();
-            for (int step = 0; step < 5; step++)
-                buriedStairs.Rect(new Rect(66.25f, 23.3f + step * .28f, 4.5f, .23f), tread);
-            Draw("Patrol route stone steps", buriedStairs, 10, FloorOrder);
+            DesignPackWorldBuilder.PlaceArt(transform, "M01_LOOKOUT_Art", "MapDesignAdditions/TidewindLookoutDeckV1",
+                new Rect(deck.xMin, deck.yMin - 2.8f, deck.width, deck.height + 3.05f), spriteLit, FloorOrder);
+            DesignPackWorldBuilder.PlaceArt(transform, "Patrol route stone steps", "MapDesignAdditions/IslandStoneSteps",
+                new Rect(66.25f, 23.25f, 4.5f, 1.68f), spriteLit, FloorOrder);
 
-            var rails = new DesignPackSurfaceMesh();
-            Rail(rails, new Vector2(57.1f, 46.65f), new Vector2(64.9f, 46.65f));
-            Rail(rails, new Vector2(57.1f, 41.12f), new Vector2(59.4f, 41.12f));
-            Rail(rails, new Vector2(62.6f, 41.12f), new Vector2(64.9f, 41.12f));
-            Rail(rails, new Vector2(57.1f, 41.12f), new Vector2(57.1f, 46.65f));
-            Rail(rails, new Vector2(64.9f, 41.12f), new Vector2(64.9f, 46.65f));
-            Draw("Lookout carpentry and real rail footprints", rails, 10, -4080);
+            Rail(new Vector2(58.0f, 45.74f), new Vector2(63.99f, 45.74f));
+            Rail(new Vector2(57.15f, 41.01f), new Vector2(59.42f, 41.01f));
+            Rail(new Vector2(62.58f, 41.01f), new Vector2(64.85f, 41.01f));
+            Rail(new Vector2(57.15f, 41.01f), new Vector2(57.16f, 43.33f));
+            Rail(new Vector2(57.16f, 43.33f), new Vector2(58.0f, 45.74f));
+            Rail(new Vector2(64.85f, 41.01f), new Vector2(64.84f, 43.33f));
+            Rail(new Vector2(64.84f, 43.33f), new Vector2(63.99f, 45.74f));
 
             Place("Lookout brass telescope", "MapDesignAdditions/TidewindLookoutScopeV1", new Vector2(61.3f, 44.2f), 2.4f);
             Collider("Lookout tripod", new Vector2(61.3f, 44.43f), new Vector2(1.02f, .46f));
             Place("Lookout supply basket", "Environment/Barrel", new Vector2(64.2f, 42.1f), 1.04f);
             Collider("Lookout supply basket", new Vector2(64.2f, 42.35f), new Vector2(.66f, .46f));
+            foreach (var point in new[] { new Vector2(54.1f,38.93f), new Vector2(56.12f,39.43f),
+                new Vector2(66.72f,39.28f), new Vector2(68.97f,39.35f) })
+            {
+                Place("Moss on the lookout ledge", "Environment/RockLarge", point, 1.25f);
+                Place("Flowering lookout ledge", "MapDesignAdditions/ForestGlowFlowers", point + new Vector2(.46f, .26f), .83f);
+            }
         }
 
-        private void Rail(DesignPackSurfaceMesh mesh, Vector2 start, Vector2 end)
+        private void Rail(Vector2 start, Vector2 end)
         {
             Vector2 delta = end - start;
-            bool horizontal = delta.x != 0f;
-            Vector2 side = horizontal ? Vector2.up : Vector2.right;
-            Collider("Lookout rail", (start + end) * .5f, delta + side * .19f);
-            float length = delta.magnitude;
-            int posts = Mathf.CeilToInt(length / 1.55f);
-            for (int i = 0; i <= posts; i++)
-            {
-                Vector2 point = Vector2.Lerp(start, end, (float)i / posts);
-                mesh.Rect(new Rect(point.x - .115f, point.y, .23f, .83f), DarkTimber);
-                mesh.Rect(new Rect(point.x - .14f, point.y + .76f, .28f, .1f), Timber);
-            }
-            Vector2 cleat = side * .085f;
-            Vector2 top = Vector2.up * .63f;
-            mesh.Quad(start - cleat + top, end - cleat + top, end + cleat + top, start + cleat + top, Timber);
+            var rail = DesignPackWorldBuilder.Box(solids, "Foundation-Lookout rail", (start + end) * .5f, new Vector2(delta.magnitude + .12f, .21f));
+            rail.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
         }
 
         private void BuildGates()
@@ -275,7 +249,8 @@ namespace MistIsle.World
                     if (grove && detail.NextDouble() < .58)
                     {
                         float height = 4.35f + Jitter(1.14f);
-                        var tree = Place("Tidewind grove", "Environment/Tree", point, height);
+                        string treeArt = detail.NextDouble() < .47 ? DesignPackForestSanctuary.TreeKey(point) : "Environment/Tree";
+                        var tree = Place("Tidewind grove", treeArt, point, height);
                         tree.color = Color.Lerp(new Color(.73f, .89f, .82f), new Color(1f, 1f, .83f), (float)detail.NextDouble());
                         DesignPackWorldBuilder.Box(solids, "CoastalTreeTrunk", point + Vector2.up * .3f, new Vector2(.78f, .55f));
                     }
@@ -285,7 +260,6 @@ namespace MistIsle.World
                         Place("Flower meadow cluster", "Environment/" + flower, point, .84f + Jitter(.24f));
                     }
                 }
-            var grass = new DesignPackSurfaceMesh();
             for (int i = 0; i < 95; i++)
             {
                 float y = 6.1f + (float)detail.NextDouble() * 45f;
@@ -293,15 +267,54 @@ namespace MistIsle.World
                 float side = i % 2 == 0 ? -1 : 1;
                 var point = new Vector2(stream.x + side * (stream.y + .25f + Jitter(.6f)), y);
                 if (point.y > 27.5f && point.y < 33.5f || IsLandmarkClearance(point)) continue;
-                GrassTuft(grass, point, .66f + Jitter(.21f));
+                Place("Streamside bloom", i % 3 == 0 ? "MapDesignAdditions/ForestShrub" : "MapDesignAdditions/ForestGlowFlowers",
+                    point, .71f + Jitter(.25f));
             }
             for (int i = 0; i < 26; i++)
             {
                 var point = new Vector2(28.5f + Jitter(4.5f), 40.4f + Jitter(3.5f));
-                if (!DesignPackTidewindGeometry.Water(point)) GrassTuft(grass, point, .53f + Jitter(.15f));
+                if (!DesignPackTidewindGeometry.Water(point))
+                    Place("Encounter grass clump", "Environment/BushWhite", point, .55f + Jitter(.17f));
             }
-            Draw("Reeds and encounter grass", grass, 10, FloorOrder - 8);
             BuildMeadowClusters();
+            BuildPatrolTrailLandscape();
+        }
+
+        private void BuildPatrolTrailLandscape()
+        {
+            // Banks of blooms encircle the branch trails and mark the clear ground for walking and gathering.
+            var beds = new[] {
+                new Vector2(12.4f,17.15f), new Vector2(15.8f,12.4f), new Vector2(20.6f,12.2f),
+                new Vector2(23.7f,14.35f), new Vector2(26.25f,17.75f), new Vector2(22.9f,21.9f),
+                new Vector2(56.6f,18.6f), new Vector2(59.15f,15.35f), new Vector2(62.6f,12.8f),
+                new Vector2(66.4f,14.75f), new Vector2(70.3f,14.1f), new Vector2(73.85f,17.45f),
+                new Vector2(45.5f,48.4f), new Vector2(46.4f,43.3f), new Vector2(48.3f,37.35f),
+                new Vector2(53.0f,36.8f), new Vector2(64.25f,34.4f), new Vector2(69.2f,38.1f)
+            };
+            string[] botanicals = { "ForestShrub", "ForestGlowFlowers", "ForestGlowFlowers" };
+            foreach (Vector2 bed in beds)
+            {
+                if (IsLandmarkClearance(bed) || DesignPackTidewindGeometry.Water(bed)) continue;
+                Place("Slate at meadow boundary", "Environment/RockSmall", bed, 1f + Jitter(.16f));
+                for (int i = 0; i < 6; i++)
+                {
+                    Vector2 point = bed + new Vector2(Jitter(1.64f), Jitter(.88f));
+                    if (IsLandmarkClearance(point) || DesignPackTidewindGeometry.Water(point)) continue;
+                    Place("Wildflower bank", "MapDesignAdditions/" + botanicals[i % botanicals.Length], point,
+                        (i % 3 == 0 ? 1.35f : .93f) + Jitter(.23f));
+                }
+            }
+
+            var grove = new[] { new Vector2(46.65f,48.4f), new Vector2(43.65f,41.9f), new Vector2(49.4f,37.1f),
+                new Vector2(55.85f,32.35f), new Vector2(65.95f,34f), new Vector2(69.6f,36.4f), new Vector2(71.45f,41.55f),
+                new Vector2(9.35f,17.25f), new Vector2(12.4f,12.8f), new Vector2(24.75f,11.1f),
+                new Vector2(59.95f,11.85f), new Vector2(67.5f,11.1f), new Vector2(72.9f,14.24f) };
+            foreach (Vector2 foot in grove)
+            {
+                if (IsLandmarkClearance(foot) || IsTrail(Mathf.FloorToInt(foot.x), Mathf.FloorToInt(foot.y))) continue;
+                Place("Shelter trees on the patrol path", DesignPackForestSanctuary.TreeKey(foot), foot, 4.65f + Jitter(.7f));
+                DesignPackWorldBuilder.Box(solids, "PatrolTreeTrunk", foot + Vector2.up * .27f, new Vector2(.83f, .54f));
+            }
         }
 
         private void BuildMeadowClusters()
@@ -320,18 +333,6 @@ namespace MistIsle.World
                     string asset = i == 0 ? "RockSmall" : (group + i) % 3 == 0 ? "BushPink" : i % 2 == 0 ? "FlowerWhite" : "FlowerBlue";
                     Place("Cliff and trail wildflowers", "Environment/" + asset, point, .55f + Jitter(.16f));
                 }
-        }
-
-        private void GrassTuft(DesignPackSurfaceMesh mesh, Vector2 point, float size)
-        {
-            for (int blade = 0; blade < 7; blade++)
-            {
-                var foot = point + new Vector2(Jitter(size * .29f), Jitter(.12f));
-                Vector2 stem = new Vector2(Jitter(size * .62f), size + Jitter(size * .36f));
-                Color leaf = Color.Lerp(new Color(.35f, .53f, .19f), new Color(.74f, .77f, .38f), (float)detail.NextDouble());
-                mesh.Quad(foot - Vector2.right * .035f, foot + Vector2.right * .055f, foot + stem,
-                    foot + stem * .46f - Vector2.right * .065f, leaf);
-            }
         }
 
         private bool IsLandmarkClearance(Vector2 point)

@@ -14,10 +14,9 @@ namespace MistIsle.World
         private const string HostName = "North hut terrace";
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
         private readonly List<PolygonCollider2D> ledges = new List<PolygonCollider2D>();
-        private Material cliffMaterial, sideMaterial, slabMaterial, boulderMaterial;
+        private Material cliffMaterial, sideMaterial, boulderMaterial;
         public IReadOnlyList<PolygonCollider2D> LedgeColliders => ledges;
         public Rect StairCorridor => new Rect(25.1f, 29.95f, 4.3f, 3.3f);
-        public int StairCount { get; private set; }
 
         public static DesignPackCampTerraces Attach(Transform mapRoot)
         {
@@ -39,9 +38,8 @@ namespace MistIsle.World
             if (shader == null) throw new InvalidOperationException("Missing approved coastal stone shader.");
             var data = new Texture2D(1, 1, TextureFormat.RGBA32, false, true) { name = "Terrace stone surface data" };
             data.SetPixel(0, 0, new Color(0, 1, 0, 1)); data.Apply(false, true); owned.Add(data);
-            cliffMaterial = StoneMaterial(shader, data, "Environment/GrassCliff", 1f);
+            cliffMaterial = StoneMaterial(shader, data, "MapDesignAdditions/CoastalSlateFaceV1", 1f);
             sideMaterial = StoneMaterial(shader, data, "Environment/GrassCliff", 4f);
-            slabMaterial = StoneMaterial(shader, data, "Environment/RockLarge", 4f);
             boulderMaterial = StoneMaterial(shader, data, "Environment/RockLarge", 4f);
             BuildGardenFloor(originalGround);
             BuildLedges();
@@ -139,27 +137,10 @@ namespace MistIsle.World
 
         private void BuildStairs()
         {
-            var treads = new MeshBatch(); var risers = new MeshBatch();
-            var backing=new MeshBatch();
-            backing.Quad(new Vector2(StairCorridor.xMin,StairCorridor.yMin),new Vector2(StairCorridor.xMax,StairCorridor.yMin),
-                new Vector2(StairCorridor.xMax,StairCorridor.yMax),new Vector2(StairCorridor.xMin,StairCorridor.yMax),Vector2.zero,Vector2.one);
-            Render("Stone backing beneath stair joints",backing,cliffMaterial,-31761);
-            const int count = 7; float depth = StairCorridor.height / count;
-            for (int index = 0; index < count; index++)
-            {
-                float y = StairCorridor.yMin + index * depth;
-                float inset = index % 3 == 0 ? .04f : 0f;
-                for (int block = 0; block < 3; block++)
-                {
-                    float left = StairCorridor.xMin + block * StairCorridor.width / 3f + inset;
-                    float right = StairCorridor.xMin + (block + 1) * StairCorridor.width / 3f - .035f;
-                    treads.Quad(new Vector2(left,y+.11f),new Vector2(right,y+.11f),new Vector2(right,y+depth),new Vector2(left,y+depth),new Vector2(.20f,.63f),new Vector2(.58f,.84f));
-                }
-                risers.Quad(new Vector2(StairCorridor.xMin,y),new Vector2(StairCorridor.xMax,y),new Vector2(StairCorridor.xMax,y+.11f),new Vector2(StairCorridor.xMin,y+.11f),Vector2.zero,Vector2.one);
-                StairCount++;
-            }
-            Render("Seven walkable stone stair treads", treads, slabMaterial, -31760);
-            Render("Stone stair risers", risers, cliffMaterial, -31759);
+            Rect corridor = StairCorridor;
+            var artBounds = new Rect(corridor.xMin - 1.05f, corridor.yMin - .15f, corridor.width + 2.1f, corridor.height + .65f);
+            DesignPackWorldBuilder.PlaceArt(transform, "Walkable hut terrace stairs", "MapDesignAdditions/CampHutStoneStairV1",
+                artBounds, Resources.Load<Material>("Settings/MistIsleSpriteLit"), -31759);
         }
 
         private void AddGrassLips(Vector2[] crest, float angle)

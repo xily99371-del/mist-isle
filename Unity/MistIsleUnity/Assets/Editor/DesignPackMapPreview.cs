@@ -46,6 +46,14 @@ namespace MistIsle.Editor
                     camera.transform.position = new Vector3(point.x, point.y, -10f);
                     Save(camera, 1600, 900, Path.Combine(directory, landmark + "-player-world-only.png"));
                 }
+                var hut = layout.GetBounds("camp-hut");
+                camera.orthographicSize = 5.72f;
+                camera.aspect = 16f / 9f;
+                camera.transform.position = new Vector3(hut.center.x, hut.center.y, -10f);
+                Save(camera, 1280, 720, Path.Combine(directory, "M00-traveler-hut-world-only.png"));
+                camera.orthographicSize = 7.8f;
+                camera.transform.position = new Vector3(17.9f, 36.4f, -10f);
+                Save(camera, 1600, 900, Path.Combine(directory, "M00-west-lookout-world-only.png"));
                 foreach (string landmark in new[] { "M02_ANCIENT_GROVE", "M02_WATERFALL_LOOKOUT", "M02_ROOT_BRIDGE" }) {
                     Vector2 point = layout.GetLandmarkPosition(landmark);
                     camera.orthographicSize = landmark == "M02_WATERFALL_LOOKOUT" ? 7.2f : 6.5f;

@@ -27,9 +27,23 @@ namespace MistIsle.World
         public static bool TryGetInteraction(string id, out DesignPackNode node)
         { EnsureLoaded(); return byInteraction.TryGetValue(id ?? "", out node); }
         public static DesignPackExit GetExit(string sourceRoom, string targetRoom)
-            => GetMap(sourceRoom).Exits.FirstOrDefault(exit => exit.TargetRoom == targetRoom);
+            => TravelExits(sourceRoom).FirstOrDefault(exit => exit.TargetRoom == targetRoom);
+        internal static IEnumerable<DesignPackExit> TravelExits(string sourceRoom)
+        {
+            var map = GetMap(sourceRoom);
+            if (map.RoomId == sourceRoom || map.Id == sourceRoom)
+                foreach (var exit in map.Exits) yield return exit;
+            var door = DesignPackTravelerHut.DoorFrom(sourceRoom);
+            if (door != null) yield return door;
+        }
         public static bool TryGetExitById(string id, out DesignPackExit exit)
-        { EnsureLoaded(); exit = maps.SelectMany(map => map.Exits).FirstOrDefault(item => item.Id == id); return exit != null; }
+        {
+            EnsureLoaded();
+            exit = maps.SelectMany(map => map.Exits).FirstOrDefault(item => item.Id == id);
+            if (id == DesignPackTravelerHut.DoorIn) exit = DesignPackTravelerHut.DoorFrom(DesignPackTravelerHut.CampRoom);
+            if (id == DesignPackTravelerHut.DoorOut) exit = DesignPackTravelerHut.DoorFrom(DesignPackTravelerHut.RoomId);
+            return exit != null;
+        }
 
         private static void EnsureLoaded()
         {
@@ -92,6 +106,7 @@ namespace MistIsle.World
                     if (node.SourceId != node.Id) byInteraction[node.SourceId] = node;
                 }
             }
+            byMap.Add(DesignPackTravelerHut.RoomId, parsed[0]);
         }
 
         private static DesignPackNode MakeNode(DesignPackMap map, Dictionary<string, object> source, Dictionary<string, object> overrides)
@@ -114,7 +129,9 @@ namespace MistIsle.World
                 MaxLevel = Number(extra, "max_level", 3), FieldAbility = Text(extra, "field_ability"),
                 RequiredGuardianId = Text(extra, "requires_guardian"),
                 IsNarrativeRecord = extra.TryGetValue("narrative_record", out var record) && record is bool marked && marked,
-                Reward = Text(extra, "reward"), SpriteKey = Text(extra, "sprite_key"), Raw = source
+                Reward = Text(extra, "reward"), SpriteKey = Text(extra, "sprite_key"), Raw = source,
+                RewardCoins = Mathf.Max(0, Number(extra, "reward_coins", 20)),
+                RewardCapsules = Mathf.Max(0, Number(extra, "reward_capsules", 1))
             };
         }
 
@@ -197,6 +214,8 @@ namespace MistIsle.World
         public string RequiredGuardianId { get; internal set; }
         public bool IsNarrativeRecord { get; internal set; }
         public string Reward { get; internal set; }
+        public int RewardCoins { get; internal set; }
+        public int RewardCapsules { get; internal set; }
         public string SpriteKey { get; internal set; }
         public IReadOnlyDictionary<string, object> Raw { get; internal set; }
     }

@@ -57,7 +57,8 @@ namespace MistIsle.World
                 material.SetTexture("_SurfaceData", data);
                 material.SetTexture("_GrassTex", RequiredSprite("DesignPack/Tiles/Forest/Tile_004").texture);
                 material.SetTexture("_PathTex", RequiredSprite("DesignPack/Tiles/Forest/Tile_012").texture);
-                material.SetTexture("_CliffTex", RequiredSprite("Environment/GrassCliff").texture);
+                material.SetTexture("_CliffTex", RequiredSprite(mode == 9
+                    ? "MapDesignAdditions/CoastalSlateFaceV1" : "Environment/GrassCliff").texture);
                 material.SetTexture("_RockTex", RequiredSprite("Environment/RockLarge").texture);
                 material.SetTexture("_StoneTex", RequiredSprite("DesignPack/Tiles/Forest/Tile_026").texture);
                 materials[mode] = material; owned.Add(material);
@@ -188,15 +189,9 @@ namespace MistIsle.World
 
         private void BuildLookout()
         {
-            var platform = new Batch();
-            const int segments=48; var center=new Vector2(24,58);
-            for(int i=0;i<segments;i++)
-            {
-                float a=i*Mathf.PI*2/segments, b=(i+1)*Mathf.PI*2/segments;
-                platform.Triangle(center,center+new Vector2(Mathf.Cos(a)*3.7f,Mathf.Sin(a)*2.72f),
-                    center+new Vector2(Mathf.Cos(b)*3.7f,Mathf.Sin(b)*2.72f));
-            }
-            Render("Round stone waterfall overlook",platform,5,-29925);
+            var center=new Vector2(24,58);
+            DesignPackWorldBuilder.PlaceArt(transform, "Round stone waterfall overlook", "MapDesignAdditions/IslandSealPlatform",
+                new Rect(20.3f, 55.18f, 7.4f, 5.54f), Resources.Load<Material>("Settings/MistIsleSpriteLit"), -29925);
             for(int i=0;i<12;i++)
             {
                 float degrees=i*30; if(degrees>=195 && degrees<=240) continue;
@@ -352,12 +347,6 @@ namespace MistIsle.World
                 UV.Add(uvMin);UV.Add(new Vector2(uvMax.x,uvMin.y));UV.Add(uvMax);UV.Add(new Vector2(uvMin.x,uvMax.y));
                 for(int i=0;i<4;i++) Colors.Add(Color.white);
                 Indices.AddRange(new[]{start,start+1,start+2,start,start+2,start+3});
-            }
-            public void Triangle(Vector2 a,Vector2 b,Vector2 c)
-            {
-                int start=Vertices.Count;Vertices.Add(a);Vertices.Add(b);Vertices.Add(c);
-                UV.Add(Vector2.one*.5f);UV.Add(Vector2.zero);UV.Add(Vector2.one);
-                Colors.Add(Color.white);Colors.Add(Color.white);Colors.Add(Color.white);Indices.AddRange(new[]{start,start+1,start+2});
             }
         }
     }

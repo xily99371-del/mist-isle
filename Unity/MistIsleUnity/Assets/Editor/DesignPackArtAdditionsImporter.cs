@@ -11,6 +11,11 @@ namespace MistIsle.Editor
     {
         private const string Source = "Assets/Art/MapDesignAdditions/Source/";
         private const string Output = "Assets/Resources/Art/MapDesignAdditions/";
+        private static readonly string[] SceneArtwork = {
+            "TravelerHutBackWallV1", "TravelerHutFloorV1", "TravelerHutCompassRugV1",
+            "TidewindLookoutDeckV1", "ForestGuardianDaisV1", "IslandStoneColumnV1",
+            "CoastalSlateFaceV1", "CampNorthwestLookoutV1", "CampHutStoneStairV1", "ThreeSealGateLeafV1"
+        };
         private static readonly (string Name, RectInt Crop)[] ForestProps = {
             ("ForestOak", new RectInt(0,18,83,91)),
             ("ForestAmberOak", new RectInt(83,18,73,91)),
@@ -40,6 +45,10 @@ namespace MistIsle.Editor
             Import(Source + "TidewindFootbridgeV1-source.png", null, "TidewindFootbridgeV1");
             Import(Source + "TidewindLookoutScopeV1-source.png", null, "TidewindLookoutScopeV1");
             Import(Source + "ForestSealGateV1-source.png", null, "ForestSealGateV1");
+            Import(Source + "TravelerHutBedV1-source.png", null, "TravelerHutBedV1");
+            Import(Source + "TravelerHutDeskV1-source.png", null, "TravelerHutDeskV1");
+            foreach (string art in SceneArtwork)
+                Import(Source + art + "-source.png", null, art);
             foreach (var prop in ForestProps)
                 Import(Source + "ApprovedForestNatureAtlas.png", prop.Crop, prop.Name, prop.Crop.yMin < 100);
             // Top-left rectangles were reviewed against the real 774x274 transparent atlas, not its approximate manifest.
@@ -47,8 +56,11 @@ namespace MistIsle.Editor
             Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(388, 111, 122, 109), "StoneArch");
             Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(123, 171, 154, 96), "Bridge");
             Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(0, 171, 122, 96), "Dock");
+            Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(467, 220, 52, 42), "CoastalPatrolChest");
+            Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(526, 151, 115, 112), "IslandSealPlatform");
+            Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(646, 164, 109, 99), "IslandStoneSteps");
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS: 26 independent props imported with real alpha, 16PPU and bottom pivots.");
+            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS: 41 independent props imported with real alpha, 16PPU and bottom pivots.");
         }
 
         [MenuItem("Mist Isle/Design Pack/Rebuild Art Additions With Backup")]
@@ -122,10 +134,13 @@ namespace MistIsle.Editor
         [MenuItem("Mist Isle/Design Pack/Validate Art Additions")]
         public static void ValidateAdditions()
         {
-            foreach (string name in new[] { "SupplyShopV1", "StorageShedV1", "GuideStationV1", "ShellBankV1", "CrystalClusterV1", "AncientGroveTreeV1", "RootBridgeV1", "TideTempleColonnadeV1", "CrystalArchiveFacadeV1", "ThreeSealArchV1", "LighthouseTowerUnlitV2", "LighthouseCloisterArchV1", "TidewindFootbridgeV1", "TidewindLookoutScopeV1", "ForestSealGateV1", "Lighthouse", "StoneArch", "Bridge", "Dock" })
+            foreach (string name in new[] { "SupplyShopV1", "StorageShedV1", "GuideStationV1", "ShellBankV1", "CrystalClusterV1", "AncientGroveTreeV1", "RootBridgeV1", "TideTempleColonnadeV1", "CrystalArchiveFacadeV1", "ThreeSealArchV1", "LighthouseTowerUnlitV2", "LighthouseCloisterArchV1", "TidewindFootbridgeV1", "TidewindLookoutScopeV1", "ForestSealGateV1", "TravelerHutBedV1", "TravelerHutDeskV1", "Lighthouse", "StoneArch", "Bridge", "Dock", "CoastalPatrolChest" })
                 Validate(name);
             foreach (var prop in ForestProps) Validate(prop.Name);
-            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS_VALIDATED: 26 independent sprites with actual clear alpha and point imports.");
+            foreach (string art in SceneArtwork) Validate(art);
+            Validate("IslandSealPlatform");
+            Validate("IslandStoneSteps");
+            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS_VALIDATED: 41 independent sprites with actual clear alpha and point imports.");
         }
 
         private static void Validate(string name)

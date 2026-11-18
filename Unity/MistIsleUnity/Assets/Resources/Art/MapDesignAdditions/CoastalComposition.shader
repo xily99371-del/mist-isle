@@ -3,6 +3,7 @@ Shader "MistIsle/Coastal Camp Composition"
     Properties
     {
         _GrassTex("Approved grass",2D)="white" {} _SandTex("Approved sand",2D)="white" {}
+        _GrassDetailTex("Alternate grass artwork",2D)="white" {}
         _SandDetailTex("Approved sparse beach stones",2D)="white" {}
         _RockTex("Approved cliff",2D)="white" {} _SurfaceData("Authored footprint data",2D)="black" {}
         _MapSize("Map size",Vector)=(64,48,0,0) _SurfaceMode("Ground,rock,lip,wash",Float)=0
@@ -24,6 +25,7 @@ Shader "MistIsle/Coastal Camp Composition"
             struct Attributes { float3 positionOS:POSITION; float2 uv:TEXCOORD0; half4 color:COLOR; };
             struct Varyings { float4 positionCS:SV_POSITION; float2 uv:TEXCOORD0; half2 lightingUV:TEXCOORD1; float2 local:TEXCOORD2; half4 color:COLOR; };
             TEXTURE2D(_GrassTex); SAMPLER(sampler_GrassTex);
+            TEXTURE2D(_GrassDetailTex); SAMPLER(sampler_GrassDetailTex);
             TEXTURE2D(_SandTex); SAMPLER(sampler_SandTex);
             TEXTURE2D(_SandDetailTex); SAMPLER(sampler_SandDetailTex);
             TEXTURE2D(_RockTex); SAMPLER(sampler_RockTex);
@@ -52,28 +54,31 @@ Shader "MistIsle/Coastal Camp Composition"
                 {
                     float variation=Noise(terrainPosition*.3)*.65+Noise(terrainPosition*.84)*.35;
                     float2 warp=float2(sin(terrainPosition.y*.49),cos(terrainPosition.x*.43))*.17;
-                    half3 grass=SAMPLE_TEXTURE2D(_GrassTex,sampler_GrassTex,frac(terrainPosition+warp)).rgb;
-                    grass=lerp(half3(.40,.54,.26),grass,.34)*( .92+variation*.16 );
+                    half3 grass=SAMPLE_TEXTURE2D(_GrassTex,sampler_GrassTex,frac(terrainPosition*.88+warp)).rgb;
+                    half3 detail=SAMPLE_TEXTURE2D(_GrassDetailTex,sampler_GrassDetailTex,frac(terrainPosition.yx*.53+warp+.315)).rgb;
+                    half3 grassPalette=lerp(half3(.29,.43,.23),half3(.49,.61,.31),variation);
+                    grass=lerp(grassPalette,lerp(grass,detail,smoothstep(.25,.72,variation)*.61),.45);
                     half3 sand=SAMPLE_TEXTURE2D(_SandTex,sampler_SandTex,frac(terrainPosition*.81+warp)).rgb;
                     half3 beachDetail=SAMPLE_TEXTURE2D(_SandDetailTex,sampler_SandDetailTex,frac(terrainPosition*.81+warp)).rgb;
                     sand=lerp(sand,beachDetail,step(.89,Hash(floor(terrainPosition))));
                     sand=lerp(half3(.79,.68,.47),sand,.42)*( .96+variation*.08 );
-                    float edgeNoise=(variation-.5)*.3+(Noise(terrainPosition*3.2)-.5)*.10;
+                    float edgeNoise=(variation-.5)*.35+(Noise(terrainPosition*2.6)-.5)*.20;
                     float plaza=1-smoothstep(5.6,5.9,length((terrainPosition-float2(32,24))*float2(1,.9))+edgeNoise*1.6);
-                    float route=smoothstep(.37,.65,data.r+edgeNoise);
-                    float beach=1-smoothstep(11.1,11.8,terrainPosition.y+edgeNoise*2.0);
+                    float route=smoothstep(.34,.68,data.r+edgeNoise);
+                    float shoreDepth=1.2+Noise(float2(terrainPosition.x*.23,2))*2.0;
+                    float2 shoreProbe=(terrainPosition-float2(0,shoreDepth))/_MapSize.xy;
+                    float beach=smoothstep(.19,.84,SAMPLE_TEXTURE2D(_SurfaceData,sampler_SurfaceData,shoreProbe).g);
                     albedo=lerp(grass,sand,max(beach,max(route,plaza)));
                     alpha=data.a*(1-smoothstep(.3,.7,data.b));
                 }
                 else if (_SurfaceMode<1.5)
                 {
                     clip(data.g-.5);
-                    float rockU=frac(terrainPosition.x*.53);
-                    half3 source=SAMPLE_TEXTURE2D(_RockTex,sampler_RockTex,lerp(float2(.10,.12),float2(.92,.65),float2(rockU,input.uv.y))).rgb;
-                    half luminance=dot(source,half3(.3,.5,.2));
-                    half strata=lerp(.68,1.1,smoothstep(0,1,input.uv.y));
-                    float facet=Hash(floor(float2(terrainPosition.x*.64,input.uv.y*2.3)));
-                    albedo=lerp(half3(.43,.46,.51),source*.4+half3(.22,.25,.31),.2)*( .78+luminance*.6 )*strata*(.88+facet*.22);
+                    float rockU=frac(terrainPosition.x*.154);
+                    half4 face=SAMPLE_TEXTURE2D(_RockTex,sampler_RockTex,float2(lerp(.055,.945,rockU),lerp(.16,.88,input.uv.y)));
+                    half4 join=SAMPLE_TEXTURE2D(_RockTex,sampler_RockTex,float2(frac(rockU+.5),lerp(.16,.88,input.uv.y)));
+                    face=lerp(face,join,1-smoothstep(.03,.16,min(rockU,1-rockU)));
+                    albedo=lerp(half3(.27,.33,.39),face.rgb,face.a)*( .90+Noise(terrainPosition*.47)*.19 );
                     alpha=input.color.a;
                 }
                 else if (_SurfaceMode<2.5)

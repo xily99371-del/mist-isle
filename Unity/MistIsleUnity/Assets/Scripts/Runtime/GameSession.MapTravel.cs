@@ -9,8 +9,8 @@ namespace MistIsle.Runtime
         private CapsuleCollider2D TravelerFeet => motor.GetComponent<CapsuleCollider2D>();
 
         private DesignPackExit TravelConnection(string sourceRoom, string targetRoom)
-            => DesignPackCatalog.Maps.SelectMany(map => map.Exits)
-                .FirstOrDefault(exit => exit.SourceRoom == sourceRoom && exit.TargetRoom == targetRoom);
+            => !string.IsNullOrEmpty(sourceRoom) && World.RoomIds.Contains(sourceRoom)
+                ? DesignPackCatalog.GetExit(sourceRoom, targetRoom) : null;
 
         private bool ClearMapPosition(string roomId, Vector2 point)
             => PlayerFootprintSafety.IsClear(TravelerFeet, point, World.GetBounds(roomId));
@@ -18,7 +18,7 @@ namespace MistIsle.Runtime
         private bool OverlapsMapExit(string roomId, Vector2 point)
         {
             Rect feet = PlayerFootprintSafety.BoundsAt(TravelerFeet, point);
-            return DesignPackCatalog.GetMap(roomId).Exits.Any(exit => feet.Overlaps(exit.TriggerRect));
+            return DesignPackCatalog.TravelExits(roomId).Any(exit => feet.Overlaps(exit.TriggerRect));
         }
 
         private static bool NearExitApproach(DesignPackExit exit, Vector2 point)
@@ -34,7 +34,7 @@ namespace MistIsle.Runtime
             if (outgoing == null || Progress.roomId != outgoing.SourceRoom) return;
             Vector2 position = motor.transform.position;
             if (!NearExitApproach(outgoing, position) || !ClearMapPosition(outgoing.SourceRoom, position)) return;
-            Vector2 local = position - DesignPackCatalog.GetMap(outgoing.SourceRoom).Origin;
+            Vector2 local = position - World.GetBounds(outgoing.SourceRoom).min;
             var existing = Progress.mapReturnPoints.FirstOrDefault(point => point.roomId == outgoing.SourceRoom
                 && point.sourceExitId == outgoing.SourceExitId);
             if (existing == null)
@@ -51,10 +51,9 @@ namespace MistIsle.Runtime
             var memory = Progress.mapReturnPoints.LastOrDefault(value => value.roomId == incoming.TargetRoom
                 && value.sourceExitId == incoming.TargetEntryId);
             if (memory == null) return false;
-            var map = DesignPackCatalog.GetMap(incoming.TargetRoom);
-            var entry = map.Exits.FirstOrDefault(exit => exit.SourceExitId == incoming.TargetEntryId);
+            var entry = DesignPackCatalog.TravelExits(incoming.TargetRoom).FirstOrDefault(exit => exit.SourceExitId == incoming.TargetEntryId);
             if (entry == null) return false;
-            Vector2 candidate = map.Origin + new Vector2(memory.localX, memory.localY);
+            Vector2 candidate = World.GetBounds(incoming.TargetRoom).min + new Vector2(memory.localX, memory.localY);
             if (!PlayerFootprintSafety.IsFinite(candidate) || !NearExitApproach(entry, candidate)) return false;
             return TrySafeMapPosition(incoming.TargetRoom, candidate, out point);
         }
@@ -63,13 +62,13 @@ namespace MistIsle.Runtime
         {
             point = candidate;
             if (!PlayerFootprintSafety.IsFinite(candidate)) return false;
-            foreach (var exit in DesignPackCatalog.GetMap(roomId).Exits)
+            foreach (var exit in DesignPackCatalog.TravelExits(roomId))
             {
                 Rect feet = PlayerFootprintSafety.BoundsAt(TravelerFeet, point);
                 if (!feet.Overlaps(exit.TriggerRect)) continue;
                 // The reverse connection supplies the authoritative direction into this map.
-                var incoming = DesignPackCatalog.Maps.SelectMany(map => map.Exits).FirstOrDefault(value =>
-                    value.TargetRoom == roomId && value.TargetEntryId == exit.SourceExitId);
+                var incoming = DesignPackCatalog.GetExit(exit.TargetRoom, roomId);
+                if (incoming != null && incoming.TargetEntryId != exit.SourceExitId) return false;
                 if (incoming == null) return false;
                 const float margin = .1f;
                 Vector2 direction = incoming.Facing;

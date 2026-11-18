@@ -64,9 +64,10 @@ namespace MistIsle.World
             material.SetVector("_MapSize", new Vector4(map.Width, map.Height, 0, 0));
             material.SetFloat("_SurfaceMode", mode);
             material.SetTexture("_GrassTex", RequiredSprite("DesignPack/Tiles/Coastal/Tile_004").texture);
+            material.SetTexture("_GrassDetailTex", RequiredSprite("DesignPack/Tiles/Coastal/Tile_006").texture);
             material.SetTexture("_SandTex", RequiredSprite("DesignPack/Tiles/Coastal/Tile_016").texture);
             material.SetTexture("_SandDetailTex", RequiredSprite("DesignPack/Tiles/Coastal/Tile_017").texture);
-            material.SetTexture("_RockTex", RequiredSprite("Environment/GrassCliff").texture);
+            material.SetTexture("_RockTex", RequiredSprite("MapDesignAdditions/CoastalSlateFaceV1").texture);
             owned.Add(material);
             return material;
         }
@@ -163,7 +164,10 @@ namespace MistIsle.World
                 new Vector2(39.8f,18.1f),new Vector2(27.4f,16.5f),new Vector2(33f,15.7f),new Vector2(20f,23f),
                 new Vector2(20f,28.5f),new Vector2(37f,36f),new Vector2(57f,30f),new Vector2(57f,18f),
                 new Vector2(16f,17f),new Vector2(47f,16f),new Vector2(49f,20f),new Vector2(23f,35f),
-                new Vector2(40f,36.5f),new Vector2(29f,30.5f),new Vector2(24f,19f),new Vector2(43f,18f)
+                new Vector2(40f,36.5f),new Vector2(29f,30.5f),new Vector2(24f,19f),new Vector2(43f,18f),
+                new Vector2(9.4f,21.1f),new Vector2(12.8f,16.7f),new Vector2(18.7f,34.2f),new Vector2(19.6f,38.2f),
+                new Vector2(38.4f,41.25f),new Vector2(54f,32.8f),new Vector2(56.8f,13.85f),new Vector2(37.9f,14.3f),
+                new Vector2(31.3f,12.9f),new Vector2(15f,11.9f)
             };
             for (int index = 0; index < candidates.Length; index++)
             {

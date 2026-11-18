@@ -44,7 +44,8 @@ namespace MistIsle.Tests
         [UnityTest]
         public IEnumerator ActualFeetCanAscendTheStoneStairReadTheHutAndDescend()
         {
-            Assert.That(terrace.StairCount,Is.EqualTo(7));
+            Assert.That(terrace.transform.Find("Walkable hut terrace stairs").GetComponent<SpriteRenderer>().sprite.name,
+                Is.EqualTo("CampHutStoneStairV1"));
             yield return ClearLeg(new Vector2(28.15f,29.2f),new Vector2(28.15f,34.55f));
             yield return ClearLeg(new Vector2(28.15f,34.55f),new Vector2(27f,34.25f));
             yield return ClearLeg(new Vector2(27f,34.25f),new Vector2(28.15f,34.55f));
@@ -94,7 +95,7 @@ namespace MistIsle.Tests
         {
             Assert.That(world.GetActor("watcher").position,Is.EqualTo(new Vector3(27,33,0)));
             var hut=world.Interactions.Single(item=>item.Id=="M00_TRAVELER_HUT");
-            Assert.That(hut.transform.position,Is.EqualTo(new Vector3(27,34.25f,0)));
+            Assert.That(hut.transform.position,Is.EqualTo(new Vector3(28.55f,36.35f,0)));
             Assert.That(terrace.LedgeColliders.Any(shape=>shape.OverlapPoint(hut.transform.position)),Is.False);
             var foundation=camp.GetComponentsInChildren<PolygonCollider2D>().Single(item=>item.name=="Foundation-M00_TRAVELER_HUT");
             Assert.That(foundation.points[0],Is.EqualTo(new Vector2(24.55f,37.05f)));

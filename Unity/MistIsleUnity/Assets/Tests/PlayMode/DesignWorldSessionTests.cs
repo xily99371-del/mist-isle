@@ -283,6 +283,79 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheHutDoorJournalChartAndRememberedDoorstepSurviveAReload()
+        {
+            ResumeExploration();
+            var detail = Target("M00_TRAVELER_HUT");
+            Vector2 doorstep = (Vector2)detail.transform.position + Vector2.down * .8f;
+            yield return Interact(detail);
+            Assert.That(session.Progress.roomId, Is.EqualTo("camp-hut"));
+            Assert.That((Vector2)session.PlayerTransform.position, Is.EqualTo(session.World.GetSpawn("camp-hut")));
+            Assert.That(session.Progress.visitedMapIds, Is.EquivalentTo(new[] { "camp-0" }));
+            yield return Interact(Target("M00_HUT_CHART"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.WorldMap));
+            yield return null;
+            session.ClosePanel();
+
+            yield return Interact(Target("M00_HUT_JOURNAL"));
+            var readingPosition = (Vector2)session.PlayerTransform.position;
+            string page = session.DialogueText;
+            Assert.That(page, Does.Contain("航单"));
+            session.Save(false);
+            yield return RestartFromDisk();
+            Assert.That(session.Progress.roomId, Is.EqualTo("camp-hut"));
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, readingPosition), Is.LessThan(.02f));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.DialogueText, Is.EqualTo(page));
+            yield return ReadDialogue();
+            Assert.That(session.Progress.storyFlags, Does.Contain("M00_HUT_JOURNAL"));
+            yield return Interact(Target("M00_HUT_EXIT"), Vector2.up * .8f);
+            Assert.That(session.Progress.roomId, Is.EqualTo("camp-0"));
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, doorstep), Is.LessThan(.025f));
+            Assert.That(session.Party.Members.Single().speciesId, Is.EqualTo("moss-lumi"));
+        }
+
+        [UnityTest]
+        public IEnumerator TheMeadowSignAndLeewardDewRewardTheOptionalRoute()
+        {
+            ResumeExploration(roomId: "coast-0");
+            yield return Interact(Target("M01_MEADOW_TRAIL_SIGN"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.DialogueText, Does.Contain("溪畔"));
+            yield return ReadDialogue();
+
+            int dew = session.Inventory.GetCount("dew");
+            var plant = Target("M01_LEEWARD_DEW");
+            yield return Interact(plant);
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(dew + 2));
+            Assert.That(session.NodeAvailable(plant.Id), Is.False);
+            session.Save(false);
+            yield return RestartFromDisk();
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(dew + 2));
+            Assert.That(session.NodeAvailable(plant.Id), Is.False);
+            Assert.That(session.Progress.storyFlags, Does.Contain("M01_MEADOW_TRAIL_SIGN"));
+        }
+
+        [UnityTest]
+        public IEnumerator ReefCachePaysItsStarterSuppliesOnce()
+        {
+            ResumeExploration();
+            var chest = Target("M00_REEF_CACHE");
+            Assert.That(chest.GetComponentsInChildren<Collider2D>().All(shape => shape.isTrigger), Is.True);
+            var art = root.GetComponentsInChildren<SpriteRenderer>().Single(renderer => renderer.name == "M00_REEF_CACHE_Chest");
+            Assert.That(art.sprite.name, Is.EqualTo("CoastalPatrolChest"));
+            yield return Interact(chest);
+            Assert.That(session.Inventory.GetCount("berry"), Is.EqualTo(2));
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(32));
+            Assert.That(session.Inventory.GetCount("resonance-capsule"), Is.Zero);
+            yield return ReadDialogue();
+            yield return RestartFromDisk();
+            Assert.That(Target(chest.Id).CanInteract, Is.False);
+            Assert.That(session.Progress.openedChestIds, Does.Contain("M00_REEF_CACHE"));
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(32));
+        }
+
+        [UnityTest]
         public IEnumerator TidewindLookoutAndBothOptionalShortcutsUseTheNormalSessionAndSave()
         {
             ResumeExploration("crystal-gecko", "coast-0");

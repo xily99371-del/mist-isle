@@ -23,6 +23,7 @@ namespace MistIsle.World
             new[] { new Vector2(12,28), new Vector2(12,23), new Vector2(15,19), new Vector2(21,18), new Vector2(27,21),
                 new Vector2(27,24), new Vector2(25.65f,24), new Vector2(25.65f,29), new Vector2(28,34) },
             new[] { new Vector2(20,28), new Vector2(20,24), new Vector2(20,18) },
+            new[] { new Vector2(15,19), new Vector2(16,16.4f), new Vector2(18.6f,14.6f), new Vector2(22.2f,15.55f), new Vector2(23,18) },
             new[] { new Vector2(51,28), new Vector2(57,34), new Vector2(61,38), new Vector2(61,43) },
             new[] { new Vector2(56,28), new Vector2(57,23), new Vector2(61,19), new Vector2(68,18),
                 new Vector2(73,20), new Vector2(76.5f,23), new Vector2(76.5f,28) },

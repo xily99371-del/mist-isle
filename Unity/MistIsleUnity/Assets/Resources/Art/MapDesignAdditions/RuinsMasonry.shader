@@ -7,6 +7,7 @@ Shader "MistIsle/Tidal Ruins Masonry"
         _MapExtent("Width and height of shoreline mask", Vector) = (112,80,0,0)
         _ClifftopGrass("M04 vegetation outside paved routes", Float) = 0
         _Meadow("Tidewind grass, soil and freshwater", Float) = 0
+        _MeadowArt("Tidewind hand-painted ground", 2D) = "white" {}
         _Mode("Ground, faces, paving, mosaics, falls, canal, cliffs, seals", Float) = 0
     }
     SubShader
@@ -35,6 +36,7 @@ Shader "MistIsle/Tidal Ruins Masonry"
             };
             TEXTURE2D(_Stone); SAMPLER(sampler_Stone);
             TEXTURE2D(_Shoreline); SAMPLER(sampler_Shoreline);
+            TEXTURE2D(_MeadowArt); SAMPLER(sampler_MeadowArt);
             CBUFFER_START(UnityPerMaterial)
                 float4 _MapExtent;
                 half _Mode;
@@ -90,7 +92,13 @@ Shader "MistIsle/Tidal Ruins Masonry"
                 float2 p = floor(input.local * 24) / 24;
                 half3 albedo = Flagstone(p) * input.color.rgb;
                 half alpha = 1;
-                if (_Mode > 10.5)
+                if (_Mode > 12.5)
+                {
+                    float2 q = input.uv * 2 - 1;
+                    albedo = input.color.rgb;
+                    alpha = (1 - smoothstep(.29, 1, length(q))) * input.color.a;
+                }
+                else if (_Mode > 10.5)
                 {
                     float2 q = input.uv * 2 - 1;
                     float arch = length(float2(q.x, max(q.y, 0)));
@@ -128,9 +136,10 @@ Shader "MistIsle/Tidal Ruins Masonry"
                     if (_Meadow > .5)
                     {
                         half trail = smoothstep(.21, .77, surfaceMask.g + (t - .5) * .45);
-                        half blades = Weather(p * float2(4.8, 2.5));
                         half3 meadow = lerp(half3(.20,.39,.24), half3(.56,.66,.32), saturate(t * 1.35 - .12));
-                        meadow *= .90 + blades * .2;
+                        float2 grassUV = frac(p * .69 + float2(t, Weather(p * .14)) * .31);
+                        half3 paintedGrass = SAMPLE_TEXTURE2D(_MeadowArt, sampler_MeadowArt, grassUV).rgb;
+                        meadow = lerp(meadow, paintedGrass, .34);
                         half3 earth = lerp(half3(.63,.48,.29), half3(.83,.70,.46), t);
                         earth += (Grain(p) - .5) * .045;
                         half bank = 1 - smoothstep(.12, .9, edge);
@@ -202,15 +211,13 @@ Shader "MistIsle/Tidal Ruins Masonry"
                 }
                 else if (_Mode > 5.5 && _Mode < 6.5)
                 {
-                    float face = input.uv.y;
-                    float grain = Weather(p * float2(1.8, .62));
-                    float facets = floor(Weather(p * float2(2.5, .46)) * 4) * .25;
-                    float cleft = abs(frac(input.uv.x * 3 + face * .19 + grain * .18) - .5);
-                    half3 rock = lerp(half3(.25,.29,.43),half3(.54,.57,.72),saturate(face * .82 + facets * .44));
-                    half trace = dot(SAMPLE_TEXTURE2D(_Stone, sampler_Stone, frac(p * float2(.5, .38))).rgb, half3(.29,.53,.18));
-                    rock *= .69 + .21 * grain + .18 * smoothstep(.05,.19,cleft) + trace * .16;
-                    half moss = smoothstep(.78 + grain * .15, .98, face);
-                    albedo = lerp(rock * input.color.rgb, half3(.51,.61,.35), moss);
+                    float phase = frac(p.x*.143+p.y*.027);
+                    float y = lerp(.15,.91,input.uv.y);
+                    half4 face = SAMPLE_TEXTURE2D(_Stone,sampler_Stone,float2(lerp(.05,.95,phase),y));
+                    half4 join = SAMPLE_TEXTURE2D(_Stone,sampler_Stone,float2(frac(phase+.5),y));
+                    face=lerp(face,join,1-smoothstep(.04,.17,min(phase,1-phase)));
+                    albedo = lerp(half3(.29,.35,.42),face.rgb,face.a) * input.color.rgb;
+                    alpha = max(face.a, (1-smoothstep(.55,.91,input.uv.y))*.92);
                 }
                 else if (_Mode > 6.5)
                 {

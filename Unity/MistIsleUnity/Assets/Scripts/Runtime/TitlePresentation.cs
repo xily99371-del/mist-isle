@@ -25,9 +25,9 @@ namespace MistIsle.Runtime
             previousMouse = new Vector2(-1000, -1000);
         }
 
-        public void Draw(GameSession session, Font font, Texture2D paper, Texture2D shade, Vector2 mouse)
+        public void Draw(GameSession session, Font font, Texture2D paper, Texture2D selectedColor, Texture2D shade, Vector2 mouse)
         {
-            if (body == null) Init(font);
+            if (body == null) Init(font, paper, selectedColor);
             if (cover != null) GUI.DrawTexture(new Rect(0, 0, 1280, 720), cover, ScaleMode.ScaleToFit, false);
             else
             {
@@ -88,7 +88,7 @@ namespace MistIsle.Runtime
             }
         }
 
-        private void Init(Font font)
+        private void Init(Font font, Texture2D paper, Texture2D selectedColor)
         {
             cover = Resources.Load<Texture2D>("Art/UI/TitleCover");
             backdrop = Resources.Load<Texture2D>("Art/UI/TitleBackdrop-v2");
@@ -99,6 +99,7 @@ namespace MistIsle.Runtime
                 normal = { textColor = new Color(.99f, .93f, .76f) } };
             button = new GUIStyle(GUI.skin.button) { font = font, fontSize = 18,
                 padding = new RectOffset(12, 12, 8, 8) };
+            ChapterInterface.ApplyButtonAppearance(button, selectedColor, paper);
             menuText = new GUIStyle(GUI.skin.label) { font = font, fontSize = 24, fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleCenter, normal = { textColor = new Color(.98f, .95f, .84f) } };
             activePlate = CreateMenuPlate(true);

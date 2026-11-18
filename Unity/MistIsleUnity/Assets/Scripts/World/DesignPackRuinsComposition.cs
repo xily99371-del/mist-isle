@@ -140,10 +140,6 @@ namespace MistIsle.World
             AddCourt("Tide temple forecourt", new Vector2(27.6f, 56.55f), new Vector2(5.9f, 4.7f), TideStone);
             AddCourt("Tide Seal arena", DesignPackRuinsGeometry.TideCourt, new Vector2(6.05f, 4.85f), TideStone);
             AddCourt("Crystal Seal arena", DesignPackRuinsGeometry.CrystalCourt, new Vector2(6.2f, 3.85f), CrystalStone);
-            var foundations = new SurfaceMesh();
-            foundations.Disc(DesignPackRuinsGeometry.TideCourt + Vector2.down * .28f, new Vector2(6.25f, 4.97f), TideStone * .73f);
-            foundations.Disc(DesignPackRuinsGeometry.CrystalCourt + Vector2.down * .24f, new Vector2(6.42f, 4.06f), CrystalStone * .73f);
-            Render(transform, "Raised plinths of the two seal arenas", foundations, 2, CourtOrder - 1);
             var paving = new SurfaceMesh();
             paving.Rect(new Rect(47.2f, 25.45f, 15.6f, 3.1f), Limestone);
             paving.Rect(new Rect(46.9f, 41.55f, 3.1f, 2.9f), TideStone);
@@ -151,28 +147,23 @@ namespace MistIsle.World
             paving.Rect(new Rect(54.45f, 70.9f, 3.1f, 6.6f), Limestone);
             Render(transform, "South causeway and ferry landings", paving, 2, CourtOrder - 5);
 
-            var steps = new SurfaceMesh();
-            AddSteps(steps, new Vector2(28.5f, 50f), 2.6f, 5, TideStone);
-            AddSteps(steps, new Vector2(91, 42.45f), 3.6f, 6, CrystalStone);
-            AddSteps(steps, new Vector2(56, 72), 3.05f, 10, Limestone);
-            Render(transform, "Walkable cut-stone stairs", steps, 2, CourtOrder + 1);
+            AddSteps(transform, new Vector2(28.5f, 50f), 2.6f, 1.8f, TideStone);
+            AddSteps(transform, new Vector2(91, 42.45f), 3.6f, 2.16f, CrystalStone);
+            AddSteps(transform, new Vector2(56, 72), 3.05f, 3.6f, Limestone);
         }
 
         private void AddCourt(string name, Vector2 centre, Vector2 radii, Color tint)
         {
-            var mesh = new SurfaceMesh();
-            mesh.Disc(centre, radii, tint);
-            Render(transform, name, mesh, 3, CourtOrder);
+            var image = DesignPackWorldBuilder.PlaceArt(transform, name, "MapDesignAdditions/IslandSealPlatform",
+                new Rect(centre - radii, radii * 2f), spriteLit, CourtOrder);
+            image.color = Color.Lerp(Color.white, tint, .58f);
         }
 
-        private static void AddSteps(SurfaceMesh target, Vector2 start, float width, int count, Color tint)
+        private void AddSteps(Transform parent, Vector2 start, float width, float height, Color tint)
         {
-            for (int step = 0; step < count; step++)
-            {
-                float y = start.y + step * .36f;
-                target.Rect(new Rect(start.x - width * .5f, y, width, .36f), tint * .95f);
-                target.Rect(new Rect(start.x - width * .5f, y, width, .08f), new Color(.39f, .43f, .53f));
-            }
+            var steps = DesignPackWorldBuilder.PlaceArt(parent, "Weathered ruins stairs", "MapDesignAdditions/IslandStoneSteps",
+                new Rect(start.x - width * .5f, start.y, width, height), spriteLit, CourtOrder + 2);
+            steps.color = tint;
         }
 
         private void BuildLandmarks()
@@ -245,8 +236,8 @@ namespace MistIsle.World
             Render(highWater.transform, "Eight stone sluice teeth", grating, 2, CourtOrder);
             var exposed = new SurfaceMesh();
             exposed.Rect(DesignPackRuinsGeometry.SluiceBed, TideStone);
-            AddSteps(exposed, new Vector2(38, 52.05f), 7.4f, 4, Limestone);
-            Render(lowBed.transform, "Unearthed cross-channel steps", exposed, 2, CourtOrder + 1);
+            Render(lowBed.transform, "Unearthed cross-channel paving", exposed, 2, CourtOrder + 1);
+            AddSteps(lowBed.transform, new Vector2(38, 52.05f), 7.4f, 1.44f, Limestone);
             Pillar(transform, "Western water gate pier", new Vector2(33.85f, 56.1f), .57f, 2.8f, Limestone, true);
             Pillar(transform, "Eastern water gate pier", new Vector2(42.25f, 56.1f), .57f, 2.8f, Limestone, true);
             Pillar(transform, "Water level switch", new Vector2(38, 51.5f), .54f, 1.25f, TideStone, false);
@@ -273,8 +264,9 @@ namespace MistIsle.World
             poweredBridge = Child(transform, "Powered crystal bridge").gameObject;
             var deck = new SurfaceMesh();
             deck.Rect(DesignPackRuinsGeometry.CrystalSpan, CrystalStone);
-            AddSteps(deck, new Vector2(91, 45.03f), 3.82f, 19, CrystalStone);
             Render(poweredBridge.transform, "Raised crystal causeway", deck, 2, CourtOrder + 1);
+            AddSteps(poweredBridge.transform, new Vector2(91, 45.03f), 3.82f, 3.42f, CrystalStone);
+            AddSteps(poweredBridge.transform, new Vector2(91, 48.45f), 3.82f, 3.42f, CrystalStone);
             var edge = new SurfaceMesh();
             edge.Rect(new Rect(89, 45, .22f, 7), new Color(.68f, .57f, .94f));
             edge.Rect(new Rect(92.78f, 45, .22f, 7), new Color(.68f, .57f, .94f));
@@ -322,12 +314,9 @@ namespace MistIsle.World
         internal Transform BuildFloatingDeck(Transform parent)
         {
             Transform host = Child(parent, "Masonry ferry deck and hull");
-            var hull = new SurfaceMesh();
-            hull.Disc(new Vector2(0, -.5f), new Vector2(1.98f, 1.32f), new Color(.38f, .63f, .84f));
-            Render(host, "Tapered blue stone hull", hull, 2, CourtOrder + 2);
-            var plate = new SurfaceMesh();
-            plate.Disc(Vector2.zero, new Vector2(1.96f, 1.15f), TideStone);
-            Render(host, "Rideable ferry mosaic", plate, 3, CourtOrder + 3);
+            var ferry = DesignPackWorldBuilder.PlaceArt(host, "Rideable ferry mosaic", "MapDesignAdditions/IslandSealPlatform",
+                new Rect(-1.98f, -1.62f, 3.96f, 2.82f), spriteLit, CourtOrder + 3);
+            ferry.color = TideStone;
             var ripple = new SurfaceMesh();
             ripple.Rect(new Rect(-1.22f, -2.06f, 2.44f, 1.28f), new Color(.87f, .98f, 1, .65f));
             Render(host, "Ferry wake and drips", ripple, 4, CourtOrder);
@@ -343,21 +332,10 @@ namespace MistIsle.World
 
         private void Pillar(Transform parent, string name, Vector2 point, float width, float height, Color tint, bool solid)
         {
-            Transform host = Child(parent, name);
-            host.localPosition = point;
-            var stone = new SurfaceMesh();
-            float w = width * .5f;
-            stone.Disc(new Vector2(0, .29f), new Vector2(w * 1.4f, .38f), tint * .68f);
-            stone.Disc(new Vector2(0, .37f), new Vector2(w * 1.28f, .31f), tint * .9f);
-            stone.Quad(new Vector2(-w, .34f), new Vector2(-w * .48f, .56f),
-                new Vector2(-w * .38f, height - .3f), new Vector2(-w * .88f, height - .42f), tint * 1.04f);
-            stone.Quad(new Vector2(-w * .48f, .56f), new Vector2(w * .44f, .51f),
-                new Vector2(w * .44f, height - .18f), new Vector2(-w * .38f, height - .3f), tint * .91f);
-            stone.Quad(new Vector2(w * .44f, .51f), new Vector2(w, .43f),
-                new Vector2(w * .86f, height - .28f), new Vector2(w * .44f, height - .18f), tint * .61f);
-            stone.Disc(new Vector2(0, height - .28f), new Vector2(w * 1.25f, .26f), tint * .8f);
-            stone.Disc(new Vector2(-w * .11f, height - .17f), new Vector2(w * 1.19f, .23f), tint * 1.09f);
-            Render(host, "Stone shaft and coping", stone, 2, Mathf.RoundToInt(-host.position.y * 100));
+            var image = DesignPackWorldBuilder.PlaceArt(parent, name, "MapDesignAdditions/IslandStoneColumnV1",
+                new Rect(point.x - width * .7f, point.y, width * 1.4f, height), spriteLit,
+                Mathf.RoundToInt(-(parent.position.y + point.y) * 100));
+            image.color = Color.Lerp(Color.white, tint, .6f);
             if (solid) Foundation(name + " footprint", point + Vector2.up * .25f, new Vector2(width * 1.2f, .52f));
         }
 

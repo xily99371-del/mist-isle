@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using MistIsle.World;
 using UnityEngine;
-using UnityEngine.Tilemaps;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace MistIsle.Runtime
 {
@@ -10,7 +11,8 @@ namespace MistIsle.Runtime
     {
         private int selectedMap = -1;
         private int mapCacheRevision = -1;
-        private readonly Dictionary<string, Texture2D> mapTextures = new Dictionary<string, Texture2D>();
+        private readonly Dictionary<string, RenderTexture> mapTextures = new Dictionary<string, RenderTexture>();
+        private Camera chartCamera;
 
         private void DrawWorldMap()
         {
@@ -38,42 +40,73 @@ namespace MistIsle.Runtime
                 float scale = Mathf.Min((area.width - 16) / selectedRegion.Width, (area.height - 16) / selectedRegion.Height);
                 var mapRect = new Rect(area.center.x - selectedRegion.Width * scale * .5f, area.center.y - selectedRegion.Height * scale * .5f,
                     selectedRegion.Width * scale, selectedRegion.Height * scale);
-                GUI.DrawTexture(mapRect, GetTerrainMap(selectedRegion), ScaleMode.StretchToFill, false);
+                if (mapTextures.TryGetValue(selectedRegion.Id, out var texture) && texture.IsCreated())
+                    GUI.DrawTexture(mapRect, texture, ScaleMode.StretchToFill, false);
+                else GUI.Label(new Rect(618, 383, 450, 60), "正在绘制这一带的海岸和山路…", body);
                 foreach (var exit in selectedRegion.Exits) MapDot(mapRect, selectedRegion, exit.TriggerRect.center, new Color(.4f, .83f, 1f), 7);
                 foreach (var node in selectedRegion.Nodes.Where(n => n.Kind == "shop" || n.Kind == "campfire" || n.Id == "watcher" || n.Id == "shiguang"))
                     MapDot(mapRect, selectedRegion, node.Position, new Color(.54f, 1f, .63f), 6);
-                if (Session.Progress.roomId == selectedRegion.RoomId) MapDot(mapRect, selectedRegion, Session.PlayerTransform.position, new Color(1f, .83f, .26f), 8);
+                if (Session.Progress.roomId == selectedRegion.RoomId)
+                    MapDot(mapRect, selectedRegion, Session.PlayerTransform.position, new Color(1f, .83f, .26f), 8);
+                else if (selectedRegion.RoomId == DesignPackTravelerHut.CampRoom && Session.Progress.roomId == DesignPackTravelerHut.RoomId)
+                    MapDot(mapRect, selectedRegion, DesignPackTravelerHut.CampDoor, new Color(1f, .83f, .26f), 8);
             }
             CloseButton();
         }
 
-        private Texture2D GetTerrainMap(DesignPackMap region)
+        private void LateUpdate()
         {
-            int revision = Session.Progress.completedFieldIds.Count;
+            // OnGUI runs during URP submission in the player. Render the chart before that pass.
+            if (Session == null || Session.Panel != GamePanel.WorldMap) return;
+            if (selectedMap < 0) selectedMap = DesignPackCatalog.GetMap(Session.Progress.roomId).Index;
+            var region = DesignPackCatalog.Maps[selectedMap];
+            if (Session.Progress.visitedMapIds.Contains(region.RoomId)) RenderTerrainMap(region);
+        }
+
+        private void RenderTerrainMap(DesignPackMap region)
+        {
+            int revision = Session.Progress.completedFieldIds.Count * 12 + Session.Progress.seals.Count * 2
+                + (Session.Progress.chapterCompleted ? 1 : 0);
             if (mapCacheRevision != revision)
             {
                 foreach (var old in mapTextures.Values) if (old != null) Destroy(old);
                 mapTextures.Clear(); mapCacheRevision = revision;
             }
-            if (mapTextures.TryGetValue(region.Id, out var cached)) return cached;
-            var world = Session.transform.Find("DesignPackWorld");
-            var mapRoot = world.Cast<Transform>().First(child => child.name.StartsWith(region.Id + " ", System.StringComparison.Ordinal));
-            var water = mapRoot.Find("Water").GetComponent<Tilemap>();
-            var ground = mapRoot.Find("Ground").GetComponent<Tilemap>();
-            var collision = mapRoot.Find("Collision").GetComponent<Tilemap>();
-            var texture = new Texture2D(region.Width, region.Height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
-            var pixels = new Color[region.Width * region.Height];
-            for (int y = 0; y < region.Height; y++) for (int x = 0; x < region.Width; x++)
+            if (mapTextures.TryGetValue(region.Id, out var cached))
             {
-                var cell = new Vector3Int(x, y, 0);
-                Color color = water.HasTile(cell) ? new Color(.16f, .42f, .61f) : collision.HasTile(cell) ? new Color(.39f, .40f, .38f) : new Color(.51f, .64f, .39f);
-                var tile = ground.GetTile<Tile>(cell);
-                if (!water.HasTile(cell) && !collision.HasTile(cell) && tile != null && tile.sprite != null
-                    && int.TryParse(tile.sprite.name.Substring(tile.sprite.name.LastIndexOf('_') + 1), out int index) && index >= 8 && index < 40)
-                    color = new Color(.77f, .67f, .46f);
-                pixels[y * region.Width + x] = color;
+                if (cached.IsCreated()) return;
+                Destroy(cached);
+                mapTextures.Remove(region.Id);
             }
-            texture.SetPixels(pixels); texture.Apply(false, true); mapTextures.Add(region.Id, texture); return texture;
+            if (chartCamera == null)
+            {
+                var host = new GameObject("Offscreen nautical chart camera", typeof(Camera));
+                host.transform.SetParent(transform, false);
+                chartCamera = host.GetComponent<Camera>();
+                chartCamera.enabled = false;
+                chartCamera.orthographic = true;
+                chartCamera.clearFlags = CameraClearFlags.SolidColor;
+                chartCamera.backgroundColor = new Color(.08f, .16f, .21f);
+                chartCamera.transparencySortMode = TransparencySortMode.CustomAxis;
+                chartCamera.transparencySortAxis = Vector3.up;
+                chartCamera.GetUniversalAdditionalCameraData().SetRenderer(0);
+            }
+            chartCamera.orthographicSize = region.Height * .5f;
+            chartCamera.aspect = (float)region.Width / region.Height;
+            chartCamera.transform.position = new Vector3(region.Bounds.center.x, region.Bounds.center.y, -10f);
+            int width = region.Width * 10, height = region.Height * 10;
+            var buffer = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
+                { name = region.Name + "图", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            try
+            {
+                RenderPipeline.SubmitRenderRequest(chartCamera, new UniversalRenderPipeline.SingleCameraRequest { destination = buffer });
+            }
+            catch
+            {
+                Destroy(buffer);
+                throw;
+            }
+            mapTextures.Add(region.Id, buffer);
         }
         private static void MapDot(Rect rect, DesignPackMap map, Vector2 point, Color color, float size)
         {

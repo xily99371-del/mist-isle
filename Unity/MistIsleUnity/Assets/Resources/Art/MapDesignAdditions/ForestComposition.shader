@@ -146,12 +146,13 @@ Shader "MistIsle/Forest Composition"
                 }
                 else
                 {
-                    float face = input.uv.y;
-                    float irregular = Noise(p * float2(1.8,.57));
-                    float fracture = smoothstep(.13,.34,abs(frac(input.uv.x*2.7 + irregular*.22 + face*.22)-.5));
-                    half3 slate = lerp(half3(.18,.25,.34),half3(.52,.57,.64),saturate(face*.68 + irregular*.32));
-                    half moss = smoothstep(.74+irregular*.17,.99,face);
-                    albedo = lerp(slate*(.84+fracture*.16),half3(.38,.49,.28), moss);
+                    float phase = frac(p.x*.152+p.y*.093);
+                    float y = lerp(.16,.88,input.uv.y);
+                    half4 face = SAMPLE_TEXTURE2D(_CliffTex,sampler_CliffTex,float2(lerp(.045,.955,phase),y));
+                    half4 seam = SAMPLE_TEXTURE2D(_CliffTex,sampler_CliffTex,float2(frac(phase+.5),y));
+                    face = lerp(face,seam,1-smoothstep(.03,.16,min(phase,1-phase)));
+                    albedo = lerp(half3(.26,.33,.37),face.rgb,face.a)*half3(.79,.91,.88);
+                    alpha = max(face.a, (1-smoothstep(.54,.90,input.uv.y))*.91);
                 }
                 alpha*=input.color.a; albedo*=input.color.rgb;
                 SurfaceData2D surface; InputData2D lighting;

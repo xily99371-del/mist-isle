@@ -59,7 +59,9 @@ namespace MistIsle.World
             var material = new Material(shader) { name = "M00 continuous faceted outer cliffs" };
             material.SetVector("_BandLimits",new Vector4(west,north,east,map.Height));
             material.SetVector("_MapSize",new Vector4(map.Width,map.Height,0,0));
-            material.SetTexture("_FaceTex",RequiredSprite("GrassCliff").texture);
+            var slate = Resources.Load<Sprite>("Art/MapDesignAdditions/CoastalSlateFaceV1");
+            if (slate == null) throw new InvalidOperationException("Missing coastal slate cliff artwork.");
+            material.SetTexture("_FaceTex", slate.texture);
             material.SetTexture("_CornerTex",RequiredSprite("GrassCliffCorner").texture);
             material.SetTexture("_StoneTex",RequiredSprite("RockLarge").texture);
             owned.Add(material);

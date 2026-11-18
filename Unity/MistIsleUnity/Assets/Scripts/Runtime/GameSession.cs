@@ -30,7 +30,7 @@ namespace MistIsle.Runtime
         public string RoomName => World == null ? "海岸营地" : World.GetRoomName(Progress.roomId);
         public string Objective => opening != null && opening.Objective != null ? opening.Objective
             : Progress.roomId == "lighthouse-0" && World != null ? LighthouseObjective()
-            : DesignPackNarrative.ChapterObjective(Progress.seals, Progress.chapterCompleted);
+            : CurrentRouteObjective();
 
         private TopDownPlayerMotor motor;
         private PlayerInteractionSensor sensor;
@@ -294,9 +294,10 @@ namespace MistIsle.Runtime
         public bool ChangeRoom(string roomId, bool save, string enteringFromRoomId = null)
         {
             if (IsWorldInputPaused) return false;
-            if (!World.RoomIds.Contains(roomId)) roomId = "camp-0";
-            if (opening != null && !opening.CanTravel(roomId)) return false;
-            string region = roomId.Split('-')[0];
+            if (string.IsNullOrEmpty(roomId) || !World.RoomIds.Contains(roomId)) roomId = "camp-0";
+            string parentRoom = DesignPackCatalog.GetMap(roomId).RoomId;
+            if (opening != null && !opening.CanTravel(parentRoom)) return false;
+            string region = parentRoom.Split('-')[0];
             if (roomId == "lighthouse-0" && !HasThreeSeals)
             { Say("三印仍未齐全", "灯塔通路需要森印、潮印与晶印。\n\n" + Objective); return false; }
             var connection = TravelConnection(enteringFromRoomId, roomId);
@@ -319,7 +320,7 @@ namespace MistIsle.Runtime
             follow.Snap();
             ChangeMusic(region);
             opening?.OnRoomEntered();
-            if (!Progress.visitedMapIds.Contains(roomId)) Progress.visitedMapIds.Add(roomId);
+            if (!Progress.visitedMapIds.Contains(parentRoom)) Progress.visitedMapIds.Add(parentRoom);
             if (save) { Notify(RoomName); Save(false); }
             return true;
         }

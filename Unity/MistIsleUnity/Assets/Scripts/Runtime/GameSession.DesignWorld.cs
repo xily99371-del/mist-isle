@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using MistIsle.Creatures;
 using MistIsle.Items;
@@ -97,6 +98,19 @@ namespace MistIsle.Runtime
 
         private bool HandleDesignAction(string kind, string id)
         {
+            if (kind == "hut-door")
+            {
+                var door = DesignPackTravelerHut.DoorFrom(Progress.roomId);
+                if (door != null && door.SourceExitId == id) ChangeRoom(door.TargetRoom, true, Progress.roomId);
+                return true;
+            }
+            if (Progress.roomId == DesignPackTravelerHut.RoomId)
+            {
+                if (kind == "hut-chart" && id == DesignPackTravelerHut.Chart) SetPanel(GamePanel.WorldMap);
+                else if (kind == "hut-journal" && id == DesignPackTravelerHut.Journal) { ObserveDesignStory(id); Save(false); }
+                else return false;
+                return true;
+            }
             if (kind == "ferry" && Progress.roomId == "tidal-0" && tideFerry != null)
             {
                 string message = tideFerry.Use(id, motor, arrived =>
@@ -176,12 +190,19 @@ namespace MistIsle.Runtime
                     StartEncounter(id, BattleKind.Wild); return true;
                 case "chest":
                     if (Progress.openedChestIds.Contains(id)) { Notify("已经取走了这里的物资。 "); return true; }
-                    if (!string.IsNullOrEmpty(node.ItemId)) Inventory.Add(node.ItemId, node.Amount);
-                    Inventory.Add(ShopCatalog.CurrencyItemId, 20);
-                    Inventory.Add("resonance-capsule", 1);
+                    var rewards = new List<string>();
+                    void Award(string item, int count)
+                    {
+                        if (string.IsNullOrEmpty(item) || count <= 0) return;
+                        Inventory.Add(item, count);
+                        rewards.Add(GameCatalog.ItemName(item) + " ×" + count);
+                    }
+                    Award(ShopCatalog.CurrencyItemId, node.RewardCoins);
+                    Award("resonance-capsule", node.RewardCapsules);
+                    Award(node.ItemId, node.Amount);
                     Progress.openedChestIds.Add(id); World.SetCollected(id);
                     ObserveDesignStory(node.SourceId);
-                    Notify("找到补给：共鸣贝 ×20、共鸣捕获器 ×1" + (node.ItemId == "" ? "" : "、" + GameCatalog.ItemName(node.ItemId) + " ×" + node.Amount));
+                    if (rewards.Count > 0) Notify("找到补给：" + string.Join("、", rewards));
                     Save(false); return true;
                 case "field": return OpenDesignField(node);
                 case "sign": case "story":
@@ -206,6 +227,24 @@ namespace MistIsle.Runtime
                     ObserveDesignStory(node.SourceId); Save(false); return true;
                 default: return false;
             }
+        }
+
+        private string CurrentRouteObjective()
+        {
+            if (Progress.roomId == DesignPackTravelerHut.RoomId) return "翻看桌上的求援航单，或打开窗边的航图。";
+            if (!Progress.chapterCompleted && Progress.roomId == "glowglade-0" && !Progress.seals.HasSeal("glowglade-warden"))
+                return Progress.completedFieldIds.Contains(DesignPackForestGeometry.RootBridge)
+                    ? "经北崖的森林封印门进入圆台，向花冠鹿灵展示修好的归路。"
+                    : "沿草甸找到古树环庭，让苔藓系伙伴恢复横跨溪谷的树根桥。";
+            if (!Progress.chapterCompleted && Progress.roomId == "tidal-0" && !HasThreeSeals)
+            {
+                bool tide = Progress.seals.HasSeal("tidal-warden");
+                bool crystal = Progress.seals.HasSeal("crystal-warden");
+                if (!tide && !crystal) return "神殿水路和档案馆导能可任选先后，先看看两翼的巡路记录。";
+                if (!tide) return "前往潮汐神殿，顺着控水渠和浮台找到断潮蟹王。";
+                if (!crystal) return "前往晶簇档案馆，沿导能石路找到棱晶蛇王。";
+            }
+            return DesignPackNarrative.ChapterObjective(Progress.seals, Progress.chapterCompleted);
         }
 
         private bool OpenDesignField(DesignPackNode node)

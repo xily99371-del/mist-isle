@@ -9,12 +9,8 @@ namespace MistIsle.World
     {
         private const int FloorOrder = -29910;
         private const string ArtRoot = "MapDesignAdditions/";
-        private static readonly Color MossStone = new Color(.86f, .98f, .76f);
-        private static readonly Color SilverStone = new Color(.93f, .98f, .88f);
         private static readonly Color ForestGold = new Color(1f, .86f, .48f);
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
-        private Material paving;
-        private Material inlay;
         private Material ward;
         private Material spriteLit;
         private Transform solids;
@@ -42,8 +38,6 @@ namespace MistIsle.World
             var shader = Resources.Load<Shader>("Art/MapDesignAdditions/RuinsMasonry");
             if (shader == null) throw new InvalidOperationException("Missing forest court masonry shader.");
             var stone = Resources.Load<Texture2D>("Art/DesignPack/Tiles/Forest/Tile_026");
-            paving = Material(shader, stone, 2, "Forest court paving");
-            inlay = Material(shader, stone, 3, "Forest seal inlay");
             ward = Material(shader, stone, 11, "Living forest seal");
             BuildEntry();
             BuildGlades();
@@ -54,9 +48,7 @@ namespace MistIsle.World
 
         private void BuildEntry()
         {
-            var path = new DesignPackSurfaceMesh();
-            Steps(path, 47f, 2.25f, 4.8f, 5.5f, 7);
-            Draw(transform, "Southern stone approach", path, paving, FloorOrder);
+            Place("Southern stone approach", "IslandStoneSteps", new Rect(44.25f, 2.25f, 5.5f, 2.55f), FloorOrder);
             Arch("South entrance arch", "LighthouseCloisterArchV1", new Vector2(47f, 4.75f), 7.5f);
             PointLight(transform, "Moss stair light", new Vector2(47f, 5.5f), ForestGold, 4.1f, .17f);
         }
@@ -74,31 +66,21 @@ namespace MistIsle.World
             Prop(transform, "Waterfall spore bank", ArtRoot + "ForestShrub", new Vector2(25.7f, 60.6f), 1f);
             PointLight(transform, "Light through the waterfall mist", new Vector2(19.7f, 54.4f), new Color(.55f, .84f, 1f), 5.5f, .25f);
 
-            var switchStone = new DesignPackSurfaceMesh();
-            switchStone.Disc(new Vector2(47f, 42f), new Vector2(1.17f, .77f), MossStone);
-            Draw(transform, "Ancient tree moss switch", switchStone, inlay, FloorOrder + 3);
+            Place("Ancient tree moss switch", "IslandSealPlatform", new Rect(45.83f, 41.23f, 2.34f, 1.54f), FloorOrder + 3);
         }
 
         private void BuildCourt()
         {
             Vector2 center = DesignPackForestGeometry.ArenaCenter;
-            var baseStone = new DesignPackSurfaceMesh();
-            baseStone.Disc(center + Vector2.down * .34f, new Vector2(6.22f, 4.69f), new Color(.63f, .74f, .61f));
-            baseStone.Disc(center, new Vector2(6.12f, 4.55f), SilverStone);
-            Steps(baseStone, 79f, 44.9f, 47.05f, 4.6f, 7);
-            Draw(transform, "Raised guardian court and entry steps", baseStone, paving, FloorOrder);
-            var circles = new DesignPackSurfaceMesh();
-            circles.Disc(center + Vector2.up * .09f, new Vector2(5.72f, 4.13f), MossStone);
-            Draw(transform, "Carved guardian court mosaic", circles, inlay, FloorOrder + 1);
-            var posts = new DesignPackSurfaceMesh();
+            Place("Carved Forest Seal sanctuary", "ForestGuardianDaisV1", new Rect(center.x - 6.22f, 44.85f, 12.44f, 10.9f), FloorOrder);
             foreach (float degrees in new[] { 27f, 61f, 119f, 153f, 199f, 239f, 307f, 341f })
             {
                 float angle = degrees * Mathf.Deg2Rad;
                 var point = center + new Vector2(Mathf.Cos(angle) * 5.45f, Mathf.Sin(angle) * 3.94f);
-                AddPost(posts, point);
+                Place("Sanctuary's sculpted pillar", "IslandStoneColumnV1",
+                    new Rect(point.x - .49f, point.y, .98f, degrees < 180f ? 2.98f : 2.22f), Mathf.RoundToInt(-point.y * 100f));
                 Foot("Court post", point + Vector2.up * .25f, new Vector2(.75f, .5f));
             }
-            Draw(transform, "Guardian ring stone posts", posts, paving, -5162);
             PointLight(transform, "Leaf light in the guardian court", center + Vector2.up * 1.16f, new Color(.77f, 1f, .65f), 8.1f, .2f);
             AddFlowerPatch("Young plants around the court", center, 7.25f, 4.8f, 14);
         }
@@ -108,9 +90,7 @@ namespace MistIsle.World
             Rect rect = DesignPackForestGeometry.NorthThreshold;
             Vector2 point = new Vector2(rect.center.x, 61.45f);
             float archHeight = Arch("Forest seal gate stone frame", "ForestSealGateV1", point, 8.55f);
-            var stairs = new DesignPackSurfaceMesh();
-            Steps(stairs, rect.center.x, rect.yMin - 1.3f, rect.yMax + 1.76f, 5.05f, 11);
-            Draw(transform, "Forest seal threshold stairs", stairs, paving, FloorOrder);
+            Place("Forest seal threshold stairs", "IslandStoneSteps", new Rect(rect.center.x - 2.525f, rect.yMin - 1.3f, 5.05f, 4.06f), FloorOrder);
             var barrier = DesignPackWorldBuilder.Box(transform, "FieldBarrier-" + DesignPackForestGeometry.SealGate, rect.center, rect.size);
             var leaves = new DesignPackSurfaceMesh();
             var portal = new Rect(-2.17f, -.46f, 4.34f, Mathf.Min(archHeight * .73f, 5.1f));
@@ -129,9 +109,7 @@ namespace MistIsle.World
             Prop(barrier.transform, "Thick sleeping forest roots", "Environment/Log", new Vector2(0f, -.44f), 1.65f);
             Prop(barrier.transform, "Forest gate brambles", ArtRoot + "ForestShrub", new Vector2(-1.28f, -.11f), 1.66f);
             Prop(barrier.transform, "Forest gate leaf mass", ArtRoot + "ForestShrub", new Vector2(1.1f, -.21f), 1.52f);
-            var path = new DesignPackSurfaceMesh();
-            Steps(path, rect.center.x, 42.5f, 45.75f, 3.65f, 9);
-            Draw(transform, "Sanctuary return stair", path, paving, FloorOrder);
+            Place("Sanctuary return stair", "IslandStoneSteps", new Rect(rect.center.x - 1.825f, 42.5f, 3.65f, 3.25f), FloorOrder);
             var guide = Child(transform, "Reopened loop to ancient tree");
             Prop(guide, "New gold flowers on return path", ArtRoot + "ForestGlowFlowers", new Vector2(81.7f, 43.24f), .88f);
             PointLight(guide, "Forest seal return stair light", rect.center, ForestGold, 4.1f, .22f);
@@ -163,27 +141,6 @@ namespace MistIsle.World
             }
         }
 
-        private static void Steps(DesignPackSurfaceMesh mesh, float x, float start, float end, float width, int count)
-        {
-            float depth = (end - start) / count;
-            for (int i = 0; i < count; i++)
-            {
-                float y = start + i * depth;
-                mesh.Rect(new Rect(x - width * .5f, y, width, depth - .025f),
-                    Color.Lerp(MossStone, SilverStone, (i % 3) * .4f));
-                mesh.Rect(new Rect(x - width * .5f, y, width, .065f), new Color(.48f, .54f, .43f));
-            }
-        }
-
-        private static void AddPost(DesignPackSurfaceMesh mesh, Vector2 point)
-        {
-            mesh.Rect(new Rect(point.x - .46f, point.y, .92f, .38f), MossStone);
-            mesh.Rect(new Rect(point.x - .3f, point.y + .29f, .6f, 1.66f), SilverStone);
-            mesh.Rect(new Rect(point.x + .12f, point.y + .29f, .18f, 1.63f), new Color(.62f, .72f, .63f));
-            mesh.Rect(new Rect(point.x - .38f, point.y + 1.91f, .76f, .24f), MossStone);
-            mesh.Disc(point + Vector2.up * 2.16f, new Vector2(.26f, .25f), ForestGold);
-        }
-
         private void Foot(string name, Vector2 point, Vector2 size)
             => DesignPackWorldBuilder.Box(solids, "Foundation-" + name, point, size);
 
@@ -193,6 +150,9 @@ namespace MistIsle.World
             if (sprite == null) throw new InvalidOperationException("Missing forest sprite " + asset);
             DesignPackWorldBuilder.Prop(parent, name, sprite, point, height, spriteLit);
         }
+
+        private SpriteRenderer Place(string name, string key, Rect footprint, int order)
+            => DesignPackWorldBuilder.PlaceArt(transform, name, ArtRoot + key, footprint, spriteLit, order);
 
         private Material Material(Shader shader, Texture2D stone, int mode, string name)
         {

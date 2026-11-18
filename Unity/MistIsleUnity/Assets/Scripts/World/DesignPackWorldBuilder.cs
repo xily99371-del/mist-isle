@@ -59,6 +59,7 @@ namespace MistIsle.World
                 if (map.Id == "M00") {
                     DesignPackCoastalComposition.Attach(mapRoot);
                     DesignPackCampTerraces.Attach(mapRoot);
+                    DesignPackCampOverlook.Attach(mapRoot, art.Material);
                     DesignPackCampBoundaryCliffs.Attach(mapRoot);
                 }
                 if (map.Id == "M03")
@@ -70,6 +71,7 @@ namespace MistIsle.World
                 }
                 DesignPackGrounding.Attach(mapRoot);
             }
+            DesignPackTravelerHut.Attach(root, layout, art.Material, onInteract);
             layout.Spawn = layout.GetSpawn("camp-0");
             layout.CameraBounds = layout.GetBounds("camp-0");
             Physics2D.SyncTransforms();
@@ -263,13 +265,18 @@ namespace MistIsle.World
                 }
                 foreach (var point in new[] { new Vector2(29f, 22f), new Vector2(35f, 23f) })
                     Prop(layers["PropsBack"], "CampfireSeat", art.Get("Environment/FireSeat"), point, 1.2f, art.Material);
+                var reef = new Vector2(4.65f, 10.6f);
+                Prop(layers["PropsBack"], "Shelter for the reef cache", art.Get("Environment/RockLarge"), reef, 1.38f, art.Material);
+                Box(layers["Collision"], "Foundation-Southwest reef rock", reef + Vector2.up * .21f, new Vector2(.86f, .42f));
+                BuildCampWoodland(layers, art, plan);
+                BuildCampShoreGarden(layers, art);
             }
             // Deliberate groves follow the map's perimeter and its blocked ledges, leaving
             // every supplied route and interaction approach clear. Trunk footprints are
             // authored independently from the transparent canopy rectangles.
-            for (int band = 0; band < 3; band++)
+            for (int band = 0; map.Id != "M00" && band < 3; band++)
             {
-                int count = map.Index == 2 ? 28 : map.Index == 0 ? 14 : 19;
+                int count = map.Index == 2 ? 28 : 19;
                 for (int i = 0; i < count; i++)
                 {
                     float t = (i + .5f) / count;
@@ -303,6 +310,74 @@ namespace MistIsle.World
                     Box(layers["Collision"], "InteriorForestTrunk",point + Vector2.up * .3f,new Vector2(.9f,.6f));
                     Prop(layers["PropsBack"], "InteriorForestUnderstory",art.Get("Environment/BushWhite"),point + new Vector2(1.4f,-.25f),1.1f,art.Material);
                 }
+        }
+
+        private static void BuildCampWoodland(Dictionary<string, Transform> layers, Art art, TerrainPlan plan)
+        {
+            // Separate groves frame the west overlook, hut, shed and southeast reef.
+            var trees = new (Vector2 Foot, string Art, float Height)[] {
+                (new Vector2(5.9f,34.1f), "ForestOak", 5.9f), (new Vector2(8.4f,36.8f), "Tree", 4.9f),
+                (new Vector2(4.35f,38.9f), "ForestFir", 5.2f), (new Vector2(9.4f,42.05f), "ForestOak", 6.1f),
+                (new Vector2(13.7f,43.2f), "ForestAmberOak", 5.05f), (new Vector2(18.9f,43.1f), "Tree", 5.35f),
+                (new Vector2(22.45f,44.1f), "ForestOak", 6.55f), (new Vector2(27f,43.4f), "ForestFir", 5.7f),
+                (new Vector2(31.4f,44.65f), "ForestOak", 6.3f), (new Vector2(35.35f,43.4f), "ForestAmberOak", 5.6f),
+                (new Vector2(38.75f,40.3f), "ForestOak", 6.15f), (new Vector2(41.15f,43.1f), "Tree", 6.0f),
+                (new Vector2(45.2f,39.2f), "ForestOak", 5.45f), (new Vector2(47.5f,43.5f), "ForestFir", 5.75f),
+                (new Vector2(54.65f,42.9f), "ForestOak", 6.4f), (new Vector2(57.7f,40.65f), "Tree", 5.05f),
+                (new Vector2(60.2f,37.5f), "ForestFir", 5.5f), (new Vector2(56.75f,33.6f), "ForestOak", 5.1f),
+                (new Vector2(61.3f,31.9f), "ForestAmberOak", 4.5f), (new Vector2(6.2f,29.35f), "ForestFir", 5.1f),
+                (new Vector2(4.95f,24.3f), "ForestOak", 5.45f), (new Vector2(8.45f,22f), "Tree", 5.2f),
+                (new Vector2(6.4f,18f), "ForestAmberOak", 5.15f), (new Vector2(10.2f,17.25f), "ForestOak", 4.55f),
+                (new Vector2(38.45f,12.4f), "ForestFir", 4.1f), (new Vector2(46.4f,14.05f), "ForestOak", 5.15f),
+                (new Vector2(51.7f,14.8f), "Tree", 5.35f), (new Vector2(58.1f,14.95f), "ForestAmberOak", 4.7f)
+            };
+            for (int i = 0; i < trees.Length; i++)
+            {
+                var tree = trees[i];
+                if (plan.OnRoute(tree.Foot, 3.7f) || plan.NearNode(tree.Foot, 3.8f) || plan.Water(tree.Foot)) continue;
+                string path = tree.Art == "Tree" ? "Environment/Tree" : "MapDesignAdditions/" + tree.Art;
+                var crown = Prop(layers["PropsFront"], "Coastal woodland " + tree.Art, art.Get(path), tree.Foot, tree.Height, art.Material);
+                crown.GetComponent<SpriteRenderer>().color = i % 4 == 1 ? new Color(.88f, .96f, .91f) : Color.white;
+                Box(layers["Collision"], "CampTreeTrunk", tree.Foot + Vector2.up * .26f, new Vector2(.83f, .52f));
+                Vector2 understory = tree.Foot + new Vector2(i % 2 == 0 ? 1.35f : -1.32f, -.36f);
+                Prop(layers["PropsFront"], "Woodland shrub", art.Get("MapDesignAdditions/ForestShrub"), understory, 1.25f + i % 3 * .22f, art.Material);
+                Prop(layers["PropsFront"], "Woodland flowers", art.Get("MapDesignAdditions/ForestGlowFlowers"),
+                    understory + new Vector2(.52f, -.44f), .72f, art.Material);
+            }
+
+            foreach (var foot in new[] { new Vector2(14.2f,23.2f), new Vector2(19.6f,20.95f), new Vector2(23.2f,23.65f),
+                new Vector2(29.3f,15.25f), new Vector2(37.4f,16.7f), new Vector2(43.5f,20.15f), new Vector2(54.9f,29.5f),
+                new Vector2(53.3f,18.65f), new Vector2(59.7f,18.05f), new Vector2(17.85f,12.55f) })
+            {
+                if (plan.OnRoute(foot, 2.05f) || plan.NearNode(foot, 2.1f) || plan.Water(foot)) continue;
+                Prop(layers["PropsFront"], "Clearing edge shrubs", art.Get("MapDesignAdditions/ForestShrub"), foot, 1.42f, art.Material);
+                Prop(layers["PropsFront"], "Clearing edge flowers", art.Get("Environment/FlowerWhite"), foot + new Vector2(.85f, -.45f), .81f, art.Material);
+                Prop(layers["PropsFront"], "Clearing edge stones", art.Get("Environment/RockSmall"), foot + new Vector2(-.61f, -.63f), .58f, art.Material);
+            }
+        }
+
+        private static void BuildCampShoreGarden(Dictionary<string, Transform> layers, Art art)
+        {
+            Transform plants = layers["PropsFront"], solids = layers["Collision"];
+            var shelter = new Vector2(11.6f, 17.45f);
+            Prop(plants, "Harbour rest shelter", art.Get("Environment/Tent"), shelter, 3.35f, art.Material);
+            Prop(plants, "Shelter barrel", art.Get("Environment/Barrel"), shelter + new Vector2(1.9f, -.36f), 1.05f, art.Material);
+            Prop(plants, "Harbour lantern", art.Get("Environment/Lantern"), shelter + new Vector2(-1.1f, -.45f), 1.5f, art.Material);
+            Box(solids, "Foundation-Harbour shelter canvas", shelter + new Vector2(0, .43f), new Vector2(2.05f, .63f));
+
+            foreach (var point in new[] { new Vector2(46.75f, 17.45f), new Vector2(49.6f, 17.2f), new Vector2(58.35f, 13.1f) })
+            {
+                Prop(plants, "Low shell path rail", art.Get("Environment/FenceTimber"), point, 1.26f, art.Material);
+                Box(solids, "Shell path rail footprint", point + Vector2.up * .14f, new Vector2(2.46f, .24f));
+            }
+            foreach (var point in new[] { new Vector2(44.8f, 15.85f), new Vector2(48.1f, 16.2f), new Vector2(49.45f, 12.15f),
+                new Vector2(53.7f, 15.5f), new Vector2(57.6f, 11.4f), new Vector2(60.2f, 16.0f), new Vector2(59.8f, 20f) })
+            {
+                Prop(plants, "Shell path slate and moss", art.Get("Environment/RockSmall"), point, .83f, art.Material);
+                Prop(plants, "Dense shore flowers", art.Get("MapDesignAdditions/ForestGlowFlowers"), point + new Vector2(.78f, -.33f), 1.03f, art.Material);
+                Prop(plants, "Shore windbreak shrub", art.Get("MapDesignAdditions/ForestShrub"), point + new Vector2(-.6f, .75f), 1.61f, art.Material);
+            }
+            Prop(plants, "Shell path lantern", art.Get("Environment/Lantern"), new Vector2(53.4f, 12.7f), 1.4f, art.Material);
         }
 
         private static void BuildInteractions(DesignPackMap map, Dictionary<string, Transform> layers, CoastalWorldLayout layout,
@@ -339,7 +414,7 @@ namespace MistIsle.World
                 else if (node.Kind == "encounter")
                     visual = Prop(layers["Objects"], node.Id + "_EncounterGrass", art.Get("Environment/BushWhite"), local, 1.8f, art.Material);
                 else if (node.Kind == "chest")
-                    visual = Prop(layers["Objects"], node.Id + "_Chest", art.Get("Environment/Crate"), local, 1.2f, art.Material);
+                    visual = Prop(layers["Objects"], node.Id + "_Chest", art.Get(node.SpriteKey == "" ? "Environment/Crate" : node.SpriteKey), local, 1.2f, art.Material);
                 else if (node.Kind == "campfire")
                     visual = Prop(layers["Objects"], node.Id + "_Campfire", art.Get("Environment/CampfireRing") ?? art.Get("Environment/Campfire"), local, 2.3f, art.Material);
                 var interaction = Interaction(layers["Triggers"], layout, node.Kind, node.Id, node.DisplayName, local, .6f, onInteract, visual);
@@ -463,7 +538,7 @@ namespace MistIsle.World
             foreach (var point in points) layout.AddLandmark(point.Key, map.Origin + point.Value);
         }
 
-        private static WorldInteraction Interaction(Transform parent, CoastalWorldLayout layout, string kind, string id, string prompt,
+        internal static WorldInteraction Interaction(Transform parent, CoastalWorldLayout layout, string kind, string id, string prompt,
             Vector2 point, float radius, Action<string, string> callback, GameObject visual = null)
         {
             var target = Child(parent, kind + "-" + id); target.localPosition = point;
@@ -489,6 +564,22 @@ namespace MistIsle.World
             child.localPosition -= new Vector3(sprite.bounds.center.x * scale, sprite.bounds.min.y * scale, 0f);
             renderer.sortingOrder = Mathf.RoundToInt(-(parent.position.y + point.y) * 100f);
             return child.gameObject;
+        }
+
+        internal static SpriteRenderer PlaceArt(Transform parent, string name, string key, Rect area, Material material, int order)
+        {
+            Sprite sprite = Resources.Load<Sprite>("Art/" + key);
+            if (sprite == null) throw new InvalidOperationException("Missing authored scene art: " + key);
+            var child = Child(parent, name);
+            var scale = new Vector3(area.width / sprite.bounds.size.x, area.height / sprite.bounds.size.y, 1f);
+            child.localScale = scale;
+            child.localPosition = new Vector3(area.center.x, area.yMin) - Vector3.Scale(
+                new Vector3(sprite.bounds.center.x, sprite.bounds.min.y, 0), scale);
+            var renderer = child.gameObject.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            if (material != null) renderer.sharedMaterial = material;
+            renderer.sortingOrder = order;
+            return renderer;
         }
 
         private sealed class TerrainPlan

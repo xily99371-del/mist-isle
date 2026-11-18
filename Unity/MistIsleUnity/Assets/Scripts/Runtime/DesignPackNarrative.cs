@@ -129,9 +129,18 @@ namespace MistIsle.Runtime
                 case "M00_SUPPLY_SHOP": return Lines(
                     L("narrator", "货架上的食物按份装好，收购篮留给贝壳、花粉和晶尘。价牌上写着共鸣贝；岛上的人靠这些交换路上需要的东西。"),
                     L("traveler", "带回多余的材料，就能补上食物和工具。采集的时候，也要给下一位留一些。"));
-                case "M00_TRAVELER_HUT": return Lines(
-                    L("narrator", "桌上压着一张旧航路图，旁边是一叠没有填写收件人的纸。窗户正对着营地的灯。"),
-                    L("traveler", "我想在回执里写下亲眼看见的事。等伙伴们休息好了，再补今天走过的路。"));
+                case "M00_TRAVELER_HUT":
+                case "M00_HUT_JOURNAL": return Lines(
+                    L("narrator", "你把求援航单摊在桌上，纸缝里掉出一颗海盐。旧航图里，林间药道、潮渠和档案馆的晶脉都连向灯塔。"),
+                    L("traveler", "我来时只知道船不能靠岸。等找到知道这些路的人，就把他们的话写进空着的回执里。"));
+                case "M00_REEF_CACHE": return Lines(
+                    L("narrator", "箱子上有一圈晒干的盐。巡路人留了少量野莓和共鸣贝，供停在外礁等潮水的人应急。"));
+                case "M00_WEST_LOOKOUT": return Lines(
+                    L("narrator", "从坡顶能望见外礁之间细细的一道水路。潮涨时，礁尖刚好会沉进水下。"),
+                    L("traveler", "那就是来时守望者在岸上举灯示意的地方。等灯塔亮了，夜里进湾的人也能早点认出这条路。"));
+                case "M00_SHELL_PATH_SIGN": return Lines(
+                    L("narrator", "路牌低处刻着贝壳记号。沿右边浅沙往外走，有一小片低潮时露出的贝滩。"),
+                    L("traveler", "拾光说过，完整的空贝壳可以拿回补给铺换共鸣贝。住着小生灵的就让它留在岸边。"));
                 case "M00_SHIGUANG_STATION": return Lines(
                     L("narrator", "拾光的笔记把野生伙伴的偏好记在前面，受惊时的动作记在后面。页边还有一行：‘留出退路，等它回应。’"),
                     L("traveler", "先观察，再靠近。它们愿意同行时，我也得学会照顾那份信任。"));
@@ -149,6 +158,9 @@ namespace MistIsle.Runtime
                     L("traveler", "灯塔的光要照很远，脚下这座桥也一样要有人修。先把能做的小事接起来。"));
                 case "M01_GATHER_MEADOW": return Lines(
                     L("narrator", "草甸里成熟的野莓低垂着，嫩叶下藏着露水。割断植株会让下一次采集落空，摘下成熟的部分就够了。"));
+                case "M01_MEADOW_TRAIL_SIGN": return Lines(
+                    L("narrator", "短枝指着溪畔。守望者在背面刻了一行字：露水留在草叶背阴处，采完一株就绕开旁边的幼苗。"),
+                    L("traveler", "带几滴露水回篝火，就能给新同行的伙伴备一份食物。"));
                 case "M01_ENCOUNTER_GRASS": return Lines(
                     L("narrator", "高草晃了一下，又安静下来。里面的生灵也在观察你们；放慢脚步，能看清它是好奇还是紧张。"),
                     L("traveler", "先看看它的动作。愿意留下的，就慢慢认识；想离开的，也让它有路可走。"));
@@ -251,6 +263,25 @@ namespace MistIsle.Runtime
         public static StoryLine[] Observe(string stablePoiId, SealProgression seals, bool completed)
         {
             if (stablePoiId == "M00_NOTICE") return Notice(seals, completed);
+            if (stablePoiId == "M00_HUT_JOURNAL")
+            {
+                if (completed) return Lines(
+                    L("narrator", "墨迹干了。回执写着灯塔已经恢复照明，补给船可以沿新标出的浅湾航路入港。纸上还留着每一位守护者的名字。"),
+                    L("traveler", "有人会顺着光回来，也有人会从这里出发。我们把路交回给他们了。"));
+                if (seals != null && seals.Count > 0)
+                {
+                    var notes = new List<StoryLine> {
+                        L("narrator", "你在旧航图边补写巡路记录，给已经重新回应的地方留了一盏小灯。")
+                    };
+                    if (seals.HasSeal("glowglade-warden"))
+                        notes.Add(L("traveler", "林地的根桥已接好。取药的人走南阶回来，把幼苗留在原地。"));
+                    if (seals.HasSeal("tidal-warden"))
+                        notes.Add(L("traveler", "潮渠把急水引走了。浮台经过浅湾时，先等小生灵游过去。"));
+                    if (seals.HasSeal("crystal-warden"))
+                        notes.Add(L("traveler", "档案馆能向外传信了。我把联络刻度抄进回执，免得下一班巡路人靠猜。"));
+                    return notes.ToArray();
+                }
+            }
             if (stablePoiId == "M02_SEAL_GATE" && seals != null && seals.HasSeal("glowglade-warden"))
                 return Lines(L("narrator", "石门的根仍在送水。穿过圆台往南，经过打开的枝栅，就能从林谷绕回古树。"));
             if (stablePoiId == "M04_RETURN_SIGN")

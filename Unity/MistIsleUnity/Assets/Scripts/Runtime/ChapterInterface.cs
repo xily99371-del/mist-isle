@@ -26,7 +26,8 @@ namespace MistIsle.Runtime
         private bool panelInitialized;
         private readonly Dictionary<string, Sprite> portraits = new Dictionary<string, Sprite>();
         private const float Width = 1280f, Height = 720f;
-        private Color ink = new Color(.14f, .22f, .25f);
+        private static readonly Color ink = new Color(.10f, .165f, .182f);
+        private static readonly Color paleInk = new Color(.99f, .95f, .86f);
 
         private void Init()
         {
@@ -39,21 +40,30 @@ namespace MistIsle.Runtime
             small = new GUIStyle(body) { fontSize = 16 };
             heading = new GUIStyle(body) { fontSize = 26, fontStyle = FontStyle.Bold };
             title = new GUIStyle(body) { fontSize = 62, fontStyle = FontStyle.Bold, normal = { textColor = new Color(.99f, .95f, .81f) } };
-            accent = new GUIStyle(small) { normal = { textColor = new Color(.94f, .83f, .56f) } };
-            dialogueBody = new GUIStyle(body) { fontSize = 23, normal = { textColor = new Color(.96f, .95f, .88f) } };
+            accent = new GUIStyle(small) { normal = { textColor = paleInk } };
+            dialogueBody = new GUIStyle(body) { fontSize = 23, normal = { textColor = paleInk } };
             dialogueName = new GUIStyle(heading) { fontSize = 24, normal = { textColor = new Color(.99f, .88f, .61f) } };
             trialHeading = new GUIStyle(heading) { fontSize = 29, normal = { textColor = new Color(1f, .94f, .75f) } };
             trialBody = new GUIStyle(body) { normal = { textColor = new Color(.96f, .96f, .88f) } };
             trialSmall = new GUIStyle(trialBody) { fontSize = 17 };
             button = new GUIStyle(GUI.skin.button) { font = font, fontSize = 18, wordWrap = true, padding = new RectOffset(10, 10, 3, 3) };
-            button.normal.background = selected;
-            button.normal.textColor = ink;
-            button.hover.background = paper;
-            button.hover.textColor = ink;
-            button.active.background = selected;
-            button.active.textColor = ink;
+            ApplyButtonAppearance(button, selected, paper);
             card = new GUIStyle(GUI.skin.box) { normal = { background = selected }, padding = new RectOffset(12,12,10,10) };
             panel = new GUIStyle(GUI.skin.box) { normal = { background = paper }, padding = new RectOffset(24,24,20,20) };
+        }
+
+        internal static void ApplyButtonAppearance(GUIStyle style, Texture2D resting, Texture2D highlighted)
+        {
+            foreach (var state in new[] { style.normal, style.active, style.onNormal, style.onActive })
+            {
+                state.background = resting;
+                state.textColor = ink;
+            }
+            foreach (var state in new[] { style.hover, style.focused, style.onHover, style.onFocused })
+            {
+                state.background = highlighted;
+                state.textColor = ink;
+            }
         }
 
         private static Texture2D Solid(Color color)
@@ -132,7 +142,7 @@ namespace MistIsle.Runtime
         {
             var mouse = new Vector2((Input.mousePosition.x - viewportOffset.x) / viewportScale,
                 (Screen.height - Input.mousePosition.y - viewportOffset.y) / viewportScale);
-            titlePresentation.Draw(Session, font, paper, veil, mouse);
+            titlePresentation.Draw(Session, font, paper, selected, veil, mouse);
         }
 
         private void DrawStarters()
@@ -199,7 +209,7 @@ namespace MistIsle.Runtime
             if (Session.Panel == GamePanel.Explore)
             {
                 GUI.DrawTexture(new Rect(274, 679, 732, 32), dark);
-                GUI.Label(new Rect(289, 685, 710, 24), "WASD 移动  E 交互  Tab 伙伴  J 图鉴  M 地图  F5 保存  ·  同行 " + Session.Party.Count + "/6", new GUIStyle(accent) { fontSize = 14 });
+                GUI.Label(new Rect(289, 684, 710, 26), "WASD 移动  E 交互  Tab 伙伴  J 图鉴  M 地图  F5 保存  ·  同行 " + Session.Party.Count + "/6", accent);
             }
         }
 
@@ -339,7 +349,9 @@ namespace MistIsle.Runtime
             GUIStyle battleBody = trial ? trialBody : body;
             GUIStyle battleSmall = trial ? trialSmall : small;
             GUIStyle battleHeading = trial ? trialHeading : heading;
-            GUI.Label(new Rect(108, 135, 1000, 45), trialName + " · " + battle.WildSpecies.displayName, battleHeading);
+            string encounterTitle = battle.Kind == BattleKind.FinalBoss
+                ? battle.WildSpecies.displayName : trialName + " · " + battle.WildSpecies.displayName;
+            GUI.Label(new Rect(108, 135, 1000, 45), encounterTitle, battleHeading);
             if (!string.IsNullOrEmpty(Session.TutorialHint))
                 GUI.Label(new Rect(112, 181, 670, 44), Session.TutorialHint, new GUIStyle(small) { normal = { textColor = new Color(.53f, .36f, .15f) } });
             var opponentArea = battle.Kind == BattleKind.FinalBoss ? new Rect(748, 139, 422, 301) :

@@ -62,6 +62,31 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheWestLookoutHasAContinuousStairRouteAndSolidCliffFaces()
+        {
+            var terrace = root.GetComponentsInChildren<Transform>().Single(value => value.name == "Northwest lookout terrace");
+            var art = terrace.Find("M00_WEST_LOOKOUT_Art").GetComponent<SpriteRenderer>();
+            Assert.That(art.sprite.name, Is.EqualTo("CampNorthwestLookoutV1"));
+            var path = new[] {
+                new Vector2(20.72f, 30.72f), new Vector2(20.58f, 31.68f), new Vector2(19.82f, 32.86f),
+                new Vector2(19.16f, 34.35f), new Vector2(18.49f, 36.05f), new Vector2(18.19f, 37.06f),
+                new Vector2(17.32f, 37.98f), new Vector2(16.31f, 39.05f)
+            };
+            Place(path[0]);
+            yield return new WaitForFixedUpdate();
+            foreach (var step in path.Skip(1))
+            {
+                yield return MoveToward(step);
+                Assert.That(Vector2.Distance(body.position, step), Is.LessThan(.15f), "Stair was blocked at " + body.position);
+            }
+
+            var cliff = terrace.Find("Foundation-West lookout rock face").GetComponent<PolygonCollider2D>();
+            yield return SolidLeg(new Vector2(13.85f, 31.2f), new Vector2(13.85f, 34.4f), cliff);
+            var rail = terrace.GetComponentsInChildren<BoxCollider2D>().Single(value => value.transform.localPosition.x > 15f && value.transform.localPosition.x < 17f);
+            yield return SolidLeg(new Vector2(15.3f, 39.05f), new Vector2(15.3f, 41.75f), rail);
+        }
+
+        [UnityTest]
         public IEnumerator TheShopCounterBlocksBodiesButAllFourAwningSidesStayWalkable()
         {
             var polygon = Foundation("M00_SUPPLY_SHOP");
@@ -179,10 +204,11 @@ namespace MistIsle.Tests
             Assert.That(Resources.Load<Sprite>("Art/MapDesignAdditions/Dock"), Is.Not.Null, "The standalone approved dock was not imported.");
             Assert.That(dock.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/Dock")), "The spawn dock silently fell back to the old rope-platform image.");
             Assert.That(bridge.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/TidewindFootbridgeV1")));
-            var timberDeck = root.GetComponentsInChildren<MeshRenderer>().Single(value => value.name == "M01_LOOKOUT_Art");
+            var timberDeck = root.GetComponentsInChildren<SpriteRenderer>().Single(value => value.name == "M01_LOOKOUT_Art");
+            Assert.That(timberDeck.sprite.name, Is.EqualTo("TidewindLookoutDeckV1"));
             Assert.That(timberDeck.sortingOrder, Is.InRange(-31499, traveler.sortingOrder - 1));
             Assert.That(timberDeck.bounds.size.x, Is.EqualTo(8f).Within(.01f));
-            var lookout = root.GetComponentsInChildren<MeshRenderer>().Single(value => value.name == "Round stone waterfall overlook");
+            var lookout = root.GetComponentsInChildren<SpriteRenderer>().Single(value => value.name == "Round stone waterfall overlook");
             Assert.That(lookout.sortingOrder, Is.LessThan(traveler.sortingOrder), "The new stone lookout is in front of the traveler.");
             Assert.That(lookout.bounds.size.x, Is.InRange(7.3f,8f), "The supplied eight-tile lookout lost its walking surface.");
         }
