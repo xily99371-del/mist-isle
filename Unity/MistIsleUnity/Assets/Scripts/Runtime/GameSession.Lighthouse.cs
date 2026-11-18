@@ -1,5 +1,6 @@
 using System.Linq;
 using MistIsle.World;
+using UnityEngine;
 
 namespace MistIsle.Runtime
 {
@@ -9,6 +10,8 @@ namespace MistIsle.Runtime
         private static readonly string[] LighthouseSealNames = { "森印", "潮印", "晶印" };
         private static readonly string[] PlacedSealFlags = { "lighthouse-socket:forest", "lighthouse-socket:tide", "lighthouse-socket:crystal" };
         private DesignPackLighthouseScene lighthouse;
+        private Vector2 endingCameraStart;
+        private float lighthouseEndingStarted;
 
         public bool IsWorldInputPaused => IsFerryRiding || (lighthouse != null && lighthouse.IsGateOpening);
 
@@ -93,6 +96,24 @@ namespace MistIsle.Runtime
             });
             motor.InputEnabled = false;
             sensor.InputEnabled = false;
+        }
+
+        private void ShowLighthouseEnding()
+        {
+            endingCameraStart = follow.transform.position;
+            lighthouseEndingStarted = Time.unscaledTime;
+            SetPanel(GamePanel.Ending);
+        }
+
+        private void UpdateLighthouseEnding()
+        {
+            float elapsed = Time.unscaledTime - lighthouseEndingStarted;
+            float glide = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / 2.1f));
+            Vector2 lookout = DesignPackCatalog.GetMap("M04").Origin + new Vector2(40f, 65.9f);
+            follow.FocusPoint = Vector2.Lerp(endingCameraStart, lookout, glide);
+            follow.FocusSize = Mathf.Lerp(8f, 10.65f, glide);
+            if (elapsed > .36f && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape)))
+                ClosePanel();
         }
 
         private string MissingLighthouseSeals() => string.Join("、",

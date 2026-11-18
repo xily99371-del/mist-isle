@@ -115,6 +115,7 @@ namespace MistIsle.Runtime
             if (Session.Panel == GamePanel.Title) DrawTitle();
             else if (Session.Panel == GamePanel.Starter) DrawStarters();
             else if (Session.Panel == GamePanel.CenterReveal) DrawCenterReveal();
+            else if (Session.Panel == GamePanel.Ending) DrawEnding();
             else
             {
                 DrawHud();
@@ -132,7 +133,6 @@ namespace MistIsle.Runtime
                     case GamePanel.Storage: DrawStorage(); break;
                     case GamePanel.Journal: DrawJournal(); break;
                     case GamePanel.Battle: DrawBattle(); break;
-                    case GamePanel.Ending: DrawEnding(); break;
                     default:
                         if (!string.IsNullOrEmpty(Session.InteractionPrompt))
                         {
@@ -142,7 +142,8 @@ namespace MistIsle.Runtime
                         break;
                 }
             }
-            if (Session.Panel != GamePanel.CenterReveal && Time.unscaledTime < Session.ToastUntil && !string.IsNullOrEmpty(Session.Toast))
+            if (Session.Panel != GamePanel.CenterReveal && Session.Panel != GamePanel.Ending
+                && Time.unscaledTime < Session.ToastUntil && !string.IsNullOrEmpty(Session.Toast))
             {
                 GUI.DrawTexture(new Rect(280, 8, 720, 56), dark);
                 GUI.Label(new Rect(298, 18, 684, 42), Session.Toast, accent);
@@ -500,11 +501,14 @@ namespace MistIsle.Runtime
 
         private void DrawEnding()
         {
-            GUI.DrawTexture(new Rect(0, 105, Width, 575), dark);
-            GUI.Label(new Rect(200, 170, 1000, 90), "灯火回应了雾海", title);
-            GUI.Label(new Rect(205, 280, 880, 170), "最初那位伙伴，最终与你一起照亮了归途。\nWatcher 的营地重新迎来了旅人，拾光又在整理下一次远行的笔记。\n\n第一章 · 归航之灯  完", new GUIStyle(body) { normal = { textColor = Color.white } });
-            GUI.Label(new Rect(205, 456, 800, 45), "四枚封印 · " + Session.Progress.discoveredSpeciesIds.Count + " 个已发现形态 · " + Mathf.RoundToInt(Session.Progress.playSeconds / 60f) + " 分钟旅程", accent);
-            if (GUI.Button(new Rect(205, 539, 420, 60), "返回灯塔庭院", button)) Session.ClosePanel();
+            GUI.DrawTexture(new Rect(33, 491, 1214, 197), dark);
+            DrawRule(new Rect(54, 502, 1168, 2), new Color(.71f, .56f, .32f));
+            GUI.Label(new Rect(56, 506, 810, 61), "灯火回应了雾海", new GUIStyle(title) { fontSize = 35 });
+            GUI.Label(new Rect(60, 577, 847, 41),
+                "伙伴和你一起照亮了归途。东回廊已经开放，把答复带回海岸营地。", dialogueBody);
+            GUI.Label(new Rect(60, 630, 820, 37), "第一章 · 归航之灯  完    四枚封印 · " + Session.Progress.discoveredSpeciesIds.Count
+                + " 个已发现形态 · " + Mathf.RoundToInt(Session.Progress.playSeconds / 60f) + " 分钟旅程", accent);
+            if (GUI.Button(new Rect(963, 618, 252, 51), "返回庭院 · E", button)) Session.ClosePanel();
         }
 
         private void CloseButton()

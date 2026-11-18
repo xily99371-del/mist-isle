@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using MistIsle.Creatures;
+using MistIsle.Player;
 using MistIsle.Runtime;
 using MistIsle.World;
 using NUnit.Framework;
@@ -172,7 +173,14 @@ namespace MistIsle.Tests
             Assert.That(session.Inventory.GetCount("observer-core"), Is.EqualTo(1));
             Assert.That(session.Inventory.GetCount("resonance-crystal"), Is.EqualTo(1));
             Assert.That(session.Inventory.GetCount("lighthouse-relic"), Is.EqualTo(3));
+            var view = Object.FindObjectsByType<CoastalCamera>(FindObjectsSortMode.None)
+                .Single(item => item.Target == session.PlayerTransform);
+            yield return new WaitForSecondsRealtime(.25f);
+            Assert.That(view.FocusPoint.HasValue, Is.True);
+            Assert.That(session.PlayerTransform.GetComponent<TopDownPlayerMotor>().InputEnabled, Is.False);
             session.ClosePanel();
+            Assert.That(view.FocusPoint.HasValue, Is.False);
+            Assert.That(session.PlayerTransform.GetComponent<TopDownPlayerMotor>().InputEnabled, Is.True);
             Assert.That(session.Progress.roomId, Is.EqualTo("lighthouse-0"));
             yield return Restart();
             Assert.That(stage.BeaconRelit && session.World.IsFieldOpen(Return), Is.True);

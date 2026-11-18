@@ -73,15 +73,19 @@ namespace MistIsle.World
         internal static readonly RuinsChamber[] Chambers = { Cistern, Index };
 
         private static readonly Color[] StoneTints = {
-            new Color(.83f,.88f,.93f), new Color(.58f,.77f,.91f),
-            new Color(.77f,.67f,.89f), new Color(.93f,.84f,.70f)
+            new Color(.86f,.88f,.92f), new Color(.68f,.77f,.87f),
+            new Color(.81f,.76f,.88f), new Color(.93f,.84f,.70f)
+        };
+        private static readonly Color[] ArchiveStoneTints = {
+            new Color(.94f, .88f, .81f), new Color(.92f, .86f, .81f),
+            new Color(.95f, .89f, .83f), new Color(.96f, .89f, .81f)
         };
 
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
         private RuinsChamber layoutData;
         private CoastalWorldLayout world;
         private Action<string, string> onInteract;
-        private Material stone, wall, water, shade, mosaic, spriteLit;
+        private Material stone, water, shade, mosaic, spriteLit;
         private int floorOrder = -31990;
         internal Transform Root => transform;
 
@@ -123,9 +127,7 @@ namespace MistIsle.World
         {
             var shader = Resources.Load<Shader>("Art/MapDesignAdditions/RuinsMasonry");
             var paving = Resources.Load<Texture2D>("Art/DesignPack/Tiles/TidalRuins/Tile_026");
-            var slate = Resources.Load<Texture2D>("Art/MapDesignAdditions/CoastalSlateFaceV1");
             stone = Surface(shader, paving, 2, "Lamplit flagstone");
-            wall = Surface(shader, slate, 6, "Ashlar wall faces");
             water = Surface(shader, paving, 8, "Moving cistern");
             shade = Surface(shader, paving, 13, "Subtle contact shadows");
             mosaic = Surface(shader, paving, 3, "Chamber floor inlay");
@@ -134,44 +136,154 @@ namespace MistIsle.World
             Draw("Deep stone below the chamber", new Rect(0, 0, 30, 24), stone,
                 new Color(.19f,.22f,.30f), -32000);
             Floor("Inset masonry foundation", new Rect(1.95f, 1.95f, 26.1f, 20.08f), variant);
-            Wall("Cornered west curtain wall", new Rect(0, 1.55f, 2f, 21.8f), variant);
-            Wall("Cornered east curtain wall", new Rect(28, 1.55f, 2f, 21.8f), variant);
-            Wall("Raised north stone wall", new Rect(2, 22, 26, 2), variant);
-            Wall("South threshold masonry", new Rect(2, .12f, 26, 1.88f), variant);
-            Floor("Lamp-lit exit threshold", new Rect(13.6f, 1.98f, 2.8f, .67f), 3);
-            Prop("West exit lantern", "Environment/Lantern", new Vector2(12.7f, 2.18f), 1.2f);
-            Prop("East exit lantern", "Environment/Lantern", new Vector2(17.3f, 2.18f), 1.2f);
-            Lamp("Threshold lamplight", new Vector2(15f, 3.9f), new Color(1f,.77f,.46f), 6.3f, .28f);
+            BuildEnclosure(variant);
             if (layoutData == Cistern) DesignPackTideTempleInterior.Build(this);
             else DesignPackArchiveInterior.Build(this);
         }
 
+        private void BuildEnclosure(int variant)
+        {
+            Color ashlar = Color.Lerp(StoneTint(variant), StoneTint(0), .62f);
+            BuildSideWall("West", 0f, false, ashlar);
+            BuildSideWall("East", 28f, true, ashlar);
+            Box("Raised north stone wall", new Vector2(15, 23), new Vector2(26, 2));
+            Box("South threshold masonry", new Vector2(15, 1.06f), new Vector2(26, 1.88f));
+
+            Draw("Rear ashlar wall", new Rect(2, 21.58f, 26, 2.42f), stone, ashlar * .79f, -31762);
+            Draw("Continuous rear wall footing", new Rect(2, 21.57f, 26, .42f), stone, ashlar * .60f, -31759);
+            Draw("Rear wall impost course", new Rect(2, 23.75f, 26, .25f), stone, ashlar * 1.04f, -31758);
+            foreach (float x in new[] { 3.7f, 9.3f, 20.7f, 26.3f })
+                Pilaster("Rear buttress", x, 21.61f, .86f, 2.39f, ashlar, -31757);
+            foreach (float x in new[] { 6.50f, 23.50f })
+                Recess("Recessed blind arch", new Vector2(x, 22.03f), 1.7f, 1.03f, ashlar);
+
+            // The front wall is sectioned to keep the traveler and exit prompt visible.
+            var lower = new DesignPackSurfaceMesh();
+            lower.Rect(new Rect(2, .05f, 10.9f, 1.73f), ashlar * .76f);
+            lower.Rect(new Rect(17.1f, .05f, 10.9f, 1.73f), ashlar * .76f);
+            lower.Rect(new Rect(2, 1.78f, 10.9f, .25f), ashlar);
+            lower.Rect(new Rect(17.1f, 1.78f, 10.9f, .25f), ashlar);
+            Draw("South wall cutaway ashlar and coping", lower, stone, -31756);
+            Draw("Recessed return passage", new Rect(12.9f, .03f, 4.2f, 1.93f), stone, ashlar * .45f, -31754);
+            Pilaster("West doorway jamb", 12.96f, .04f, .88f, 2.01f, ashlar, -31752);
+            Pilaster("East doorway jamb", 17.04f, .04f, .88f, 2.01f, ashlar, -31752);
+            Draw("Worn door saddle", new Rect(13.40f, 1.66f, 3.2f, .42f), stone, ashlar * .82f, -30876);
+            Draw("Lamplit threshold step", new Rect(13.53f, 2.06f, 2.94f, .37f), stone, ashlar * .98f, -30875);
+            Prop("West threshold lamp", "Environment/Lantern", new Vector2(12.43f, 2.18f), 1.71f);
+            Prop("East threshold lamp", "Environment/Lantern", new Vector2(17.57f, 2.18f), 1.71f);
+            Lamp("Threshold lamplight", new Vector2(15f, 3.9f), new Color(1f,.77f,.46f), 6.3f, .39f);
+        }
+
+        private void BuildSideWall(string side, float x, bool east, Color ashlar)
+        {
+            var area = new Rect(x, 1.55f, 2f, 21.8f);
+            Box(side + " curtain wall", area.center, area.size);
+            Draw(side + " limewashed masonry wall", area, stone, ashlar * .75f, -31766);
+            var courses = new DesignPackSurfaceMesh();
+            float edge = east ? x : x + 2f;
+            for (int bay = 0; bay < 5; bay++)
+            {
+                float y = 2.16f + bay * 4.13f;
+                float left = east ? edge + .39f : edge - 1.67f;
+                courses.Rect(new Rect(left, y, 1.28f, 3.47f), ashlar * .61f);
+                courses.Rect(new Rect(left + .18f, y + .25f, .92f, 3.05f), ashlar * .71f);
+                Pilaster(side + " ashlar return", east ? edge + .61f : edge - .61f,
+                    y + 3.46f, .92f, .54f, ashlar, -31763);
+            }
+            Draw(side + " recessed masonry courses", courses, stone, -31765);
+            Draw(side + " continuous wall foot moulding",
+                new Rect(east ? edge : edge - .27f, 1.55f, .27f, 21.8f), stone, ashlar, -31762);
+        }
+
+        private void Pilaster(string name, float centre, float y, float width, float height, Color ashlar, int order)
+        {
+            var profile = new DesignPackSurfaceMesh();
+            profile.Rect(new Rect(centre - width * .5f, y, width, height), ashlar * .81f);
+            profile.Rect(new Rect(centre - width * .35f, y + .11f, width * .51f, height - .21f), ashlar * .93f);
+            profile.Rect(new Rect(centre - width * .54f, y, width * 1.08f, Mathf.Min(.21f, height * .24f)), ashlar);
+            profile.Rect(new Rect(centre - width * .54f, y + height - .14f, width * 1.08f, .14f), ashlar);
+            Draw(name, profile, stone, order);
+        }
+
+        internal void Vault(string name, Vector2 spring, float halfWidth, float rise, int variant)
+            => DrawVault(name, spring, halfWidth, rise, Color.Lerp(StoneTint(variant), StoneTint(0), .62f), -30630);
+
+        private void Recess(string name, Vector2 spring, float halfWidth, float rise, Color ashlar)
+        {
+            var pocket = new DesignPackSurfaceMesh();
+            const int slices = 14;
+            for (int i = 0; i < slices; i++)
+            {
+                float a = Mathf.PI * i / slices;
+                float b = Mathf.PI * (i + 1) / slices;
+                Vector2 from = ArcPoint(spring, a, halfWidth, rise);
+                Vector2 to = ArcPoint(spring, b, halfWidth, rise);
+                pocket.Quad(from, to, new Vector2(to.x, spring.y), new Vector2(from.x, spring.y), ashlar * .45f);
+            }
+            Draw(name + " shadowed pocket", pocket, stone, -31755);
+            DrawVault(name, spring, halfWidth, rise, ashlar * .89f, -31754);
+        }
+
+        private void DrawVault(string name, Vector2 spring, float halfWidth, float rise, Color ashlar, int order)
+        {
+            var courses = new DesignPackSurfaceMesh();
+            var bevel = new DesignPackSurfaceMesh();
+            const int blocks = 15;
+            for (int index = 0; index < blocks; index++)
+            {
+                float a = Mathf.PI * index / blocks;
+                float b = Mathf.PI * (index + 1) / blocks;
+                Vector2 innerA = ArcPoint(spring, a, halfWidth, rise);
+                Vector2 innerB = ArcPoint(spring, b, halfWidth, rise);
+                courses.Quad(innerA, innerB, ArcPoint(spring, b, halfWidth + .46f, rise + .48f),
+                    ArcPoint(spring, a, halfWidth + .46f, rise + .48f), ashlar * (index % 3 == 0 ? .91f : 1f));
+                bevel.Quad(ArcPoint(spring, a, halfWidth - .15f, rise - .135f),
+                    ArcPoint(spring, b, halfWidth - .15f, rise - .135f), innerB, innerA, ashlar * .56f);
+            }
+            Draw(name + " interlocking voussoirs", courses, stone, order);
+            Draw(name + " inner dressed stone bevel", bevel, stone, order + 1);
+        }
+
+        private static Vector2 ArcPoint(Vector2 spring, float angle, float width, float rise)
+            => spring + new Vector2(Mathf.Cos(angle) * width, Mathf.Sin(angle) * rise);
+
+        internal void Casework(string name, Rect area, int variant = 0)
+        {
+            Color ashlar = Color.Lerp(StoneTint(variant), StoneTint(0), .5f);
+            Draw(name + " inset ashlar", area, stone, ashlar * .72f, -30760);
+            Draw(name + " stone footing", new Rect(area.xMin - .08f, area.yMin, area.width + .16f, .32f),
+                stone, ashlar * .92f, -30759);
+            Draw(name + " crown moulding", new Rect(area.xMin - .08f, area.yMax - .23f, area.width + .16f, .23f),
+                stone, ashlar, -30759);
+            Pilaster(name + " left pilaster", area.xMin + .26f, area.yMin, .52f, area.height, ashlar, -30758);
+            Pilaster(name + " right pilaster", area.xMax - .26f, area.yMin, .52f, area.height, ashlar, -30758);
+        }
+
         internal void Own(UnityEngine.Object asset) => owned.Add(asset);
 
+        private Color StoneTint(int variant) => (layoutData == Index ? ArchiveStoneTints : StoneTints)[variant];
+
+        internal void Masonry(string name, Rect area, Color tint, int sortingOrder)
+            => Draw(name, area, stone, tint, sortingOrder);
+
         internal void Floor(string name, Rect area, int variant = 0)
-            => Draw(name, area, stone, StoneTints[variant], floorOrder++);
+            => Masonry(name, area, StoneTint(variant), floorOrder++);
 
         internal void Wall(string name, Rect area, int variant = 0)
         {
-            var face = Rect.MinMaxRect(area.xMin, Mathf.Max(0f, area.yMin - .42f), area.xMax, area.yMax);
-            if (area.height > 7f && area.height > area.width * 2f)
-            {
-                var segments = new DesignPackSurfaceMesh();
-                const float span = 2.25f;
-                for (float y = face.yMin; y < face.yMax; y += span)
-                    segments.Rect(Rect.MinMaxRect(face.xMin, y, face.xMax, Mathf.Min(y + span, face.yMax)), StoneTints[variant]);
-                Draw(name + " stone face", segments, wall, -31730);
-            }
-            else Draw(name + " stone face", face, wall, StoneTints[variant], -31730);
-            var cap = Rect.MinMaxRect(area.xMin, Mathf.Max(area.yMin, area.yMax - .3f), area.xMax, area.yMax);
-            Draw(name + " dressed coping", cap, stone, StoneTints[variant] * .84f, -31729);
+            Color ashlar = Color.Lerp(StoneTint(variant), StoneTint(0), .44f);
+            var face = Rect.MinMaxRect(area.xMin, Mathf.Max(0f, area.yMin - .52f), area.xMax, area.yMax);
+            Draw(name + " solid ashlar riser", face, stone, ashlar * .68f, -31730);
+            Draw(name + " footing", new Rect(face.x, face.y, face.width, .14f), stone, ashlar * .53f, -31729);
+            var cap = Rect.MinMaxRect(area.xMin, Mathf.Max(area.yMin, area.yMax - .22f), area.xMax, area.yMax);
+            Draw(name + " dressed coping", cap, stone, ashlar * .99f, -31728);
             Box(name, area.center, area.size);
         }
 
         internal void Inlay(string name, Rect area, int variant = 0)
         {
             var disk = new DesignPackSurfaceMesh();
-            disk.Disc(area.center, area.size * .5f, StoneTints[variant]);
+            disk.Disc(area.center, area.size * .5f, StoneTint(variant));
             Draw(name, disk, mosaic, -30872);
         }
 
@@ -185,8 +297,8 @@ namespace MistIsle.World
             {
                 float y = area.yMin + pitch * step;
                 float rim = step * .035f;
-                treads.Rect(new Rect(area.xMin + rim, y + pitch * .28f, area.width - rim * 2f, pitch * .72f), StoneTints[variant]);
-                risers.Rect(new Rect(area.xMin + rim, y, area.width - rim * 2f, pitch * .28f), StoneTints[variant] * .62f);
+                treads.Rect(new Rect(area.xMin + rim, y + pitch * .28f, area.width - rim * 2f, pitch * .72f), StoneTint(variant));
+                risers.Rect(new Rect(area.xMin + rim, y, area.width - rim * 2f, pitch * .28f), StoneTint(variant) * .62f);
             }
             Draw(name + " tread", treads, stone, -30871);
             Draw(name + " riser", risers, stone, -30870);
@@ -211,6 +323,24 @@ namespace MistIsle.World
         internal void Prop(string name, Sprite sprite, Vector2 foot, float height, Vector2 footprint = default)
         {
             DesignPackWorldBuilder.Prop(Root, name, sprite, foot, height, spriteLit);
+            FurnishingContact(name, foot, footprint);
+        }
+
+        internal void CutoutProp(string name, Mesh mesh, Material material, Vector2 foot, float height, Vector2 footprint)
+        {
+            var host = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            host.transform.SetParent(Root, false);
+            host.transform.localPosition = foot;
+            host.transform.localScale = Vector3.one * height;
+            host.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = host.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.sortingOrder = Mathf.RoundToInt(-(Root.position.y + foot.y) * 100f);
+            FurnishingContact(name, foot, footprint);
+        }
+
+        private void FurnishingContact(string name, Vector2 foot, Vector2 footprint)
+        {
             if (footprint.x <= 0f || footprint.y <= 0f) return;
             Vector2 contact = foot + Vector2.up * (footprint.y * .44f);
             Box(name, contact, footprint);

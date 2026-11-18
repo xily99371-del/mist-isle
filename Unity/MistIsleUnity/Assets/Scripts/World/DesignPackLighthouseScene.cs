@@ -34,6 +34,7 @@ namespace MistIsle.World
         private Transform beam;
         private float openTime;
         private Action completeOpening;
+        internal Transform StageRoot => transform;
         public bool IsGateOpening => completeOpening != null;
         public bool BeaconRelit => lampRoom != null && lampRoom.enabled;
 
@@ -53,7 +54,7 @@ namespace MistIsle.World
             var stone = Resources.Load<Texture2D>("Art/DesignPack/Tiles/Lighthouse/Tile_026");
             var cliff = Resources.Load<Texture2D>("Art/MapDesignAdditions/CoastalSlateFaceV1");
             var mask = Shoreline();
-            surfaces = new Material[10];
+            surfaces = new Material[14];
             for (int mode = 0; mode < surfaces.Length; mode++)
             {
                 var material = new Material(shader) { name = "Lighthouse surface " + mode };
@@ -79,7 +80,9 @@ namespace MistIsle.World
             tileWater.enabled = false;
 
             BuildCliffs();
+            DesignPackLighthouseHeadlands.Build(this);
             BuildWalkableFeatures(layout);
+            DesignPackLighthouseCloister.Build(this);
             BuildGate();
             BuildTower();
             BuildFoliage();
@@ -117,13 +120,12 @@ namespace MistIsle.World
             return texture;
         }
 
-        private bool Wet(int x, int y) => x < 0 || x >= 80 || y < 0 || y >= 64 || water.HasTile(new Vector3Int(x, y, 0));
+        internal bool Wet(int x, int y) => x < 0 || x >= 80 || y < 0 || y >= 64 || water.HasTile(new Vector3Int(x, y, 0));
 
         private void BuildCliffs()
         {
             var terraces = new DesignPackSurfaceMesh();
             var banks = new DesignPackSurfaceMesh();
-            var spillways = new DesignPackSurfaceMesh();
             foreach (int baseY in new[] { 15, 28, 48, 57 })
                 for (int x = 2; x < 78;)
                 {
@@ -141,13 +143,9 @@ namespace MistIsle.World
                     while (x < 79 && x - start < 5 && !Wet(x, y) && Wet(x, y - 1)) x++;
                     float height = 1.85f + Mathf.Abs(Mathf.Sin(y * .31f + start * .43f)) * 2.25f;
                     AddRockFace(banks, start, x, y - height, height);
-                    if (x - start < 2 || (start + y * 3) % 9 != 0) continue;
-                    float centre = (start + x) * .5f;
-                    spillways.Rect(new Rect(centre - .65f, y - height - .68f, 1.3f, height + .7f), new Color(.89f, .99f, 1f, .89f));
                 }
             Draw(transform, "Continuous coastal rock faces", banks, 6, FloorOrder - 13);
             Draw(transform, "Continuous upper cliff shelves", terraces, 6, FloorOrder + 21);
-            Draw(transform, "Terrace waterfalls", spillways, 4, FloorOrder - 12);
         }
 
         private bool WallFoot(int x, int y)
@@ -165,22 +163,17 @@ namespace MistIsle.World
 
         private void BuildWalkableFeatures(CoastalWorldLayout layout)
         {
-            AddCourt("Resonance plaza inlaid circle", new Vector2(40, 36.4f), new Vector2(7.6f, 5.25f), Ivory);
-            AddCourt("Observer's fourth trial court", new Vector2(40, 54.1f), new Vector2(7.75f, 2.96f), Ivory);
-            AddCourt("Final arena mosaic", new Vector2(40, 60.35f), new Vector2(8.05f, 2.78f), Lavender);
+            AddCourt("Resonance plaza", new Vector2(40, 36.35f), new Vector2(9.2f, 5.8f), Ivory, .52f);
+            AddCourt("Observer fourth trial court", new Vector2(40, 54.1f), new Vector2(9.85f, 3.68f), Ivory, .62f);
+            AddCourt("Lantern summit arena", new Vector2(40, 60.57f), new Vector2(10.35f, 3.06f), Lavender, .81f);
             BuildObservatoryCourt();
             Stair(transform, 39, 4, 9, 4.4f, Ivory);
             Stair(transform, 36.65f, 13.55f, 17.8f, 6.3f, Ivory);
             Stair(transform, 35.2f, 26.85f, 31.25f, 6.32f, Ivory);
-            Stair(transform, 20.2f, 27.8f, 31.45f, 3.8f, Lavender);
+            Stair(transform, 22.04f, 27.3f, 31.64f, 2.9f, Lavender);
             Stair(transform, 52.05f, 27.2f, 31.45f, 3.9f, Ivory);
             Stair(transform, 40, 45.6f, 51.2f, 5.5f, Ivory);
             Stair(transform, 40, 56.35f, 58.85f, 5.4f, Ivory);
-
-            var camp = SpriteProp("Halfway camp shelter", "Environment/Tent", new Vector2(16.2f, 29.05f), 3.1f);
-            Foundation("Halfway shelter", new Vector2(16.2f, 29.7f), new Vector2(camp.bounds.size.x * .67f, 1f));
-            SpriteProp("Halfway camp supplies", "Environment/Crate", new Vector2(20.2f, 30.1f), .86f);
-            PointLight(transform, "Welcoming fire at the halfway camp", new Vector2(19, 29.65f), new Color(1f, .63f, .29f), 4.5f, .46f);
 
             var threshold = Barrier("Final arena veiled threshold", DesignPackLighthouseGeometry.FinalOpening);
             var mist = new DesignPackSurfaceMesh();
@@ -194,12 +187,20 @@ namespace MistIsle.World
             Draw(broken, "Unopened east shelf", rock, 6, FloorOrder + 21);
             var shortcut = Child(transform, "Opened eastern return stairs");
             Stair(shortcut, 58.5f, 45.6f, 51.75f, 4.45f, Lavender);
+            var cheeks = new DesignPackSurfaceMesh();
+            cheeks.Rect(new Rect(55.95f, 45.5f, .58f, 6.42f), Lavender);
+            cheeks.Rect(new Rect(60.46f, 45.5f, .58f, 6.42f), Lavender);
+            Draw(shortcut, "Ashlar retaining cheeks of the return stairs", cheeks, 2, FloorOrder + 6);
             shortcut.gameObject.SetActive(false);
             layout.RegisterField(DesignPackLighthouseGeometry.Shortcut, broken.gameObject, null, shortcut.gameObject);
             returnGuides = Child(transform, "Restored path lamps").gameObject;
+            var guideLantern = Resources.Load<Sprite>("Art/Environment/Lantern");
             foreach (Vector2 location in new[] { new Vector2(55.6f, 52), new Vector2(60.8f, 46.15f),
                 new Vector2(54.7f, 39), new Vector2(49.8f, 32.45f), new Vector2(49.25f, 24.45f), new Vector2(43, 19.65f) })
-                PointLight(returnGuides.transform, "Warm return light", location, Gold, 3.5f, .38f);
+            {
+                DesignPackWorldBuilder.Prop(returnGuides.transform, "Relit east return lantern", guideLantern, location, 1.66f, spriteLit);
+                PointLight(returnGuides.transform, "Warm return light", location + Vector2.up * 1.13f, Gold, 3.8f, .38f);
+            }
             SpriteProp("East return sign", "Environment/Signpost", new Vector2(56.95f, 52.1f), 1.4f);
         }
 
@@ -207,12 +208,19 @@ namespace MistIsle.World
         {
             foreach (float side in new[] { -1f, 1f })
             {
-                Vector2 point = new Vector2(40 + side * 6.9f, 60.7f);
-                var post = DesignPackWorldBuilder.PlaceArt(transform, "Observatory lantern column", "MapDesignAdditions/IslandStoneColumnV1",
-                    new Rect(point.x - .73f, point.y, 1.46f, 3.58f), spriteLit, -6070);
-                post.color = Lavender;
-                Foundation("Observatory obelisk", point + Vector2.up * .27f, new Vector2(1.27f, .54f));
-                PointLight(transform, "Lantern on the final terrace", point + Vector2.up * 2.6f, Gold, 5.1f, .28f);
+                var vault = new Vector2(40f + side * 8.4f, 61f);
+                AddArch("High side vault of the summit cloister", vault, 6.65f);
+                Vector2 pillar = new Vector2(40f + side * 6.1f, 60.5f);
+                var stone = SpriteProp("Tall summit cloister column", "MapDesignAdditions/IslandStoneColumnV1", pillar, 5.8f);
+                stone.color = Color.Lerp(Lavender, Ivory, .54f);
+                Vector2 foundation = pillar + Vector2.up * .27f;
+                Foundation("Summit colonnade pedestal", foundation, new Vector2(1.46f, .8f));
+                var baseCourse = new DesignPackSurfaceMesh();
+                baseCourse.Rect(new Rect(vault.x - 3.8f, 60.07f, 7.6f, 2.05f), Ivory);
+                Draw(transform, "Continuous ashlar footing under the summit cloister", baseCourse, 2, FloorOrder + 2);
+                PointLight(transform, "Gold glow inside the summit vault", vault + Vector2.up * 2.8f, Gold, 6f, .31f);
+                SpriteProp("Violet heather at the colonnade base", "MapDesignAdditions/ForestGlowFlowers",
+                    new Vector2(40f + side * 10.1f, 59.27f), 1.1f);
             }
         }
 
@@ -230,19 +238,31 @@ namespace MistIsle.World
             leftLeaf = DoorLeaf("West bronze tide shutter", -portal * .5f, portal * .5f);
             rightLeaf = DoorLeaf("East bronze tide shutter", 0, portal * .5f);
 
-            Vector2[] sockets = { new Vector2(36.95f, 36.15f), new Vector2(40, 37.68f), new Vector2(43.05f, 36.15f) };
+            Vector2[] sockets = { new Vector2(36.82f, 36.15f), new Vector2(40, 38.32f), new Vector2(43.18f, 36.15f) };
+            var carvedDoor = Resources.Load<Sprite>("Art/MapDesignAdditions/ThreeSealGateLeafV1");
+            var rows = new[] { .473f, .312f, .916f };
+            Rect source = carvedDoor.rect;
             for (int i = 0; i < sockets.Length; i++)
             {
-                var plinth = DesignPackWorldBuilder.PlaceArt(transform, "Limestone seal socket " + i,
-                    "MapDesignAdditions/IslandSealPlatform", new Rect(sockets[i] - new Vector2(.88f, .62f),
-                    new Vector2(1.76f, 1.24f)), spriteLit, FloorOrder + 3);
-                plinth.color = Lavender;
-                var active = Child(transform, "Placed seal " + i);
-                var crystal = new DesignPackSurfaceMesh();
                 Vector2 p = sockets[i];
-                crystal.Quad(p, p + new Vector2(.48f, .68f), p + new Vector2(0, 1.6f), p + new Vector2(-.48f, .68f), SealColors[i]);
-                Draw(active, "Floating seal glyph", crystal, 7, Mathf.RoundToInt(-p.y * 100) + 1);
-                PointLight(active, "Placed seal light", p + Vector2.up * .6f, SealColors[i], 3.4f, .58f);
+                var basin = new DesignPackSurfaceMesh();
+                basin.Disc(p - Vector2.up * .24f, new Vector2(1.15f, .77f), Lavender * .62f);
+                Draw(transform, "Recessed limestone seal socket " + i, basin, 2, FloorOrder + 3);
+                var cap = new DesignPackSurfaceMesh();
+                cap.Disc(p, new Vector2(1.08f, .68f), Ivory);
+                Draw(transform, "Dressed stone seal socket rim " + i, cap, 3, FloorOrder + 4);
+
+                var active = Child(transform, "Placed seal " + i);
+                Vector2 patch = Vector2.Scale(source.size, new Vector2(.47f, .122f));
+                var crop = new Rect(source.center.x - patch.x * .5f, source.yMin + source.height * rows[i] - patch.y * .5f,
+                    patch.x, patch.y);
+                var glyph = Sprite.Create(carvedDoor.texture, crop, new Vector2(.5f, 0f), carvedDoor.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+                glyph.name = "Carved lighthouse seal glyph " + i;
+                materialsAndMeshes.Add(glyph);
+                var plaque = DesignPackWorldBuilder.Prop(active, glyph.name, glyph, p + Vector2.up * .18f, 1.33f, spriteLit)
+                    .GetComponent<SpriteRenderer>();
+                plaque.color = SealColors[i];
+                PointLight(active, "Placed seal light", p + Vector2.up * .6f, SealColors[i], 4.4f, .59f);
                 sealLights[i] = active.gameObject;
             }
         }
@@ -259,10 +279,11 @@ namespace MistIsle.World
         private void BuildTower()
         {
             var feet = new Vector2(40, 62.1f);
-            var tower = SpriteProp("M04 lighthouse tower", "MapDesignAdditions/LighthouseTowerUnlitV2", feet, 10.6f);
+            const float towerHeight = 12.45f;
+            var tower = SpriteProp("M04 lighthouse tower", "MapDesignAdditions/LighthouseTowerUnlitV2", feet, towerHeight);
             tower.sortingOrder = -6210;
-            Vector2 glass = feet + Vector2.up * 7.92f;
-            lampRoom = PointLight(transform, "Restored lantern room", glass, Gold, 4.2f, .81f);
+            Vector2 glass = feet + Vector2.up * (7.92f * towerHeight / 10.6f);
+            lampRoom = PointLight(transform, "Restored lantern room", glass, Gold, 5.1f, .81f);
             relitWindows = Child(transform, "Warm glass as routes reopen").gameObject;
             var panes = new DesignPackSurfaceMesh();
             panes.Rect(new Rect(38.95f, glass.y - .39f, 2.1f, .93f), new Color(1, .73f, .27f, .72f));
@@ -289,8 +310,7 @@ namespace MistIsle.World
                 SpriteProp("Violet clifftop flowers", "Environment/BushPink", p + new Vector2(1.25f, -.2f), 1.09f);
                 SpriteProp("Pale clifftop flowers", "Environment/FlowerWhite", p + new Vector2(-1.05f, .25f), .89f);
             }
-            AddArch("South landing arch", new Vector2(39, 6), 4.7f);
-            AddArch("West colonnade arch", new Vector2(19.65f, 40), 4.5f);
+            AddArch("South landing arch", new Vector2(39, 6), 6.55f);
             AddArch("East lookout arch", new Vector2(64, 44.8f), 4.45f);
             AddArch("Pillars at the lighthouse forecourt", new Vector2(31, 55.2f), 4.3f);
             foreach (Vector2 p in new[] { new Vector2(34, 12), new Vector2(41.8f, 14.8f), new Vector2(21, 34.5f),
@@ -314,18 +334,46 @@ namespace MistIsle.World
             }
         }
 
-        private void AddCourt(string name, Vector2 centre, Vector2 radii, Color tint)
+        private void AddCourt(string name, Vector2 centre, Vector2 radii, Color tint, float height)
         {
-            var court = DesignPackWorldBuilder.PlaceArt(transform, name, "MapDesignAdditions/IslandSealPlatform",
-                new Rect(centre - radii, radii * 2f), spriteLit, FloorOrder + 1);
-            court.color = tint;
+            var foundation = new DesignPackSurfaceMesh();
+            const int segments = 32;
+            Vector2 previous = centre - Vector2.right * radii.x;
+            for (int i = 1; i <= segments; i++)
+            {
+                float angle = Mathf.PI + i * Mathf.PI / segments;
+                Vector2 next = centre + new Vector2(Mathf.Cos(angle) * radii.x, Mathf.Sin(angle) * radii.y);
+                foundation.Quad(previous - Vector2.up * height, next - Vector2.up * height, next, previous, tint * .76f);
+                previous = next;
+            }
+            Draw(transform, name + " raised dressed stone foundation", foundation, 2, FloorOrder - 1);
+            var apron = new DesignPackSurfaceMesh();
+            apron.Disc(centre, radii, tint * .80f);
+            Draw(transform, name + " ring of laid limestone", apron, 2, FloorOrder);
+            var court = new DesignPackSurfaceMesh();
+            court.Disc(centre + Vector2.up * .06f, radii - new Vector2(.56f, .31f), tint);
+            Draw(transform, name + " court flagstones", court, 2, FloorOrder + 1);
+            var emblem = new DesignPackSurfaceMesh();
+            emblem.Disc(centre, Vector2.Scale(radii, new Vector2(.79f,.74f)), tint * .95f);
+            Draw(transform, name + " inlaid compass stone", emblem, 3, FloorOrder + 2);
         }
 
-        private void Stair(Transform parent, float x, float start, float end, float width, Color tint)
+        internal void Stair(Transform parent, float x, float start, float end, float width, Color tint)
         {
-            var stones = DesignPackWorldBuilder.PlaceArt(parent, "Walkable carved stair flight", "MapDesignAdditions/IslandStoneSteps",
-                new Rect(x - width * .5f, start, width, end - start), spriteLit, FloorOrder + 4);
-            stones.color = tint;
+            var treads = new DesignPackSurfaceMesh();
+            var risers = new DesignPackSurfaceMesh();
+            int steps = Mathf.RoundToInt((end - start) / .37f);
+            float pitch = (end - start) / Mathf.Max(1, steps);
+            for (int step = 0; step < steps; step++)
+            {
+                float y = start + pitch * step;
+                float halfWidth = width * .5f - step * .014f;
+                var weathered = Color.Lerp(tint, Ivory, ((step % 3) + 1) * .14f);
+                treads.Rect(new Rect(x - halfWidth, y + pitch * .3f, halfWidth * 2f, pitch * .7f), weathered);
+                risers.Rect(new Rect(x - halfWidth, y, halfWidth * 2f, pitch * .3f), weathered * .65f);
+            }
+            Draw(parent, "Walkable ashlar stair treads", treads, 2, FloorOrder + 4);
+            Draw(parent, "Shadowed ashlar stair risers", risers, 2, FloorOrder + 5);
         }
 
         private Transform Barrier(string name, Rect opening)
@@ -337,7 +385,7 @@ namespace MistIsle.World
             return host;
         }
 
-        private void Foundation(string name, Vector2 point, Vector2 size)
+        internal void Foundation(string name, Vector2 point, Vector2 size)
         {
             var host = Child(solids, "Foundation-" + name);
             host.localPosition = point;
@@ -351,7 +399,7 @@ namespace MistIsle.World
                 Foundation(name + " pedestal", point + new Vector2(side * width, .44f), new Vector2(width * .2f, .64f));
         }
 
-        private SpriteRenderer SpriteProp(string name, string resource, Vector2 point, float height)
+        internal SpriteRenderer SpriteProp(string name, string resource, Vector2 point, float height)
         {
             Sprite sprite = Resources.Load<Sprite>("Art/" + resource);
             if (sprite == null) throw new InvalidOperationException("Missing lighthouse sprite: " + resource);
@@ -366,7 +414,7 @@ namespace MistIsle.World
             return renderer;
         }
 
-        private static Light2D PointLight(Transform parent, string name, Vector2 point, Color color, float radius, float intensity)
+        internal static Light2D PointLight(Transform parent, string name, Vector2 point, Color color, float radius, float intensity)
         {
             var host = Child(parent, name);
             host.localPosition = point;
@@ -379,7 +427,7 @@ namespace MistIsle.World
             return light;
         }
 
-        private void Draw(Transform parent, string name, DesignPackSurfaceMesh data, int mode, int order)
+        internal void Draw(Transform parent, string name, DesignPackSurfaceMesh data, int mode, int order)
         {
             if (data.IsEmpty) return;
             var host = Child(parent, name);

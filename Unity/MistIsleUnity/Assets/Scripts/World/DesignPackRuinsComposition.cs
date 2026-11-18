@@ -17,6 +17,7 @@ namespace MistIsle.World
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
         private Material[] surfaces;
         private Material spriteLit;
+        private Material contactShade;
         private Tilemap water;
         private TilemapRenderer waterTiles;
         private Texture2D shoreline;
@@ -63,6 +64,11 @@ namespace MistIsle.World
                 surfaces[mode] = material;
                 owned.Add(material);
             }
+
+            contactShade = new Material(shader) { name = "Ruins architectural contact shade" };
+            contactShade.SetFloat("_Mode", 13);
+            contactShade.SetTexture("_Stone", stone);
+            owned.Add(contactShade);
 
             var ground = new SurfaceMesh();
             ground.Rect(new Rect(0, 0, 112, 80), Limestone);
@@ -159,13 +165,9 @@ namespace MistIsle.World
             // the upper court; it does not supply the outline, the collision, or the stairs.
             var upper = radii - new Vector2(1.14f, .84f);
             Color lowerTint = Color.Lerp(Limestone, tint, .56f);
-            var rock = new SurfaceMesh();
-            var waterline = new SurfaceMesh();
-            var rim = new SurfaceMesh();
+            bool tide = name == "Tide";
+            BuildArenaFoundation(name, centre, radii, lowerTint, tide);
             var innerWall = new SurfaceMesh();
-            ArcFace(rock, centre, radii, 1.55f, lowerTint);
-            ArcFace(waterline, centre + new Vector2(0, -1.49f), radii, .42f, new Color(.50f, .69f, .76f, .86f));
-            ArcFace(rim, centre + Vector2.up * .08f, radii, .27f, Limestone);
             ArcFace(innerWall, centre + Vector2.up * .48f, upper, .65f, tint);
             var islandPaving = new SurfaceMesh();
             islandPaving.Disc(centre, radii, lowerTint * .88f);
@@ -174,14 +176,84 @@ namespace MistIsle.World
             var inlay = new SurfaceMesh();
             inlay.Disc(centre - Vector2.right * .55f + Vector2.up * .15f,
                 new Vector2(upper.x * .49f, upper.y * .54f), tint);
-            Render(transform, name + " arena limestone exposed to the tide", rock, 6, -30953);
-            Render(transform, name + " arena waterline", waterline, 4, -30952);
             Render(transform, name + " arena load-bearing lower terrace", islandPaving, 2, -30950);
             Render(transform, name + " arena raised upper front", innerWall, 6, -30949);
             Render(transform, name + " arena upper paving", innerPaving, 2, -30948);
-            Render(transform, name + " arena limestone coping", rim, 2, -30947);
             Render(transform, name + " arena inlaid ring", inlay, 3, -30946);
-            DrawCourtStairs(name, centre - new Vector2(0, radii.y - 1.04f), name == "Tide" ? 3.25f : 2.95f, tint);
+            DrawCourtStairs(name, centre - new Vector2(0, radii.y - 1.04f), tide ? 3.25f : 2.95f, tint);
+        }
+
+        private struct FoundationProfile
+        {
+            internal Vector2 Crest, Coping, Shelf, Toe;
+        }
+
+        private static FoundationProfile ArenaFoundationProfile(Vector2 centre, Vector2 radii, float angle, bool tide)
+        {
+            Vector2 radial = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            Vector2 crest = centre + Vector2.Scale(radial, radii);
+            // The real landing and crystal stairs need their clear water approach. Only their flanking faces taper.
+            float approach = tide
+                ? Mathf.InverseLerp(61.5f, 64.3f, crest.x)
+                : Mathf.InverseLerp(2.25f, 4.15f, Mathf.Abs(crest.x - DesignPackRuinsGeometry.CrystalCourt.x));
+            float peak = tide ? 4.62f : 4.12f;
+            float naturalEdge = .32f * Mathf.Sin(crest.x * 1.58f) + .19f * Mathf.Sin(crest.x * 2.8f + .4f);
+            float depth = Mathf.Lerp(.38f, peak + naturalEdge, Mathf.SmoothStep(0f, 1f, approach));
+            return new FoundationProfile {
+                Crest = crest,
+                Coping = crest - Vector2.Scale(radial, new Vector2(.24f,.21f)),
+                Shelf = crest + new Vector2(radial.x * (.16f + approach * .12f), -depth * (.69f + naturalEdge * .11f)),
+                Toe = crest + new Vector2(radial.x * (.30f + approach * .20f), -depth)
+            };
+        }
+
+        private void BuildArenaFoundation(string name, Vector2 centre, Vector2 radii, Color tint, bool tide)
+        {
+            const int segments = 36;
+            var volume = new SurfaceMesh();
+            var cliff = new SurfaceMesh();
+            var tideBand = new SurfaceMesh();
+            var buttresses = new SurfaceMesh();
+            var copingFace = new SurfaceMesh();
+            var cap = new SurfaceMesh();
+            var wash = new SurfaceMesh();
+            Color submerged = Color.Lerp(tint, new Color(.45f,.58f,.72f), .67f);
+            var left = ArenaFoundationProfile(centre, radii, Mathf.PI, tide);
+            for (int i = 1; i <= segments; i++)
+            {
+                float angle = Mathf.PI + i * Mathf.PI / segments;
+                var right = ArenaFoundationProfile(centre, radii, angle, tide);
+                Vector2 leftJoint = Vector2.Lerp(left.Crest, left.Shelf, .24f);
+                Vector2 rightJoint = Vector2.Lerp(right.Crest, right.Shelf, .24f);
+                volume.Quad(left.Toe, right.Toe, right.Crest, left.Crest, submerged);
+                cliff.Quad(left.Shelf + Vector2.down * .09f, right.Shelf + Vector2.down * .09f,
+                    right.Crest, left.Crest, tint);
+                tideBand.Quad(left.Toe, right.Toe, right.Shelf, left.Shelf, submerged);
+                copingFace.Quad(leftJoint, rightJoint, right.Crest, left.Crest, Color.Lerp(Limestone, tint, .30f));
+                cap.Quad(left.Crest, right.Crest, right.Coping, left.Coping, Limestone);
+
+                // The larger rocks project from the same ledge and share the lower foundation.
+                if (i % 7 == 3 && left.Crest.y - left.Toe.y > 2.1f)
+                {
+                    Vector2 projection = new Vector2(.09f * Mathf.Sin(angle * 7f), -.17f);
+                    buttresses.Quad(left.Toe + projection, right.Toe + projection,
+                        Vector2.Lerp(right.Shelf, right.Crest, .47f), Vector2.Lerp(left.Shelf, left.Crest, .47f),
+                        Color.Lerp(tint, Limestone, .21f));
+                }
+                if (i % 5 != 0 && left.Crest.y - left.Toe.y > 1.25f)
+                    wash.Quad(left.Toe + Vector2.down * .23f, right.Toe + Vector2.down * .23f,
+                        right.Toe + Vector2.up * .16f, left.Toe + Vector2.up * .16f,
+                        new Color(.55f,.73f,.81f,.65f));
+                left = right;
+            }
+
+            Render(transform, name + " arena stone foundation under the whole terrace", volume, 2, -30958);
+            Render(transform, name + " arena weathered load-bearing cliff", cliff, 6, -30957);
+            Render(transform, name + " arena cold rock at the waterline", tideBand, 6, -30956);
+            Render(transform, name + " arena integrated projecting rock ribs", buttresses, 6, -30955);
+            Render(transform, name + " arena limestone overhang", copingFace, 6, -30954);
+            Render(transform, name + " arena waterline and tide wash", wash, 4, -30952);
+            Render(transform, name + " arena solid stone crown", cap, 2, -30947);
         }
 
         private static void ArcFace(SurfaceMesh batch, Vector2 centre, Vector2 radii, float height, Color tint)
@@ -234,14 +306,11 @@ namespace MistIsle.World
                 Foundation("Tide temple pillar foot", templeFoot + new Vector2(part * templeWidth, .55f), new Vector2(1.35f, .72f));
             Foundation("Closed tide temple rear wall", templeFoot + Vector2.up * .78f, new Vector2(templeWidth * .29f, .92f));
 
-            var archiveFoot = new Vector2(91, 38.25f);
-            float archiveWidth = SpriteProp(transform, "M03_CRYSTAL_ARCHIVE_Art", "MapDesignAdditions/CrystalArchiveFacadeV1", archiveFoot, 6.9f).bounds.size.x;
-            Foundation("Archive masonry foundation", archiveFoot + Vector2.up * .63f, new Vector2(archiveWidth * .94f, 1.15f));
+            BuildArchiveFront();
             AddArch("West arrival ruin arch", new Vector2(8, 39.8f), 4.05f);
             AddArch("Broken causeway arch", new Vector2(68.5f, 29.1f), 3.35f);
             foreach (var point in new[] { new Vector2(10, 35), new Vector2(18, 43), new Vector2(23, 49), new Vector2(32, 50),
-                new Vector2(45, 42), new Vector2(82.7f, 35.4f), new Vector2(100.7f, 36.5f),
-                new Vector2(50.4f, 68.15f), new Vector2(58.5f, 73.7f) })
+                new Vector2(45, 42), new Vector2(50.4f, 68.15f), new Vector2(58.5f, 73.7f) })
             {
                 if (Wet(Mathf.FloorToInt(point.x), Mathf.FloorToInt(point.y))) continue;
                 Pillar(transform, "Weathered pillar", point, .57f, 2.4f + .8f * Mathf.Abs(Mathf.Sin(point.x)), point.x > 80 ? CrystalStone : Limestone, true);
@@ -255,8 +324,81 @@ namespace MistIsle.World
                 SpriteProp(transform, "Bank detail", asset, point, point.x > 77f ? 1.55f : .9f);
             }
             Light(transform, "Temple reflected daylight", templeFoot + new Vector2(0, 2.2f), new Color(.4f, .84f, 1), 6.8f, .21f);
-            Light(transform, "Archive shelf light", archiveFoot + new Vector2(0, 2.4f), new Color(.74f, .54f, 1), 7.6f, .21f);
             BuildGuardianLandmarks();
+        }
+
+        private void BuildArchiveFront()
+        {
+            var archiveFoot = new Vector2(91f, 38.25f);
+            var plaza = new SurfaceMesh();
+            var plinths = new SurfaceMesh();
+            var ledges = new SurfaceMesh();
+            var shade = new SurfaceMesh();
+
+            // The entrance court flares into two abutments. Its centre stays an open walk from the southern field switch.
+            plaza.Quad(new Vector2(82.5f, 35.45f), new Vector2(99.5f, 35.45f),
+                new Vector2(103.6f, 39.05f), new Vector2(79.2f, 39.05f), Color.Lerp(CrystalStone, Limestone, .84f));
+            shade.Disc(archiveFoot + new Vector2(.72f, -.28f), new Vector2(11.85f,.95f),
+                new Color(.16f,.12f,.24f,.50f));
+
+            var front = SpriteProp(transform, "M03_CRYSTAL_ARCHIVE_Art", "MapDesignAdditions/CrystalArchiveFacadeV1", archiveFoot, 8.32f);
+            // The central foundation keeps the original circulation; the two enlarged end supports sit away from the door and eastern path.
+            Foundation("Archive masonry foundation", archiveFoot + Vector2.up * .65f, new Vector2(front.bounds.size.x * .79f, 1.16f));
+            BuildArchiveAbutment(new Vector2(80.65f,38.24f), new Vector2(82.0f,40.45f), false, plinths, ledges, shade);
+            BuildArchiveAbutment(new Vector2(102.95f,38.24f), new Vector2(104.25f,39.5f), true, plinths, ledges, shade);
+
+            // Two framed rows of laid stone guide the foot from the conduit at (91, 32.6) to the existing door at (91, 37.05).
+            for (int i = 0; i < 4; i++)
+            {
+                float y = 36.39f + .28f * i;
+                float inset = .1f * i;
+                ledges.Rect(new Rect(88.58f + inset, y, 4.84f - 2f * inset, .08f), CrystalStone * .64f);
+                plaza.Rect(new Rect(88.58f + inset, y + .08f, 4.84f - 2f * inset, .20f), Limestone);
+            }
+            Render(transform, "Archive stone approach terrace", plaza, 2, CourtOrder - 8);
+            Render(transform, "Archive structural wings and anchored steps", plinths, 6, CourtOrder - 7);
+            Render(transform, "Archive foundations and entrance stair nosing", ledges, 2, CourtOrder - 6);
+            Render(transform, "Archive natural grounding shadows", shade, contactShade, CourtOrder - 4);
+            Light(transform, "Archive shelf light", archiveFoot + Vector2.up * 2.4f, new Color(.74f,.54f,1f), 8.8f, .27f);
+        }
+
+        private void BuildArchiveAbutment(Vector2 pivot, Vector2 canopy, bool east,
+            SurfaceMesh plinths, SurfaceMesh ledges, SurfaceMesh shadow)
+        {
+            float side = east ? 1f : -1f;
+            float outer = pivot.x + side * 2.02f;
+            float inner = pivot.x - side * 1.62f;
+            float west = Mathf.Min(outer, inner);
+            float eastEdge = Mathf.Max(outer, inner);
+            var sill = new Vector2(west, pivot.y + .2f);
+            plinths.Quad(new Vector2(west - .15f, pivot.y - 1.09f), new Vector2(eastEdge + .07f, pivot.y - .96f),
+                new Vector2(eastEdge, pivot.y + .46f), sill, CrystalStone);
+            ledges.Rect(new Rect(west, pivot.y + .13f, eastEdge - west, .40f), Limestone);
+            shadow.Disc(pivot + new Vector2(.42f, -.31f), new Vector2(2.43f,1.02f), new Color(.12f,.10f,.19f,.57f));
+
+            var wingFoot = pivot + new Vector2(side * -1.05f, .97f);
+            var wing = SpriteProp(transform, "Archive vaulted side gallery", "MapDesignAdditions/LighthouseCloisterArchV1",
+                wingFoot, 5.8f);
+            wing.color = new Color(.77f,.72f,.91f);
+            wing.flipX = east;
+            foreach (float leg in new[] { -.34f, .34f })
+            {
+                Vector2 foot = wingFoot + new Vector2(wing.bounds.size.x * leg, .26f);
+                if (Wet(Mathf.FloorToInt(foot.x), Mathf.FloorToInt(foot.y))) continue;
+                Foundation("Archive side vault plinth", foot, new Vector2(.88f, .56f));
+            }
+            Pillar(transform, "Archive load-bearing gallery column", pivot, 1.75f, 7.55f, CrystalStone, false);
+            Foundation("Archive gallery column footing", pivot + Vector2.up * .46f, new Vector2(1.88f,.72f));
+
+            if (!Wet(Mathf.FloorToInt(canopy.x), Mathf.FloorToInt(canopy.y)))
+            {
+                var tree = SpriteProp(transform, "Archive bank canopy", "MapDesignAdditions/ForestOak", canopy, 5.55f);
+                tree.color = new Color(.69f,.78f,.68f);
+            }
+            var cluster = pivot + new Vector2(side * 1.37f, -.56f);
+            SpriteProp(transform, "Archive crystal in the buttress stone", "MapDesignAdditions/CrystalClusterV1", cluster, 1.72f);
+            SpriteProp(transform, "Archive moss over the outer corner", "MapDesignAdditions/ForestShrub", cluster + new Vector2(side * .45f, -.24f), 1.12f);
+            Light(transform, "Archive violet undercroft light", pivot + new Vector2(0, 1.6f), new Color(.71f,.50f,1f), 5.65f, .26f);
         }
 
         private void BuildGuardianLandmarks()
@@ -346,8 +488,11 @@ namespace MistIsle.World
             Render(poweredBridge.transform, "Power traces along both rails", edge, 2, CourtOrder + 2);
             foreach (var point in new[] { new Vector2(89.25f, 45.5f), new Vector2(92.75f, 45.5f), new Vector2(89.25f, 51.6f), new Vector2(92.75f, 51.6f) })
                 SpriteProp(poweredBridge.transform, "Charged bridge crystal", "MapDesignAdditions/CrystalClusterV1", point, 1.34f);
-            Pillar(transform, "Conduit control pedestal", new Vector2(91, 34), .64f, 1.55f, CrystalStone, false);
-            SpriteProp(transform, "Conduit core crystal", "MapDesignAdditions/CrystalClusterV1", new Vector2(91, 35), 1.16f);
+            var pedestal = new SurfaceMesh();
+            pedestal.Disc(new Vector2(91f, 34.16f), new Vector2(1.26f,.61f), Color.Lerp(CrystalStone,Limestone,.41f));
+            Render(transform, "Dedicated stone bed beneath the conduit", pedestal, 2, CourtOrder - 3);
+            Pillar(transform, "Conduit control pedestal", new Vector2(91, 34), .93f, 1.45f, CrystalStone, false);
+            SpriteProp(transform, "Conduit core crystal", "MapDesignAdditions/CrystalClusterV1", new Vector2(91, 34.94f), 1.16f);
             SetConduitPowered(false);
         }
 
@@ -448,6 +593,9 @@ namespace MistIsle.World
         }
 
         private void Render(Transform parent, string name, SurfaceMesh data, int mode, int order)
+            => Render(parent, name, data, surfaces[mode], order);
+
+        private void Render(Transform parent, string name, SurfaceMesh data, Material material, int order)
         {
             if (data.IsEmpty) return;
             Transform host = Child(parent, name);
@@ -455,7 +603,7 @@ namespace MistIsle.World
             owned.Add(mesh);
             host.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             var render = host.gameObject.AddComponent<MeshRenderer>();
-            render.sharedMaterial = surfaces[mode];
+            render.sharedMaterial = material;
             render.sortingOrder = order;
         }
 

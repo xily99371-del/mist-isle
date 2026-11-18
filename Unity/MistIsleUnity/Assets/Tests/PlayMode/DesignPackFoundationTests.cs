@@ -15,6 +15,7 @@ namespace MistIsle.Tests
     public sealed class DesignPackFoundationTests
     {
         private GameObject root;
+        private CoastalWorldLayout layout;
         private Rigidbody2D body;
         private CapsuleCollider2D feet;
         private PhysicsMaterial2D material;
@@ -29,7 +30,7 @@ namespace MistIsle.Tests
             foreach (var camera in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) previousCameras.Add(camera, camera.enabled);
             foreach (var listener in Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None)) previousListeners.Add(listener, listener.enabled);
             root = new GameObject("DesignPackFoundationTests");
-            DesignPackWorldBuilder.Build(root.transform, (_, __) => { });
+            layout = DesignPackWorldBuilder.Build(root.transform, (_, __) => { });
             var probe = new GameObject("ActualTravelerFootprintProbe", typeof(Rigidbody2D), typeof(CapsuleCollider2D));
             probe.transform.SetParent(root.transform, false);
             body = probe.GetComponent<Rigidbody2D>(); body.gravityScale = 0f; body.freezeRotation = true;
@@ -226,6 +227,31 @@ namespace MistIsle.Tests
             yield return SolidLeg(new Vector2(17.5f,9.65f), new Vector2(17.5f,8.1f), sea);
             yield return ClearLeg(new Vector2(52.5f,7.4f), new Vector2(52.5f,5.5f));
             yield return SolidLeg(new Vector2(52.5f,5.5f), new Vector2(52.5f,4.2f), sea);
+        }
+
+        [UnityTest]
+        public IEnumerator LighthouseWestAscentAndUnlockedEasternDescentCarryTheTraveler()
+        {
+            Vector2 origin = DesignPackCatalog.GetMap("M04").Origin;
+            var stage = root.GetComponentInChildren<DesignPackLighthouseScene>();
+            var wall = stage.transform.Find("Collapsed eastern return flight").GetComponent<Collider2D>();
+            yield return ClearLeg(origin + new Vector2(22.05f, 27.1f), origin + new Vector2(22.05f, 32.2f));
+            yield return ClearLeg(origin + new Vector2(20.23f, 38.2f), origin + new Vector2(20.23f, 41.85f));
+            yield return SolidLeg(origin + new Vector2(58.5f, 51.45f), origin + new Vector2(58.5f, 46f), wall);
+
+            Assert.That(layout.SetFieldOpen("M04_FINAL_THRESHOLD", true), Is.True);
+            Assert.That(layout.SetFieldOpen("M04_RETURN_STAIRS", true), Is.True);
+            var route = new[] { new Vector2(40, 59), new Vector2(40, 56), new Vector2(45, 55),
+                new Vector2(53, 53.65f), new Vector2(58.5f, 51), new Vector2(58.5f, 46),
+                new Vector2(57, 39), new Vector2(52, 34), new Vector2(52, 29), new Vector2(48, 23),
+                new Vector2(43, 19), new Vector2(38, 16), new Vector2(39, 12), new Vector2(39, 3.16f) };
+            Place(origin + route[0]);
+            yield return new WaitForFixedUpdate();
+            foreach (var end in route.Skip(1))
+            {
+                yield return MoveToward(origin + end);
+                Assert.That(Vector2.Distance(body.position, origin + end), Is.LessThan(.16f), "Return route stopped before " + end);
+            }
         }
 
         [UnityTest]

@@ -15,6 +15,8 @@ namespace MistIsle.Runtime
         private int mapCacheRevision = -1;
         private readonly Dictionary<string, RenderTexture> mapTextures = new Dictionary<string, RenderTexture>();
         private Camera chartCamera;
+        private GUIStyle lighthouseMapLabel;
+        private static readonly Color ReturnTrailColor = new Color(.77f, .58f, 1f);
 
         private void DrawWorldMap()
         {
@@ -30,6 +32,8 @@ namespace MistIsle.Runtime
             }
             var selectedRegion = maps[selectedMap];
             bool revealed = Session.Progress.visitedMapIds.Contains(selectedRegion.RoomId);
+            bool lighthouseChart = selectedRegion.Id == "M04";
+            bool returnOpen = lighthouseChart && revealed && Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Shortcut);
             if (selectedMap == 0 && Session.Progress.visitedMapIds.Contains(DesignPackCompanionCenter.RoomId))
             {
                 if (GUI.Button(new Rect(163, 579, 264, 39), showCenterMap ? "查看海岸营地" : "查看伙伴中心", button)) showCenterMap = !showCenterMap;
@@ -47,12 +51,16 @@ namespace MistIsle.Runtime
                 }
             }
             else shownChamber = null;
-            string subtitle = selectedRegion.Id == "M03" ? "潮汐神殿与晶簇档案馆\n北侧阶道通往灯塔庭院" : "营地 ↔ 潮风小径\n小径向北接林地，向东接遗迹";
-            GUI.Label(new Rect(163, 263, 388, 75), shownChamber?.Name ?? (showCenterMap ? "海岸伙伴中心\n储物棚前往院馆" : subtitle), body);
-            GUI.Label(new Rect(163, 351, 388, 106), shownChamber?.Description ?? (showCenterMap ? "西侧栖息庭，东侧苗圃。\n石阶上设有照护、训练和收藏服务。" : Session.HasThreeSeals
-                ? "三处守护已经回应，遗迹北口通往灯塔。"
-                : "林地与遗迹可以自由选择先后。\n森印、潮印与晶印齐全后，灯塔通路开启。"), body);
-            GUI.Label(new Rect(163, 478, 388, 91), "金色：你的位置\n蓝色：出入口　绿色：营地服务\n地图会随抵达区域展开。", small);
+            if (lighthouseChart) DrawLighthouseChartNotes(revealed, returnOpen);
+            else
+            {
+                string subtitle = selectedRegion.Id == "M03" ? "潮汐神殿与晶簇档案馆\n北侧阶道通往灯塔庭院" : "营地 ↔ 潮风小径\n小径向北接林地，向东接遗迹";
+                GUI.Label(new Rect(163, 263, 388, 75), shownChamber?.Name ?? (showCenterMap ? "海岸伙伴中心\n储物棚前往院馆" : subtitle), body);
+                GUI.Label(new Rect(163, 351, 388, 106), shownChamber?.Description ?? (showCenterMap ? "西侧栖息庭，东侧苗圃。\n石阶上设有照护、训练和收藏服务。" : Session.HasThreeSeals
+                    ? "三处守护已经回应，遗迹北口通往灯塔。"
+                    : "林地与遗迹可以自由选择先后。\n森印、潮印与晶印齐全后，灯塔通路开启。"), body);
+                GUI.Label(new Rect(163, 478, 388, 91), "金色：你的位置\n蓝色：出入口　绿色：营地服务\n地图会随抵达区域展开。", small);
+            }
             var area = new Rect(588, 266, 508, 317);
             GUI.Box(area, GUIContent.none, card);
             if (!revealed) GUI.Label(new Rect(618, 383, 450, 80), "尚未抵达这里\n沿路牌探索后，航图将记录地形。", body);
@@ -66,6 +74,8 @@ namespace MistIsle.Runtime
                 if (mapTextures.TryGetValue(mapId, out var texture) && texture.IsCreated())
                     GUI.DrawTexture(mapRect, texture, ScaleMode.StretchToFill, false);
                 else GUI.Label(new Rect(618, 383, 450, 60), "正在绘制这一带的海岸和山路…", body);
+                if (returnOpen) DrawLighthouseReturnTrail(mapRect, bounds, selectedRegion);
+
                 var exits = shownChamber != null ? DesignPackCatalog.TravelExits(shownChamber.Id)
                     : showCenterMap ? DesignPackCatalog.TravelExits(DesignPackCompanionCenter.RoomId) : selectedRegion.Exits;
                 foreach (var exit in exits) MapDot(mapRect, bounds, exit.TriggerRect.center, new Color(.4f, .83f, 1f), 7);
@@ -76,6 +86,7 @@ namespace MistIsle.Runtime
                     foreach (var station in Session.World.Interactions.Where(target => target.Kind == "center-station"))
                         MapDot(mapRect, bounds, station.transform.position, new Color(.54f, 1f, .63f), 6);
                 }
+                else if (lighthouseChart) DrawLighthouseLandmarks(mapRect, bounds);
                 else
                 {
                     foreach (var node in selectedRegion.Nodes.Where(n => n.Kind == "shop" || n.Kind == "campfire" || n.Id == "watcher" || n.Id == "shiguang"))
@@ -100,6 +111,94 @@ namespace MistIsle.Runtime
                     MapDot(mapRect, bounds, marked.ApproachPosition, new Color(1f, .83f, .26f), 8);
             }
             CloseButton();
+        }
+
+        private void DrawLighthouseChartNotes(bool revealed, bool returnOpen)
+        {
+            GUI.Label(new Rect(163, 263, 388, 75), revealed
+                ? "灯塔庭院\n南入口 → 半山营地 → 共鸣广场"
+                : "灯塔庭院\n入口在潮汐遗迹北侧", body);
+
+            string route;
+            if (!revealed)
+                route = Session.HasThreeSeals ? "遗迹北口已经开启，沿上行石阶前往灯塔。"
+                    : "集齐森印、潮印和晶印后，可以从遗迹北口登岛。";
+            else if (returnOpen)
+                route = "灯塔已经照亮归航线。沿东阶和路灯下行，可以回到南入口。";
+            else if (Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Threshold))
+                route = "观测者已让开前庭的通道。沿中央石阶前往塔顶战台。";
+            else if (Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Gate))
+                route = "三印门已开启。穿过石门，在前庭接受观测者的试炼。";
+            else
+                route = Session.Progress.roomId == "lighthouse-0"
+                    ? "半山营地可恢复和补给。\n" + Session.Objective
+                    : "半山营地可恢复和补给。到共鸣广场放入三印，再沿中央石阶走到门前。";
+            GUI.Label(new Rect(163, 351, 388, 106), route, body);
+
+            if (revealed)
+                GUI.Label(new Rect(163, 478, 388, 91), returnOpen
+                    ? "金色：你的位置　蓝色：南入口\n绿色：半山营地　紫色虚线：东阶回程"
+                    : "金色：你的位置　蓝色：南入口\n绿色：半山营地", small);
+        }
+
+        private void DrawLighthouseLandmarks(Rect mapRect, Rect bounds)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            if (lighthouseMapLabel == null)
+                lighthouseMapLabel = new GUIStyle(small) {
+                    fontSize = 14, wordWrap = false, alignment = TextAnchor.MiddleLeft,
+                    normal = { textColor = new Color(.99f, .95f, .85f) }
+                };
+            Color surveyed = new Color(.95f, .90f, .75f);
+            DrawLighthousePin(mapRect, bounds, "M04_CAMP", new Color(.54f, 1f, .63f));
+            DrawLighthousePin(mapRect, bounds, "M04_RESONANCE_PLAZA", surveyed);
+            DrawLighthousePin(mapRect, bounds, DesignPackLighthouseGeometry.Gate, surveyed);
+            if (Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Gate))
+                DrawLighthousePin(mapRect, bounds, "M04_LIGHTHOUSE_FORECOURT", surveyed);
+            if (Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Threshold))
+                DrawLighthousePin(mapRect, bounds, "M04_FINAL_ARENA", surveyed);
+        }
+
+        private void DrawLighthousePin(Rect mapRect, Rect bounds, string id, Color color)
+        {
+            if (!DesignPackCatalog.TryGetInteraction(id, out var landmark)) return;
+            Vector2 pixel = MapPoint(mapRect, bounds, landmark.Position);
+            var label = new GUIContent(landmark.DisplayName);
+            float width = lighthouseMapLabel.CalcSize(label).x + 10f;
+            var backing = new Rect(Mathf.Clamp(pixel.x + 8f, mapRect.xMin, mapRect.xMax - width),
+                Mathf.Clamp(pixel.y - 10f, mapRect.yMin, mapRect.yMax - 20f), width, 20f);
+            DrawRule(backing, new Color(.095f, .12f, .17f, .91f));
+            GUI.Label(new Rect(backing.x + 5f, backing.y, backing.width - 5f, backing.height), label, lighthouseMapLabel);
+            MapDot(mapRect, bounds, landmark.Position, color, 6f);
+        }
+
+        private static void DrawLighthouseReturnTrail(Rect mapRect, Rect bounds, DesignPackMap region)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            // Match the actual branch from the upper terrace to the south approach.
+            Vector2 previous = MapPoint(mapRect, bounds, region.Origin + new Vector2(40f, 56f));
+            foreach (Vector2 waypoint in DesignPackLighthouseGeometry.ReturnTrail)
+            {
+                Vector2 next = MapPoint(mapRect, bounds, region.Origin + waypoint);
+                DrawReturnDashes(previous, next);
+                previous = next;
+            }
+            DrawReturnDashes(previous, MapPoint(mapRect, bounds, region.Spawn));
+        }
+
+        private static void DrawReturnDashes(Vector2 from, Vector2 to)
+        {
+            Vector2 span = to - from;
+            float length = span.magnitude;
+            Matrix4x4 matrix = GUI.matrix;
+            GUIUtility.RotateAroundPivot(Mathf.Atan2(span.y, span.x) * Mathf.Rad2Deg, from);
+            for (float start = 0f; start < length; start += 10f)
+            {
+                float width = Mathf.Min(6f, length - start);
+                DrawRule(new Rect(from.x + start, from.y - 2f, width, 4f), new Color(.20f, .13f, .33f));
+                DrawRule(new Rect(from.x + start, from.y - 1f, width, 2f), ReturnTrailColor);
+            }
+            GUI.matrix = matrix;
         }
 
         private void LateUpdate()
@@ -160,12 +259,16 @@ namespace MistIsle.Runtime
             }
             mapTextures.Add(mapId, buffer);
         }
-        private static void MapDot(Rect rect, Rect bounds, Vector2 point, Color color, float size)
+        private static Vector2 MapPoint(Rect rect, Rect bounds, Vector2 point)
         {
             Vector2 local = point - bounds.min;
-            float x = rect.x + local.x / bounds.width * rect.width, y = rect.yMax - local.y / bounds.height * rect.height;
-            Color previous = GUI.color; GUI.color = color;
-            GUI.DrawTexture(new Rect(x - size * .5f, y - size * .5f, size, size), Texture2D.whiteTexture); GUI.color = previous;
+            return new Vector2(rect.x + local.x / bounds.width * rect.width, rect.yMax - local.y / bounds.height * rect.height);
+        }
+
+        private static void MapDot(Rect rect, Rect bounds, Vector2 point, Color color, float size)
+        {
+            Vector2 pixel = MapPoint(rect, bounds, point);
+            DrawRule(new Rect(pixel.x - size * .5f, pixel.y - size * .5f, size, size), color);
         }
     }
 }

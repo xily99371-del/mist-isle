@@ -180,6 +180,11 @@ namespace MistIsle.Tests
             Assert.That(session.Progress.roomId, Is.EqualTo("tidal-index"));
             var index = session.World.GetBounds("tidal-index");
             Assert.That(index.Contains(session.PlayerTransform.position), Is.True);
+            var bookcases = root.GetComponentsInChildren<MeshFilter>()
+                .Where(renderer => renderer.name == "Archive arched bookcase").ToArray();
+            Assert.That(bookcases, Has.Length.EqualTo(11));
+            Assert.That(bookcases.All(renderer => renderer.sharedMesh.vertexCount > 4), Is.True,
+                "The bookcases must follow their arched outlines instead of drawing opaque facade corners.");
             Assert.That(session.Progress.visitedMapIds, Does.Contain("tidal-index"));
             Assert.That(session.Progress.visitedMapIds, Does.Not.Contain("tidal-cistern"));
             yield return Interact("M03_INDEX_RECORD");

@@ -125,6 +125,7 @@ namespace MistIsle.Runtime
             if (Catalog == null) return;
             UpdateCompanionCenter();
             if (Panel == GamePanel.CenterReveal) { UpdateCenterReveal(); return; }
+            if (Panel == GamePanel.Ending) { UpdateLighthouseEnding(); return; }
             if (IsWorldInputPaused)
             {
                 Progress.playSeconds += Time.unscaledDeltaTime;
@@ -229,6 +230,11 @@ namespace MistIsle.Runtime
         public void ClosePanel()
         {
             if (Panel == GamePanel.CenterReveal) { FinishCenterReveal(); return; }
+            if (Panel == GamePanel.Ending)
+            {
+                follow.ClearFocus();
+                sensor.SuppressInteraction();
+            }
             if (Panel == GamePanel.Dialogue) { AdvanceDialogue(); return; }
             var callback = afterDialogue;
             afterDialogue = null;

@@ -123,7 +123,10 @@ namespace MistIsle.Editor
                 camera.transform.position = new Vector3(origin.x + point.x, origin.y + point.y, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M04-" + name + "-world-only.png"));
             }
-            Shot("halfway-camp", new Vector2(22.5f, 29.5f));
+            Shot("halfway-camp", new Vector2(20.6f, 29.15f));
+            Shot("west-cloister", new Vector2(20.3f, 41.2f));
+            Shot("east-headland", new Vector2(65.4f, 48.55f));
+            Shot("resonance-plaza", new Vector2(40, 37.1f));
             Shot("seal-door-closed", new Vector2(40, 49.9f));
             layout.OpenField("M04_THREE_SEAL_GATE");
             layout.SetActorVisible("lighthouse-warden", true);
@@ -131,11 +134,13 @@ namespace MistIsle.Editor
             layout.OpenField("M04_FINAL_THRESHOLD");
             layout.SetActorVisible("lighthouse-warden", false);
             layout.SetActorVisible("final-boss", true);
-            Shot("observer-final-arena", new Vector2(40, 65.2f));
+            camera.orthographicSize = 10.5f;
+            Shot("observer-final-arena", new Vector2(40, 65.4f));
             layout.SetActorVisible("final-boss", false);
             layout.OpenField("M04_RETURN_STAIRS");
             root.GetComponentInChildren<DesignPackLighthouseScene>().SetRecovered(true);
-            Shot("lighthouse-restored", new Vector2(40, 65.2f));
+            Shot("lighthouse-restored", new Vector2(40, 65.4f));
+            camera.orthographicSize = 8.55f;
             Shot("return-stair-open", new Vector2(58.5f, 48.6f));
         }
 
@@ -166,15 +171,18 @@ namespace MistIsle.Editor
                 Save(camera, 1600, 900, Path.Combine(directory, "M03-" + name + "-world-only.png"));
             }
             Shot("temple", new Vector2(31, 59.1f));
-            Shot("archive", new Vector2(91, 39.2f));
+            camera.orthographicSize = 10.4f;
+            Shot("archive", new Vector2(91, 40.65f));
+            camera.orthographicSize = 8.2f;
             Shot("sluice-before", new Vector2(38, 54f));
             Shot("crystal-court-before", new Vector2(91, 52));
             layout.OpenField("M03_WATER_CHANNEL");
             layout.OpenField("M03_CONDUIT");
             Shot("sluice-after", new Vector2(38, 54f));
             Shot("crystal-court-after", new Vector2(91, 52));
-            camera.orthographicSize = 9.5f;
-            Shot("tide-guardian-court", new Vector2(66.7f, 47.55f));
+            camera.orthographicSize = 11.55f;
+            Shot("tide-guardian-court", new Vector2(67.05f, 45.7f));
+            camera.orthographicSize = 10.5f;
             Shot("crystal-guardian-court", new Vector2(91, 58.7f));
             Shot("central-canal", new Vector2(54.5f, 43));
             Shot("north-three-seal-pass", new Vector2(56, 76.7f));

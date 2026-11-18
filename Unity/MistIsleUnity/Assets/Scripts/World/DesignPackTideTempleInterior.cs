@@ -30,17 +30,16 @@ namespace MistIsle.World
             // Inlet buttresses rise from the solid basin cap, leaving the upper cross-gallery open.
             room.Wall("West inlet socket", new Rect(axis - 2.22f, 17.41f, 1.15f, .62f), 0);
             room.Wall("East inlet socket", new Rect(axis + 1.07f, 17.41f, 1.15f, .62f), 0);
+            room.Vault("Stone vault between inlet piers", new Vector2(axis, 20.35f), 1.64f, 1.20f, 1);
             room.Prop("West inlet buttress", "MapDesignAdditions/IslandStoneColumnV1",
-                new Vector2(axis - 1.64f, 17.82f), 3.1f);
+                new Vector2(axis - 1.64f, 17.82f), 3.84f);
             room.Prop("East inlet buttress", "MapDesignAdditions/IslandStoneColumnV1",
-                new Vector2(axis + 1.64f, 17.82f), 2.54f);
-            room.Prop("Tuft growing on the upper inlet", "MapDesignAdditions/ForestShrub",
-                new Vector2(axis + 2.14f, 18.05f), .58f);
+                new Vector2(axis + 1.64f, 17.82f), 3.84f);
             foreach (float y in new[] { 8.15f, 12.2f, 16.1f })
             {
-                float height = y < 9f ? 3.55f : 4.0f;
+                room.Casework("Stone-set gallery pier foundation", new Rect(innerBank - .60f, y - .12f, 1.2f, 1.02f), 1);
                 room.Prop("Tidal gallery limestone column", "MapDesignAdditions/IslandStoneColumnV1",
-                    new Vector2(innerBank, y), height, new Vector2(.84f, .54f));
+                    new Vector2(innerBank, y), 4.52f, new Vector2(.84f, .54f));
             }
 
             room.Prop("Low moss on the south basin lip", "MapDesignAdditions/ForestShrub",
@@ -68,7 +67,7 @@ namespace MistIsle.World
         private static void BuildShrine(DesignPackRuinsInterior room)
         {
             room.Prop("Tide shrine archive arch", "MapDesignAdditions/LighthouseCloisterArchV1",
-                new Vector2(15f, 18.85f), 4.72f);
+                new Vector2(15f, 18.85f), 5.12f);
             room.Box("West foot of the record arch", new Vector2(12.95f, 19.17f), new Vector2(.92f, .56f));
             room.Box("East foot of the record arch", new Vector2(17.05f, 19.17f), new Vector2(.92f, .56f));
             room.Prop("West shelf of worn tide markers", "MapDesignAdditions/IslandStoneColumnV1",

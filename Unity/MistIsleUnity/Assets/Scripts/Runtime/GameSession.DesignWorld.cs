@@ -303,7 +303,7 @@ namespace MistIsle.Runtime
             SayPages(pages, () => {
                 if (!Progress.storyFlags.Contains(id)) Progress.storyFlags.Add(id);
                 Progress.pendingStoryId = null;
-                if (id == "after:final-boss") SetPanel(GamePanel.Ending);
+                if (id == "after:final-boss") ShowLighthouseEnding();
                 Save(false);
                 after?.Invoke();
             });

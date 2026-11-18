@@ -89,6 +89,15 @@ Shader "MistIsle/Tidal Ruins Masonry"
                     half haze = (1 - smoothstep(.28, 1, input.uv.x)) * (.53 + .47 * (1 - input.uv.x));
                     return half4(1, .84, .48, width * haze * .27);
                 }
+                if (_Mode > 13.5)
+                {
+                    half4 cutout = SAMPLE_TEXTURE2D(_Stone, sampler_Stone, input.uv);
+                    SurfaceData2D surfaceArt;
+                    InputData2D lightArt;
+                    InitializeSurfaceData(cutout.rgb * half3(1, .97, .94), cutout.a, half4(1, 1, 1, 1), half3(0, 0, 1), surfaceArt);
+                    InitializeInputData(input.uv, input.lightUV, lightArt);
+                    return CombinedShapeLightShared(surfaceArt, lightArt);
+                }
                 float2 p = floor(input.local * 24) / 24;
                 half3 albedo = Flagstone(p) * input.color.rgb;
                 half alpha = 1;
