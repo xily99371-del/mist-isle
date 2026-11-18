@@ -75,6 +75,7 @@ namespace MistIsle.World
             }
             BuildContinuousScarps();
             BuildCliffsAndFalls();
+            BuildAncientGroveCourt();
             BuildLookout();
             BuildStairs();
             AddWoodlandBorders();
@@ -200,32 +201,123 @@ namespace MistIsle.World
             }
         }
 
+        private void BuildAncientGroveCourt()
+        {
+            var court = new Batch();
+            var centre = new Vector2(47.06f, 43.24f);
+            Vector2[] edge =
+            {
+                new Vector2(37.46f, 44.32f), new Vector2(39.21f, 42.09f), new Vector2(42.38f, 40.80f),
+                new Vector2(45.43f, 40.18f), new Vector2(48.37f, 39.92f), new Vector2(51.26f, 40.55f),
+                new Vector2(54.39f, 41.64f), new Vector2(56.59f, 43.58f), new Vector2(55.2f, 45.26f),
+                new Vector2(52.23f, 46.01f), new Vector2(47.63f, 46.64f), new Vector2(41.68f, 46.31f)
+            };
+            var stone = new Color(.88f, .94f, .8f, .88f);
+            var earth = new Color(.8f, .83f, .66f, 0f);
+            for (int i = 0; i < edge.Length; i++)
+            {
+                Vector2 outerLeft = edge[i];
+                Vector2 outerRight = edge[(i + 1) % edge.Length];
+                Vector2 innerLeft = Vector2.Lerp(centre, outerLeft, .73f);
+                Vector2 innerRight = Vector2.Lerp(centre, outerRight, .73f);
+                court.Triangle(centre, innerLeft, innerRight, stone);
+                court.Quad(outerLeft, outerRight, innerRight, innerLeft);
+                court.TintLast(earth, stone);
+            }
+            Render("Ancient roots worn stone and moss apron", court, 5, -31012);
+
+            // The short retaining flanks follow the two existing buttress colliders around the open central switch.
+            var ledges = new Batch();
+            ledges.Quad(new Vector2(42.7f, 43.21f), new Vector2(44.36f, 43.02f),
+                new Vector2(44.63f, 44.34f), new Vector2(43.05f, 43.86f));
+            ledges.Quad(new Vector2(44.36f, 43.02f), new Vector2(45.78f, 43.26f),
+                new Vector2(45.83f, 44.18f), new Vector2(44.63f, 44.34f));
+            ledges.Quad(new Vector2(48.24f, 43.15f), new Vector2(49.58f, 43.06f),
+                new Vector2(49.55f, 44.35f), new Vector2(48.34f, 44.15f));
+            ledges.Quad(new Vector2(49.58f, 43.06f), new Vector2(50.82f, 43.34f),
+                new Vector2(50.46f, 44.02f), new Vector2(49.55f, 44.35f));
+            Render("Twin ancient root buttress ledges", ledges, 9, -31004);
+
+            var lit = Resources.Load<Material>("Settings/MistIsleSpriteLit");
+            var planting = new[]
+            {
+                ("Slate worn by ancient outer roots", "Environment/RockLarge", new Vector2(40.66f, 43.55f), 1.04f),
+                ("Blue flowers beyond the west roots", "Environment/FlowerBlue", new Vector2(39.91f, 43.04f), .7f),
+                ("Pale flowers sheltered by west slate", "Environment/FlowerWhite", new Vector2(40.93f, 43.04f), .62f),
+                ("West court low undergrowth", "MapDesignAdditions/ForestGlowFlowers", new Vector2(39.31f, 41.93f), .89f),
+                ("West trail loose slate", "Environment/RockSmall", new Vector2(40.25f, 40.85f), .55f),
+                ("Loose slate at the east root tip", "Environment/RockSmall", new Vector2(53.1f, 43.81f), .84f),
+                ("Flowers beneath the east root tip", "Environment/FlowerWhite", new Vector2(53.82f, 43.33f), .67f),
+                ("East court scrub", "MapDesignAdditions/ForestShrub", new Vector2(53.72f, 42.28f), 1.06f),
+                ("East low shade flowers", "Environment/FlowerBlue", new Vector2(52.79f, 41.92f), .76f),
+                ("East approach loose stone", "Environment/RockSmall", new Vector2(52.25f, 40.87f), .57f)
+            };
+            foreach (var (name, art, foot, height) in planting)
+                if (Walkable(foot)) DesignPackWorldBuilder.Prop(transform, name, RequiredSprite(art), foot, height, lit);
+        }
+
         private void BuildStairs()
         {
-            var treads=new Batch(); var risers=new Batch(); var noses=new Batch();
-            for(int leg=1;leg<ascent.Length;leg++)
+            var treads = new Batch();
+            var risers = new Batch();
+            var noses = new Batch();
+            var lower = DryStairSection(ascent[0], StairMiter(0));
+            for (int leg = 1; leg < ascent.Length; leg++)
             {
-                Vector2 from=ascent[leg-1], to=ascent[leg], direction=(to-from).normalized;
-                Vector2 side=new Vector2(-direction.y,direction.x);
-                int steps=Mathf.CeilToInt(Vector2.Distance(from,to)/.45f);
-                for(int step=0;step<steps;step++)
+                Vector2 from = ascent[leg - 1], to = ascent[leg];
+                Vector2 fromMiter = StairMiter(leg - 1), toMiter = StairMiter(leg);
+                int steps = Mathf.CeilToInt(Vector2.Distance(from, to) / .45f);
+                for (int step = 1; step <= steps; step++)
                 {
-                    Vector2 point=Vector2.Lerp(from,to,(step+.5f)/steps);
-                    // Never paint traversable-looking steps on a water/solid cell awaiting a Builder correction.
-                    if(!Walkable(point) || !Walkable(point+side*.95f) || !Walkable(point-side*.95f)) continue;
-                    float leftWidth=1.12f+Mathf.Sin((step+leg*17)*1.9f)*.07f;
-                    float rightWidth=1.12f+Mathf.Sin((step+leg*11)*2.3f)*.07f;
-                    Vector2 a=point-side*leftWidth-direction*.24f, b=point+side*rightWidth-direction*.24f;
-                    treads.Quad(a,b,b+direction*.43f,a+direction*.43f);
-                    risers.Quad(a-Vector2.up*.12f,b-Vector2.up*.12f,b,a);
-                    noses.Quad(a+direction*.025f,b+direction*.025f,b+direction*.085f,a+direction*.085f);
-                    noses.TintLast(new Color(1.06f,1.06f,1.02f,1));
-                    StairTreadCount++;
+                    float along = (float)step / steps;
+                    var upper = DryStairSection(Vector2.Lerp(from, to, along), Vector2.Lerp(fromMiter, toMiter, along));
+                    Vector2 centre = (lower.Left + lower.Right + upper.Left + upper.Right) * .25f;
+                    if (Walkable(centre))
+                    {
+                        treads.Quad(lower.Left, lower.Right, upper.Right, upper.Left);
+                        Vector2 riserLeft = Vector2.Lerp(lower.Left, upper.Left, .26f);
+                        Vector2 riserRight = Vector2.Lerp(lower.Right, upper.Right, .26f);
+                        risers.Quad(lower.Left, lower.Right, riserRight, riserLeft);
+                        risers.TintLast(new Color(.84f, .91f, .84f, 1f), new Color(1.04f, 1.06f, .95f, 1f));
+                        noses.Quad(riserLeft, riserRight, Vector2.Lerp(lower.Right, upper.Right, .37f),
+                            Vector2.Lerp(lower.Left, upper.Left, .37f));
+                        noses.TintLast(new Color(1.12f, 1.11f, 1.04f, 1f));
+                        StairTreadCount++;
+                    }
+
+                    lower = upper;
                 }
             }
-            Render("Paired side-ascent stone treads",treads,5,-29890);
-            Render("Side-ascent stair riser faces",risers,7,-29891);
-            Render("Separate worn stair noses",noses,5,-29889);
+            Render("Paired side-ascent stone treads", treads, 5, -29892);
+            Render("Side-ascent stair riser faces", risers, 7, -29891);
+            Render("Separate worn stair noses", noses, 5, -29889);
+        }
+
+        private static Vector2 StairMiter(int corner)
+        {
+            Vector2 SideOf(int leg)
+            {
+                Vector2 forward = (ascent[leg + 1] - ascent[leg]).normalized;
+                return new Vector2(-forward.y, forward.x);
+            }
+
+            Vector2 entry = SideOf(Mathf.Max(0, corner - 1));
+            Vector2 exit = SideOf(Mathf.Min(corner, ascent.Length - 2));
+            Vector2 bisector = (entry + exit).normalized;
+            return bisector * (1.12f / Mathf.Max(.66f, Vector2.Dot(bisector, exit)));
+        }
+
+        private (Vector2 Left, Vector2 Right) DryStairSection(Vector2 centre, Vector2 edge)
+        {
+            // Narrow a shared cross-section only where either side would enter wet or blocked terrain.
+            for (int inset = 0; inset < 5; inset++)
+            {
+                Vector2 across = edge * (1f - inset * .12f);
+                Vector2 left = centre - across, right = centre + across;
+                if (Walkable(left) && Walkable(right)) return (left, right);
+            }
+
+            return (centre, centre);
         }
 
         private void AddWaterlineBoulders()
@@ -339,6 +431,22 @@ namespace MistIsle.World
             public readonly List<Vector3> Vertices=new List<Vector3>(); public readonly List<Vector2> UV=new List<Vector2>();
             public readonly List<Color> Colors=new List<Color>(); public readonly List<int> Indices=new List<int>();
             public void TintLast(Color tint){for(int i=Colors.Count-4;i<Colors.Count;i++)Colors[i]=tint;}
+            public void TintLast(Color lower, Color upper)
+            {
+                int start = Colors.Count - 4;
+                Colors[start] = Colors[start + 1] = lower;
+                Colors[start + 2] = Colors[start + 3] = upper;
+            }
+
+            public void Triangle(Vector2 a, Vector2 b, Vector2 c, Color tint)
+            {
+                int start = Vertices.Count;
+                Vertices.Add(a); Vertices.Add(b); Vertices.Add(c);
+                UV.Add(Vector2.zero); UV.Add(Vector2.right); UV.Add(Vector2.up);
+                Colors.Add(tint); Colors.Add(tint); Colors.Add(tint);
+                Indices.Add(start); Indices.Add(start + 1); Indices.Add(start + 2);
+            }
+
             public void Rect(Rect r) => Quad(new Vector2(r.xMin,r.yMin),new Vector2(r.xMax,r.yMin),new Vector2(r.xMax,r.yMax),new Vector2(r.xMin,r.yMax));
             public void Quad(Vector2 a,Vector2 b,Vector2 c,Vector2 d) => Quad(a,b,c,d,Vector2.zero,Vector2.one);
             public void Quad(Vector2 a,Vector2 b,Vector2 c,Vector2 d,Vector2 uvMin,Vector2 uvMax)

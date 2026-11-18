@@ -47,6 +47,7 @@ namespace MistIsle.World
     {
         public int index;
         public long readyAtUtc;
+        public bool forestHerbs;
     }
 
     [Serializable]

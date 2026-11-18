@@ -31,6 +31,15 @@ namespace MistIsle.Creatures
             return creature.level - initialLevel;
         }
 
+        internal static int ExperienceReceived(CreatureInstance creature, int previousLevel, int previousExperience)
+        {
+            // Experience already spent on levels is part of the reward, even when the new level is the cap.
+            int gained = creature.experience - Mathf.Max(0, previousExperience);
+            for (int level = previousLevel; level < creature.level; level++)
+                gained += ExperienceToNextLevel(level);
+            return Mathf.Max(0, gained);
+        }
+
         public static bool TryEvolve(CreatureInstance creature,
             IReadOnlyDictionary<string, CreatureSpecies> catalog, out CreatureSpecies target)
         {

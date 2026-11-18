@@ -93,7 +93,7 @@ namespace MistIsle.Runtime
                 case "glowglade-warden": return Lines(
                     L("narrator", "花冠鹿灵收起枝冠，将森印轻轻推向你。根系中的微光沿着圆台四周铺开，南边的枝栅让出了归路。"),
                     L("traveler", "我会告诉营地的人，这条路可以一起照看了。药草要留根，走路也慢一点。"),
-                    L("narrator", "古树环庭的森息药草舒展开花穗。轻取花粉，清凉的草香也能让受伤的同行者缓一口气；留下根，过一会儿还会再开。鹿灵仍守着林地，把这条可以共同照看的路交给你们。"));
+                    L("narrator", "古树环庭的森息药草舒展开花穗。轻取花粉，清凉的草香也能让受伤的同行者缓一口气；留下根，过一会儿还会再开。鹿灵仍守着林地。西侧隐藏花圃也亮了起来，护苗人的旧记录还等着你回去。"));
                 case "tidal-warden": return Lines(
                     L("narrator", "断潮蟹王松开钳子，潮印在石槽里浮现。它让开一段水道，水声沿渠道传回前庭，浅湾里也重新有了来去的余地。"),
                     L("traveler", "这一次，水能走自己的路，小家伙们也能回去。谢谢你一直守在这里。"),
@@ -195,6 +195,9 @@ namespace MistIsle.Runtime
                 case "M02_WATERFALL_LOOKOUT": return Lines(
                     L("narrator", "瀑布把山里的水送往小径，再流向海边。石栏上刻着旧巡路记录：‘水声变小时，先看上游的根。’"),
                     L("traveler", "原来森林和遗迹一直在照看同一股水。只修一头，另一头还是会等不到。"));
+                case GameSession.ForestNurseryClue: return Lines(
+                    L("narrator", "曾经干硬的花圃已经返青。木牌背后补了一条护苗笔记：留下母株的根，取两份花粉，用露水在营地育苗。"),
+                    L("traveler", "把方法带回海岸伙伴中心吧。等森息药草长好，就选一位同行的伙伴照看它。"));
                 case "M02_HIDDEN_CLEARING": return Lines(
                     L("narrator", "隐蔽的空地上留着一块没有采摘的花圃。旧木签写着：‘给受伤的伙伴留一份，也给明年留一份。’"));
                 case "M02_HIDDEN_CACHE": return Lines(

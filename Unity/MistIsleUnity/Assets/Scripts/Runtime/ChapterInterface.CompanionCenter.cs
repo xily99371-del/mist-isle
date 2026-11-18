@@ -1,4 +1,5 @@
 using System.Linq;
+using MistIsle.Creatures;
 using UnityEngine;
 
 namespace MistIsle.Runtime
@@ -21,23 +22,65 @@ namespace MistIsle.Runtime
             BeginWindow("伙伴苗圃 · 第 " + (Session.NurseryPlotIndex + 1) + " 槽");
             var plot = Session.GetNurseryPlot(Session.NurseryPlotIndex);
             long remaining = Session.NurseryRemaining(plot);
+            bool forestHerbs = plot != null && plot.forestHerbs;
+            if (forestHerbs && remaining == 0)
+            {
+                DrawForestNurseryCare();
+                CloseButton();
+                return;
+            }
+
             GUI.Box(new Rect(160, 209, 960, 234), GUIContent.none, card);
-            GUI.Label(new Rect(188, 233, 850, 44), plot == null ? "空苗槽" : remaining > 0 ? "幼苗生长中" : "野莓丛已成熟", heading);
-            string instruction = plot == null ? "消耗野莓 ×1、露水 ×1，种下伙伴的野莓。" : remaining > 0
-                ? "还需约 " + remaining + " 秒。离开院馆或退出游戏后，幼苗仍会生长。"
-                : "可采收野莓 ×3、花粉 ×2。花粉可在训练台换取招式指导。";
+            string plotTitle;
+            string instruction;
+            if (plot == null)
+            {
+                plotTitle = "空苗槽";
+                instruction = "消耗野莓 ×1、露水 ×1，种下伙伴的野莓。";
+                if (Session.ForestNurseryUnlocked)
+                    instruction += "\n花粉 ×2、露水 ×1 可种下森息药草，约 " + GameSession.ForestNurserySeconds / 60 + " 分钟后可照料一位伙伴。";
+            }
+            else if (remaining > 0)
+            {
+                plotTitle = forestHerbs ? "森息药草生长中" : "幼苗生长中";
+                instruction = "还需约 " + remaining + " 秒。离开院馆或退出游戏后，幼苗仍会生长。";
+            }
+            else
+            {
+                plotTitle = "野莓丛已成熟";
+                instruction = "可采收野莓 ×3、花粉 ×2。花粉可在训练台换取招式指导。";
+            }
+            GUI.Label(new Rect(188, 233, 850, 44), plotTitle, heading);
             GUI.Label(new Rect(188, 296, 885, 69), instruction, body);
             GUI.Label(new Rect(188, 385, 885, 35), "背包  野莓 ×" + Session.Inventory.GetCount("berry") + "    露水 ×"
                 + Session.Inventory.GetCount("dew") + "    花粉 ×" + Session.Inventory.GetCount("pollen"), small);
             if (plot == null)
             {
                 bool enabledBefore = GUI.enabled;
-                GUI.enabled = enabledBefore && Session.Inventory.GetCount("berry") > 0 && Session.Inventory.GetCount("dew") > 0;
+                bool hasDew = Session.Inventory.GetCount("dew") > 0;
+                GUI.enabled = enabledBefore && hasDew && Session.Inventory.GetCount("berry") > 0;
                 if (GUI.Button(new Rect(161, 482, 248, 51), "播种并浇灌", button)) Session.PlantNurseryPlot();
+                if (Session.ForestNurseryUnlocked)
+                {
+                    GUI.enabled = enabledBefore && hasDew && Session.Inventory.GetCount("pollen") >= 2;
+                    if (GUI.Button(new Rect(430, 482, 258, 51), "种植森息药草", button)) Session.PlantForestNurseryPlot();
+                }
                 GUI.enabled = enabledBefore;
             }
             else if (remaining == 0 && GUI.Button(new Rect(161, 482, 248, 51), "采收并整理苗槽", button)) Session.HarvestNurseryPlot();
             CloseButton();
+        }
+
+        private void DrawForestNurseryCare()
+        {
+            GUI.Label(new Rect(159, 197, 956, 66), "森息药草已经成熟。选择一位随身伙伴，获得 "
+                + GameSession.ForestNurseryExperience + " 点经验和 " + GameSession.ForestNurseryBond + " 点亲密度。", body);
+            for (int i = 0; i < Session.Party.Members.Count; i++)
+            {
+                var creature = Session.Party.Members[i];
+                if (DrawCenterCompanionAction(creature, i, Session.ForestNurseryCareRequirement(creature), "用药草照料"))
+                    Session.TendCompanionWithForestHerbs(creature.instanceId);
+            }
         }
 
         private void DrawCenterTraining()
@@ -47,18 +90,23 @@ namespace MistIsle.Runtime
             for (int i = 0; i < Session.Party.Members.Count; i++)
             {
                 var creature = Session.Party.Members[i];
-                float y = 260 + i * 57;
-                string requirement = Session.HarborWardRequirement(creature);
-                GUI.Box(new Rect(158, y, 960, 51), GUIContent.none, card);
-                DrawCreature(creature.speciesId, new Rect(168, y + 3, 45, 45));
-                GUI.Label(new Rect(228, y + 8, 620, 40), creature.nickname + "  Lv." + creature.level + "   亲密 " + creature.bond, body);
-                bool enabledBefore = GUI.enabled;
-                GUI.enabled = enabledBefore && requirement == null;
-                if (GUI.Button(new Rect(827, y + 5, 281, 41), requirement ?? "花粉 ×2、露水 ×1 学习", button))
+                if (DrawCenterCompanionAction(creature, i, Session.HarborWardRequirement(creature), "花粉 ×2、露水 ×1 学习"))
                     Session.TeachHarborWard(creature.instanceId);
-                GUI.enabled = enabledBefore;
             }
             CloseButton();
+        }
+
+        private bool DrawCenterCompanionAction(CreatureInstance creature, int index, string requirement, string action)
+        {
+            float y = 260 + index * 57;
+            GUI.Box(new Rect(158, y, 960, 51), GUIContent.none, card);
+            DrawCreature(creature.speciesId, new Rect(168, y + 3, 45, 45));
+            GUI.Label(new Rect(228, y + 8, 620, 40), creature.nickname + "  Lv." + creature.level + "   亲密 " + creature.bond, body);
+            bool enabledBefore = GUI.enabled;
+            GUI.enabled = enabledBefore && requirement == null;
+            bool clicked = GUI.Button(new Rect(827, y + 5, 281, 41), requirement ?? action, button);
+            GUI.enabled = enabledBefore;
+            return clicked;
         }
 
         private void DrawCenterCollection()

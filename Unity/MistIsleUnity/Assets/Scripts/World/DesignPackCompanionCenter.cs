@@ -22,7 +22,8 @@ namespace MistIsle.World
             new Vector2(6.13f, 8.25f), new Vector2(8.52f, 8.63f), new Vector2(4.55f, 8.55f) };
 
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
-        private readonly GameObject[][] growth = new GameObject[PlotIds.Length][];
+        private readonly (GameObject growingBerries, GameObject ripeBerries, GameObject growingHerbs, GameObject ripeHerbs)[] growth
+            = new (GameObject, GameObject, GameObject, GameObject)[PlotIds.Length];
         private readonly SpriteRenderer[] residents = new SpriteRenderer[ResidentFeet.Length];
         private Material spriteLit;
         private Transform solids;
@@ -151,13 +152,41 @@ namespace MistIsle.World
                 Vector2 p = PlotFeet[i];
                 Art("Nursery trough " + (i + 1), "MapDesignAdditions/CoastalNurseryTroughV1", p, 2.02f);
                 Solid("Nursery trough legs " + (i + 1), p + Vector2.up * .7f, new Vector2(3.04f, 1.41f));
-                growth[i] = new GameObject[2];
-                growth[i][0] = Art("Growing seedlings", "MapDesignAdditions/ForestShrub", p + Vector2.up * .98f, .83f, Mathf.RoundToInt(-p.y * 100f) + 1).gameObject;
-                growth[i][1] = Art("Ripe flowering berries", "Environment/BushPink", p + Vector2.up * .89f, 1.34f, Mathf.RoundToInt(-p.y * 100f) + 2).gameObject;
-                foreach (var display in growth[i]) display.SetActive(false);
+                int plantOrder = Mathf.RoundToInt(-p.y * 100f) + 1;
+                var growingBerries = Art("Growing seedlings", "MapDesignAdditions/ForestShrub",
+                    p + Vector2.up * .98f, .83f, plantOrder).gameObject;
+                var ripeBerries = Art("Ripe flowering berries", "Environment/BushPink",
+                    p + Vector2.up * .89f, 1.34f, plantOrder + 1).gameObject;
+                growingBerries.SetActive(false);
+                ripeBerries.SetActive(false);
+                growth[i] = (growingBerries, ripeBerries, ForestHerbDisplay(p, plantOrder, false), ForestHerbDisplay(p, plantOrder, true));
                 Art("Watering barrel", "Environment/Barrel", p + new Vector2(2.02f, .52f), 1.18f);
                 Solid("Watering barrel", p + new Vector2(2.02f, .72f), new Vector2(.68f, .43f));
             }
+        }
+
+        private GameObject ForestHerbDisplay(Vector2 foot, int sortingOrder, bool ripe)
+        {
+            var display = new GameObject(ripe ? "Mature forest herbs" : "Growing forest herbs");
+            display.transform.SetParent(transform, false);
+            var shoots = ripe ? new[]
+            {
+                (new Vector2(-.70f, 1.14f), .93f, "Environment/FlowerBlue"),
+                (new Vector2(.62f, 1.22f), .92f, "Environment/FlowerBlue"),
+                (new Vector2(-.06f, .91f), .62f, "Environment/FlowerWhite")
+            } : new[]
+            {
+                (new Vector2(-.37f, 1.07f), .43f, "MapDesignAdditions/ForestShrub"),
+                (new Vector2(.38f, .92f), .40f, "Environment/FlowerBlue")
+            };
+            for (int i = 0; i < shoots.Length; i++)
+            {
+                var (offset, height, art) = shoots[i];
+                var shoot = DesignPackWorldBuilder.Prop(display.transform, "Forest herb", Sprite(art), foot + offset, height, spriteLit);
+                shoot.GetComponent<SpriteRenderer>().sortingOrder = sortingOrder + i;
+            }
+            display.SetActive(false);
+            return display;
         }
 
         private void BuildShelter()
@@ -212,8 +241,13 @@ namespace MistIsle.World
             {
                 CompanionNurseryPlot plot = null;
                 foreach (var candidate in plots) if (candidate.index == i) { plot = candidate; break; }
-                growth[i][0].SetActive(plot != null && plot.readyAtUtc > now);
-                growth[i][1].SetActive(plot != null && plot.readyAtUtc <= now);
+                bool forestHerbs = plot != null && plot.forestHerbs;
+                bool growing = plot != null && plot.readyAtUtc > now;
+                bool ripe = plot != null && !growing;
+                growth[i].growingBerries.SetActive(growing && !forestHerbs);
+                growth[i].ripeBerries.SetActive(ripe && !forestHerbs);
+                growth[i].growingHerbs.SetActive(growing && forestHerbs);
+                growth[i].ripeHerbs.SetActive(ripe && forestHerbs);
             }
             for (int i = 0; i < residents.Length; i++)
             {

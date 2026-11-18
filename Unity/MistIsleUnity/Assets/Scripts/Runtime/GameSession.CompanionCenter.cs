@@ -11,6 +11,10 @@ namespace MistIsle.Runtime
     {
         internal const string CenterArrivalFlag = "center-arrival";
         public const int NurserySeconds = 120;
+        public const int ForestNurserySeconds = 180;
+        public const int ForestNurseryExperience = 24;
+        public const int ForestNurseryBond = 6;
+        internal const string ForestNurseryClue = "M02_RESTORED_CLEARING";
         internal static readonly int[] CollectionTargets = { 3, 6, 12, 18 };
         private static readonly int[] CollectionCoins = { 12, 24, 42, 68 };
         private DesignPackCompanionCenter companionCenter;
@@ -20,6 +24,8 @@ namespace MistIsle.Runtime
 
         public bool CompanionCenterUnlocked => OpeningPhase == OpeningStage.Complete
             || OpeningPhase == OpeningStage.None && Party.Count > 0;
+        public bool ForestNurseryUnlocked => Progress.seals.HasSeal(DesignPackForestGeometry.Guardian)
+            && Progress.storyFlags.Contains(ForestNurseryClue);
         public int NurseryPlotIndex => nurseryPlotIndex;
         public int CollectedSpeciesCount => Progress.adoptedSpeciesIds.Count;
         internal float CenterRevealTime => Time.unscaledTime - centerRevealStarted;
@@ -71,27 +77,69 @@ namespace MistIsle.Runtime
         public long NurseryRemaining(CompanionNurseryPlot plot)
             => plot == null ? 0 : Math.Max(0L, plot.readyAtUtc - DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 
-        public void PlantNurseryPlot()
+        public void PlantNurseryPlot() => PlantNurseryPlot(false);
+
+        public void PlantForestNurseryPlot()
+        {
+            if (ForestNurseryUnlocked) PlantNurseryPlot(true);
+        }
+
+        private void PlantNurseryPlot(bool forestHerbs)
         {
             if (!CanUseCenterPanel(GamePanel.CenterNursery) || GetNurseryPlot(nurseryPlotIndex) != null) return;
-            if (Inventory.GetCount("berry") < 1 || Inventory.GetCount("dew") < 1)
-            { Notify("需要野莓 ×1 作种，露水 ×1 浇灌。"); return; }
-            Inventory.TryConsume("berry");
+            string seed = forestHerbs ? "pollen" : "berry";
+            int seeds = forestHerbs ? 2 : 1;
+            if (Inventory.GetCount(seed) < seeds || Inventory.GetCount("dew") < 1)
+            { Notify("需要" + GameCatalog.ItemName(seed) + " ×" + seeds + " 作种，露水 ×1 浇灌。"); return; }
+            Inventory.TryConsume(seed, seeds);
             Inventory.TryConsume("dew");
+            int duration = forestHerbs ? ForestNurserySeconds : NurserySeconds;
             Progress.nurseryPlots.Add(new CompanionNurseryPlot {
-                index = nurseryPlotIndex, readyAtUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + NurserySeconds
+                index = nurseryPlotIndex, readyAtUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + duration,
+                forestHerbs = forestHerbs
             });
-            FinishCenterAction("已播种。你可以继续探索，成熟后回苗圃采收。");
+            FinishCenterAction(forestHerbs ? "已种下森息药草。成熟后可选一位伙伴一起照料。"
+                : "已播种。你可以继续探索，成熟后回苗圃采收。");
         }
 
         public void HarvestNurseryPlot()
         {
             if (!CanUseCenterPanel(GamePanel.CenterNursery)) return;
             var plot = GetNurseryPlot(nurseryPlotIndex);
-            if (plot == null || NurseryRemaining(plot) > 0) return;
+            if (plot == null || plot.forestHerbs || NurseryRemaining(plot) > 0) return;
             if (!GrantCenterYield("berry", 3, "pollen", 2)) return;
             Progress.nurseryPlots.Remove(plot);
             FinishCenterAction("采收野莓 ×3、花粉 ×2。");
+        }
+
+        public string ForestNurseryCareRequirement(CreatureInstance creature)
+        {
+            if (creature == null) return "请选择一位同行伙伴";
+            if (creature.level >= GrowthRules.LevelCap && creature.bond >= 100) return "成长已满";
+            return null;
+        }
+
+        public void TendCompanionWithForestHerbs(string instanceId)
+        {
+            if (!CanUseCenterPanel(GamePanel.CenterNursery)) return;
+            var plot = GetNurseryPlot(nurseryPlotIndex);
+            if (plot == null || !plot.forestHerbs || NurseryRemaining(plot) > 0) return;
+            var creature = Party.Members.FirstOrDefault(member => member.instanceId == instanceId);
+            string requirement = ForestNurseryCareRequirement(creature);
+            if (requirement != null) { Notify(requirement); return; }
+
+            int fromLevel = creature.level;
+            int fromExperience = creature.experience;
+            int fromBond = creature.bond;
+            string name = creature.nickname;
+            GrowthRules.GrantExperience(creature, Catalog[creature.speciesId], ForestNurseryExperience);
+            creature.bond = Mathf.Min(100, creature.bond + ForestNurseryBond);
+            int gained = GrowthRules.ExperienceReceived(creature, fromLevel, fromExperience);
+            var growth = name + "照料了森息药草。经验 +" + gained + "，亲密 +" + (creature.bond - fromBond);
+            if (creature.level > fromLevel) growth += "，升至 Lv." + creature.level;
+            if (GrowthRules.TryEvolve(creature, Catalog, out var evolved)) growth += "，进化为" + evolved.displayName;
+            Progress.nurseryPlots.Remove(plot);
+            FinishCenterAction(growth + "。");
         }
 
         public string HarborWardRequirement(CreatureInstance creature)

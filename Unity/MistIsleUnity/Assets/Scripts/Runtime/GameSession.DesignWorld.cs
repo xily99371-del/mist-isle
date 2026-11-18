@@ -237,6 +237,8 @@ namespace MistIsle.Runtime
                         Say("森林封印门", "门下的细根干枯了。顺着它们回到古树环庭，让一位苔藓系伙伴把谷上的根重新接起来。");
                         return true;
                     }
+                    if (node.SourceId == "M02_HIDDEN_CLEARING" && Progress.seals.HasSeal(DesignPackForestGeometry.Guardian))
+                    { ObserveDesignStory(ForestNurseryClue); Save(false); return true; }
                     if (node.SourceId == "M02_ANCIENT_GROVE")
                     {
                         DesignPackCatalog.TryGetInteraction("M02_ROOT_BRIDGE", out var rootBridge);
@@ -264,6 +266,8 @@ namespace MistIsle.Runtime
                 return Progress.completedFieldIds.Contains(DesignPackForestGeometry.RootBridge)
                     ? "经北崖的森林封印门进入圆台，向花冠鹿灵展示修好的归路。"
                     : "沿草甸找到古树环庭，让苔藓系伙伴恢复横跨溪谷的树根桥。";
+            if (!Progress.chapterCompleted && Progress.roomId == "glowglade-0" && !ForestNurseryUnlocked)
+                return "南阶已通。回西侧隐藏花圃看看花开了没有，旧记录仍在花圃旁。";
             if (!Progress.chapterCompleted && Progress.roomId == "tidal-0" && !HasThreeSeals)
             {
                 bool tide = Progress.seals.HasSeal("tidal-warden");

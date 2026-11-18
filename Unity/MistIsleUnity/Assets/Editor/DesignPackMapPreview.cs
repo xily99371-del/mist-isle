@@ -81,7 +81,7 @@ namespace MistIsle.Editor
                 camera.transform.position = new Vector3(bridge.x, bridge.y, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M02_ROOT_BRIDGE-restored-world-only.png"));
                 CaptureTidewind(camera, directory);
-                CaptureGlowglade(camera, layout, directory);
+                CaptureGlowglade(camera, layout, root, directory);
                 CaptureTidalRuins(camera, layout, directory);
                 CaptureLighthouse(camera, layout, root, directory);
                 File.WriteAllText(Path.Combine(directory, "capture-mode.txt"), "WORLD ONLY: Camera.Render in isolated temporary preview scene. No HUD, session progression or keyboard verification.\n");
@@ -147,7 +147,7 @@ namespace MistIsle.Editor
             Shot("return-stair-open", new Vector2(58.5f, 48.6f));
         }
 
-        private static void CaptureGlowglade(Camera camera, CoastalWorldLayout layout, string directory)
+        private static void CaptureGlowglade(Camera camera, CoastalWorldLayout layout, GameObject root, string directory)
         {
             Vector2 origin = DesignPackCatalog.GetMap("M02").Origin;
             camera.aspect = 16f / 9f;
@@ -157,10 +157,19 @@ namespace MistIsle.Editor
                 camera.transform.position = new Vector3(origin.x + point.x, point.y, -10f);
                 Save(camera, 1280, 720, Path.Combine(directory, "M02-" + name + "-world-only.png"));
             }
-            Shot("hidden-glade", new Vector2(16, 44.5f));
+            Shot("ancient-court", new Vector2(47, 44.3f));
+            Shot("ancient-approach", new Vector2(46.1f, 39.4f));
+            Shot("hidden-glade", new Vector2(16, 44.6f));
+            Shot("waterfall-approach", new Vector2(22.5f, 55.2f));
             Shot("forest-gate", new Vector2(81, 63.5f));
             layout.OpenField("M02_SEAL_GATE");
             Shot("guardian-court", new Vector2(79, 54.2f));
+            root.GetComponentInChildren<DesignPackWorldConsequences>().ApplyForestRecovery(true);
+            layout.OpenField("M02_SANCTUARY_RETURN");
+            Shot("ancient-recovered", new Vector2(47, 44.3f));
+            Shot("hidden-glade-recovered", new Vector2(16, 44.6f));
+            Shot("waterfall-recovered", new Vector2(22.5f, 55.2f));
+            Shot("forest-return-stair", new Vector2(83, 43.8f));
         }
 
         private static void CaptureTidalRuins(Camera camera, CoastalWorldLayout layout, string directory)

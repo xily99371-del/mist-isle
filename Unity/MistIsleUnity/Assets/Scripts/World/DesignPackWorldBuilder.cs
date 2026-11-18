@@ -58,6 +58,7 @@ namespace MistIsle.World
                 {
                     DesignPackForestComposition.Attach(mapRoot);
                     DesignPackForestSanctuary.Attach(mapRoot, layout);
+                    DesignPackForestWesternGlade.Attach(mapRoot, art.Material);
                 }
                 if (map.Id == "M04") DesignPackLighthouseScene.Attach(mapRoot, layout);
                 if (map.Id == "M00") DesignPackCampLanding.Attach(mapRoot, art.Material);

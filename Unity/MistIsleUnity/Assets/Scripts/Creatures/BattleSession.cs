@@ -430,11 +430,7 @@ namespace MistIsle.Creatures
                 string previousName = member.nickname;
                 int levels = GrowthRules.GrantExperience(member, species, experience);
                 member.bond = Mathf.Clamp(member.bond + (IsCaptureLesson ? 2 : Kind == BattleKind.Wild ? 4 : 8), 0, 100);
-                // Count the experience spent on levels as well as the amount retained for the next one.
-                int gainedExperience = member.experience - previousExperience;
-                for (int level = previousLevel; level < member.level; level++)
-                    gainedExperience += GrowthRules.ExperienceToNextLevel(level);
-                gainedExperience = Mathf.Max(0, gainedExperience);
+                int gainedExperience = GrowthRules.ExperienceReceived(member, previousLevel, previousExperience);
                 log.Add(gainedExperience > 0
                     ? previousName + "获得 " + gainedExperience + " 经验" + (levels > 0 ? "，升至 Lv." + member.level : "") + "。"
                     : previousName + "已达最高等级。");

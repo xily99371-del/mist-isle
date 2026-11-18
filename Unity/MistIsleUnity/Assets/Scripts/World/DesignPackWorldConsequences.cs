@@ -59,6 +59,8 @@ namespace MistIsle.World
         {
             ForestRestored = restored;
             if (restoredGrove != null) restoredGrove.SetActive(restored);
+            var westernGlade = transform.parent.GetComponentInChildren<DesignPackForestWesternGlade>(true);
+            westernGlade?.ApplyForestRecovery(restored);
         }
 
         /// <summary>Call on the actual interactable transform, so the record is visible at its reading point.</summary>

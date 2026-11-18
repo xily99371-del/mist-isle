@@ -169,6 +169,9 @@ namespace MistIsle.Tests
             var consequence = root.GetComponentInChildren<DesignPackWorldConsequences>(true);
             Assert.That(consequence, Is.Not.Null);
             Assert.That(consequence.ForestRestored, Is.False);
+            Assert.That(root.GetComponentsInChildren<SpriteRenderer>().Any(sprite => sprite.transform.parent != null
+                && sprite.transform.parent.name == "West glade in bloom after the Forest Seal"), Is.False);
+            Assert.That(session.ForestNurseryUnlocked, Is.False);
             Assert.That(consequence.GetComponentsInChildren<SpriteRenderer>(), Is.Empty);
             Assert.That(Target("M02_RECOVERY_HERBS").CanInteract, Is.False);
             Assert.That(session.World.IsFieldOpen("M02_SEAL_GATE"), Is.True,
@@ -212,6 +215,52 @@ namespace MistIsle.Tests
             Assert.That(session.Progress.nodeRefreshStates.Single(state => state.id == "M02_RECOVERY_HERBS").availableAtUtc, Is.EqualTo(deadline));
             session.HandleWorldAction("resource", "M02_RECOVERY_HERBS");
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2), "A saved cooldown was bypassed.");
+
+            Assert.That(root.GetComponentsInChildren<SpriteRenderer>().Any(sprite => sprite.transform.parent != null
+                && sprite.transform.parent.name == "West glade in bloom after the Forest Seal"), Is.True);
+            Assert.That(session.ForestNurseryUnlocked, Is.False, "Winning the trial did not discover the nursery technique on its own.");
+            yield return Interact("M02_HIDDEN_CLEARING");
+            Assert.That(session.DialogueText, Does.Contain("已经返青"));
+            yield return ReadDialogue();
+            Assert.That(session.ForestNurseryUnlocked, Is.True);
+
+            Assert.That(session.ChangeRoom("coast-0", false, "glowglade-0"), Is.True);
+            yield return Interact("dew-coast-0-1");
+            Assert.That(session.ChangeRoom("camp-0", false, "coast-0"), Is.True);
+            yield return Interact("M00_STORAGE");
+            session.FinishCenterReveal();
+            yield return Interact("M00_CENTER_PLOT_A");
+            session.PlantForestNurseryPlot();
+            CompanionNurseryPlot plot = session.GetNurseryPlot(0);
+            Assert.That(plot.forestHerbs, Is.True);
+            Assert.That(session.NurseryRemaining(plot), Is.InRange(165, GameSession.ForestNurserySeconds));
+            Assert.That(session.Inventory.GetCount("pollen"), Is.Zero);
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(1));
+
+            var apprentice = new CreatureInstance(session.Catalog["wild-01"], 3, false) { experience = 2, bond = 2 };
+            Assert.That(session.Party.TryAdd(apprentice), Is.True);
+            string apprenticeId = apprentice.instanceId;
+            session.TendCompanionWithForestHerbs(apprenticeId);
+            Assert.That(apprentice.level, Is.EqualTo(3));
+            plot.readyAtUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 1;
+            session.Save(false);
+            yield return Restart();
+            Assert.That(session.GetNurseryPlot(0).forestHerbs, Is.True);
+            Assert.That(session.NurseryRemaining(session.GetNurseryPlot(0)), Is.Zero);
+            yield return Interact("M00_CENTER_PLOT_A");
+            session.HarvestNurseryPlot();
+            session.TendCompanionWithForestHerbs("unknown");
+            Assert.That(session.GetNurseryPlot(0), Is.Not.Null);
+            session.TendCompanionWithForestHerbs(apprenticeId);
+            session.TendCompanionWithForestHerbs(apprenticeId);
+            Assert.That(session.GetNurseryPlot(0), Is.Null);
+            apprentice = session.Party.Members.Single(member => member.instanceId == apprenticeId);
+            Assert.That(apprentice.level, Is.EqualTo(4));
+            Assert.That(apprentice.experience, Is.EqualTo(2));
+            Assert.That(apprentice.bond, Is.EqualTo(8));
+            Assert.That(session.Inventory.GetCount("pollen"), Is.Zero);
+            yield return Restart();
+            Assert.That(session.Party.Members.Single(member => member.instanceId == apprenticeId).bond, Is.EqualTo(8));
         }
 
         [UnityTest]
