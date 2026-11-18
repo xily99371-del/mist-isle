@@ -133,5 +133,100 @@ namespace MistIsle.Tests
             battle.TryAct(BattleAction.Defend);
             Assert.That(battle.Log.Count(line => line.Contains("没能行动")), Is.EqualTo(2));
         }
+
+        [Test]
+        public void TidalSurgeWarnsThenHitsAllLivingAlliesAndBracingEarnsAnEbb()
+        {
+            var party = CreateParty(2);
+            var battle = CreateRuinsTrial(party, "tidal-warden");
+            Assert.That(battle.TideWaveIncoming, Is.False);
+            int beforeNeutralHit = battle.Wild.currentHp;
+            battle.TryAct(BattleAction.Attack);
+            int normalHit = beforeNeutralHit - battle.Wild.currentHp;
+            battle.TryAct(BattleAction.Defend);
+            Assert.That(battle.TideWaveIncoming, Is.True);
+            Assert.That(battle.Log.Last(), Does.Contain("所有出战伙伴"));
+
+            var braced = party.Members[0];
+            var unbraced = party.Members[1];
+            int bracedHp = braced.currentHp, unbracedHp = unbraced.currentHp;
+            battle.TryAct(BattleAction.Defend);
+            battle.TryAct(BattleAction.Attack);
+            Assert.That(bracedHp - braced.currentHp, Is.GreaterThan(0).And.LessThan(unbracedHp - unbraced.currentHp));
+            Assert.That(battle.TideWaveIncoming, Is.False);
+            Assert.That(battle.TideIsOpen, Is.True);
+
+            int openingHp = battle.Wild.currentHp;
+            battle.TryAct(BattleAction.Attack);
+            Assert.That(openingHp - battle.Wild.currentHp, Is.GreaterThan(normalHit));
+            int totalHealth = braced.currentHp + unbraced.currentHp;
+            battle.TryAct(BattleAction.Defend);
+            Assert.That(braced.currentHp + unbraced.currentHp, Is.EqualTo(totalHealth));
+            Assert.That(battle.TideIsOpen, Is.False);
+        }
+
+        [Test]
+        public void TideRootsDisperseTheIncomingWaveWithoutLeavingItStuck()
+        {
+            var party = CreateParty(1);
+            var battle = CreateRuinsTrial(party, "tidal-warden");
+            battle.TryAct(BattleAction.Defend);
+            Assert.That(battle.TideWaveIncoming, Is.True);
+            battle.TryAct(BattleAction.Skill);
+            Assert.That(battle.TideWaveIncoming, Is.False);
+            Assert.That(battle.TideIsOpen, Is.True);
+            Assert.That(battle.Log.Any(line => line.Contains("蓄起的浪涌散了")), Is.True);
+        }
+
+        [Test]
+        public void ACrystalSoloPartnerCanBreakAdaptationByDefending()
+        {
+            var party = CreateParty(1);
+            var battle = CreateRuinsTrial(party, "crystal-warden");
+            Assert.That(battle.CrystalAttunedElement, Is.Null);
+            int hp = battle.Wild.currentHp;
+            battle.TryAct(BattleAction.Attack);
+            int baseline = hp - battle.Wild.currentHp;
+            Assert.That(battle.CrystalAttunedElement, Is.EqualTo(ElementType.Verdant));
+            hp = battle.Wild.currentHp;
+            battle.TryAct(BattleAction.Attack);
+            Assert.That(hp - battle.Wild.currentHp, Is.GreaterThan(0).And.LessThan(baseline));
+            battle.TryAct(BattleAction.Defend);
+            Assert.That(battle.CrystalAttunedElement, Is.Null);
+            Assert.That(battle.CrystalIsOpen, Is.True);
+            hp = battle.Wild.currentHp;
+            battle.TryAct(BattleAction.Attack);
+            Assert.That(hp - battle.Wild.currentHp, Is.GreaterThan(baseline));
+            Assert.That(battle.CrystalIsOpen, Is.False);
+            Assert.That(battle.CrystalAttunedElement, Is.EqualTo(ElementType.Verdant));
+        }
+
+        [Test]
+        public void ASecondElementCanBreakTheCrystalFacetInTheSameRound()
+        {
+            var party = CreateParty(1);
+            var tide = catalog["moatail"];
+            Assert.That(party.TryAdd(new CreatureInstance(tide, 4, false)), Is.True);
+            var battle = CreateRuinsTrial(party, "crystal-warden");
+            battle.TryAct(BattleAction.Attack);
+            int hp = battle.Wild.currentHp;
+            var actor = battle.CurrentActor;
+            int ordinary = Mathf.Max(1, Mathf.RoundToInt((actor.Attack(tide) - battle.Wild.Defense(battle.WildSpecies) * .35f)
+                * ElementChart.Multiplier(tide.primaryElement, battle.WildSpecies.primaryElement)));
+            battle.TryAct(BattleAction.Attack);
+            Assert.That(hp - battle.Wild.currentHp, Is.GreaterThan(ordinary));
+            Assert.That(battle.CrystalAttunedElement, Is.EqualTo(ElementType.Tide));
+            Assert.That(battle.Log.Any(line => line.Contains("裸露的晶面")), Is.True);
+        }
+
+        private BattleSession CreateRuinsTrial(PartyRoster party, string id)
+        {
+            var species = catalog[id];
+            species.baseMaxHp = 5000;
+            species.baseDefense = 2;
+            species.baseAttack = id == "tidal-warden" ? 23 : 1;
+            return new BattleSession(party, catalog, new Inventory(), new CreatureInstance(species, 1, false),
+                () => 0f, BattleKind.Guardian);
+        }
     }
 }

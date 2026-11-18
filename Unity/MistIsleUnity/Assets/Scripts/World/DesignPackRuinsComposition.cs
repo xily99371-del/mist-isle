@@ -144,7 +144,7 @@ namespace MistIsle.World
         private void BuildCourts()
         {
             AddCourt("Arrival compass mosaic", new Vector2(15, 39), new Vector2(5.3f, 4.2f), Limestone);
-            AddCourt("Tide temple forecourt", new Vector2(27.6f, 56.55f), new Vector2(5.9f, 4.7f), TideStone);
+            BuildTideTempleForecourt();
             BuildArenaTerraces("Tide", DesignPackRuinsGeometry.TideTerrace, DesignPackRuinsGeometry.TideTerraceRadii, TideStone);
             BuildArenaTerraces("Crystal", DesignPackRuinsGeometry.CrystalCourt, new Vector2(6.05f, 3.85f), CrystalStone);
             var paving = new SurfaceMesh();
@@ -154,9 +154,66 @@ namespace MistIsle.World
             paving.Rect(new Rect(54.45f, 70.9f, 3.1f, 6.6f), Limestone);
             Render(transform, "South causeway and ferry landings", paving, 2, CourtOrder - 5);
 
-            AddSteps(transform, new Vector2(28.5f, 50f), 2.6f, 1.8f, TideStone);
             AddSteps(transform, new Vector2(91, 42.45f), 3.6f, 2.16f, CrystalStone);
             AddSteps(transform, new Vector2(56, 72), 3.05f, 3.6f, Limestone);
+        }
+
+        private void BuildTideTempleForecourt()
+        {
+            var face = new SurfaceMesh();
+            var paving = new SurfaceMesh();
+            var coping = new SurfaceMesh();
+            var shade = new SurfaceMesh();
+            Color ragstone = new Color(.65f, .72f, .77f);
+            Color apron = Color.Lerp(Limestone, TideStone, .35f);
+
+            // The long colonnade shares a single stone podium, with its centre opening onto the court below.
+            paving.Quad(new Vector2(18.84f, 60.15f), new Vector2(38.16f, 60.15f),
+                new Vector2(37.91f, 61.92f), new Vector2(19.08f, 61.92f), Limestone);
+            paving.Quad(new Vector2(22.47f, 57.73f), new Vector2(33.91f, 57.73f),
+                new Vector2(37.82f, 60.15f), new Vector2(19.18f, 60.15f), apron);
+            paving.Quad(new Vector2(24.57f, 53.82f), new Vector2(32.19f, 53.82f),
+                new Vector2(33.91f, 57.73f), new Vector2(22.47f, 57.73f), apron);
+            paving.Quad(new Vector2(26.59f, 51.52f), new Vector2(30.46f, 51.52f),
+                new Vector2(32.19f, 53.82f), new Vector2(24.57f, 53.82f), apron);
+
+            foreach (float side in new[] { -1f, 1f })
+            {
+                float inner = 28.5f + side * 2.45f;
+                float outer = 28.5f + side * 9.64f;
+                Vector2 a = new Vector2(inner, 59.43f), b = new Vector2(outer, 59.48f);
+                face.Quad(a, b, b + Vector2.up * .67f, a + Vector2.up * .72f, ragstone);
+                coping.Quad(a + Vector2.up * .66f, b + Vector2.up * .61f,
+                    b + Vector2.up * .94f, a + Vector2.up * .94f, Limestone);
+                shade.Disc(new Vector2((inner + outer) * .5f, 59.54f), new Vector2(3.82f, .76f),
+                    new Color(.15f, .19f, .24f, .5f));
+            }
+
+            var wornPlaque = new SurfaceMesh();
+            wornPlaque.Disc(new Vector2(28.4f, 55.83f), new Vector2(2.14f, 1.58f),
+                Color.Lerp(Limestone, TideStone, .67f));
+            Render(transform, "Tide Temple paired podium faces", face, 2, CourtOrder - 3);
+            Render(transform, "Tide Temple continuous limestone forecourt", paving, 2, CourtOrder - 6);
+            Render(transform, "Tide Temple fresh and worn coping", coping, 2, CourtOrder - 2);
+            Render(transform, "Temple court plaque set into the paving", wornPlaque, 3, CourtOrder - 4);
+            Render(transform, "Temple podium contact shade", shade, contactShade, CourtOrder - 5);
+
+            var stair = DesignPackWorldBuilder.PlaceArt(transform, "Tide Temple south processional stair",
+                "MapDesignAdditions/CampHutStoneStairV1", new Rect(26.62f, 50f, 3.76f, 1.96f), spriteLit, CourtOrder + 2);
+            stair.color = new Color(.83f, .9f, .94f);
+            TempleBorder("Salt-stained slate on the western apron", "Environment/RockLarge", new Vector2(23.43f, 56.91f), 1.16f);
+            TempleBorder("West court blooms between flagstones", "Environment/FlowerBlue", new Vector2(24.31f, 56.63f), .66f);
+            TempleBorder("White flowers below the western podium", "Environment/FlowerWhite", new Vector2(21.18f, 59.15f), .71f);
+            TempleBorder("East remnant of the temple foundation", "Environment/RockLarge", new Vector2(33.34f, 58.12f), 1.26f);
+            TempleBorder("Temple east foundation flowers", "MapDesignAdditions/ForestGlowFlowers", new Vector2(33.92f, 57.75f), .75f);
+            TempleBorder("Loose stones where the court meets the sluice path", "Environment/RockSmall", new Vector2(32.93f, 53.62f), .64f);
+            TempleBorder("Shells along the tidal flags", "MapDesignAdditions/ShellBankV1", new Vector2(31.99f, 54.18f), .83f);
+        }
+
+        private void TempleBorder(string name, string artwork, Vector2 foot, float height)
+        {
+            if (!Wet(Mathf.FloorToInt(foot.x), Mathf.FloorToInt(foot.y)))
+                SpriteProp(transform, name, artwork, foot, height);
         }
 
         private void BuildArenaTerraces(string name, Vector2 centre, Vector2 radii, Color tint)
@@ -451,10 +508,20 @@ namespace MistIsle.World
             curtain.Rect(new Rect(34, 52.03f, 8, 3.9f), Color.white);
             Render(highWater.transform, "Sluice spill curtain", curtain, 4, -31885);
             var grating = new SurfaceMesh();
+            var weirHeader = new SurfaceMesh();
+            var shoulders = new SurfaceMesh();
             for (int i = 0; i < 8; i++)
-                grating.Rect(new Rect(34.25f + i, 55.8f, .15f, 1.25f), new Color(.54f, .62f, .73f));
-            grating.Rect(new Rect(34, 56.56f, 8, .32f), Limestone);
-            Render(highWater.transform, "Eight stone sluice teeth", grating, 2, CourtOrder);
+                grating.Quad(new Vector2(34.2f + i, 55.73f), new Vector2(34.55f + i, 55.73f),
+                    new Vector2(34.63f + i, 56.86f), new Vector2(34.14f + i, 56.86f), new Color(.55f, .66f, .77f));
+            weirHeader.Rect(new Rect(33.78f, 56.55f, 8.48f, .42f), new Color(.69f, .77f, .85f));
+            weirHeader.Rect(new Rect(33.68f, 56.97f, 8.68f, .31f), Limestone);
+            shoulders.Quad(new Vector2(32.82f, 55.79f), new Vector2(34.05f, 55.79f),
+                new Vector2(34.05f, 57.2f), new Vector2(32.6f, 57.12f), Limestone);
+            shoulders.Quad(new Vector2(41.95f, 55.79f), new Vector2(43.18f, 55.79f),
+                new Vector2(43.4f, 57.12f), new Vector2(41.95f, 57.2f), Limestone);
+            Render(highWater.transform, "Eight stone sluice teeth", grating, 2, CourtOrder - 1);
+            Render(highWater.transform, "Tide gate dressed lintel and cap", weirHeader, 2, CourtOrder);
+            Render(transform, "Sluice lintel rooted in the dry shoulders", shoulders, 2, CourtOrder - 2);
             var exposed = new SurfaceMesh();
             exposed.Rect(DesignPackRuinsGeometry.SluiceBed, TideStone);
             Render(lowBed.transform, "Unearthed cross-channel paving", exposed, 2, CourtOrder + 1);

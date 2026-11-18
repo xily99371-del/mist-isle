@@ -172,6 +172,27 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheTideTrialCanBeClearedFirstAndDoesNotUnlockTheCrystalWingOrTheLighthouse()
+        {
+            yield return Interact(WaterGate);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            yield return WinGuardian("tidal-warden");
+            Assert.That(session.Progress.seals.HasSeal("tidal-warden"), Is.True);
+            Assert.That(session.Progress.seals.HasSeal("crystal-warden"), Is.False);
+            Assert.That(session.World.IsFieldOpen(Conduit), Is.False);
+            Assert.That(session.World.IsFieldOpen("C03_04"), Is.False);
+            Assert.That(Target(Shells).CanInteract, Is.True);
+            Assert.That(Target(Prism).CanInteract, Is.False);
+            yield return Interact(Conduit);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            yield return WinGuardian("crystal-warden");
+            yield return Restart();
+            Assert.That(session.Progress.seals.Count, Is.EqualTo(2));
+            Assert.That(session.World.IsFieldOpen("C03_04"), Is.False);
+            Assert.That(Target(Shells).CanInteract && Target(Prism).CanInteract, Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator ChamberDoorsRevealTheRightChartsAndInteriorHarvestSurvivesReload()
         {
             Assert.That(session.Progress.visitedMapIds, Does.Not.Contain("tidal-index"));

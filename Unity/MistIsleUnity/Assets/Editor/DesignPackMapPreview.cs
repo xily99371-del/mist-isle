@@ -182,20 +182,27 @@ namespace MistIsle.Editor
                 camera.transform.position = new Vector3(origin.x + local.x, origin.y + local.y, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M03-" + name + "-world-only.png"));
             }
-            Shot("temple", new Vector2(31, 59.1f));
+            Shot("temple-podium", new Vector2(29.2f, 56.8f));
             camera.orthographicSize = 10.4f;
+            Shot("temple", new Vector2(29.2f, 58.75f));
             Shot("archive", new Vector2(91, 40.65f));
             camera.orthographicSize = 8.2f;
             Shot("sluice-before", new Vector2(38, 54f));
             Shot("crystal-court-before", new Vector2(91, 52));
+            camera.orthographicSize = 9.2f;
+            Shot("conduit-bridge-before", new Vector2(91, 47));
             layout.OpenField("M03_WATER_CHANNEL");
             layout.OpenField("M03_CONDUIT");
+            Shot("conduit-bridge-after", new Vector2(91, 47));
+            camera.orthographicSize = 8.2f;
             Shot("sluice-after", new Vector2(38, 54f));
             Shot("crystal-court-after", new Vector2(91, 52));
             camera.orthographicSize = 11.55f;
             Shot("tide-guardian-court", new Vector2(67.05f, 45.7f));
             camera.orthographicSize = 10.5f;
             Shot("crystal-guardian-court", new Vector2(91, 58.7f));
+            camera.orthographicSize = 10.8f;
+            Shot("crystal-east-bluff", new Vector2(96.25f, 56.7f));
             Shot("central-canal", new Vector2(54.5f, 43));
             Shot("north-three-seal-pass", new Vector2(56, 76.7f));
             foreach (string roomId in new[] { "tidal-cistern", "tidal-index" })

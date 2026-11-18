@@ -11,6 +11,10 @@ namespace MistIsle.World
     public sealed class DesignPackAtmosphere : MonoBehaviour
     {
         private const string ChildName = "DesignPackAtmosphere";
+        private const float InlayPulseDiameter = .18f;
+        private static readonly Color InlayStart = new Color(.58f, .75f, 1f, .48f);
+        private static readonly Color InlayEnd = new Color(.80f, .69f, 1f, .58f);
+        private static readonly Color InlayPulse = new Color(.75f, .83f, 1f, .54f);
         private readonly List<Mote> motes = new List<Mote>();
         private readonly List<Lamp> lamps = new List<Lamp>();
         private readonly List<UnityEngine.Object> ownedAssets = new List<UnityEngine.Object>();
@@ -29,10 +33,8 @@ namespace MistIsle.World
         private bool inView = true;
         private Light2D beacon;
         private bool animatedWater;
-        private GameObject conduitFlow;
         private Light2D conduitLight;
-        private Vector2[] conduitPoints;
-        private float[] conduitDistances;
+        private readonly List<LineRenderer> conduitInlays = new List<LineRenderer>(2);
         private Transform sourceMapRoot;
         private bool authoredSurface;
         public string MapId { get; private set; }
@@ -100,7 +102,7 @@ namespace MistIsle.World
             }
             if (id == "M03")
             {
-                AddEnergyFlow(DesignPackRuinsGeometry.ConduitRoute);
+                AddConduitInlays();
                 AddLamp("Tide-channel reflection", Local(38, 56), new Color(.28f, .84f, 1f), 5.5f, .25f, false);
                 conduitLight = AddLamp("Crystal conduit glow", Local(91, 34), new Color(.68f, .52f, 1f), 4.5f, .34f, false);
                 SetConduitPowered(false);
@@ -147,7 +149,8 @@ namespace MistIsle.World
         {
             if (MapId != "M03") return;
             ConduitPowered = powered;
-            if (conduitFlow != null) conduitFlow.SetActive(powered);
+            foreach (var inlay in conduitInlays)
+                if (inlay != null) inlay.gameObject.SetActive(powered);
             if (conduitLight != null) conduitLight.enabled = powered;
         }
 
@@ -200,12 +203,12 @@ namespace MistIsle.World
                     AddLamp("Lantern pool — " + lanterns, (Vector2)renderer.transform.position + Vector2.up * .7f, new Color(1f, .76f, .43f), 3.3f, .32f, true);
         }
 
-        private Light2D AddLamp(string name, Vector2 position, Color color, float radius, float intensity, bool flicker)
+        private Light2D AddLamp(string name, Vector2 position, Color color, float radius, float intensity, bool flicker, Transform parent = null)
         {
             // Existing authored lights stay owned by their builder. Do not double the same flame's light.
             foreach (var existing in transform.parent.GetComponentsInChildren<Light2D>(true))
                 if (existing.lightType != Light2D.LightType.Global && Vector2.Distance(existing.transform.position, position) < .45f) return null;
-            var source = new GameObject(name).transform; source.SetParent(effects, false); source.position = position;
+            var source = new GameObject(name).transform; source.SetParent(parent != null ? parent : effects, false); source.position = position;
             var light = source.gameObject.AddComponent<Light2D>();
             light.lightType = Light2D.LightType.Point;
             light.color = color; light.intensity = intensity;
@@ -305,44 +308,60 @@ namespace MistIsle.World
             }
         }
 
-        private void AddEnergyFlow(Vector2[] localRoute)
+        private void AddConduitInlays()
         {
-            var path = new GameObject("Crystal conduit energy flow").transform; path.SetParent(effects, false);
-            conduitFlow = path.gameObject;
-            conduitPoints = new Vector2[localRoute.Length];
-            conduitDistances = new float[localRoute.Length];
-            var line = path.gameObject.AddComponent<LineRenderer>();
-            line.sharedMaterial = fxMaterial;
-            line.useWorldSpace = true;
-            line.positionCount = localRoute.Length;
-            for (int i = 0; i < localRoute.Length; ++i)
+            Rect span = DesignPackRuinsGeometry.CrystalSpan;
+            // Keep the glow on the stone curbs between the lower and upper stair flights.
+            const float inset = .195f;
+            foreach (float x in new[] { span.xMin + inset, span.xMax - inset })
             {
-                conduitPoints[i] = Local(localRoute[i].x, localRoute[i].y);
-                line.SetPosition(i, conduitPoints[i]);
-                if (i > 0) conduitDistances[i] = conduitDistances[i - 1] + Vector2.Distance(conduitPoints[i - 1], conduitPoints[i]);
-            }
-            line.startWidth = .15f;
-            line.endWidth = .13f;
-            line.startColor = new Color(.58f, .82f, 1f, .77f);
-            line.endColor = new Color(.88f, .64f, 1f, .88f);
-            line.numCornerVertices = 3;
-            line.sortingOrder = -30933;
-            for (int i = 0; i < 8; i++)
-            {
-                var mote = new GameObject("Conduit pulse " + i).transform; mote.SetParent(path, false);
-                var renderer = mote.gameObject.AddComponent<SpriteRenderer>(); renderer.sprite = softSprite; renderer.sharedMaterial = fxMaterial; renderer.sortingOrder = -30932;
-                motes.Add(new Mote { Sprite = renderer, Seed = i / 8f, Phase = i, Kind = MoteKind.Energy });
+                Vector2 near = Local(x, span.yMin + 1.99f);
+                Vector2 far = Local(x, span.yMax - 1.95f);
+                var line = new GameObject("Inlaid crystal bridge channel").AddComponent<LineRenderer>();
+                line.transform.SetParent(effects, false);
+                line.sharedMaterial = fxMaterial;
+                line.useWorldSpace = true;
+                line.positionCount = 2;
+                line.SetPosition(0, near);
+                line.SetPosition(1, far);
+                line.startWidth = .052f;
+                line.endWidth = .052f;
+                line.startColor = InlayStart;
+                line.endColor = InlayEnd;
+                line.numCapVertices = 2;
+                line.sortingOrder = -30933;
+                conduitInlays.Add(line);
+
+                AddLamp("Near bridge inlay glow", near, InlayStart, .65f, .24f, true, line.transform);
+                AddLamp("Far bridge inlay glow", far, InlayEnd, .65f, .24f, true, line.transform);
+                for (int i = 0; i < 8; i++)
+                {
+                    float seed = i / 8f + conduitInlays.Count * .054f;
+                    var pulse = new GameObject("Conduit pulse " + i).AddComponent<SpriteRenderer>();
+                    pulse.transform.SetParent(line.transform, false);
+                    pulse.transform.position = Vector2.Lerp(near, far, Mathf.Repeat(seed, 1f));
+                    pulse.transform.localScale = Vector3.one * InlayPulseDiameter;
+                    pulse.sprite = softSprite;
+                    pulse.color = InlayPulse;
+                    pulse.sharedMaterial = fxMaterial;
+                    pulse.sortingOrder = -30932;
+                    motes.Add(new Mote { Sprite = pulse, Center = near, Area = far - near, Seed = seed, Kind = MoteKind.Energy });
+                }
             }
         }
 
-        private Vector2 ConduitPoint(float fraction)
+        private void UpdateConduitInlays(float time)
         {
-            float distance = fraction * conduitDistances[conduitDistances.Length - 1];
-            for (int i = 1; i < conduitDistances.Length; ++i)
-                if (distance <= conduitDistances[i])
-                    return Vector2.Lerp(conduitPoints[i - 1], conduitPoints[i],
-                        Mathf.InverseLerp(conduitDistances[i - 1], conduitDistances[i], distance));
-            return conduitPoints[conduitPoints.Length - 1];
+            for (int i = 0; i < conduitInlays.Count; ++i)
+            {
+                float breath = .89f + .11f * Mathf.Sin(time * 2.2f + i * 1.4f);
+                Color near = InlayStart;
+                Color far = InlayEnd;
+                near.a *= breath;
+                far.a *= breath;
+                conduitInlays[i].startColor = near;
+                conduitInlays[i].endColor = far;
+            }
         }
 
         private void LateUpdate()
@@ -361,6 +380,7 @@ namespace MistIsle.World
             }
             if (!inView) return;
             float time = Time.time;
+            if (ConduitPowered) UpdateConduitInlays(time);
             foreach (var shoreline in shorelines) shoreline.UpdateAt(time);
             foreach (var lamp in lamps)
                 if (lamp.Light != null && lamp.Flicker) lamp.Light.intensity = lamp.Intensity * (1f + .055f * Mathf.Sin(time * 8.3f + lamp.Phase) + .025f * Mathf.Sin(time * 13.7f));
@@ -382,8 +402,10 @@ namespace MistIsle.World
                 }
                 else if (mote.Kind == MoteKind.Energy)
                 {
-                    position = ConduitPoint(cycle);
-                    color = new Color(.75f, .83f, 1f, .78f); size = Vector2.one * .32f;
+                    position = mote.Center + mote.Area * cycle;
+                    color = InlayPulse;
+                    color.a *= Mathf.Sin(cycle * Mathf.PI);
+                    size = Vector2.one * InlayPulseDiameter;
                 }
                 else
                 {

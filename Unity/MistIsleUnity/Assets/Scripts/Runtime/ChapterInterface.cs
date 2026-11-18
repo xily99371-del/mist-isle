@@ -376,10 +376,16 @@ namespace MistIsle.Runtime
             GUI.Label(new Rect(108, 135, 1000, 45), encounterTitle, battleHeading);
             if (!string.IsNullOrEmpty(Session.TutorialHint))
                 GUI.Label(new Rect(112, 181, 670, 44), Session.TutorialHint, new GUIStyle(small) { normal = { textColor = new Color(.53f, .36f, .15f) } });
+            else if (battle.Outcome == BattleOutcome.Ongoing)
+                DrawRuinsTrialHint(battle, trialColor);
             var opponentArea = battle.Kind == BattleKind.FinalBoss ? new Rect(748, 139, 422, 301) :
                 trial ? new Rect(758, 155, 403, 283) : new Rect(830, 190, 245, 210);
             if (battle.FinalStage == FinalBossStage.Charging)
                 DrawEchoRing(opponentArea, new Color(.94f, .55f, .21f), 1.3f);
+            else if (battle.TideWaveIncoming)
+                DrawEchoRing(opponentArea, trialColor, .60f);
+            else if (battle.TideIsOpen || battle.CrystalIsOpen)
+                DrawEchoRing(opponentArea, new Color(.99f, .89f, .62f), .42f);
             else if (trial) DrawEchoRing(opponentArea, trialColor, .17f);
             DrawCreature(battle.Wild.speciesId, opponentArea);
             GUI.Label(new Rect(840, trial ? 442f : 408f, 290, 36), battle.IsCaptureLesson
@@ -407,7 +413,10 @@ namespace MistIsle.Runtime
                 DrawCreature(c.speciesId, companionArea);
                 GUI.color = before;
                 if (battle.CurrentActor == c) DrawRule(new Rect(x, 379, 177, 3), new Color(.77f, .54f, .23f));
-                GUI.Label(new Rect(x, 320, 210, 75), Session.Catalog[c.speciesId].displayName + " Lv." + c.level + "\nHP " + c.currentHp + "/" + CreatureInstance.MaxHp(Session.Catalog[c.speciesId], c.level), battleSmall);
+                var species = Session.Catalog[c.speciesId];
+                string affinity = battle.IsCrystalTrial ? " · " + ElementName(species.primaryElement) : "";
+                GUI.Label(new Rect(x, 320, 210, 75), species.displayName + " Lv." + c.level + affinity
+                    + "\nHP " + c.currentHp + "/" + CreatureInstance.MaxHp(species, c.level), battleSmall);
             }
             if (battle.Outcome == BattleOutcome.Victory || battle.Outcome == BattleOutcome.Captured)
             {
@@ -426,7 +435,10 @@ namespace MistIsle.Runtime
                 if (GUI.Button(new Rect(410, 552, 460, 63), "呼唤初始伙伴 · 共鸣觉醒", button)) Session.Act(BattleAction.Continue);
                 return;
             }
-            string current = battle.CurrentActor == null ? "伙伴行动" : Session.Catalog[battle.CurrentActor.speciesId].displayName + "的行动";
+            var actor = battle.CurrentActor;
+            string current = actor == null ? "伙伴行动" : Session.Catalog[actor.speciesId].displayName + "的行动";
+            if (actor != null && battle.IsCrystalTrial)
+                current += " · " + ElementName(Session.Catalog[actor.speciesId].primaryElement);
             string command = trial ? current : current + "   ·   " + InventoryLine();
             GUI.Label(new Rect(110, 478, trial ? 714f : 1000f, 32), battle.FinalStage == FinalBossStage.Charging
                 ? "警告：观测者正在蓄能！下一轮共鸣冲击将击倒出战伙伴。" : command, battleSmall);
@@ -450,6 +462,37 @@ namespace MistIsle.Runtime
                 GUI.enabled = previousEnabled;
             }
             else if (battle.Kind == BattleKind.Wild && GUI.Button(new Rect(550, 598, 210, 37), "投喂野莓", button)) Session.Act(BattleAction.Feed, "berry");
+        }
+
+        private void DrawRuinsTrialHint(BattleSession battle, Color trialColor)
+        {
+            string tactic;
+            Color accentColor = trialColor;
+            if (battle.TideWaveIncoming)
+                tactic = "全体浪涌 · 防御与潮息护航可减伤，藤光缠绕可打断";
+            else if (battle.TideIsOpen)
+            {
+                tactic = "退潮露隙 · 本轮攻击伤害 +36%，蟹王暂停回应";
+                accentColor = new Color(.99f, .87f, .59f);
+            }
+            else if (battle.IsCrystalTrial)
+            {
+                if (battle.CrystalIsOpen)
+                {
+                    tactic = "晶面散光 · 下一击伤害 +30%";
+                    accentColor = new Color(.99f, .87f, .59f);
+                }
+                else if (battle.CrystalAttunedElement is ElementType affinity)
+                    tactic = "晶面记住" + ElementName(affinity) + " · 同属性伤害 −28%，换属性 +30%，防御可散光";
+                else tactic = "晶面尚未充盈 · 可用不同属性轮流攻击";
+            }
+            else if (battle.Kind == BattleKind.Guardian && battle.Wild.speciesId == "tidal-warden")
+                tactic = "潮势平稳 · 留意浪涌预警";
+            else return;
+
+            DrawRule(new Rect(110, 184, 650, 35), new Color(.045f, .105f, .14f, .92f));
+            DrawRule(new Rect(110, 184, 3, 35), accentColor);
+            GUI.Label(new Rect(121, 188, 629, 28), tactic, trialSmall);
         }
 
         private void DrawBattleGrowth(BattleSession battle, bool trial)
@@ -526,12 +569,20 @@ namespace MistIsle.Runtime
         {
             bool enabledBefore = GUI.enabled;
             bool wildOnly = action == BattleAction.Capture || action == BattleAction.Feed || action == BattleAction.Flee;
-            GUI.enabled = enabledBefore && (!wildOnly || Session.Battle.Kind == BattleKind.Wild);
+            var battle = Session.Battle;
+            GUI.enabled = enabledBefore && (!wildOnly || battle.Kind == BattleKind.Wild);
             string hint = Session.TutorialHint ?? "";
             bool recommended = action == BattleAction.Attack && (hint.Contains("削弱") || hint.Contains("牵制"))
                 || action == BattleAction.Capture && hint.Contains("捕获") && !hint.Contains("削弱")
                 || action == BattleAction.Feed && hint.Contains("投喂") && !hint.Contains("削弱")
                 || action == BattleAction.Skill && hint.Contains("技能");
+            if (action == BattleAction.Defend)
+            {
+                var actor = battle.CurrentActor;
+                recommended = battle.TideWaveIncoming || (!battle.CrystalIsOpen
+                    && battle.CrystalAttunedElement is ElementType affinity && actor != null
+                    && Session.Catalog[actor.speciesId].primaryElement == affinity);
+            }
             if (recommended && GUI.enabled)
                 DrawRule(new Rect(x - 2, 526, 167, 3), new Color(.83f, .57f, .19f));
             if (GUI.Button(new Rect(x, 530, 163, 54), text, new GUIStyle(button) { fontSize = 16 })) Session.Act(action, item);

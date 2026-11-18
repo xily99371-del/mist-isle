@@ -62,6 +62,7 @@ namespace MistIsle.Creatures
         private int rootRecoveryUntilRound;
         private float foodTrust;
         private bool rewardsGranted;
+        private bool tideOpening;
 
         public CreatureInstance Wild { get; }
         public CreatureSpecies WildSpecies { get; }
@@ -71,6 +72,12 @@ namespace MistIsle.Creatures
         public BattleOutcome Outcome { get; private set; }
         public FinalBossStage FinalStage { get; private set; }
         public IReadOnlyList<string> Log => log;
+        private bool IsTidalTrial => Kind == BattleKind.Guardian && Wild.speciesId == "tidal-warden";
+        public bool IsCrystalTrial => Kind == BattleKind.Guardian && Wild.speciesId == "crystal-warden";
+        public bool TideWaveIncoming => IsTidalTrial && round % 3 == 2;
+        public bool TideIsOpen => IsTidalTrial && round % 3 == 0 && tideOpening;
+        public ElementType? CrystalAttunedElement { get; private set; }
+        public bool CrystalIsOpen { get; private set; }
         internal IReadOnlyList<BattleGrowthReward> GrowthRewards => growthRewards;
         public string WildStatus => rooted ? "缠绕" : weakenedRounds > 0 ? "弱化"
             : round <= rootRecoveryUntilRound ? "挣脱中 · 本轮不再缠绕" : foodTrust > 0 ? "平静" : "正常";
@@ -132,6 +139,12 @@ namespace MistIsle.Creatures
                 case BattleAction.Defend:
                     guarding.Add(actor.instanceId);
                     log.Add(actor.nickname + "专注防守，本轮受到的伤害降低。");
+                    if (IsCrystalTrial && CrystalAttunedElement.HasValue)
+                    {
+                        CrystalAttunedElement = null;
+                        CrystalIsOpen = true;
+                        log.Add("镜甲失去回声，下一击将命中裸露的晶面。");
+                    }
                     break;
                 case BattleAction.HarborWard:
                     if (!CanUseHarborWard) return Result(false, "潮息护航需要在伙伴中心学习，每场只能施展一次。");
@@ -283,8 +296,9 @@ namespace MistIsle.Creatures
         private void DamageWild(CreatureInstance actor, CreatureSpecies species, float power, string label)
         {
             float matchup = ElementChart.Multiplier(species.primaryElement, WildSpecies.primaryElement);
+            float opening = TideIsOpen ? 1.36f : IsCrystalTrial ? RefractCrystalAttack(species.primaryElement) : 1f;
             int damage = Mathf.Max(1, Mathf.RoundToInt(
-                (actor.Attack(species) * power - Wild.Defense(WildSpecies) * 0.35f) * matchup));
+                (actor.Attack(species) * power - Wild.Defense(WildSpecies) * 0.35f) * matchup * opening));
             int previousWildHp = Wild.currentHp;
             Wild.currentHp = Mathf.Max(0, Wild.currentHp - damage);
             if (IsCaptureLesson) Wild.currentHp = Mathf.Max(1, Wild.currentHp);
@@ -299,6 +313,49 @@ namespace MistIsle.Creatures
                 FinalStage = FinalBossStage.Charging;
                 chargeRound = round;
                 log.Add("灯塔守卫开始蓄能！下一次回应将释放全岛共鸣冲击。");
+            }
+        }
+
+        private float RefractCrystalAttack(ElementType element)
+        {
+            bool repeats = CrystalAttunedElement == element;
+            bool breaksFacet = CrystalIsOpen || (CrystalAttunedElement.HasValue && !repeats);
+            CrystalIsOpen = false;
+            CrystalAttunedElement = element;
+            if (repeats)
+            {
+                log.Add("镜甲适应了重复属性，偏转了这次冲击。");
+                return .72f;
+            }
+            if (breaksFacet)
+            {
+                log.Add("冲击穿过裸露的晶面，造成额外伤害。");
+                return 1.30f;
+            }
+            return 1f;
+        }
+
+        private int WildResponseDamage(CreatureInstance target, float power = 1f, bool wave = false)
+        {
+            var species = catalog[target.speciesId];
+            float multiplier = ElementChart.Multiplier(WildSpecies.primaryElement, species.primaryElement);
+            float baseDamage = (Wild.Attack(WildSpecies) - target.Defense(species) * .35f) * multiplier * power;
+            if (wave) baseDamage = Mathf.Min(baseDamage, CreatureInstance.MaxHp(species, target.level) * .42f);
+            float reduction = (guarding.Contains(target.instanceId) ? .4f : 1f)
+                * (weakenedRounds > 0 ? .6f : 1f) * (foodTrust > 0 ? .9f : 1f);
+            return Mathf.Max(1, Mathf.RoundToInt(baseDamage * reduction));
+        }
+
+        private void ReleaseTideWave(List<CreatureInstance> living)
+        {
+            tideOpening = living.Exists(target => guarding.Contains(target.instanceId));
+            log.Add("断潮蟹王掀起浪涌，横扫所有出战伙伴！");
+            foreach (var target in living)
+            {
+                int damage = WildResponseDamage(target, .88f, wave: true);
+                target.currentHp = Mathf.Max(0, target.currentHp - damage);
+                log.Add(target.nickname + (guarding.Contains(target.instanceId) ? "稳住脚步" : "受到浪涌冲击")
+                    + "，失去 " + damage + " 点体力。");
             }
         }
 
@@ -333,17 +390,21 @@ namespace MistIsle.Creatures
                 rooted = false;
                 // Shared by the opponent, so rotating several Verdant companions cannot prevent every response.
                 rootRecoveryUntilRound = round + 1;
+                if (TideWaveIncoming)
+                {
+                    tideOpening = true;
+                    log.Add("藤蔓牵住了蟹王，蓄起的浪涌散了。");
+                }
             }
+            else if (TideWaveIncoming)
+                ReleaseTideWave(living);
+            else if (TideIsOpen)
+                log.Add("蟹王正稳住身形，这轮没能反击。");
             else
             {
                 int targetIndex = Mathf.Min(living.Count - 1, Mathf.FloorToInt(Mathf.Clamp01(rng()) * living.Count));
                 var target = living[targetIndex];
-                var species = catalog[target.speciesId];
-                float multiplier = ElementChart.Multiplier(WildSpecies.primaryElement, species.primaryElement);
-                float reduction = (guarding.Contains(target.instanceId) ? 0.4f : 1f)
-                    * (weakenedRounds > 0 ? 0.6f : 1f) * (foodTrust > 0 ? 0.9f : 1f);
-                int damage = Mathf.Max(1, Mathf.RoundToInt(
-                    (Wild.Attack(WildSpecies) - target.Defense(species) * 0.35f) * multiplier * reduction));
+                int damage = WildResponseDamage(target);
                 target.currentHp = Mathf.Max(0, target.currentHp - damage);
                 log.Add(WildSpecies.displayName + "回应了攻击，" + target.nickname + "受到 " + damage + " 点伤害。");
             }
@@ -360,6 +421,13 @@ namespace MistIsle.Creatures
             pending.Clear();
             foreach (var member in participants)
                 if (member.currentHp > 0) pending.Add(member);
+            if (TideWaveIncoming)
+            {
+                tideOpening = false;
+                log.Add("蟹王压低双钳。浪涌将在本轮扫过所有出战伙伴！");
+            }
+            else if (TideIsOpen)
+                log.Add("浪头退去，蟹王的甲壳露出破绽。趁这一轮反击！");
         }
 
         private bool EnsureLivingDeployment()
