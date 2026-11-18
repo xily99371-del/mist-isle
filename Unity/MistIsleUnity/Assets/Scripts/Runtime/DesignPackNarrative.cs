@@ -238,7 +238,14 @@ namespace MistIsle.Runtime
         }
 
         public static StoryLine[] Observe(string stablePoiId, SealProgression seals, bool completed)
-            => stablePoiId == "M00_NOTICE" ? Notice(seals, completed) : Observe(stablePoiId);
+        {
+            if (stablePoiId == "M00_NOTICE") return Notice(seals, completed);
+            if (stablePoiId == "M04_RETURN_SIGN")
+                return Lines(L("narrator", completed
+                    ? "东阶重新接合了。顺着石阶和暖灯往下走，可以绕过共鸣广场，回到前庭回廊与南入口。"
+                    : "东阶的接合处被锁住了。值守记录说，只有灯火回应岛上的请求，回程阶梯才会重新靠合。"));
+            return Observe(stablePoiId);
+        }
 
         /// <summary>The board reports changes the player has actually earned, in either branch order.</summary>
         public static StoryLine[] Notice(SealProgression seals, bool completed)

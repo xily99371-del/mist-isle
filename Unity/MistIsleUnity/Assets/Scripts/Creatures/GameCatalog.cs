@@ -113,6 +113,9 @@ namespace MistIsle.Creatures
                 case "camp-token": return "共鸣贝";
                 case "berry-treat": return "莓果团";
                 case "resonance-capsule": return "共鸣捕获器";
+                case "observer-core": return "回响观测者之核";
+                case "resonance-crystal": return "共鸣结晶";
+                case "lighthouse-relic": return "灯塔遗物";
                 default: return itemId ?? "未知物品";
             }
         }

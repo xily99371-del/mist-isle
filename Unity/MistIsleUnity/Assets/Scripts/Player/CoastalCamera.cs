@@ -7,6 +7,9 @@ namespace MistIsle.Player
         public Transform Target;
         public Rect Bounds;
         public Vector2? FocusPoint;
+        public bool RevealLighthouseSummit;
+        private float normalSize;
+        private void Awake() => normalSize = GetComponent<Camera>().orthographicSize;
         public void ClearFocus() { FocusPoint = null; }
         public void Snap()
         {
@@ -37,11 +40,14 @@ namespace MistIsle.Player
         private Vector3 Desired()
         {
             var camera = GetComponent<Camera>();
+            Vector2 p = FocusPoint ?? (Vector2)Target.position;
+            float summit = RevealLighthouseSummit && !FocusPoint.HasValue
+                ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(52f, 61f, p.y - Bounds.yMin)) : 0f;
+            camera.orthographicSize = normalSize + summit * 2.4f;
             float h = camera.orthographicSize;
             float w = h * camera.aspect;
-            Vector2 p = FocusPoint ?? (Vector2)Target.position;
             float x = Bounds.width > w * 2f ? Mathf.Clamp(p.x, Bounds.xMin + w, Bounds.xMax - w) : Bounds.center.x;
-            float y = Bounds.height > h * 2f ? Mathf.Clamp(p.y, Bounds.yMin + h, Bounds.yMax - h) : Bounds.center.y;
+            float y = Bounds.height > h * 2f ? Mathf.Clamp(p.y + summit * 4.25f, Bounds.yMin + h, Bounds.yMax + summit * 11f - h) : Bounds.center.y;
             return new Vector3(x, y, -10f);
         }
         private void LateUpdate()

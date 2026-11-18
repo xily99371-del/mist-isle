@@ -28,7 +28,6 @@ namespace MistIsle.World
         private float nextVisibilityCheck;
         private bool inView = true;
         private Light2D beacon;
-        private float beaconDirection;
         private bool animatedWater;
         private GameObject conduitFlow;
         private Light2D conduitLight;
@@ -97,14 +96,19 @@ namespace MistIsle.World
             }
             if (id == "M04")
             {
-                Vector2 anchor = Local(40, 61);
-                float highest = 0;
-                foreach (var renderer in mapRoot.GetComponentsInChildren<SpriteRenderer>(true))
-                    if (renderer.name.IndexOf("LIGHTHOUSE", StringComparison.OrdinalIgnoreCase) >= 0 && renderer.bounds.size.y > highest)
-                    { highest = renderer.bounds.size.y; anchor = new Vector2(renderer.bounds.center.x, renderer.bounds.max.y - .5f); }
-                beacon = AddLamp("Lighthouse sweeping beam", anchor, new Color(1f, .89f, .63f), 24f, .48f, false);
-                if (beacon != null) { lamps.RemoveAll(lamp => lamp.Light == beacon); beacon.pointLightInnerAngle = 13f; beacon.pointLightOuterAngle = 25f; beaconDirection = -90f; }
-                AddMotes("Lighthouse sea mist", Local(40, 20), new Vector2(54, 16), 18, MoteKind.Mist);
+                var host = new GameObject("Lighthouse sweeping beam");
+                host.transform.SetParent(effects, false);
+                host.transform.position = Local(40, 70.02f);
+                host.transform.rotation = Quaternion.Euler(0, 0, -90);
+                beacon = host.AddComponent<Light2D>();
+                beacon.lightType = Light2D.LightType.Point;
+                beacon.color = new Color(1f, .89f, .63f);
+                beacon.intensity = .52f;
+                beacon.pointLightInnerRadius = 1.6f;
+                beacon.pointLightOuterRadius = 33f;
+                beacon.pointLightInnerAngle = 13f;
+                beacon.pointLightOuterAngle = 24f;
+                beacon.enabled = false;
             }
             Debug.Log("MIST_ISLE_MAP_ATMOSPHERE: " + id + ", localLights=" + LocalLightCount + ", water=" + HasAnimatedWater + ", foamSegments=" + FoamSegmentCount + ", motes=" + DynamicParticleCount + "; no GlobalLight created.");
         }
@@ -134,6 +138,11 @@ namespace MistIsle.World
             ConduitPowered = powered;
             if (conduitFlow != null) conduitFlow.SetActive(powered);
             if (conduitLight != null) conduitLight.enabled = powered;
+        }
+
+        internal void SetBeaconRestored(bool restored)
+        {
+            if (beacon != null) beacon.enabled = restored;
         }
 
         /// <summary>Call after a water-level mechanism changes the Water tilemap. Collision remains the mechanism's responsibility.</summary>
@@ -343,7 +352,7 @@ namespace MistIsle.World
             foreach (var shoreline in shorelines) shoreline.UpdateAt(time);
             foreach (var lamp in lamps)
                 if (lamp.Light != null && lamp.Flicker) lamp.Light.intensity = lamp.Intensity * (1f + .055f * Mathf.Sin(time * 8.3f + lamp.Phase) + .025f * Mathf.Sin(time * 13.7f));
-            if (beacon != null) beacon.transform.rotation = Quaternion.Euler(0, 0, beaconDirection + Mathf.Sin(time * .16f) * 115f);
+            if (beacon != null && beacon.enabled) beacon.transform.rotation = Quaternion.Euler(0, 0, -90f + Mathf.Sin(time * .23f) * 110f);
             foreach (var mote in motes)
             {
                 if (mote.Kind == MoteKind.Energy && !ConduitPowered) continue;

@@ -23,7 +23,7 @@ namespace MistIsle.World
             "Water is a blueprint-derived first-pass overlay, with walkable route crossings rendered as bridge/dock decking.",
             "The M02 root bridge's source footprint is a flooded gap until its field gate restores the decking.",
             "M03 uses separated courts, a south causeway and actual deep gaps for the floating deck and powered crossing.",
-            "The M04 gate has a 14-tile opening at its source anchor, flanked by visible permanent tier-cliff wings.",
+            "M04 cliff terraces preserve the source anchors. Only the authored stairs cross their tier boundaries.",
             "M01/M02 Blueprint files are interchanged; their JSON map IDs, dimensions and coordinates remain authoritative."
         };
 
@@ -48,6 +48,7 @@ namespace MistIsle.World
                 if (map.Id == "M02") DesignPackWorldConsequences.Attach(mapRoot);
                 BuildExits(map, layers["Triggers"], layout, art, onInteract);
                 SetOpeningLandmarks(map, layout);
+                if (map.Id == "M04") DesignPackLighthouseScene.Attach(mapRoot, layout);
                 DesignPackAtmosphere.Attach(mapRoot, map.Id, map.Bounds);
                 if (map.Id == "M00") {
                     DesignPackCoastalComposition.Attach(mapRoot);
@@ -62,7 +63,7 @@ namespace MistIsle.World
                         layout.Interactions.Single(item => item.Id == DesignPackRuinsGeometry.Ferry),
                         layout.Interactions.Single(item => item.Id == DesignPackRuinsGeometry.EastLanding));
                 }
-                if (map.Id == "M00" || map.Id == "M02" || map.Id == "M03") DesignPackGrounding.Attach(mapRoot);
+                if (map.Id != "M01") DesignPackGrounding.Attach(mapRoot);
             }
             layout.Spawn = layout.GetSpawn("camp-0");
             layout.CameraBounds = layout.GetBounds("camp-0");
@@ -110,7 +111,8 @@ namespace MistIsle.World
                     // Access spurs lead to shore pickups; they must not create new piers
                     // or punch holes in deep-water collision beside the one authored dock.
                     bool ruinsDeepWater = map.Id == "M03" && wet;
-                    if (coastalDeepWater || rootValley || ruinsDeepWater) route = false;
+                    bool lighthouseSea = map.Id == "M04" && wet;
+                    if (coastalDeepWater || rootValley || ruinsDeepWater || lighthouseSea) route = false;
                     int variant = (x * 3 + y * 5) % 4;
                     int row = 0;
                     if (map.Index == 0 && point.y < 12f) row = 2;
@@ -122,10 +124,10 @@ namespace MistIsle.World
                     int cell = row == 1 ? 12 + (variant % 2) : row == 0 ? 4 : row * 8 + variant;
                     ground[index] = tiles[cell];
                     if (wet && (!route || rootGap)) water[index] = tiles[44 + variant % 2];
-                    if (coastalDeepWater || rootValley || ruinsDeepWater || plan.Blocked(point))
+                    if (coastalDeepWater || rootValley || ruinsDeepWater || lighthouseSea || plan.Blocked(point))
                     {
                         collision[index] = collider;
-                        if (!wet) cliff[index] = tiles[6 * 8 + variant];
+                        if (!wet && map.Id != "M04") cliff[index] = tiles[6 * 8 + variant];
                     }
                 }
             var bounds = new BoundsInt(0, 0, 0, map.Width, map.Height, 1);
@@ -221,6 +223,7 @@ namespace MistIsle.World
             }
             // Give the supplied blocked ledges an actual cliff face. These sprites stay
             // on existing solid cells; they never invent a new impassable boundary.
+            if (map.Id == "M04") return;
             foreach (Rect rect in map.CollisionRects)
             {
                 if (map.Id == "M00" && IsBuildingFoundation(rect)) continue;
@@ -358,44 +361,26 @@ namespace MistIsle.World
             Transform parent = layers["Objects"];
             var barrier = Child(parent, "FieldBarrier-" + node.Id); barrier.localPosition = point;
             bool ruinsGate = node.Id == DesignPackRuinsGeometry.WaterGate || node.Id == DesignPackRuinsGeometry.Conduit;
-            if (ruinsGate) barrier.localPosition = node.Position - map.Origin;
-            Vector2 size = node.Id == "M04_THREE_SEAL_GATE" ? new Vector2(14f, .8f) :
+            bool lighthouseGate = node.Id == DesignPackLighthouseGeometry.Gate;
+            if (ruinsGate || lighthouseGate) barrier.localPosition = node.Position - map.Origin;
+            Vector2 size = lighthouseGate ? new Vector2(14f, .95f) :
                 node.FieldAbility == "verdant" ? new Vector2(7f, .7f) : ruinsGate ? new Vector2(1.2f, .62f) : new Vector2(5f, .7f);
             var body = barrier.gameObject.AddComponent<BoxCollider2D>(); body.size = size;
-            if (node.Id == "M04_THREE_SEAL_GATE") BuildLighthouseGateWings(map, layers, point, art);
-            float gateHeight = node.FieldAbility == "verdant" || node.Id == "M04_THREE_SEAL_GATE" ? 2.1f : .8f;
-            var closed = ruinsGate ? null : Prop(barrier, "ClosedGate", art.Get(node.FieldAbility == "verdant" ? "Environment/Log" : "Environment/StoneWall"), Vector2.zero, gateHeight, art.Material);
-            if (closed != null && node.Id == "M04_THREE_SEAL_GATE")
-            {
-                float visualWidth = closed.GetComponent<SpriteRenderer>().bounds.size.x;
-                var scale = closed.transform.localScale; scale.x *= size.x / Mathf.Max(.01f, visualWidth); closed.transform.localScale = scale;
-            }
-            if (node.Id == "M04_THREE_SEAL_GATE")
-                Prop(barrier, "ThreeSealGateStoneFrame", art.Get("MapDesignAdditions/StoneArch"), Vector2.down * .3f, 6f, art.Material);
+            float gateHeight = node.FieldAbility == "verdant" ? 2.1f : .8f;
+            if (!ruinsGate && !lighthouseGate)
+                Prop(barrier, "ClosedGate", art.Get(node.FieldAbility == "verdant" ? "Environment/Log" : "Environment/StoneWall"), Vector2.zero, gateHeight, art.Material);
             bool rootBridge = node.Id == "M02_ROOT_BRIDGE";
-            var open = ruinsGate ? null : Prop(parent, "OpenGate-" + node.Id,
+            var open = ruinsGate || lighthouseGate ? null : Prop(parent, "OpenGate-" + node.Id,
                 art.Get(rootBridge ? "MapDesignAdditions/RootBridgeV1" : "Environment/FlowerBlue"),
                 rootBridge ? point + Vector2.down * 1.5f : point, rootBridge ? 2.9f : .8f, art.Material);
             if (rootBridge && open != null) open.GetComponent<SpriteRenderer>().sortingOrder = -29900;
             if (open != null) open.SetActive(false);
-            Vector2 approach = ruinsGate ? point : rootBridge ? point + Vector2.left * (node.Footprint.x * .5f + 1.1f) : point + Vector2.down * 1.1f;
+            Vector2 approach = ruinsGate || lighthouseGate ? point : rootBridge ? point + Vector2.left * (node.Footprint.x * .5f + 1.1f) : point + Vector2.down * 1.1f;
             var interaction = Interaction(parent, layout, node.Kind, node.Id, node.DisplayName, approach, .65f, onInteract);
             interaction.RegisterInteractionBody(body);
             layout.RegisterField(node.Id, barrier.gameObject, interaction, open);
             var mechanism = barrier.gameObject.AddComponent<DesignPackFieldMechanism>();
             mechanism.Configure(node, parent.parent, art.Tiles(map.Index)[node.Id == "M02_ROOT_BRIDGE" ? 34 : 25]);
-        }
-
-        private static void BuildLighthouseGateWings(DesignPackMap map, Dictionary<string, Transform> layers, Vector2 point, Art art)
-        {
-            const float halfOpening = 7f;
-            foreach (var span in new[] { new Vector2(1f, point.x - halfOpening), new Vector2(point.x + halfOpening, map.Width - 1f) })
-            {
-                var centre = new Vector2((span.x + span.y) * .5f, point.y);
-                Box(layers["Collision"], "LighthouseTierCliffFootprint", centre, new Vector2(span.y - span.x, 1.2f));
-                for (float x = span.x + 1.6f; x < span.y; x += 3.2f)
-                    Prop(layers["TerrainBack"], "LighthouseTierCliffFace", art.Get("Environment/GrassCliff"), new Vector2(x, point.y - .35f), 3.3f, art.Material);
-            }
         }
 
         private static void BuildExits(DesignPackMap map, Transform parent, CoastalWorldLayout layout, Art art, Action<string, string> onInteract)
@@ -516,6 +501,11 @@ namespace MistIsle.World
                     corridors.Add(DesignPackRuinsGeometry.ArchivePath);
                     corridors.Add(DesignPackRuinsGeometry.NorthPass);
                 }
+                if (map.Id == "M04")
+                {
+                    corridors.Add(DesignPackLighthouseGeometry.GateAscent);
+                    corridors.Add(DesignPackLighthouseGeometry.ReturnTrail);
+                }
             }
             public bool NearNode(Vector2 point, float radius) => map.Nodes.Any(node => Vector2.Distance(point, node.ApproachPosition - map.Origin) < radius);
             public bool OnRoute(Vector2 point, float radius)
@@ -554,12 +544,14 @@ namespace MistIsle.World
                         return Mathf.Abs(point.x - streamX) < 2f;
                     case "M02": return DesignPackForestGeometry.Water(point);
                     case "M03": return DesignPackRuinsGeometry.Water(point, OnRoute(point, 2.35f));
+                    case "M04": return DesignPackLighthouseGeometry.Water(point);
                     default: return point.x < 5f || point.x > map.Width - 5f;
                 }
             }
             public bool Blocked(Vector2 point)
             {
                 if (RootBridgeGap(point)) return true;
+                if (map.Id == "M04" && DesignPackLighthouseGeometry.IsTierWall(point)) return true;
                 if (map.Id == "M02" && DesignPackForestGeometry.RockFaceAt(point)
                     && !OnRoute(point,1.4f) && !NearNode(point,1.6f)) return true;
                 foreach (var exit in map.Exits) {

@@ -371,8 +371,9 @@ namespace MistIsle.Creatures
                 int levels = GrowthRules.GrantExperience(member, species, experience);
                 member.bond = Mathf.Clamp(member.bond + (IsCaptureLesson ? 2 : Kind == BattleKind.Wild ? 4 : 8), 0, 100);
                 log.Add(member.nickname + "获得 " + experience + " 经验" + (levels > 0 ? "，升至 Lv." + member.level : "") + "。");
+                string previousName = member.nickname;
                 if (GrowthRules.TryEvolve(member, catalog, out var evolved))
-                    log.Add(member.nickname + "进化为 " + evolved.displayName + "！");
+                    log.Add(previousName + "进化为 " + evolved.displayName + "！");
             }
         }
 

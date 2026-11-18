@@ -97,6 +97,8 @@ namespace MistIsle.World
                 Physics2D.SyncTransforms();
             }
             var atmosphere = mapRoot.GetComponentInChildren<DesignPackAtmosphere>(true);
+            if (GateId == DesignPackLighthouseGeometry.Gate)
+                mapRoot.GetComponentInChildren<DesignPackLighthouseScene>(true)?.SetGateOpen(open);
             var ruins = mapRoot.GetComponentInChildren<DesignPackRuinsComposition>(true);
             if (GateId == DesignPackRuinsGeometry.Conduit)
             {

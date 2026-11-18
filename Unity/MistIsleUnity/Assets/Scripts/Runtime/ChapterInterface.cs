@@ -186,7 +186,7 @@ namespace MistIsle.Runtime
             GUI.Label(new Rect(37, 61, 686, 32), Session.Objective, accent);
             GUI.DrawTexture(new Rect(1054, 18, 204, 80), dark);
             GUI.Label(new Rect(1074, 25, 165, 28), "区域封印  " + Session.Progress.seals.Count + " / 4", accent);
-            if (Session.Panel == GamePanel.Explore && !Session.IsFerryRiding && GUI.Button(new Rect(1073, 59, 166, 30), "伙伴旅队 · Tab", button)) Session.OpenParty();
+            if (Session.Panel == GamePanel.Explore && !Session.IsWorldInputPaused && GUI.Button(new Rect(1073, 59, 166, 30), "伙伴旅队 · Tab", button)) Session.OpenParty();
             if (Session.Panel == GamePanel.Explore && !string.IsNullOrEmpty(Session.TutorialHint))
             {
                 GUI.DrawTexture(new Rect(20, 112, 601, 65), dark);
@@ -321,11 +321,16 @@ namespace MistIsle.Runtime
             if (battle == null) return;
             RefreshBattlePartySelection(battle);
             if (battlePartyOpen) { DrawBattleParty(); return; }
+            if (battle.FinalStage == FinalBossStage.Silence)
+                DrawRule(new Rect(0, 0, Width, Height), new Color(.035f, .06f, .14f, .63f));
             GUI.Box(new Rect(80, 118, 1120, 545), GUIContent.none, panel);
             GUI.Label(new Rect(108, 135, 1000, 45), (battle.Kind == BattleKind.Wild ? "野生遭遇 · " : "封印回响 · ") + battle.WildSpecies.displayName, heading);
             if (!string.IsNullOrEmpty(Session.TutorialHint))
                 GUI.Label(new Rect(112, 181, 670, 44), Session.TutorialHint, new GUIStyle(small) { normal = { textColor = new Color(.53f, .36f, .15f) } });
-            DrawCreature(battle.Wild.speciesId, new Rect(830, 190, 245, 210));
+            var opponentArea = new Rect(830, 190, 245, 210);
+            if (battle.FinalStage == FinalBossStage.Charging)
+                DrawEchoRing(opponentArea, new Color(.94f, .55f, .21f), 1.3f);
+            DrawCreature(battle.Wild.speciesId, opponentArea);
             GUI.Label(new Rect(840, 408, 290, 36), battle.IsCaptureLesson
                 ? "警戒 " + battle.Wild.currentHp + "/" + CreatureInstance.MaxHp(battle.WildSpecies, battle.Wild.level)
                 : "Lv." + battle.Wild.level + "   HP " + battle.Wild.currentHp + "/" + CreatureInstance.MaxHp(battle.WildSpecies, battle.Wild.level), body);
@@ -336,7 +341,13 @@ namespace MistIsle.Runtime
                 var c = Session.Party.Members.FirstOrDefault(v => v.instanceId == id);
                 if (c == null) continue;
                 float x = 110 + i * 217;
-                DrawCreature(c.speciesId, new Rect(x, 229, 135, 91));
+                var companionArea = new Rect(x, 229, 135, 91);
+                if (c.isStarter && battle.FinalStage == FinalBossStage.Awakened)
+                    DrawEchoRing(companionArea, new Color(.29f, .62f, .92f), .7f);
+                Color before = GUI.color;
+                if (c.currentHp == 0) GUI.color = new Color(.62f, .65f, .75f, .66f);
+                DrawCreature(c.speciesId, companionArea);
+                GUI.color = before;
                 if (battle.CurrentActor == c) DrawRule(new Rect(x, 379, 177, 3), new Color(.77f, .54f, .23f));
                 GUI.Label(new Rect(x, 320, 210, 75), Session.Catalog[c.speciesId].displayName + " Lv." + c.level + "\nHP " + c.currentHp + "/" + CreatureInstance.MaxHp(Session.Catalog[c.speciesId], c.level), small);
             }
@@ -368,6 +379,23 @@ namespace MistIsle.Runtime
             else if (battle.Kind == BattleKind.Wild && GUI.Button(new Rect(550, 598, 210, 37), "投喂野莓", button)) Session.Act(BattleAction.Feed, "berry");
         }
 
+        private static void DrawEchoRing(Rect area, Color tint, float speed)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Vector2 centre = area.center;
+            float clock = Time.unscaledTime * speed;
+            for (int i = 0; i < 32; i++)
+            {
+                float angle = i * Mathf.PI / 16f + clock;
+                float shimmer = .5f + .5f * Mathf.Sin(angle * 3f - clock * 5f);
+                float x = centre.x + Mathf.Cos(angle) * area.width * .54f;
+                float y = centre.y + Mathf.Sin(angle) * area.height * .48f;
+                float size = Mathf.Lerp(2.5f, 5f, shimmer);
+                tint.a = Mathf.Lerp(.32f, .95f, shimmer);
+                DrawRule(new Rect(x - size * .5f, y - size * .5f, size, size), tint);
+            }
+        }
+
         private void BattleButton(float x, string text, BattleAction action, string item = null)
         {
             bool enabledBefore = GUI.enabled;
@@ -390,7 +418,7 @@ namespace MistIsle.Runtime
             GUI.Label(new Rect(200, 170, 1000, 90), "灯火回应了雾海", title);
             GUI.Label(new Rect(205, 280, 880, 170), "最初那位伙伴，最终与你一起照亮了归途。\nWatcher 的营地重新迎来了旅人，拾光又在整理下一次远行的笔记。\n\n第一章 · 归航之灯  完", new GUIStyle(body) { normal = { textColor = Color.white } });
             GUI.Label(new Rect(205, 456, 800, 45), "四枚封印 · " + Session.Progress.discoveredSpeciesIds.Count + " 个已发现形态 · " + Mathf.RoundToInt(Session.Progress.playSeconds / 60f) + " 分钟旅程", accent);
-            if (GUI.Button(new Rect(205, 539, 420, 60), "回到营地 · 继续收集", button)) { Session.ChangeRoom("camp-0", false); Session.ClosePanel(); Session.Save(false); }
+            if (GUI.Button(new Rect(205, 539, 420, 60), "返回灯塔庭院", button)) Session.ClosePanel();
         }
 
         private void CloseButton()

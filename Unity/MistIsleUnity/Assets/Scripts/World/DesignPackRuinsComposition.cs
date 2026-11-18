@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.Tilemaps;
+using SurfaceMesh = MistIsle.World.DesignPackSurfaceMesh;
 
 namespace MistIsle.World
 {
@@ -372,13 +373,9 @@ namespace MistIsle.World
 
         private void Render(Transform parent, string name, SurfaceMesh data, int mode, int order)
         {
-            if (data.Vertices.Count == 0) return;
+            if (data.IsEmpty) return;
             Transform host = Child(parent, name);
-            var mesh = new Mesh { name = name };
-            mesh.SetVertices(data.Vertices);
-            mesh.SetUVs(0, data.UV);
-            mesh.SetColors(data.Colors);
-            mesh.SetTriangles(data.Triangles, 0);
+            var mesh = data.Create(name);
             owned.Add(mesh);
             host.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             var render = host.gameObject.AddComponent<MeshRenderer>();
@@ -403,48 +400,5 @@ namespace MistIsle.World
             }
         }
 
-        private sealed class SurfaceMesh
-        {
-            internal readonly List<Vector3> Vertices = new List<Vector3>();
-            internal readonly List<Vector2> UV = new List<Vector2>();
-            internal readonly List<Color> Colors = new List<Color>();
-            internal readonly List<int> Triangles = new List<int>();
-
-            internal void Rect(Rect r, Color color) => Quad(new Vector2(r.xMin, r.yMin), new Vector2(r.xMax, r.yMin),
-                new Vector2(r.xMax, r.yMax), new Vector2(r.xMin, r.yMax), color);
-
-            internal void Quad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color color)
-            {
-                int i = Vertices.Count;
-                Add(a, Vector2.zero, color);
-                Add(b, Vector2.right, color);
-                Add(c, Vector2.one, color);
-                Add(d, Vector2.up, color);
-                Triangles.Add(i); Triangles.Add(i + 1); Triangles.Add(i + 2);
-                Triangles.Add(i); Triangles.Add(i + 2); Triangles.Add(i + 3);
-            }
-
-            internal void Disc(Vector2 centre, Vector2 radii, Color color)
-            {
-                const int segments = 48;
-                int first = Vertices.Count;
-                Add(centre, Vector2.one * .5f, color);
-                for (int i = 0; i <= segments; i++)
-                {
-                    float radians = i * Mathf.PI * 2 / segments;
-                    var radial = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians));
-                    Add(centre + Vector2.Scale(radial, radii), (radial + Vector2.one) * .5f, color);
-                    if (i == 0) continue;
-                    Triangles.Add(first); Triangles.Add(first + i); Triangles.Add(first + i + 1);
-                }
-            }
-
-            private void Add(Vector2 point, Vector2 uv, Color color)
-            {
-                Vertices.Add(point);
-                UV.Add(uv);
-                Colors.Add(color);
-            }
-        }
     }
 }

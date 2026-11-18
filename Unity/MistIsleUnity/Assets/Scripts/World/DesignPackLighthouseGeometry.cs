@@ -1,0 +1,48 @@
+using UnityEngine;
+
+namespace MistIsle.World
+{
+    /// <summary>Cliff openings and extra paths needed to build M04 at its supplied anchors.</summary>
+    internal static class DesignPackLighthouseGeometry
+    {
+        internal const string Gate = "M04_THREE_SEAL_GATE";
+        internal const string Threshold = "M04_FINAL_THRESHOLD";
+        internal const string Shortcut = "M04_RETURN_STAIRS";
+        internal static readonly Rect GateOpening = new Rect(33, 48, 14, 2);
+        internal static readonly Rect ShortcutOpening = new Rect(56, 48, 5, 2);
+        internal static readonly Rect FinalOpening = new Rect(36, 57, 8, 1);
+        internal static readonly Vector2[] GateAscent = {
+            new Vector2(39, 33), new Vector2(40, 38), new Vector2(40, 47), new Vector2(40, 51), new Vector2(40, 55)
+        };
+        internal static readonly Vector2[] ReturnTrail = {
+            new Vector2(45, 55), new Vector2(53, 53.65f), new Vector2(58.5f, 51), new Vector2(58.5f, 46),
+            new Vector2(57, 39), new Vector2(52, 34), new Vector2(52, 29), new Vector2(48, 23),
+            new Vector2(43, 19), new Vector2(38, 16), new Vector2(39, 12)
+        };
+
+        private static readonly float[] coastY = { 0, 5, 10, 18, 25, 35, 47, 53, 59, 64 };
+        private static readonly float[] westX = { 32.5f, 28, 21, 14, 11, 7, 8, 12, 19, 25 };
+        private static readonly float[] eastX = { 47.5f, 52, 58, 61, 65, 72, 72, 68, 63, 57 };
+
+        internal static bool Water(Vector2 p)
+        {
+            if (p.x >= 33 && p.x < 47 && p.y < 4) return false;
+            int leg = 1;
+            while (leg < coastY.Length - 1 && p.y > coastY[leg]) leg++;
+            float t = Mathf.InverseLerp(coastY[leg - 1], coastY[leg], p.y);
+            float ripple = Mathf.Sin(p.y * .28f) * 1.35f + Mathf.Sin(p.y * .81f + 1f) * .74f;
+            return p.x < Mathf.Lerp(westX[leg - 1], westX[leg], t) + ripple
+                || p.x >= Mathf.Lerp(eastX[leg - 1], eastX[leg], t) - ripple;
+        }
+
+        internal static bool IsTierWall(Vector2 p)
+        {
+            if (p.y >= 15 && p.y < 17) return p.x < 32 || p.x >= 44;
+            if (p.y >= 28 && p.y < 31)
+                return (p.x < 15 || p.x >= 24) && (p.x < 31 || p.x >= 40) && (p.x < 49 || p.x >= 56);
+            if (p.y >= 48 && p.y < 50) return !GateOpening.Contains(p) && !ShortcutOpening.Contains(p);
+            if (p.y >= 57 && p.y < 58) return !FinalOpening.Contains(p);
+            return false;
+        }
+    }
+}

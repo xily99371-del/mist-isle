@@ -4,7 +4,7 @@
 
 Target: Unity **6.3 LTS / 6000.3.28f1**, URP **17.3.0**, Windows x64.
 
-Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.3** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.3/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.3-20261118.zip`. See `Docs/MAP_DESIGN_EXECUTION.md` for remaining map work and `Docs/CHAPTER_ONE_STATUS.md` for verification.
+Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.4** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.4/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.4-20261118.zip`. See `Docs/MAP_DESIGN_EXECUTION.md` for remaining map work and `Docs/CHAPTER_ONE_STATUS.md` for verification.
 
 The current implementation is a playable chapter prototype, not a production-complete release. It connects starter choice, six-member travel party, three active combatants, wild encounters, feeding/capture, campfire crafting, Watcher recovery/storage, XP/evolution, field-ability side paths, four seals, and the Observer's final awakening encounter.
 
@@ -16,6 +16,7 @@ The current implementation is a playable chapter prototype, not a production-com
 - Gathering has persistent real-time refresh; resting does not regenerate the economy. The camp shop buys surplus materials and sells food/capture supplies. Grass encounters can start through actual walking after the tutorial, with cooldown and breathing room; manual investigation remains available. Press **M** for the visited-region chart.
 - Root bridges, water levels, conduits and the three-seal door change actual world state. M00 has continuous outer cliffs, stone terraces/stairs and contact shadows around the camp. M02 has the ancient grove tree, animated waterfall, stone lookout and walkable side stairs; restoring its root bridge adds a crossing while water continues flowing below. Gathering uses independent flowers/bushes, shells and crystals. Interiors and several regional landmarks still need production work.
 - M03 has limestone courts, layered canal banks, flowing water, a tide temple and a crystal archive. The southern causeway gives access to the archive in either branch order. Restore the sluice to use the ferry, or power the conduit and take the raised bridge to the Crystal Seal court. Each guardian restores its own habitat or relay and opens a renewable gathering point.
+- M04 has cliff terraces, walkable stone stairs, a halfway recovery camp and five supply caches. Place the three regional seals at the plaza, then open the sliding shutters at the arch. The Observer moves from the fourth trial to the summit. The final victory relights the tower, grants the chapter rewards and opens the eastern return stairs.
 - Return travel remembers an approach position for each exit. Loading or returning checks the player's capsule footprint and safely falls back when a saved position overlaps changed terrain. Maps are composed at runtime; a persistent manual-edit/bake/reload workflow has not been implemented.
 - The traveler answers an unanswered sea rescue notice; guardians test responsible restoration of roots, water and messages. Readable archive/patrol records explain the Observer's protection protocol. Earning the Forest Seal restores visible seedlings and unlocks regenerating medicinal flowers; Watcher, Shiguang and the camp notice respond to earned progress. Other regions still need distinct visible aftermath.
 - Battle switching offers every reserve companion and fainted deployed slot, with an explicit action cost. Root control leaves the opponent a response window between binds; Verdant healing and damage still work during recovery.
@@ -43,7 +44,7 @@ Editor commands: `Mist Isle > Build Chapter One Content`, `Import Approved Art`,
 
 Run `powershell -File Tools/Verify-Unity.ps1 -BuildWindows` to verify an isolated project copy. Add `-VisualReplay` to run normal Editor Play Mode and capture the opening's UI with the application's own frame capture. This replay uses session commands and explicit placement; physical keyboard/mouse playthrough remains a separate check. The tool retains the copy, logs, NUnit reports and captures for inspection. See `Docs/CHAPTER_ONE_STATUS.md` for current verification and remaining work.
 
-0.4.3 verification covered 110 EditMode tests, 22 focused world and travel tests, and native Windows input in both M03 wings. The ferry and powered bridge are playable in the local build. Map art and the complete first chapter still need further production and acceptance.
+0.4.4 verification covered 110 EditMode tests, 45 focused PlayMode tests and two later finale regression tests. The Windows run used an isolated lighthouse save to exercise the doors, both Observer phases, awakening, chapter completion and the real return route. First-chapter pacing and the remaining map art need further acceptance.
 
 This is the new production line for 雾屿回响 / Mist Isle. The C + raylib v3.0.1 course edition remains frozen and is not replaced by this project.
 

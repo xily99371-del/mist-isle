@@ -53,6 +53,7 @@ namespace MistIsle.Runtime
             foreach (var target in World.Interactions.Where(value => value.Kind == "chest"))
                 target.SetAvailable(!Progress.openedChestIds.Contains(target.Id));
             World.ResetFields(id => Progress.completedFieldIds.Contains(id));
+            lighthouse?.SetGateOpen(World.IsFieldOpen(DesignPackLighthouseGeometry.Gate));
             SyncDesignExitGates();
             foreach (var target in World.Interactions.Where(value => value.Kind == "encounter"))
                 target.SetAvailable(NodeAvailable(target.Id));
@@ -68,6 +69,7 @@ namespace MistIsle.Runtime
             foreach (var ruins in GetComponentsInChildren<DesignPackRuinsComposition>(true))
                 ruins.ApplyGuardianRecovery(Progress.seals.HasSeal("tidal-warden"), Progress.seals.HasSeal("crystal-warden"));
             if (World == null) return;
+            RefreshLighthouseProgress();
             foreach (var target in World.Interactions.Where(value => value.Kind == "resource"))
                 if (DesignPackCatalog.TryGetInteraction(target.Id, out var node) && !string.IsNullOrEmpty(node.RequiredGuardianId))
                     target.SetAvailable(NodeAvailable(target.Id));
@@ -182,12 +184,8 @@ namespace MistIsle.Runtime
                         Save(false);
                         return true;
                     }
-                    if (node.SourceId == "M04_RESONANCE_PLAZA" || node.SourceId == "M04_THREE_SEAL_GATE")
-                    {
-                        if (!HasThreeSeals) { Say("三印之门", "森印、潮印、晶印代表三处守护的认可，还不能缺少任何一个。 "); return true; }
-                        if (!Progress.completedFieldIds.Contains("M04_THREE_SEAL_GATE"))
-                        { Progress.completedFieldIds.Add("M04_THREE_SEAL_GATE"); World.OpenField("M04_THREE_SEAL_GATE"); }
-                    }
+                    if (node.SourceId == "M04_RESONANCE_PLAZA") { InsertLighthouseSeal(); return true; }
+                    if (node.SourceId == DesignPackLighthouseGeometry.Gate) { OpenLighthouseGate(); return true; }
                     if (node.SourceId == "M00_SHIGUANG_STATION")
                     { SayPages(DesignPackNarrative.Observe(node.SourceId), () => SetPanel(GamePanel.Campfire)); return true; }
                     ObserveDesignStory(node.SourceId); Save(false); return true;

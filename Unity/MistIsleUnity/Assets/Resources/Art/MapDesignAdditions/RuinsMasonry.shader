@@ -4,7 +4,9 @@ Shader "MistIsle/Tidal Ruins Masonry"
     {
         _Stone("Handoff stone texture", 2D) = "white" {}
         _Shoreline("Tilemap shoreline", 2D) = "black" {}
-        _Mode("Ground, faces, paving, mosaics, falls, canal", Float) = 0
+        _MapExtent("Width and height of shoreline mask", Vector) = (112,80,0,0)
+        _ClifftopGrass("M04 vegetation outside paved routes", Float) = 0
+        _Mode("Ground, faces, paving, mosaics, falls, canal, cliffs, seals", Float) = 0
     }
     SubShader
     {
@@ -32,7 +34,11 @@ Shader "MistIsle/Tidal Ruins Masonry"
             };
             TEXTURE2D(_Stone); SAMPLER(sampler_Stone);
             TEXTURE2D(_Shoreline); SAMPLER(sampler_Shoreline);
-            CBUFFER_START(UnityPerMaterial) half _Mode; CBUFFER_END
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MapExtent;
+                half _Mode;
+                half _ClifftopGrass;
+            CBUFFER_END
 
             Varyings Vert(Attributes input)
             {
@@ -73,21 +79,32 @@ Shader "MistIsle/Tidal Ruins Masonry"
 
             half4 Frag(Varyings input):SV_Target
             {
+                if (_Mode > 8.5)
+                {
+                    half width = smoothstep(0, .28, input.uv.y) * smoothstep(0, .28, 1 - input.uv.y);
+                    half haze = (1 - smoothstep(.28, 1, input.uv.x)) * (.53 + .47 * (1 - input.uv.x));
+                    return half4(1, .84, .48, width * haze * .27);
+                }
                 float2 p = floor(input.local * 24) / 24;
                 half3 albedo = Flagstone(p) * input.color.rgb;
                 half alpha = 1;
                 if (_Mode < .5)
                 {
-                    half edge = SAMPLE_TEXTURE2D(_Shoreline, sampler_Shoreline, p / float2(112, 80)).r;
+                    half4 surfaceMask = SAMPLE_TEXTURE2D(_Shoreline, sampler_Shoreline, p / _MapExtent.xy);
+                    half edge = surfaceMask.r;
                     float t = Weather(p * .28) * .66 + Weather(p * .83) * .34;
                     half moss = smoothstep(.54, .9, t + edge * .27);
                     albedo = lerp(albedo * half3(.94, .98, 1.04), half3(.41, .53, .31) * (.86 + t * .27), moss * .76);
                     half lilac = smoothstep(74, 93, p.x) * .27;
                     albedo = lerp(albedo, albedo * half3(1.02, .86, 1.16), lilac);
+                    half grass = 1 - smoothstep(.13, .73, surfaceMask.g + (t - .48) * .32);
+                    half3 heather = lerp(half3(.29,.43,.22),half3(.5,.61,.32),t);
+                    heather *= .88 + .18 * Weather(p * 3.4);
+                    albedo = lerp(albedo, heather, _ClifftopGrass * grass * .95);
                 }
                 else if (_Mode < 1.5)
                 {
-                    half wet = SAMPLE_TEXTURE2D(_Shoreline, sampler_Shoreline, p / float2(112, 80)).b;
+                    half wet = SAMPLE_TEXTURE2D(_Shoreline, sampler_Shoreline, p / _MapExtent.xy).b;
                     alpha = smoothstep(.27, .71, wet);
                     float face = pow(input.uv.y, .72);
                     albedo = albedo * lerp(half3(.28, .42, .55), half3(.86, .9, .99), face);
@@ -119,9 +136,10 @@ Shader "MistIsle/Tidal Ruins Masonry"
                     albedo = lerp(half3(.08, .42, .62), half3(.73, .95, 1), saturate(foam * .84 + rivulets * .18));
                     alpha = edge * (.67 + foam * .27) * input.color.a;
                 }
-                else if (_Mode > 4.5)
+                else if ((_Mode > 4.5 && _Mode < 5.5) || _Mode > 7.5)
                 {
-                    half4 bank = SAMPLE_TEXTURE2D(_Shoreline, sampler_Shoreline, p / float2(112, 80));
+                    half4 bank = SAMPLE_TEXTURE2D(_Shoreline, sampler_Shoreline, p / _MapExtent.xy);
+                    if (_Mode > 7.5) bank = half4(.98, 0, 1, 1);
                     half shallows = 1 - bank.r;
                     float time = _Time.y;
                     float2 flow = float2(p.x, p.y + time * .29);
@@ -137,6 +155,25 @@ Shader "MistIsle/Tidal Ruins Masonry"
                     half foam = smoothstep(.21, .46, bank.b) * (1 - smoothstep(.47, .69, bank.b));
                     albedo = lerp(albedo, half3(.51, .78, .77), foam * (.23 + ripple * .31));
                     alpha = smoothstep(.25, .72, bank.b);
+                }
+                else if (_Mode > 5.5 && _Mode < 6.5)
+                {
+                    float face = input.uv.y;
+                    float grain = Weather(p * float2(1.8, .62));
+                    float facets = floor(Weather(p * float2(2.5, .46)) * 4) * .25;
+                    float cleft = abs(frac(input.uv.x * 3 + face * .19 + grain * .18) - .5);
+                    half3 rock = lerp(half3(.25,.29,.43),half3(.54,.57,.72),saturate(face * .82 + facets * .44));
+                    half trace = dot(SAMPLE_TEXTURE2D(_Stone, sampler_Stone, frac(p * float2(.5, .38))).rgb, half3(.29,.53,.18));
+                    rock *= .69 + .21 * grain + .18 * smoothstep(.05,.19,cleft) + trace * .16;
+                    half moss = smoothstep(.78 + grain * .15, .98, face);
+                    albedo = lerp(rock * input.color.rgb, half3(.51,.61,.35), moss);
+                }
+                else if (_Mode > 6.5)
+                {
+                    float pulse = .68 + .19 * sin(_Time.y * 4 + input.uv.y * 7);
+                    float segment = smoothstep(.11,.46,sin(input.uv.x * 32 + input.uv.y * 6) * .4 + .5);
+                    albedo = input.color.rgb * (pulse + segment * .32);
+                    alpha = input.color.a * smoothstep(0,.12,input.uv.y) * smoothstep(0,.2,1-input.uv.y);
                 }
 
                 SurfaceData2D surface;

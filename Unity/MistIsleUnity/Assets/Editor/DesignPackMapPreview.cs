@@ -27,6 +27,8 @@ namespace MistIsle.Editor
                 scene = EditorSceneManager.NewPreviewScene();
                 var root = new GameObject("DesignPackWorldOnlyPreview"); SceneManager.MoveGameObjectToScene(root, scene);
                 var layout = DesignPackWorldBuilder.Build(root.transform, (_, __) => { });
+                layout.SetActorVisible("final-boss", false);
+                layout.SetActorVisible("lighthouse-warden", false);
                 var daylight = new GameObject("PreviewDaylight", typeof(Light2D)); SceneManager.MoveGameObjectToScene(daylight, scene);
                 daylight.GetComponent<Light2D>().lightType = Light2D.LightType.Global; daylight.GetComponent<Light2D>().intensity = 1f;
                 var camera = new GameObject("MapPreviewCamera", typeof(Camera)).GetComponent<Camera>(); SceneManager.MoveGameObjectToScene(camera.gameObject, scene);
@@ -56,6 +58,7 @@ namespace MistIsle.Editor
                 camera.transform.position = new Vector3(bridge.x, bridge.y, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M02_ROOT_BRIDGE-restored-world-only.png"));
                 CaptureTidalRuins(camera, layout, directory);
+                CaptureLighthouse(camera, layout, root, directory);
                 File.WriteAllText(Path.Combine(directory, "capture-mode.txt"), "WORLD ONLY: Camera.Render in isolated temporary preview scene. No HUD, session progression or keyboard verification.\n");
                 Debug.Log("MIST_ISLE_DESIGN_PACK_PREVIEWS: " + directory);
             }
@@ -64,6 +67,36 @@ namespace MistIsle.Editor
                 if (scene.IsValid() && scene.isLoaded) EditorSceneManager.ClosePreviewScene(scene);
                 foreach (var tile in Resources.FindObjectsOfTypeAll<Tile>()) if (tile != null && !previousTiles.Contains(tile) && !AssetDatabase.Contains(tile)) UnityEngine.Object.DestroyImmediate(tile);
             }
+        }
+
+        private static void CaptureLighthouse(Camera camera, CoastalWorldLayout layout, GameObject root, string directory)
+        {
+            Vector2 origin = DesignPackCatalog.GetMap("M04").Origin;
+            camera.orthographicSize = 38f;
+            camera.aspect = 80f / 76f;
+            camera.transform.position = new Vector3(origin.x + 40, origin.y + 38, -10f);
+            Save(camera, 1280, 1216, Path.Combine(directory, "M04-island-world-only.png"));
+            camera.aspect = 16f / 9f;
+            camera.orthographicSize = 8f;
+            void Shot(string name, Vector2 point)
+            {
+                camera.transform.position = new Vector3(origin.x + point.x, origin.y + point.y, -10f);
+                Save(camera, 1600, 900, Path.Combine(directory, "M04-" + name + "-world-only.png"));
+            }
+            Shot("halfway-camp", new Vector2(22.5f, 29.5f));
+            Shot("seal-door-closed", new Vector2(40, 49.9f));
+            layout.OpenField("M04_THREE_SEAL_GATE");
+            layout.SetActorVisible("lighthouse-warden", true);
+            Shot("seal-door-open", new Vector2(40, 49.9f));
+            layout.OpenField("M04_FINAL_THRESHOLD");
+            layout.SetActorVisible("lighthouse-warden", false);
+            layout.SetActorVisible("final-boss", true);
+            Shot("observer-final-arena", new Vector2(40, 65.2f));
+            layout.SetActorVisible("final-boss", false);
+            layout.OpenField("M04_RETURN_STAIRS");
+            root.GetComponentInChildren<DesignPackLighthouseScene>().SetRecovered(true);
+            Shot("lighthouse-restored", new Vector2(40, 65.2f));
+            Shot("return-stair-open", new Vector2(58.5f, 48.6f));
         }
 
         private static void CaptureTidalRuins(Camera camera, CoastalWorldLayout layout, string directory)

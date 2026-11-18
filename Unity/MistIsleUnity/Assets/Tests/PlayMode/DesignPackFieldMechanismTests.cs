@@ -163,12 +163,12 @@ namespace MistIsle.Tests
         {
             var map = Map("M04"); var barrier = Mechanism("M04_THREE_SEAL_GATE").GetComponent<BoxCollider2D>();
             Assert.That(barrier.size.x, Is.EqualTo(14f));
-            Assert.That(map.GetComponentsInChildren<BoxCollider2D>().Count(body => body.name == "LighthouseTierCliffFootprint"), Is.EqualTo(2));
-            Assert.That(map.GetComponentsInChildren<SpriteRenderer>().Count(sprite => sprite.name == "LighthouseTierCliffFace"), Is.GreaterThan(10));
+            Assert.That(map.GetComponentsInChildren<MeshRenderer>().Any(renderer => renderer.name == "Continuous upper cliff shelves"), Is.True);
             for (int x = 3; x <= 77; x++)
                 Assert.That(Blocking(map, map.position + new Vector3(x, 49f, 0)), Is.True, "The closed gate can be bypassed at x=" + x);
             world.OpenField("M04_THREE_SEAL_GATE");
             Assert.That(Blocking(map, map.position + new Vector3(40f, 49f, 0)), Is.False);
+            Assert.That(map.GetComponentsInChildren<SpriteRenderer>().Any(sprite => sprite.name == "Three seals permanent stone arch"), Is.True);
             foreach (int x in new[] { 15, 30, 50, 65 })
                 Assert.That(Blocking(map, map.position + new Vector3(x, 49f, 0)), Is.True, "Opening the door removed the permanent cliff wing.");
             yield return null;

@@ -29,6 +29,7 @@ namespace MistIsle.Runtime
         public float ToastUntil { get; private set; }
         public string RoomName => World == null ? "海岸营地" : World.GetRoomName(Progress.roomId);
         public string Objective => opening != null && opening.Objective != null ? opening.Objective
+            : Progress.roomId == "lighthouse-0" && World != null ? LighthouseObjective()
             : DesignPackNarrative.ChapterObjective(Progress.seals, Progress.chapterCompleted);
 
         private TopDownPlayerMotor motor;
@@ -55,7 +56,10 @@ namespace MistIsle.Runtime
             Saves = new ChapterSaveStore(SaveDirectoryOverride ?? Environment.GetEnvironmentVariable("MIST_ISLE_SAVE_DIRECTORY"));
             World = DesignPackWorldBuilder.Build(transform, HandleWorldAction, id => !NodeAvailable(id));
             tideFerry = GetComponentInChildren<DesignPackTideFerry>();
+            lighthouse = GetComponentInChildren<DesignPackLighthouseScene>();
+            RefreshLighthouseProgress();
             CreatePlayer();
+            lighthouse.WatchTraveler(motor.transform);
             DesignPackEncounterZone.Install(this, transform);
             CreateCamera();
             opening = gameObject.AddComponent<OpeningDirector>();
@@ -122,7 +126,7 @@ namespace MistIsle.Runtime
         private void Update()
         {
             if (Catalog == null) return;
-            if (IsFerryRiding)
+            if (IsWorldInputPaused)
             {
                 Progress.playSeconds += Time.unscaledDeltaTime;
                 if (Input.GetKeyDown(KeyCode.F5)) Save();
@@ -194,7 +198,6 @@ namespace MistIsle.Runtime
                     Inventory.Add(loaded.inventoryItemIds[i], loaded.inventoryCounts[i]);
             World.ResetCollected(id => !NodeAvailable(id));
             RestoreDesignObjects();
-            World.ResetFields(id => Progress.completedFieldIds.Contains(id));
             if (!ChangeRoom(Progress.roomId, false)) ChangeRoom("camp-0", false);
             RestoreSavedMapPosition();
             follow.Snap();
@@ -207,8 +210,8 @@ namespace MistIsle.Runtime
         public void SetPanel(GamePanel panel)
         {
             Panel = panel;
-            if (motor != null) motor.InputEnabled = panel == GamePanel.Explore && !IsFerryRiding;
-            if (sensor != null) sensor.InputEnabled = panel == GamePanel.Explore && !IsFerryRiding;
+            if (motor != null) motor.InputEnabled = panel == GamePanel.Explore && !IsWorldInputPaused;
+            if (sensor != null) sensor.InputEnabled = panel == GamePanel.Explore && !IsWorldInputPaused;
             if (panel != GamePanel.Explore && motor != null) motor.GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
         }
 
@@ -237,7 +240,7 @@ namespace MistIsle.Runtime
 
         public void HandleWorldAction(string kind, string id)
         {
-            if (Panel != GamePanel.Explore || IsFerryRiding) return;
+            if (Panel != GamePanel.Explore || IsWorldInputPaused) return;
             if (opening.HandleInteraction(kind, id)) return;
             PlaySound(kind == "resource" ? "pickup" : "interact");
             if (HandleDesignAction(kind, id)) return;
@@ -276,7 +279,7 @@ namespace MistIsle.Runtime
 
         public bool ChangeRoom(string roomId, bool save, string enteringFromRoomId = null)
         {
-            if (IsFerryRiding) return false;
+            if (IsWorldInputPaused) return false;
             if (!World.RoomIds.Contains(roomId)) roomId = "camp-0";
             if (opening != null && !opening.CanTravel(roomId)) return false;
             string region = roomId.Split('-')[0];
@@ -298,6 +301,7 @@ namespace MistIsle.Runtime
             Physics2D.SyncTransforms();
             sensor?.SuppressInteraction();
             follow.Bounds = World.GetBounds(roomId);
+            follow.RevealLighthouseSummit = roomId == "lighthouse-0";
             follow.Snap();
             ChangeMusic(region);
             opening?.OnRoomEntered();
@@ -395,7 +399,14 @@ namespace MistIsle.Runtime
             }
             else if (outcome == BattleOutcome.Victory && kind == BattleKind.FinalBoss)
             {
+                if (!Progress.chapterCompleted)
+                {
+                    Inventory.Add("observer-core", 1);
+                    Inventory.Add("resonance-crystal", 1);
+                    Inventory.Add("lighthouse-relic", 3);
+                }
                 Progress.chapterCompleted = true;
+                RefreshDesignWorldConsequences();
                 ObserveDesignStory("after:final-boss");
             }
             else if (outcome == BattleOutcome.Defeat)
@@ -418,7 +429,8 @@ namespace MistIsle.Runtime
         public void Recover(bool showMessage = true)
         {
             foreach (var c in Party.Members) c.currentHp = CreatureInstance.MaxHp(Catalog[c.speciesId], c.level);
-            if (showMessage) Notify("Watcher 照料了全部伙伴。沿途资源会随时间自然恢复。 ");
+            if (showMessage) Notify(Progress.roomId == "lighthouse-0" ? "伙伴们在半山营地恢复了体力，旅程已保存。" :
+                "伙伴们恢复了体力。沿途资源会随时间自然恢复。");
             Save(false);
         }
 

@@ -1,0 +1,257 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using MistIsle.Creatures;
+using MistIsle.Runtime;
+using MistIsle.World;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace MistIsle.Tests
+{
+    public sealed class LighthouseChapterJourneyTests
+    {
+        private const string Gate = "M04_THREE_SEAL_GATE";
+        private const string Plaza = "M04_RESONANCE_PLAZA";
+        private const string Return = "M04_RETURN_STAIRS";
+        private GameObject root;
+        private GameSession session;
+        private DesignPackLighthouseScene stage;
+        private string directory;
+        private readonly Dictionary<Camera, bool> cameras = new Dictionary<Camera, bool>();
+        private readonly Dictionary<AudioListener, bool> listeners = new Dictionary<AudioListener, bool>();
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            directory = Path.Combine(Path.GetTempPath(), "MistIsle-LighthouseJourney-" + Guid.NewGuid().ToString("N"));
+            foreach (var camera in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
+            { cameras.Add(camera, camera.enabled); camera.enabled = false; }
+            foreach (var listener in Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+            { listeners.Add(listener, listener.enabled); listener.enabled = false; }
+            yield return CreateSession();
+            var save = new WorldSaveData
+            {
+                roomId = "lighthouse-0", selectedStarterSpeciesId = "moss-lumi",
+                openingStage = (int)OpeningStage.Complete, captureTutorialCompleted = true
+            };
+            foreach (string id in new[] { "moss-lumi", "moatail", "crystal-gecko" })
+            {
+                var creature = new CreatureInstance(session.Catalog[id], 19, id == "moss-lumi");
+                creature.bond = 32;
+                save.roster.Add(creature);
+                save.deployedIds.Add(creature.instanceId);
+            }
+            foreach (var seal in new[] { "glowglade-warden", "tidal-warden", "crystal-warden" })
+                save.seals.RecordGuardianVictory(seal);
+            Assert.That(session.Saves.Save(save, out var reason), Is.True, reason);
+            session.ContinueJourney();
+            Assert.That(session.Progress.roomId, Is.EqualTo("lighthouse-0"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            RemoveSession();
+            yield return null;
+            foreach (var entry in cameras) if (entry.Key != null) entry.Key.enabled = entry.Value;
+            foreach (var entry in listeners) if (entry.Key != null) entry.Key.enabled = entry.Value;
+            cameras.Clear();
+            listeners.Clear();
+            string safePrefix = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar)
+                + Path.DirectorySeparatorChar + "MistIsle-LighthouseJourney-";
+            Assert.That(Path.GetFullPath(directory).StartsWith(safePrefix, StringComparison.Ordinal));
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+
+        [UnityTest]
+        public IEnumerator EverySealInsertionAndTheSlidingGateSurviveARestart()
+        {
+            Assert.That(stage.BeaconRelit, Is.False);
+            Assert.That(IsSolid(new Vector2(40, 49)), Is.True);
+            Assert.That(IsSolid(new Vector2(58.5f, 49)), Is.True);
+            yield return TapWorld(Gate);
+            Assert.That(session.DialogueText, Does.Contain("共鸣广场"));
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.World.IsFieldOpen(Gate), Is.False);
+
+            yield return TapWorld(Plaza);
+            Assert.That(session.DialogueText, Does.Contain("森印"));
+            yield return OpeningTestDriver.FinishDialogue(session);
+            yield return Restart();
+            Assert.That(stage.transform.Find("Placed seal 0").gameObject.activeSelf, Is.True);
+            Assert.That(stage.transform.Find("Placed seal 1").gameObject.activeSelf, Is.False);
+            Assert.That(session.World.IsFieldOpen(Gate), Is.False);
+            yield return InsertRemainingSeals(2);
+            Assert.That(stage.transform.Find("Placed seal 2").gameObject.activeSelf, Is.True);
+            yield return TapWorld(Gate);
+            Assert.That(stage.IsGateOpening, Is.True);
+            Assert.That(IsSolid(new Vector2(40, 49)), Is.True);
+            yield return new WaitForSeconds(.27f);
+            Assert.That(stage.IsGateOpening, Is.True);
+            Assert.That(IsSolid(new Vector2(40, 49)), Is.True);
+            yield return WaitForOpen();
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(IsSolid(new Vector2(40, 49)), Is.False);
+            Assert.That(IsSolid(new Vector2(34.9f, 49)), Is.True);
+            Assert.That(IsSolid(new Vector2(58.5f, 49)), Is.True);
+            yield return Restart();
+            Assert.That(session.World.IsFieldOpen(Gate), Is.True);
+            Assert.That(stage.transform.Find("West bronze tide shutter").gameObject.activeSelf, Is.False);
+            Assert.That(stage.transform.Find("Placed seal 2").gameObject.activeSelf, Is.True);
+            MoveTo(DesignPackCatalog.GetMap("M04").Origin + new Vector2(40, 53));
+            yield return new WaitForSeconds(.37f);
+            Assert.That(stage.transform.Find("Three seals permanent stone arch").GetComponent<SpriteRenderer>().color.a, Is.LessThan(.55f));
+        }
+
+        [UnityTest]
+        public IEnumerator TheSameObserverAwakensTheStarterThenLightsTheTowerAndOpensTheReturnStairs()
+        {
+            yield return TapWorld("M04_CAMP");
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Campfire));
+            session.Party.Members.First().currentHp = 1;
+            session.Recover();
+            Assert.That(session.Party.Members.First().currentHp, Is.GreaterThan(1));
+            session.ClosePanel();
+            Assert.That(session.World.Interactions.Count(item => item.Kind == "chest" && item.Id.StartsWith("M04_", StringComparison.Ordinal)), Is.EqualTo(5));
+
+            yield return InsertRemainingSeals(3);
+            yield return TapWorld(Gate);
+            yield return WaitForOpen();
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(IsSolid(new Vector2(40, 57.5f)), Is.True);
+            Assert.That(session.World.GetActor("final-boss").gameObject.activeSelf, Is.False);
+            yield return TapWorld("lighthouse-warden");
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.Guardian));
+            string starterName = session.Party.Members.Single(creature => creature.isStarter).nickname;
+            FinishCombat();
+            Assert.That(session.Battle.Log.Any(line => line.StartsWith(starterName + "进化为 ", StringComparison.Ordinal)), Is.True);
+            session.LeaveBattle();
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Progress.seals.Count, Is.EqualTo(4));
+            Assert.That(session.World.GetActor("lighthouse-warden").gameObject.activeSelf, Is.False);
+            Assert.That(session.World.GetActor("final-boss").gameObject.activeSelf, Is.True);
+            Assert.That(IsSolid(new Vector2(40, 57.5f)), Is.False);
+
+            yield return TapWorld("final-boss");
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.FinalBoss));
+            bool sawCharge = false;
+            for (int turn = 0; turn < 60 && session.Battle.FinalStage != FinalBossStage.Silence; ++turn)
+            {
+                session.Act(BattleAction.Attack);
+                sawCharge |= session.Battle.FinalStage == FinalBossStage.Charging;
+                Assert.That(session.Battle.Outcome, Is.EqualTo(BattleOutcome.Ongoing));
+            }
+            Assert.That(sawCharge, Is.True);
+            Assert.That(session.Battle.FinalStage, Is.EqualTo(FinalBossStage.Silence));
+            Assert.That(session.Party.Members.All(creature => creature.currentHp == 0), Is.True);
+            session.Act(BattleAction.Continue);
+            Assert.That(session.Battle.FinalStage, Is.EqualTo(FinalBossStage.Awakened));
+            Assert.That(session.Party.Members.Single(creature => creature.isStarter).awakened, Is.True);
+            Assert.That(session.Battle.CurrentActor.isStarter, Is.True);
+            int hpBeforeResonance = session.Battle.Wild.currentHp;
+            session.Act(BattleAction.Resonance);
+            Assert.That(session.Battle.Wild.currentHp, Is.LessThan(hpBeforeResonance));
+            FinishCombat();
+            session.LeaveBattle();
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Ending));
+            Assert.That(session.Progress.chapterCompleted && stage.BeaconRelit, Is.True);
+            Assert.That(stage.transform.parent.GetComponentsInChildren<Light2D>().Single(light => light.name == "Lighthouse sweeping beam").enabled, Is.True);
+            Assert.That(session.World.GetActor("final-boss").gameObject.activeSelf, Is.False);
+            Assert.That(session.World.IsFieldOpen(Return), Is.True);
+            Assert.That(IsSolid(new Vector2(58.5f, 49)), Is.False);
+            Assert.That(session.Inventory.GetCount("observer-core"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("resonance-crystal"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("lighthouse-relic"), Is.EqualTo(3));
+            session.ClosePanel();
+            Assert.That(session.Progress.roomId, Is.EqualTo("lighthouse-0"));
+            yield return Restart();
+            Assert.That(stage.BeaconRelit && session.World.IsFieldOpen(Return), Is.True);
+            Assert.That(session.Party.Members.Single(creature => creature.isStarter).awakened, Is.True);
+            Assert.That(session.Inventory.GetCount("observer-core"), Is.EqualTo(1));
+            Assert.That(IsSolid(new Vector2(58.5f, 49)), Is.False);
+        }
+
+        private IEnumerator WaitForOpen()
+        {
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while (stage.IsGateOpening && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(session.World.IsFieldOpen(Gate), Is.True);
+        }
+
+        private IEnumerator InsertRemainingSeals(int count)
+        {
+            for (int placed = 0; placed < count; placed++)
+            {
+                yield return TapWorld(Plaza);
+                yield return OpeningTestDriver.FinishDialogue(session);
+            }
+        }
+
+        private void FinishCombat()
+        {
+            for (int turn = 0; turn < 80 && session.Battle.Outcome == BattleOutcome.Ongoing; turn++) session.Act(BattleAction.Attack);
+            Assert.That(session.Battle.Outcome, Is.EqualTo(BattleOutcome.Victory));
+        }
+
+        private bool IsSolid(Vector2 local)
+        {
+            Vector2 point = DesignPackCatalog.GetMap("M04").Origin + local;
+            return Physics2D.OverlapCircleAll(point, .19f).Any(collider => !collider.isTrigger && collider.transform.IsChildOf(stage.transform.parent));
+        }
+
+        private IEnumerator TapWorld(string id)
+        {
+            var target = session.World.Interactions.Single(interaction => interaction.Id == id);
+            Assert.That(target.CanInteract, Is.True);
+            MoveTo((Vector2)target.transform.position + Vector2.down * .8f);
+            yield return new WaitForSecondsRealtime(.22f);
+            var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+            Assert.That(sensor.Current, Is.EqualTo(target), "Could not reach " + id + " through the normal sensor.");
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+        }
+
+        private void MoveTo(Vector2 point)
+        {
+            var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            body.linearVelocity = Vector2.zero;
+            body.position = point;
+            session.PlayerTransform.position = point;
+            Physics2D.SyncTransforms();
+        }
+
+        private IEnumerator CreateSession()
+        {
+            root = new GameObject("Isolated lighthouse chapter");
+            session = root.AddComponent<GameSession>();
+            session.SaveDirectoryOverride = directory;
+            yield return null;
+            stage = root.GetComponentInChildren<DesignPackLighthouseScene>();
+        }
+
+        private IEnumerator Restart()
+        {
+            RemoveSession();
+            yield return null;
+            yield return CreateSession();
+            session.ContinueJourney();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+        }
+
+        private void RemoveSession()
+        {
+            if (root != null) Object.Destroy(root);
+            foreach (var camera in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
+                if (!cameras.ContainsKey(camera)) Object.Destroy(camera.gameObject);
+        }
+    }
+}
