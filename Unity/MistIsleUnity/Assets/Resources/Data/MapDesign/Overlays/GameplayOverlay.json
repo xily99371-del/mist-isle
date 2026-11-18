@@ -4,7 +4,7 @@
   "nodes": {
     "M00_SUPPLY_SHOP": { "kind": "shop", "approach_xy": [15, 26], "reward": "camp-supplies" },
     "M00_TRAVELER_HUT": { "kind": "hut-door", "approach_xy": [28.55, 36.35] },
-    "M00_STORAGE": { "kind": "story", "approach_xy": [49, 33] },
+    "M00_STORAGE": { "kind": "center-door", "approach_xy": [49, 33] },
     "M00_SHIGUANG_STATION": { "kind": "story", "approach_xy": [45, 28] },
     "M00_GATHER_SHELL": { "item_id": "shell", "amount": 1, "respawn_seconds": 120 },
     "M01_WEST_ENTRY": { "kind": "story", "approach_xy": [7, 26.5] },

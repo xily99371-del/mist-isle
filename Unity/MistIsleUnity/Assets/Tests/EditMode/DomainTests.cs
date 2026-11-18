@@ -143,6 +143,41 @@ namespace MistIsle.Tests
         }
 
         [Test]
+        public void FullPartyCaptureUsesOpenStorageWithoutChangingTheSixTravelers()
+        {
+            var catalog = GameCatalog.CreateSpecies();
+            var party = new PartyRoster();
+            for (int i = 0; i < PartyRoster.Capacity; i++) party.TryAdd(new CreatureInstance(catalog["moss-lumi"], 4, i == 0));
+            var storage = new CompanionStorage();
+            var bag = new Inventory();
+            bag.Add("resonance-capsule");
+            var wild = new CreatureInstance(catalog["wild-01"], 2, false);
+            var battle = new BattleSession(party, catalog, bag, wild, () => 0f, storage: storage);
+            Assert.That(battle.TryAct(BattleAction.Capture).Outcome, Is.EqualTo(BattleOutcome.Captured));
+            Assert.That(party.Count, Is.EqualTo(6));
+            Assert.That(storage.Members, Is.EqualTo(new[] { wild }));
+            Assert.That(bag.GetCount("resonance-capsule"), Is.Zero);
+        }
+
+        [Test]
+        public void ATrainedHarborWardProtectsOncePerEncounter()
+        {
+            var catalog = GameCatalog.CreateSpecies();
+            var party = new PartyRoster();
+            var learner = new CreatureInstance(catalog["moss-lumi"], 6, true);
+            party.TryAdd(learner);
+            var battle = new BattleSession(party, catalog, new Inventory(), new CreatureInstance(catalog["wild-01"], 1, false), () => 0f);
+            Assert.That(battle.TryAct(BattleAction.HarborWard).Success, Is.False);
+            learner.knowsHarborWard = true;
+            learner.currentHp -= 14;
+            int previousHp = learner.currentHp;
+            Assert.That(battle.TryAct(BattleAction.HarborWard).Success, Is.True);
+            Assert.That(learner.currentHp, Is.GreaterThan(previousHp));
+            Assert.That(battle.CanUseHarborWard, Is.False);
+            Assert.That(battle.TryAct(BattleAction.HarborWard).Success, Is.False);
+        }
+
+        [Test]
         public void FullPartyPreventsCaptureBeforeConsumingTools()
         {
             var party = MakeParty(6);

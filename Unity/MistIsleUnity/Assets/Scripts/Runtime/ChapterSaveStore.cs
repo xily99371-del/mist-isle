@@ -109,6 +109,17 @@ namespace MistIsle.Runtime
             data.openedChestIds = data.openedChestIds ?? new List<string>();
             data.nodeRefreshStates = data.nodeRefreshStates ?? new List<NodeRefreshState>();
             data.nodeRefreshStates.RemoveAll(state => state == null || string.IsNullOrEmpty(state.id));
+            data.nurseryPlots = data.nurseryPlots ?? new List<CompanionNurseryPlot>();
+            var plots = new HashSet<int>();
+            data.nurseryPlots.RemoveAll(plot => plot == null || plot.index < 0 || plot.index >= DesignPackCompanionCenter.PlotIds.Length
+                || plot.readyAtUtc <= 0 || !plots.Add(plot.index));
+            data.adoptedSpeciesIds = data.adoptedSpeciesIds ?? new List<string>();
+            var adopted = new HashSet<string>(StringComparer.Ordinal);
+            data.adoptedSpeciesIds.RemoveAll(id => string.IsNullOrEmpty(id) || !catalog.TryGetValue(id, out var species)
+                || !species.capturable || !adopted.Add(id));
+            data.claimedCollectionRewards = data.claimedCollectionRewards ?? new List<int>();
+            var rewards = new HashSet<int>();
+            data.claimedCollectionRewards.RemoveAll(value => Array.IndexOf(GameSession.CollectionTargets, value) < 0 || !rewards.Add(value));
             data.mapReturnPoints = data.mapReturnPoints ?? new List<MapReturnPoint>();
             var returnKeys = new HashSet<string>();
             for (int i = data.mapReturnPoints.Count - 1; i >= 0; i--)

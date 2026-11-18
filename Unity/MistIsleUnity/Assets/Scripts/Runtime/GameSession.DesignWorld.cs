@@ -98,6 +98,7 @@ namespace MistIsle.Runtime
 
         private bool HandleDesignAction(string kind, string id)
         {
+            if (EnterOrUseCompanionCenter(kind, id)) return true;
             if (kind == "hut-door")
             {
                 var door = DesignPackTravelerHut.DoorFrom(Progress.roomId);
@@ -206,7 +207,6 @@ namespace MistIsle.Runtime
                     Save(false); return true;
                 case "field": return OpenDesignField(node);
                 case "sign": case "story":
-                    if (node.SourceId == "M00_STORAGE") { OpenStorage(); return true; }
                     if (node.SourceId == DesignPackForestGeometry.SealGate && !World.IsFieldOpen(node.SourceId))
                     {
                         Say("森林封印门", "门下的细根干枯了。顺着它们回到古树环庭，让一位苔藓系伙伴把谷上的根重新接起来。");
@@ -232,6 +232,7 @@ namespace MistIsle.Runtime
         private string CurrentRouteObjective()
         {
             if (Progress.roomId == DesignPackTravelerHut.RoomId) return "翻看桌上的求援航单，或打开窗边的航图。";
+            if (Progress.roomId == DesignPackCompanionCenter.RoomId) return "西侧照看寄存伙伴，东侧种植。走上石台可训练、歇息或领取收藏奖励。";
             if (!Progress.chapterCompleted && Progress.roomId == "glowglade-0" && !Progress.seals.HasSeal("glowglade-warden"))
                 return Progress.completedFieldIds.Contains(DesignPackForestGeometry.RootBridge)
                     ? "经北崖的森林封印门进入圆台，向花冠鹿灵展示修好的归路。"

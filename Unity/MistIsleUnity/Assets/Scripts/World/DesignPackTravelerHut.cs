@@ -36,23 +36,13 @@ namespace MistIsle.World
             switch (room)
             {
                 case CampRoom:
-                    return Door(DoorIn, CampRoom, RoomId, DoorOut, CampDoor, Spawn, Vector2.up);
+                    return DesignPackExit.CampDoor(DoorIn, CampRoom, RoomId, DoorOut, CampDoor, Spawn, Vector2.up);
                 case RoomId:
-                    return Door(DoorOut, RoomId, CampRoom, DoorIn, RoomBounds.min + LocalDoor, CampDoor + Vector2.down * 1.05f, Vector2.down);
+                    return DesignPackExit.CampDoor(DoorOut, RoomId, CampRoom, DoorIn, RoomBounds.min + LocalDoor,
+                        CampDoor + Vector2.down * 1.05f, Vector2.down);
                 default:
                     return null;
             }
-        }
-
-        private static DesignPackExit Door(string id, string from, string to, string otherDoor, Vector2 position, Vector2 arrival, Vector2 facing)
-        {
-            return new DesignPackExit
-            {
-                Id = id, SourceRoom = from, TargetRoom = to,
-                SourceMap = "M00", TargetMap = "M00", SourceExitId = id, TargetEntryId = otherDoor,
-                TriggerRect = new Rect(position - new Vector2(.51f, .29f), new Vector2(1.02f, .58f)),
-                Spawn = arrival, Facing = facing, Requires = Array.Empty<string>()
-            };
         }
 
         internal static void Attach(Transform parent, CoastalWorldLayout layout, Material material, Action<string, string> onInteract)

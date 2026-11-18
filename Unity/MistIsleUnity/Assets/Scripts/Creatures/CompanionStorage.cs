@@ -13,6 +13,13 @@ namespace MistIsle.Creatures
             members = stored == null ? new List<CreatureInstance>() : new List<CreatureInstance>(stored);
         }
 
+        internal bool TryAdopt(CreatureInstance creature)
+        {
+            if (creature == null || creature.isStarter || members.Exists(member => member != null && member.instanceId == creature.instanceId)) return false;
+            members.Add(creature);
+            return true;
+        }
+
         public bool TryDeposit(PartyRoster party, string id, out string reason)
         {
             if (party == null) throw new ArgumentNullException(nameof(party));

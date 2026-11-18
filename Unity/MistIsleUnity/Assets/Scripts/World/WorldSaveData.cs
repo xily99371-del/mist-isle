@@ -36,6 +36,16 @@ namespace MistIsle.World
         public string pendingStoryId;
         // Optional schema-4 extension. Coordinates are local to the map, independently for each exit.
         public List<MapReturnPoint> mapReturnPoints = new List<MapReturnPoint>();
+        public List<CompanionNurseryPlot> nurseryPlots = new List<CompanionNurseryPlot>();
+        public List<string> adoptedSpeciesIds = new List<string>();
+        public List<int> claimedCollectionRewards = new List<int>();
+    }
+
+    [Serializable]
+    public sealed class CompanionNurseryPlot
+    {
+        public int index;
+        public long readyAtUtc;
     }
 
     [Serializable]

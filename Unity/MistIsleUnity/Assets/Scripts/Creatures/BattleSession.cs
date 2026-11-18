@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace MistIsle.Creatures
 {
-    public enum BattleAction { Attack, Defend, Capture, Feed, Flee, Continue, Skill, Resonance }
+    public enum BattleAction { Attack, Defend, Capture, Feed, Flee, Continue, Skill, Resonance, HarborWard }
     public enum BattleOutcome { Ongoing, Victory, Defeat, Captured, Escaped }
     public enum BattleKind { Wild, Guardian, FinalBoss }
     public enum FinalBossStage { None, Charging, Silence, Awakened }
@@ -25,6 +25,7 @@ namespace MistIsle.Creatures
         private readonly PartyRoster party;
         private readonly IReadOnlyDictionary<string, CreatureSpecies> catalog;
         private readonly Inventory inventory;
+        private readonly CompanionStorage storage;
         private readonly Func<float> rng;
         private readonly List<CreatureInstance> participants = new List<CreatureInstance>();
         private readonly List<CreatureInstance> contributors = new List<CreatureInstance>();
@@ -32,6 +33,7 @@ namespace MistIsle.Creatures
         private readonly List<string> log = new List<string>();
         private readonly HashSet<string> guarding = new HashSet<string>();
         private readonly Dictionary<string, int> skillReadyRound = new Dictionary<string, int>();
+        private readonly HashSet<string> usedHarborWard = new HashSet<string>();
         private int round = 1;
         private int chargeRound;
         private int weakenedRounds;
@@ -52,14 +54,17 @@ namespace MistIsle.Creatures
             : round <= rootRecoveryUntilRound ? "挣脱中 · 本轮不再缠绕" : foodTrust > 0 ? "平静" : "正常";
         public CreatureInstance CurrentActor => FinalStage == FinalBossStage.Silence || Outcome != BattleOutcome.Ongoing
             ? null : pending.Find(x => x.currentHp > 0);
+        public bool CanUseHarborWard => !IsCaptureLesson && CurrentActor != null && CurrentActor.knowsHarborWard
+            && !usedHarborWard.Contains(CurrentActor.instanceId);
 
         public BattleSession(PartyRoster party, IReadOnlyDictionary<string, CreatureSpecies> catalog,
             Inventory inventory, CreatureInstance wild, Func<float> rng = null,
-            BattleKind kind = BattleKind.Wild, int battleLevel = 0, bool captureLesson = false)
+            BattleKind kind = BattleKind.Wild, int battleLevel = 0, bool captureLesson = false, CompanionStorage storage = null)
         {
             this.party = party ?? throw new ArgumentNullException(nameof(party));
             this.catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             this.inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
+            this.storage = storage;
             Wild = wild ?? throw new ArgumentNullException(nameof(wild));
             if (!catalog.TryGetValue(wild.speciesId, out var species))
                 throw new ArgumentException("Wild creature species is not in the catalog.", nameof(wild));
@@ -106,6 +111,10 @@ namespace MistIsle.Creatures
                     guarding.Add(actor.instanceId);
                     log.Add(actor.nickname + "专注防守，本轮受到的伤害降低。");
                     break;
+                case BattleAction.HarborWard:
+                    if (!CanUseHarborWard) return Result(false, "潮息护航需要在伙伴中心学习，每场只能施展一次。");
+                    UseHarborWard(actor);
+                    break;
                 case BattleAction.Resonance:
                     if (Kind != BattleKind.FinalBoss || FinalStage != FinalBossStage.Awakened || !actor.isStarter)
                         return Result(false, "归航回响只能由终局觉醒后的初始伙伴使用。");
@@ -117,7 +126,7 @@ namespace MistIsle.Creatures
                         return Result(false, "拾光轻声提醒：它还在乱撞。先让伙伴轻轻牵制一下，再慢慢靠近。");
                     if (Kind != BattleKind.Wild || !WildSpecies.capturable)
                         return Result(false, "封印守卫和最终守卫不能被捕获或投喂收服。");
-                    if (party.Count >= PartyRoster.Capacity)
+                    if (party.Count >= PartyRoster.Capacity && storage == null)
                         return Result(false, "随身队伍已满；请返回营地调整后再捕获。");
                     bool feeding = action == BattleAction.Feed;
                     string usedItem = itemId ?? (feeding ? "berry-treat" : "resonance-capsule");
@@ -136,9 +145,11 @@ namespace MistIsle.Creatures
                     {
                         Wild.currentHp = Mathf.Max(1, Wild.currentHp);
                         Wild.bond = feeding ? 8 : 2;
-                        if (!party.TryAdd(Wild)) throw new InvalidOperationException("Capture party changed during action.");
+                        bool sentToCenter = party.Count >= PartyRoster.Capacity;
+                        if (!(sentToCenter ? storage.TryAdopt(Wild) : party.TryAdd(Wild)))
+                            throw new InvalidOperationException("Capture destination changed during action.");
                         Outcome = BattleOutcome.Captured;
-                        log.Add(WildSpecies.displayName + "回应了共鸣，加入随身队伍！");
+                        log.Add(WildSpecies.displayName + (sentToCenter ? "回应了共鸣，已由伙伴中心照料！" : "回应了共鸣，加入随身队伍！"));
                         GrantRewards();
                         return NewMessages(firstMessage);
                     }
@@ -223,6 +234,29 @@ namespace MistIsle.Creatures
                     species.primaryElement == ElementType.Crystal ? "晶能爆发" : "共鸣技能");
             }
         }
+
+        private void UseHarborWard(CreatureInstance actor)
+        {
+            var ally = actor;
+            float lowest = HealthFraction(actor);
+            foreach (var candidate in participants)
+            {
+                if (candidate.currentHp <= 0) continue;
+                float fraction = HealthFraction(candidate);
+                if (fraction >= lowest) continue;
+                ally = candidate;
+                lowest = fraction;
+            }
+            int maximum = CreatureInstance.MaxHp(catalog[ally.speciesId], ally.level);
+            int healing = Mathf.Min(maximum - ally.currentHp, Mathf.CeilToInt(maximum * .3f));
+            ally.currentHp += healing;
+            guarding.Add(ally.instanceId);
+            usedHarborWard.Add(actor.instanceId);
+            log.Add(actor.nickname + "施展潮息护航，令" + ally.nickname + "恢复 " + healing + " 点体力，并在本轮受到保护。");
+        }
+
+        private float HealthFraction(CreatureInstance creature)
+            => (float)creature.currentHp / CreatureInstance.MaxHp(catalog[creature.speciesId], creature.level);
 
         private void DamageWild(CreatureInstance actor, CreatureSpecies species, float power, string label)
         {

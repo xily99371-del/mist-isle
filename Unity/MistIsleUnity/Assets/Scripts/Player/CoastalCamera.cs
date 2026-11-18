@@ -7,11 +7,12 @@ namespace MistIsle.Player
         public Transform Target;
         public Rect Bounds;
         public Vector2? FocusPoint;
+        public float? FocusSize;
         public bool RevealLighthouseSummit;
         internal SpriteRenderer[] GuardianSubjects = System.Array.Empty<SpriteRenderer>();
         private float normalSize;
         private void Awake() => normalSize = GetComponent<Camera>().orthographicSize;
-        public void ClearFocus() { FocusPoint = null; }
+        public void ClearFocus() { FocusPoint = null; FocusSize = null; }
         public void Snap()
         {
             UpdateViewport();
@@ -44,7 +45,7 @@ namespace MistIsle.Player
             Vector2 p = FocusPoint ?? (Vector2)Target.position;
             float summit = RevealLighthouseSummit && !FocusPoint.HasValue
                 ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(52f, 61f, p.y - Bounds.yMin)) : 0f;
-            float size = normalSize + summit * 2.4f;
+            float size = FocusSize ?? (normalSize + summit * 2.4f);
             if (!FocusPoint.HasValue && !RevealLighthouseSummit) FrameGuardian(ref p, ref size);
             camera.orthographicSize = size;
             float h = camera.orthographicSize;

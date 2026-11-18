@@ -316,6 +316,79 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheCompanionCenterLinksCultivationTrainingCollectionsAndSavedTravel()
+        {
+            ResumeExploration();
+            session.Inventory.Add("berry", 1);
+            session.Inventory.Add("dew", 2);
+            var starter = session.Party.Members.Single();
+            starter.level = 4;
+            Assert.That(session.Party.TryAdd(new CreatureInstance(session.Catalog["wild-01"], 3, false)), Is.True);
+            var resident = new CreatureInstance(session.Catalog["wild-03"], 3, false);
+            Assert.That(session.Party.TryAdd(resident), Is.True);
+            session.Deposit(resident);
+
+            Assert.That(session.Progress.visitedMapIds, Does.Not.Contain("camp-companion-center"));
+            var door = Target("M00_STORAGE");
+            var approach = (Vector2)door.transform.position + Vector2.down * .8f;
+            yield return Interact(door);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.CenterReveal));
+            Assert.That(session.Progress.visitedMapIds, Does.Contain("camp-companion-center"));
+            session.FinishCenterReveal();
+            Assert.That(session.PlayerTransform.GetComponent<PlayerInteractionSensor>().TryInteractCurrent(), Is.False,
+                "The reveal's confirm key must not also activate the exit.");
+            resident.currentHp = 1;
+            yield return Interact(Target("M00_CENTER_CARE"));
+            Assert.That(resident.currentHp, Is.EqualTo(CreatureInstance.MaxHp(session.Catalog[resident.speciesId], resident.level)));
+            yield return Interact(Target("M00_CENTER_PLOT_A"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.CenterNursery));
+            session.PlantNurseryPlot();
+            Assert.That(session.GetNurseryPlot(0), Is.Not.Null);
+            Assert.That(session.Inventory.GetCount("berry"), Is.Zero);
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(1));
+            session.PlantNurseryPlot();
+            session.HarvestNurseryPlot();
+            Assert.That(session.Inventory.GetCount("pollen"), Is.Zero);
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(1));
+            var growing = session.GetNurseryPlot(0);
+            Assert.That(session.NurseryRemaining(growing), Is.InRange(117L, 120L));
+            growing.readyAtUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 1;
+            session.Save(false);
+
+            yield return RestartFromDisk();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            Assert.That(session.Progress.roomId, Is.EqualTo("camp-companion-center"));
+            Assert.That(session.Storage.Members.Single().instanceId, Is.EqualTo(resident.instanceId));
+            yield return Interact(Target("M00_CENTER_PLOT_A"));
+            session.HarvestNurseryPlot();
+            session.HarvestNurseryPlot();
+            Assert.That(session.Inventory.GetCount("berry"), Is.EqualTo(3));
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2));
+            session.ClosePanel();
+            yield return Interact(Target("M00_CENTER_TRAINING"));
+            session.TeachHarborWard(starter.instanceId);
+            Assert.That(session.Party.Members.Single(member => member.isStarter).knowsHarborWard, Is.True);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.Zero);
+            Assert.That(session.Inventory.GetCount("dew"), Is.Zero);
+            session.ClosePanel();
+
+            yield return Interact(Target("M00_CENTER_REGISTER"));
+            Assert.That(session.CollectedSpeciesCount, Is.EqualTo(3));
+            session.ClaimCenterCollection(3);
+            session.ClaimCenterCollection(3);
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(36));
+            Assert.That(session.Inventory.GetCount("resonance-capsule"), Is.EqualTo(1));
+            session.ClosePanel();
+            yield return Interact(Target("M00_CENTER_EXIT"), Vector2.up * .8f);
+            Assert.That(session.Progress.roomId, Is.EqualTo("camp-0"));
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, approach), Is.LessThan(.025f));
+            yield return RestartFromDisk();
+            Assert.That(session.Party.Members.Single(member => member.isStarter).knowsHarborWard, Is.True);
+            Assert.That(session.Progress.claimedCollectionRewards, Is.EqualTo(new[] { 3 }));
+            Assert.That(session.GetNurseryPlot(0), Is.Null);
+        }
+
+        [UnityTest]
         public IEnumerator TheMeadowSignAndLeewardDewRewardTheOptionalRoute()
         {
             ResumeExploration(roomId: "coast-0");

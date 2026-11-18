@@ -50,7 +50,7 @@ Shader "MistIsle/Coastal Camp Composition"
                 float2 terrainPosition=floor(input.local*16)/16;
                 half4 data=SAMPLE_TEXTURE2D(_SurfaceData,sampler_SurfaceData,terrainPosition/_MapSize.xy);
                 half3 albedo; half alpha=1;
-                if (_SurfaceMode<.5)
+                if (_SurfaceMode<.5||_SurfaceMode>4.5)
                 {
                     float variation=Noise(terrainPosition*.3)*.65+Noise(terrainPosition*.84)*.35;
                     float2 warp=float2(sin(terrainPosition.y*.49),cos(terrainPosition.x*.43))*.17;
@@ -68,7 +68,12 @@ Shader "MistIsle/Coastal Camp Composition"
                     float shoreDepth=1.2+Noise(float2(terrainPosition.x*.23,2))*2.0;
                     float2 shoreProbe=(terrainPosition-float2(0,shoreDepth))/_MapSize.xy;
                     float beach=smoothstep(.19,.84,SAMPLE_TEXTURE2D(_SurfaceData,sampler_SurfaceData,shoreProbe).g);
-                    albedo=lerp(grass,sand,max(beach,max(route,plaza)));
+                    if (_SurfaceMode>4.5)
+                    {
+                        half3 paving=lerp(half3(.52,.51,.46),SAMPLE_TEXTURE2D(_SandTex,sampler_SandTex,frac(terrainPosition*.62+warp)).rgb,.72);
+                        albedo=lerp(grass,paving,route);
+                    }
+                    else albedo=lerp(grass,sand,max(beach,max(route,plaza)));
                     alpha=data.a*(1-smoothstep(.3,.7,data.b));
                 }
                 else if (_SurfaceMode<1.5)

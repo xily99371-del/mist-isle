@@ -62,6 +62,21 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheCompanionCenterPavilionAndNurseryHaveActualWalkingRoutesAndFootprints()
+        {
+            var courtyard = root.GetComponentsInChildren<Transform>().Single(value => value.name == "Courtyard — 海岸伙伴中心");
+            var origin = (Vector2)courtyard.position;
+            yield return ClearLeg(origin + new Vector2(16f, 2.57f), origin + new Vector2(16f, 15.11f));
+            yield return ClearLeg(origin + new Vector2(16f, 12.6f), origin + new Vector2(23.33f, 12.6f));
+            yield return ClearLeg(origin + new Vector2(16f, 12.6f), origin + new Vector2(8.5f, 12.6f));
+            yield return ClearLeg(origin + new Vector2(16f, 2.85f), origin + new Vector2(24.3f, 2.85f));
+            Collider2D ledge = courtyard.Find("Courtyard foundations/Foundation-West terrace").GetComponent<Collider2D>();
+            Collider2D trough = courtyard.Find("Courtyard foundations/Foundation-Nursery trough legs 1").GetComponent<Collider2D>();
+            yield return SolidLeg(origin + new Vector2(11.8f, 9.04f), origin + new Vector2(11.8f, 11.25f), ledge);
+            yield return SolidLeg(origin + new Vector2(24.3f, 2.85f), origin + new Vector2(24.3f, 4.45f), trough);
+        }
+
+        [UnityTest]
         public IEnumerator TheWestLookoutHasAContinuousStairRouteAndSolidCliffFaces()
         {
             var terrace = root.GetComponentsInChildren<Transform>().Single(value => value.name == "Northwest lookout terrace");

@@ -27,7 +27,7 @@ namespace MistIsle.Tests
         [UnityTest]
         public IEnumerator FullMapsHaveTenIndependentLayersAndCompositeWaterCollision()
         {
-            Assert.That(world.RoomIds, Is.EquivalentTo(new[] { "camp-0", "coast-0", "glowglade-0", "tidal-0", "lighthouse-0", "camp-hut" }));
+            Assert.That(world.RoomIds, Is.EquivalentTo(new[] { "camp-0", "coast-0", "glowglade-0", "tidal-0", "lighthouse-0", "camp-hut", "camp-companion-center" }));
             Assert.That(root.GetComponentsInChildren<Tilemap>().Length, Is.EqualTo(50));
             Assert.That(root.GetComponentsInChildren<CompositeCollider2D>().Length, Is.EqualTo(5));
             foreach (var map in DesignPackCatalog.Maps) {

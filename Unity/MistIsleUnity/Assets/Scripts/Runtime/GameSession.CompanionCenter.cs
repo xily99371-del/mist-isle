@@ -1,0 +1,201 @@
+using System;
+using System.Linq;
+using MistIsle.Creatures;
+using MistIsle.Items;
+using MistIsle.World;
+using UnityEngine;
+
+namespace MistIsle.Runtime
+{
+    public sealed partial class GameSession
+    {
+        internal const string CenterArrivalFlag = "center-arrival";
+        public const int NurserySeconds = 120;
+        internal static readonly int[] CollectionTargets = { 3, 6, 12, 18 };
+        private static readonly int[] CollectionCoins = { 12, 24, 42, 68 };
+        private DesignPackCompanionCenter companionCenter;
+        private int nurseryPlotIndex;
+        private float centerRevealStarted;
+        private float nextCenterRefresh;
+
+        public bool CompanionCenterUnlocked => OpeningPhase == OpeningStage.Complete
+            || OpeningPhase == OpeningStage.None && Party.Count > 0;
+        public int NurseryPlotIndex => nurseryPlotIndex;
+        public int CollectedSpeciesCount => Progress.adoptedSpeciesIds.Count;
+        internal float CenterRevealTime => Time.unscaledTime - centerRevealStarted;
+
+        private bool EnterOrUseCompanionCenter(string kind, string id)
+        {
+            if (kind == "center-door")
+            {
+                var door = DesignPackCompanionCenter.DoorFrom(Progress.roomId);
+                if (door == null || door.SourceExitId != id) return true;
+                if (door.TargetRoom == DesignPackCompanionCenter.RoomId && !CompanionCenterUnlocked)
+                {
+                    // The original shed's storage service is available before its new courtyard opens.
+                    OpenStorage();
+                    Notify("向 Watcher 交接首次捕获后，伙伴中心会开放苗圃和训练场。");
+                    return true;
+                }
+                if (ChangeRoom(door.TargetRoom, true, Progress.roomId)) TryBeginCenterReveal();
+                return true;
+            }
+            if (kind != "center-station") return false;
+            if (Progress.roomId != DesignPackCompanionCenter.RoomId || !CompanionCenterUnlocked) return true;
+            if (id == DesignPackCompanionCenter.Care)
+            {
+                foreach (var creature in Storage.Members)
+                    creature.currentHp = CreatureInstance.MaxHp(Catalog[creature.speciesId], creature.level);
+                Notify("随行和寄存的伙伴都恢复了体力。");
+                Recover(false);
+                return true;
+            }
+            if (id == DesignPackCompanionCenter.Storage) { OpenStorage(); return true; }
+            if (id == DesignPackCompanionCenter.Mentor) { SetPanel(GamePanel.CenterTraining); return true; }
+            if (id == DesignPackCompanionCenter.Register) { TrackAdoptedSpecies(); SetPanel(GamePanel.CenterCollection); return true; }
+            int plot = Array.IndexOf(DesignPackCompanionCenter.PlotIds, id);
+            if (plot >= 0)
+            {
+                nurseryPlotIndex = plot;
+                SetPanel(GamePanel.CenterNursery);
+            }
+            return true;
+        }
+
+        private bool CanUseCenterPanel(GamePanel panel)
+            => Panel == panel && Progress.roomId == DesignPackCompanionCenter.RoomId && CompanionCenterUnlocked;
+
+        public CompanionNurseryPlot GetNurseryPlot(int plot)
+            => Progress.nurseryPlots.Find(candidate => candidate.index == plot);
+
+        public long NurseryRemaining(CompanionNurseryPlot plot)
+            => plot == null ? 0 : Math.Max(0L, plot.readyAtUtc - DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+
+        public void PlantNurseryPlot()
+        {
+            if (!CanUseCenterPanel(GamePanel.CenterNursery) || GetNurseryPlot(nurseryPlotIndex) != null) return;
+            if (Inventory.GetCount("berry") < 1 || Inventory.GetCount("dew") < 1)
+            { Notify("需要野莓 ×1 作种，露水 ×1 浇灌。"); return; }
+            Inventory.TryConsume("berry");
+            Inventory.TryConsume("dew");
+            Progress.nurseryPlots.Add(new CompanionNurseryPlot {
+                index = nurseryPlotIndex, readyAtUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + NurserySeconds
+            });
+            FinishCenterAction("已播种。你可以继续探索，成熟后回苗圃采收。");
+        }
+
+        public void HarvestNurseryPlot()
+        {
+            if (!CanUseCenterPanel(GamePanel.CenterNursery)) return;
+            var plot = GetNurseryPlot(nurseryPlotIndex);
+            if (plot == null || NurseryRemaining(plot) > 0) return;
+            if (!GrantCenterYield("berry", 3, "pollen", 2)) return;
+            Progress.nurseryPlots.Remove(plot);
+            FinishCenterAction("采收野莓 ×3、花粉 ×2。");
+        }
+
+        public string HarborWardRequirement(CreatureInstance creature)
+        {
+            if (creature.knowsHarborWard) return "已学会";
+            if (creature.level < 4 || creature.bond < 6) return "需要四级和六点亲密度";
+            if (Inventory.GetCount("pollen") < 2 || Inventory.GetCount("dew") < 1) return "需要花粉 ×2、露水 ×1";
+            return null;
+        }
+
+        public void TeachHarborWard(string instanceId)
+        {
+            if (!CanUseCenterPanel(GamePanel.CenterTraining)) return;
+            var creature = Party.Members.FirstOrDefault(member => member.instanceId == instanceId);
+            if (creature == null) return;
+            string reason = HarborWardRequirement(creature);
+            if (reason != null) { Notify(reason); return; }
+            Inventory.TryConsume("pollen", 2);
+            Inventory.TryConsume("dew");
+            creature.knowsHarborWard = true;
+            FinishCenterAction(creature.nickname + "学会了潮息护航。");
+        }
+
+        private void TrackAdoptedSpecies()
+        {
+            foreach (var creature in Party.Members.Concat(Storage.Members))
+            {
+                Remember(creature.speciesId);
+                if (creature.evolutionStage == 0) continue;
+                // A pre-center save may already contain the evolved form. Its earlier form was owned as well.
+                var earlier = Catalog.Values.FirstOrDefault(species => species.evolutionTarget != null
+                    && species.evolutionTarget.speciesId == creature.speciesId);
+                if (earlier != null) Remember(earlier.speciesId);
+            }
+
+            void Remember(string id)
+            {
+                if (!Progress.adoptedSpeciesIds.Contains(id)) Progress.adoptedSpeciesIds.Add(id);
+            }
+        }
+
+        internal int CollectionCoinReward(int milestone) => CollectionCoins[Array.IndexOf(CollectionTargets, milestone)];
+
+        public void ClaimCenterCollection(int milestone)
+        {
+            if (!CanUseCenterPanel(GamePanel.CenterCollection) || Array.IndexOf(CollectionTargets, milestone) < 0) return;
+            if (CollectedSpeciesCount < milestone || Progress.claimedCollectionRewards.Contains(milestone)) return;
+            int coins = CollectionCoinReward(milestone);
+            if (!GrantCenterYield(ShopCatalog.CurrencyItemId, coins, "resonance-capsule", milestone / 6 + 1)) return;
+            Progress.claimedCollectionRewards.Add(milestone);
+            FinishCenterAction("已领取 " + milestone + " 种伙伴的收藏奖励。");
+        }
+
+        private bool GrantCenterYield(string first, int firstAmount, string second, int secondAmount)
+        {
+            if (Inventory.GetCount(first) > int.MaxValue - firstAmount || Inventory.GetCount(second) > int.MaxValue - secondAmount)
+            { Notify("物品数量已达上限。"); return false; }
+            Inventory.Add(first, firstAmount);
+            Inventory.Add(second, secondAmount);
+            return true;
+        }
+
+        private void FinishCenterAction(string message)
+        {
+            nextCenterRefresh = 0f;
+            PlaySound("pickup");
+            Notify(message);
+            Save(false);
+        }
+
+        private void UpdateCompanionCenter()
+        {
+            if (Progress.roomId != DesignPackCompanionCenter.RoomId || Time.unscaledTime < nextCenterRefresh) return;
+            nextCenterRefresh = Time.unscaledTime + .5f;
+            companionCenter.Refresh(Progress.nurseryPlots, Storage.Members, Catalog);
+        }
+
+        private void TryBeginCenterReveal()
+        {
+            if (Progress.roomId != DesignPackCompanionCenter.RoomId || Progress.storyFlags.Contains(CenterArrivalFlag)) return;
+            centerRevealStarted = Time.unscaledTime;
+            SetPanel(GamePanel.CenterReveal);
+            PlaySound("interact");
+        }
+
+        private void UpdateCenterReveal()
+        {
+            float elapsed = CenterRevealTime;
+            float pan = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.2f, 2.4f, elapsed));
+            Vector2 focus = new Vector2(DesignPackCompanionCenter.Bounds.center.x, DesignPackCompanionCenter.Bounds.yMax - 8.8f);
+            follow.FocusPoint = Vector2.Lerp(motor.transform.position, focus, pan);
+            follow.FocusSize = Mathf.Lerp(5.6f, 8.8f, pan);
+            if (elapsed >= 5.6f || elapsed >= .45f && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space)
+                || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape))) FinishCenterReveal();
+        }
+
+        public void FinishCenterReveal()
+        {
+            if (Panel != GamePanel.CenterReveal) return;
+            follow.ClearFocus();
+            if (!Progress.storyFlags.Contains(CenterArrivalFlag)) Progress.storyFlags.Add(CenterArrivalFlag);
+            sensor.SuppressInteraction();
+            SetPanel(GamePanel.Explore);
+            Save(false);
+        }
+    }
+}

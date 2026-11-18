@@ -10,6 +10,7 @@ namespace MistIsle.Runtime
     public sealed partial class ChapterInterface
     {
         private int selectedMap = -1;
+        private bool showCenterMap;
         private int mapCacheRevision = -1;
         private readonly Dictionary<string, RenderTexture> mapTextures = new Dictionary<string, RenderTexture>();
         private Camera chartCamera;
@@ -23,12 +24,18 @@ namespace MistIsle.Runtime
             {
                 var map = maps[i];
                 bool visited = Session.Progress.visitedMapIds.Contains(map.RoomId);
-                if (GUI.Button(new Rect(156 + i * 194, 196, 184, 49), map.Name + (visited ? " · 已抵达" : " · 未抵达"), button)) selectedMap = i;
+                if (GUI.Button(new Rect(156 + i * 194, 196, 184, 49), map.Name + (visited ? " · 已抵达" : " · 未抵达"), button))
+                { selectedMap = i; showCenterMap = false; }
             }
             var selectedRegion = maps[selectedMap];
             bool revealed = Session.Progress.visitedMapIds.Contains(selectedRegion.RoomId);
-            GUI.Label(new Rect(163, 263, 388, 75), "营地 ↔ 潮风小径\n小径向北接林地，向东接遗迹", body);
-            GUI.Label(new Rect(163, 351, 388, 106), Session.HasThreeSeals
+            if (selectedMap == 0 && Session.Progress.visitedMapIds.Contains(DesignPackCompanionCenter.RoomId))
+            {
+                if (GUI.Button(new Rect(163, 579, 264, 39), showCenterMap ? "查看海岸营地" : "查看伙伴中心", button)) showCenterMap = !showCenterMap;
+            }
+            else showCenterMap = false;
+            GUI.Label(new Rect(163, 263, 388, 75), showCenterMap ? "海岸伙伴中心\n储物棚前往院馆" : "营地 ↔ 潮风小径\n小径向北接林地，向东接遗迹", body);
+            GUI.Label(new Rect(163, 351, 388, 106), showCenterMap ? "西侧栖息庭，东侧苗圃。\n石阶上设有照护、训练和收藏服务。" : Session.HasThreeSeals
                 ? "三处守护已经回应，遗迹北口通往灯塔。"
                 : "林地与遗迹可以自由选择先后。\n森印、潮印与晶印齐全后，灯塔通路开启。", body);
             GUI.Label(new Rect(163, 478, 388, 91), "金色：你的位置\n蓝色：出入口　绿色：营地服务\n地图会随抵达区域展开。", small);
@@ -37,19 +44,36 @@ namespace MistIsle.Runtime
             if (!revealed) GUI.Label(new Rect(618, 383, 450, 80), "尚未抵达这里\n沿路牌探索后，航图将记录地形。", body);
             else
             {
-                float scale = Mathf.Min((area.width - 16) / selectedRegion.Width, (area.height - 16) / selectedRegion.Height);
-                var mapRect = new Rect(area.center.x - selectedRegion.Width * scale * .5f, area.center.y - selectedRegion.Height * scale * .5f,
-                    selectedRegion.Width * scale, selectedRegion.Height * scale);
-                if (mapTextures.TryGetValue(selectedRegion.Id, out var texture) && texture.IsCreated())
+                Rect bounds = showCenterMap ? DesignPackCompanionCenter.Bounds : selectedRegion.Bounds;
+                string mapId = showCenterMap ? DesignPackCompanionCenter.RoomId : selectedRegion.Id;
+                float scale = Mathf.Min((area.width - 16) / bounds.width, (area.height - 16) / bounds.height);
+                var mapRect = new Rect(area.center.x - bounds.width * scale * .5f, area.center.y - bounds.height * scale * .5f,
+                    bounds.width * scale, bounds.height * scale);
+                if (mapTextures.TryGetValue(mapId, out var texture) && texture.IsCreated())
                     GUI.DrawTexture(mapRect, texture, ScaleMode.StretchToFill, false);
                 else GUI.Label(new Rect(618, 383, 450, 60), "正在绘制这一带的海岸和山路…", body);
-                foreach (var exit in selectedRegion.Exits) MapDot(mapRect, selectedRegion, exit.TriggerRect.center, new Color(.4f, .83f, 1f), 7);
-                foreach (var node in selectedRegion.Nodes.Where(n => n.Kind == "shop" || n.Kind == "campfire" || n.Id == "watcher" || n.Id == "shiguang"))
-                    MapDot(mapRect, selectedRegion, node.Position, new Color(.54f, 1f, .63f), 6);
-                if (Session.Progress.roomId == selectedRegion.RoomId)
-                    MapDot(mapRect, selectedRegion, Session.PlayerTransform.position, new Color(1f, .83f, .26f), 8);
-                else if (selectedRegion.RoomId == DesignPackTravelerHut.CampRoom && Session.Progress.roomId == DesignPackTravelerHut.RoomId)
-                    MapDot(mapRect, selectedRegion, DesignPackTravelerHut.CampDoor, new Color(1f, .83f, .26f), 8);
+                var exits = showCenterMap ? DesignPackCatalog.TravelExits(DesignPackCompanionCenter.RoomId) : selectedRegion.Exits;
+                foreach (var exit in exits) MapDot(mapRect, bounds, exit.TriggerRect.center, new Color(.4f, .83f, 1f), 7);
+                if (showCenterMap)
+                {
+                    foreach (var station in Session.World.Interactions.Where(target => target.Kind == "center-station"))
+                        MapDot(mapRect, bounds, station.transform.position, new Color(.54f, 1f, .63f), 6);
+                }
+                else
+                {
+                    foreach (var node in selectedRegion.Nodes.Where(n => n.Kind == "shop" || n.Kind == "campfire" || n.Id == "watcher" || n.Id == "shiguang"))
+                        MapDot(mapRect, bounds, node.Position, new Color(.54f, 1f, .63f), 6);
+                    if (selectedMap == 0 && Session.Progress.visitedMapIds.Contains(DesignPackCompanionCenter.RoomId)
+                        && DesignPackCatalog.TryGetInteraction(DesignPackCompanionCenter.DoorIn, out var entrance))
+                        MapDot(mapRect, bounds, entrance.ApproachPosition, new Color(.54f, 1f, .63f), 6);
+                }
+                if (bounds.Contains(Session.PlayerTransform.position))
+                    MapDot(mapRect, bounds, Session.PlayerTransform.position, new Color(1f, .83f, .26f), 8);
+                else if (!showCenterMap && selectedMap == 0 && Session.Progress.roomId == DesignPackTravelerHut.RoomId)
+                    MapDot(mapRect, bounds, DesignPackTravelerHut.CampDoor, new Color(1f, .83f, .26f), 8);
+                else if (!showCenterMap && selectedMap == 0 && Session.Progress.roomId == DesignPackCompanionCenter.RoomId
+                    && DesignPackCatalog.TryGetInteraction(DesignPackCompanionCenter.DoorIn, out var marked))
+                    MapDot(mapRect, bounds, marked.ApproachPosition, new Color(1f, .83f, .26f), 8);
             }
             CloseButton();
         }
@@ -60,10 +84,12 @@ namespace MistIsle.Runtime
             if (Session == null || Session.Panel != GamePanel.WorldMap) return;
             if (selectedMap < 0) selectedMap = DesignPackCatalog.GetMap(Session.Progress.roomId).Index;
             var region = DesignPackCatalog.Maps[selectedMap];
-            if (Session.Progress.visitedMapIds.Contains(region.RoomId)) RenderTerrainMap(region);
+            if (showCenterMap && Session.Progress.visitedMapIds.Contains(DesignPackCompanionCenter.RoomId))
+                RenderTerrainMap(DesignPackCompanionCenter.RoomId, "海岸伙伴中心", DesignPackCompanionCenter.Bounds);
+            else if (Session.Progress.visitedMapIds.Contains(region.RoomId)) RenderTerrainMap(region.Id, region.Name, region.Bounds);
         }
 
-        private void RenderTerrainMap(DesignPackMap region)
+        private void RenderTerrainMap(string mapId, string mapName, Rect bounds)
         {
             int revision = Session.Progress.completedFieldIds.Count * 12 + Session.Progress.seals.Count * 2
                 + (Session.Progress.chapterCompleted ? 1 : 0);
@@ -72,11 +98,11 @@ namespace MistIsle.Runtime
                 foreach (var old in mapTextures.Values) if (old != null) Destroy(old);
                 mapTextures.Clear(); mapCacheRevision = revision;
             }
-            if (mapTextures.TryGetValue(region.Id, out var cached))
+            if (mapTextures.TryGetValue(mapId, out var cached))
             {
                 if (cached.IsCreated()) return;
                 Destroy(cached);
-                mapTextures.Remove(region.Id);
+                mapTextures.Remove(mapId);
             }
             if (chartCamera == null)
             {
@@ -91,12 +117,12 @@ namespace MistIsle.Runtime
                 chartCamera.transparencySortAxis = Vector3.up;
                 chartCamera.GetUniversalAdditionalCameraData().SetRenderer(0);
             }
-            chartCamera.orthographicSize = region.Height * .5f;
-            chartCamera.aspect = (float)region.Width / region.Height;
-            chartCamera.transform.position = new Vector3(region.Bounds.center.x, region.Bounds.center.y, -10f);
-            int width = region.Width * 10, height = region.Height * 10;
+            chartCamera.orthographicSize = bounds.height * .5f;
+            chartCamera.aspect = bounds.width / bounds.height;
+            chartCamera.transform.position = new Vector3(bounds.center.x, bounds.center.y, -10f);
+            int width = Mathf.RoundToInt(bounds.width * 10), height = Mathf.RoundToInt(bounds.height * 10);
             var buffer = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
-                { name = region.Name + "图", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+                { name = mapName + "图", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             try
             {
                 RenderPipeline.SubmitRenderRequest(chartCamera, new UniversalRenderPipeline.SingleCameraRequest { destination = buffer });
@@ -106,12 +132,12 @@ namespace MistIsle.Runtime
                 Destroy(buffer);
                 throw;
             }
-            mapTextures.Add(region.Id, buffer);
+            mapTextures.Add(mapId, buffer);
         }
-        private static void MapDot(Rect rect, DesignPackMap map, Vector2 point, Color color, float size)
+        private static void MapDot(Rect rect, Rect bounds, Vector2 point, Color color, float size)
         {
-            Vector2 local = point - map.Origin;
-            float x = rect.x + local.x / map.Width * rect.width, y = rect.yMax - local.y / map.Height * rect.height;
+            Vector2 local = point - bounds.min;
+            float x = rect.x + local.x / bounds.width * rect.width, y = rect.yMax - local.y / bounds.height * rect.height;
             Color previous = GUI.color; GUI.color = color;
             GUI.DrawTexture(new Rect(x - size * .5f, y - size * .5f, size, size), Texture2D.whiteTexture); GUI.color = previous;
         }

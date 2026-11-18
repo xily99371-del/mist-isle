@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MistIsle.Creatures;
 using MistIsle.Items;
+using MistIsle.World;
 using UnityEngine;
 
 namespace MistIsle.Runtime
@@ -103,9 +104,15 @@ namespace MistIsle.Runtime
                 if (Session.Panel == GamePanel.Title) titlePresentation.Open(Session.Saves.Exists);
                 if (Session.Panel == GamePanel.Starter)
                     starterSelection = Mathf.Max(0, Array.IndexOf(GameCatalog.StarterIds, Session.HighlightStarterId));
+                if (Session.Panel == GamePanel.WorldMap)
+                {
+                    selectedMap = DesignPackCatalog.GetMap(Session.Progress.roomId).Index;
+                    showCenterMap = Session.Progress.roomId == DesignPackCompanionCenter.RoomId;
+                }
             }
             if (Session.Panel == GamePanel.Title) DrawTitle();
             else if (Session.Panel == GamePanel.Starter) DrawStarters();
+            else if (Session.Panel == GamePanel.CenterReveal) DrawCenterReveal();
             else
             {
                 DrawHud();
@@ -116,6 +123,9 @@ namespace MistIsle.Runtime
                     case GamePanel.Watcher: DrawWatcher(); break;
                     case GamePanel.Shop: DrawShop(); break;
                     case GamePanel.WorldMap: DrawWorldMap(); break;
+                    case GamePanel.CenterNursery: DrawCenterNursery(); break;
+                    case GamePanel.CenterTraining: DrawCenterTraining(); break;
+                    case GamePanel.CenterCollection: DrawCenterCollection(); break;
                     case GamePanel.Party: DrawParty(); break;
                     case GamePanel.Storage: DrawStorage(); break;
                     case GamePanel.Journal: DrawJournal(); break;
@@ -130,7 +140,7 @@ namespace MistIsle.Runtime
                         break;
                 }
             }
-            if (Time.unscaledTime < Session.ToastUntil && !string.IsNullOrEmpty(Session.Toast))
+            if (Session.Panel != GamePanel.CenterReveal && Time.unscaledTime < Session.ToastUntil && !string.IsNullOrEmpty(Session.Toast))
             {
                 GUI.DrawTexture(new Rect(280, 8, 720, 56), dark);
                 GUI.Label(new Rect(298, 18, 684, 42), Session.Toast, accent);
@@ -413,6 +423,14 @@ namespace MistIsle.Runtime
             if (battle.FinalStage == FinalBossStage.Awakened && battle.CurrentActor != null && battle.CurrentActor.isStarter)
             {
                 if (GUI.Button(new Rect(550, 598, 340, 37), "归航回响 · 羁绊反击", button)) Session.Act(BattleAction.Resonance);
+            }
+            if (battle.CurrentActor != null && battle.CurrentActor.knowsHarborWard && !battle.IsCaptureLesson)
+            {
+                bool previousEnabled = GUI.enabled;
+                GUI.enabled = previousEnabled && battle.CanUseHarborWard;
+                if (GUI.Button(new Rect(907, 598, 251, 37), battle.CanUseHarborWard ? "潮息护航 · 回血与保护" : "潮息护航 · 本场已用", button))
+                    Session.Act(BattleAction.HarborWard);
+                GUI.enabled = previousEnabled;
             }
             else if (battle.Kind == BattleKind.Wild && GUI.Button(new Rect(550, 598, 210, 37), "投喂野莓", button)) Session.Act(BattleAction.Feed, "berry");
         }

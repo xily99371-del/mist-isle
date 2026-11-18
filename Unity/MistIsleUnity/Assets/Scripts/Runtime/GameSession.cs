@@ -9,7 +9,8 @@ using UnityEngine;
 
 namespace MistIsle.Runtime
 {
-    public enum GamePanel { Title, Starter, Explore, Dialogue, Campfire, Watcher, Party, Storage, Journal, Battle, Ending, Shop, WorldMap }
+    public enum GamePanel { Title, Starter, Explore, Dialogue, Campfire, Watcher, Party, Storage, Journal, Battle, Ending, Shop, WorldMap,
+        CenterReveal, CenterNursery, CenterTraining, CenterCollection }
 
     public sealed partial class GameSession : MonoBehaviour
     {
@@ -58,6 +59,7 @@ namespace MistIsle.Runtime
             World = DesignPackWorldBuilder.Build(transform, HandleWorldAction, id => !NodeAvailable(id));
             tideFerry = GetComponentInChildren<DesignPackTideFerry>();
             lighthouse = GetComponentInChildren<DesignPackLighthouseScene>();
+            companionCenter = GetComponentInChildren<DesignPackCompanionCenter>();
             RefreshLighthouseProgress();
             CreatePlayer();
             lighthouse.WatchTraveler(motor.transform);
@@ -130,6 +132,8 @@ namespace MistIsle.Runtime
         private void Update()
         {
             if (Catalog == null) return;
+            UpdateCompanionCenter();
+            if (Panel == GamePanel.CenterReveal) { UpdateCenterReveal(); return; }
             if (IsWorldInputPaused)
             {
                 Progress.playSeconds += Time.unscaledDeltaTime;
@@ -196,6 +200,7 @@ namespace MistIsle.Runtime
             Party = new PartyRoster();
             foreach (var creature in loaded.roster) Party.TryAdd(creature);
             if (loaded.deployedIds.Count > 0) Party.TrySetDeployment(loaded.deployedIds, out _);
+            TrackAdoptedSpecies();
             Inventory = new Inventory();
             for (int i = 0; i < Math.Min(loaded.inventoryItemIds.Count, loaded.inventoryCounts.Count); i++)
                 if (!string.IsNullOrEmpty(loaded.inventoryItemIds[i]) && loaded.inventoryCounts[i] > 0)
@@ -208,6 +213,7 @@ namespace MistIsle.Runtime
             SetPanel(GamePanel.Explore);
             opening.Restore();
             if (OpeningPhase == OpeningStage.Complete && !string.IsNullOrEmpty(Progress.pendingStoryId)) ObserveDesignStory(Progress.pendingStoryId);
+            if (Panel == GamePanel.Explore) TryBeginCenterReveal();
             Notify(message);
         }
 
@@ -231,6 +237,7 @@ namespace MistIsle.Runtime
 
         public void ClosePanel()
         {
+            if (Panel == GamePanel.CenterReveal) { FinishCenterReveal(); return; }
             if (Panel == GamePanel.Dialogue) { AdvanceDialogue(); return; }
             var callback = afterDialogue;
             afterDialogue = null;
@@ -297,6 +304,7 @@ namespace MistIsle.Runtime
             if (string.IsNullOrEmpty(roomId) || !World.RoomIds.Contains(roomId)) roomId = "camp-0";
             string parentRoom = DesignPackCatalog.GetMap(roomId).RoomId;
             if (opening != null && !opening.CanTravel(parentRoom)) return false;
+            if (roomId == DesignPackCompanionCenter.RoomId && !CompanionCenterUnlocked) return false;
             string region = parentRoom.Split('-')[0];
             if (roomId == "lighthouse-0" && !HasThreeSeals)
             { Say("三印仍未齐全", "灯塔通路需要森印、潮印与晶印。\n\n" + Objective); return false; }
@@ -321,6 +329,8 @@ namespace MistIsle.Runtime
             ChangeMusic(region);
             opening?.OnRoomEntered();
             if (!Progress.visitedMapIds.Contains(parentRoom)) Progress.visitedMapIds.Add(parentRoom);
+            if (roomId == DesignPackCompanionCenter.RoomId && !Progress.visitedMapIds.Contains(roomId)) Progress.visitedMapIds.Add(roomId);
+            nextCenterRefresh = 0f;
             if (save) { Notify(RoomName); Save(false); }
             return true;
         }
@@ -375,7 +385,8 @@ namespace MistIsle.Runtime
                 level = UnityEngine.Random.Range(encounterNode.MinLevel, encounterNode.MaxLevel + 1);
             if (kind == BattleKind.Guardian) level = id == "glowglade-warden" ? 6 : id == "tidal-warden" ? 7 : id == "crystal-warden" ? 8 : 10;
             var wild = new CreatureInstance(species, level, false);
-            Battle = new BattleSession(Party, Catalog, Inventory, wild, null, kind, level, lesson);
+            Battle = new BattleSession(Party, Catalog, Inventory, wild, null, kind, level, lesson,
+                CompanionCenterUnlocked ? Storage : null);
             if (id == DesignPackForestGeometry.Guardian) RefreshForestPassages();
             SetPanel(GamePanel.Battle);
         }
@@ -524,6 +535,7 @@ namespace MistIsle.Runtime
         public void Save(bool feedback = true)
         {
             if (Saves == null || (Party.Count == 0 && Progress.openingStage == 0)) return;
+            TrackAdoptedSpecies();
             Progress.roster = new List<CreatureInstance>(Party.Members);
             Progress.storedRoster = new List<CreatureInstance>(Storage.Members);
             Progress.deployedIds = new List<string>(Party.DeployedIds);

@@ -14,7 +14,8 @@ namespace MistIsle.Editor
         private static readonly string[] SceneArtwork = {
             "TravelerHutBackWallV1", "TravelerHutFloorV1", "TravelerHutCompassRugV1",
             "TidewindLookoutDeckV1", "ForestGuardianDaisV1", "IslandStoneColumnV1",
-            "CoastalSlateFaceV1", "CampNorthwestLookoutV1", "CampHutStoneStairV1", "ThreeSealGateLeafV1"
+            "CoastalSlateFaceV1", "CampNorthwestLookoutV1", "CampHutStoneStairV1", "ThreeSealGateLeafV1",
+            "CoastalPartnerHallV1", "CoastalNurseryTroughV1"
         };
         private static readonly (string Name, RectInt Crop)[] ForestProps = {
             ("ForestOak", new RectInt(0,18,83,91)),
@@ -60,7 +61,7 @@ namespace MistIsle.Editor
             Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(526, 151, 115, 112), "IslandSealPlatform");
             Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(646, 164, 109, 99), "IslandStoneSteps");
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS: 41 independent props imported with real alpha, 16PPU and bottom pivots.");
+            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS: 43 independent props imported with real alpha, 16PPU and bottom pivots.");
         }
 
         [MenuItem("Mist Isle/Design Pack/Rebuild Art Additions With Backup")]
@@ -140,7 +141,7 @@ namespace MistIsle.Editor
             foreach (string art in SceneArtwork) Validate(art);
             Validate("IslandSealPlatform");
             Validate("IslandStoneSteps");
-            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS_VALIDATED: 41 independent sprites with actual clear alpha and point imports.");
+            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS_VALIDATED: 43 independent sprites with actual clear alpha and point imports.");
         }
 
         private static void Validate(string name)

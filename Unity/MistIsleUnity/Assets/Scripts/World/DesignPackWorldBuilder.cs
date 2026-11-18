@@ -72,6 +72,7 @@ namespace MistIsle.World
                 DesignPackGrounding.Attach(mapRoot);
             }
             DesignPackTravelerHut.Attach(root, layout, art.Material, onInteract);
+            DesignPackCompanionCenter.Attach(root, layout, art.Material, onInteract);
             layout.Spawn = layout.GetSpawn("camp-0");
             layout.CameraBounds = layout.GetBounds("camp-0");
             Physics2D.SyncTransforms();
@@ -417,7 +418,8 @@ namespace MistIsle.World
                     visual = Prop(layers["Objects"], node.Id + "_Chest", art.Get(node.SpriteKey == "" ? "Environment/Crate" : node.SpriteKey), local, 1.2f, art.Material);
                 else if (node.Kind == "campfire")
                     visual = Prop(layers["Objects"], node.Id + "_Campfire", art.Get("Environment/CampfireRing") ?? art.Get("Environment/Campfire"), local, 2.3f, art.Material);
-                var interaction = Interaction(layers["Triggers"], layout, node.Kind, node.Id, node.DisplayName, local, .6f, onInteract, visual);
+                string prompt = node.Id == DesignPackCompanionCenter.DoorIn ? "储物棚 · 伙伴中心入口" : node.DisplayName;
+                var interaction = Interaction(layers["Triggers"], layout, node.Kind, node.Id, prompt, local, .6f, onInteract, visual);
                 DesignPackWorldConsequences.DecorateRecord(interaction.transform, node);
                 if (node.Kind == "campfire")
                 {
