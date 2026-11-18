@@ -37,6 +37,7 @@ namespace MistIsle.Runtime
         private CoastalCamera follow;
         private Action afterDialogue;
         private string encounterId;
+        private SpriteRenderer guardianBattleSprite;
         private AudioSource music;
         private float autosaveAt;
         public string SaveDirectoryOverride { get; set; }
@@ -121,6 +122,9 @@ namespace MistIsle.Runtime
             camera.backgroundColor = new Color(.19f, .28f, .32f);
             follow = camera.gameObject.AddComponent<CoastalCamera>();
             follow.Target = motor.transform;
+            follow.GuardianSubjects = GameCatalog.GuardianIds.Concat(new[] { "final-boss" })
+                .Select(id => World.GetActor(id)?.GetComponentInChildren<SpriteRenderer>(true))
+                .Where(renderer => renderer != null).ToArray();
         }
 
         private void Update()
@@ -209,6 +213,16 @@ namespace MistIsle.Runtime
 
         public void SetPanel(GamePanel panel)
         {
+            if (Panel == GamePanel.Battle && panel != GamePanel.Battle && guardianBattleSprite != null)
+            {
+                guardianBattleSprite.forceRenderingOff = false;
+                guardianBattleSprite = null;
+            }
+            if (Panel != GamePanel.Battle && panel == GamePanel.Battle && Battle != null && Battle.Kind != BattleKind.Wild)
+            {
+                guardianBattleSprite = World.GetActor(encounterId)?.GetComponentInChildren<SpriteRenderer>(true);
+                if (guardianBattleSprite != null) guardianBattleSprite.forceRenderingOff = true;
+            }
             Panel = panel;
             if (motor != null) motor.InputEnabled = panel == GamePanel.Explore && !IsWorldInputPaused;
             if (sensor != null) sensor.InputEnabled = panel == GamePanel.Explore && !IsWorldInputPaused;
@@ -361,6 +375,7 @@ namespace MistIsle.Runtime
             if (kind == BattleKind.Guardian) level = id == "glowglade-warden" ? 6 : id == "tidal-warden" ? 7 : id == "crystal-warden" ? 8 : 10;
             var wild = new CreatureInstance(species, level, false);
             Battle = new BattleSession(Party, Catalog, Inventory, wild, null, kind, level, lesson);
+            if (id == DesignPackForestGeometry.Guardian) RefreshForestPassages();
             SetPanel(GamePanel.Battle);
         }
 
@@ -387,6 +402,8 @@ namespace MistIsle.Runtime
             if (outcome == BattleOutcome.Captured) { Progress.captureTutorialCompleted = true; Discover(Battle.Wild.speciesId); }
             foreach (var member in Party.Members) Discover(member.speciesId);
             Battle = null;
+            if (encounterId == DesignPackForestGeometry.Guardian && outcome != BattleOutcome.Victory)
+                RefreshForestPassages();
             SetPanel(GamePanel.Explore);
             if (outcome == BattleOutcome.Victory && kind == BattleKind.Guardian)
             {

@@ -151,6 +151,21 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator GuardiansUseReadableFullSizeSpritesWithTheirFootprintsOnTheStage()
+        {
+            foreach (string id in new[] { "glowglade-warden", "tidal-warden", "crystal-warden", "lighthouse-warden", "final-boss" })
+            {
+                var actor = world.GetActor(id);
+                var renderer = actor.GetComponentInChildren<SpriteRenderer>(true);
+                Assert.That(renderer.sprite.texture.width, Is.GreaterThanOrEqualTo(700), id);
+                Assert.That(renderer.sprite.texture.filterMode, Is.EqualTo(FilterMode.Point), id);
+                Assert.That(MistIsle.Player.ActorVisualSizing.GetVisibleWorldHeight(renderer), Is.GreaterThan(4.9f), id);
+                Assert.That(renderer.bounds.min.y, Is.EqualTo(actor.position.y).Within(.04f), id);
+            }
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator EveryInteractionAndReturnArrivalConnectsToTheMapEntrance()
         {
             // Major progression doors are open. Keep the optional Tidewind shortcuts shut

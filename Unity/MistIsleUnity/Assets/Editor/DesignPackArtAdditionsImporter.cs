@@ -11,6 +11,15 @@ namespace MistIsle.Editor
     {
         private const string Source = "Assets/Art/MapDesignAdditions/Source/";
         private const string Output = "Assets/Resources/Art/MapDesignAdditions/";
+        private static readonly (string Name, RectInt Crop)[] ForestProps = {
+            ("ForestOak", new RectInt(0,18,83,91)),
+            ("ForestAmberOak", new RectInt(83,18,73,91)),
+            ("ForestRoseOak", new RectInt(157,18,75,91)),
+            ("ForestFir", new RectInt(234,20,63,89)),
+            ("ForestShrub", new RectInt(299,23,65,70)),
+            ("ForestStump", new RectInt(242,119,55,40)),
+            ("ForestGlowFlowers", new RectInt(131,119,46,39))
+        };
         private static string backupFolder;
 
         [MenuItem("Mist Isle/Design Pack/Import Art Additions")]
@@ -30,13 +39,16 @@ namespace MistIsle.Editor
             Import(Source + "LighthouseCloisterArchV1-source.png", null, "LighthouseCloisterArchV1");
             Import(Source + "TidewindFootbridgeV1-source.png", null, "TidewindFootbridgeV1");
             Import(Source + "TidewindLookoutScopeV1-source.png", null, "TidewindLookoutScopeV1");
+            Import(Source + "ForestSealGateV1-source.png", null, "ForestSealGateV1");
+            foreach (var prop in ForestProps)
+                Import(Source + "ApprovedForestNatureAtlas.png", prop.Crop, prop.Name, prop.Crop.yMin < 100);
             // Top-left rectangles were reviewed against the real 774x274 transparent atlas, not its approximate manifest.
             Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(638, 0, 126, 156), "Lighthouse");
             Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(388, 111, 122, 109), "StoneArch");
             Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(123, 171, 154, 96), "Bridge");
             Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(0, 171, 122, 96), "Dock");
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS: 18 independent props imported with real alpha, 16PPU and bottom pivots.");
+            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS: 26 independent props imported with real alpha, 16PPU and bottom pivots.");
         }
 
         [MenuItem("Mist Isle/Design Pack/Rebuild Art Additions With Backup")]
@@ -47,7 +59,7 @@ namespace MistIsle.Editor
             finally { backupFolder = null; }
         }
 
-        private static void Import(string sourcePath, RectInt? reviewedRect, string name)
+        private static void Import(string sourcePath, RectInt? reviewedRect, string name, bool cleanForestMatte = false)
         {
             if (!File.Exists(sourcePath)) throw new FileNotFoundException("Map art addition source was not copied into the project.", sourcePath);
             var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
@@ -61,7 +73,7 @@ namespace MistIsle.Editor
                 for (int y = 0; y < rect.height; y++) for (int x = 0; x < rect.width; x++)
                 {
                     Color32 pixel = all[(source.height - rect.yMax + y) * source.width + rect.x + x];
-                    if (pixel.a < 16) continue;
+                    if (pixel.a < 16 || cleanForestMatte && ForestSheetMatte(pixel)) continue;
                     left = Mathf.Min(left, x); right = Mathf.Max(right, x); bottom = Mathf.Min(bottom, y); top = Mathf.Max(top, y);
                 }
                 if (right < left || top < bottom) throw new InvalidDataException("Empty map addition: " + name);
@@ -71,7 +83,8 @@ namespace MistIsle.Editor
                 for (int y = bottom; y <= top; y++) for (int x = left; x <= right; x++)
                 {
                     Color32 pixel = all[(source.height - rect.yMax + y) * source.width + rect.x + x];
-                    if (pixel.a >= 16) pixels[(y - bottom + 1) * width + x - left + 1] = pixel;
+                    if (pixel.a >= 16 && !(cleanForestMatte && ForestSheetMatte(pixel)))
+                        pixels[(y - bottom + 1) * width + x - left + 1] = pixel;
                 }
                 string outputPath = Output + name + ".png";
                 Directory.CreateDirectory(Output);
@@ -100,11 +113,23 @@ namespace MistIsle.Editor
             finally { UnityEngine.Object.DestroyImmediate(source); }
         }
 
+        // The approved atlas contains an opaque charcoal mat across the tree row. Preserve
+        // the original chromatic pixels and the lower props that already have clean alpha.
+        private static bool ForestSheetMatte(Color32 pixel)
+            => pixel.r >= 45 && pixel.r <= 92 && pixel.g <= 86 && pixel.g <= pixel.r + 1 &&
+                pixel.b >= pixel.g - 1 && Mathf.Abs(pixel.r - pixel.b) <= 9 && pixel.r - pixel.g <= 13;
+
         [MenuItem("Mist Isle/Design Pack/Validate Art Additions")]
         public static void ValidateAdditions()
         {
-            foreach (string name in new[] { "SupplyShopV1", "StorageShedV1", "GuideStationV1", "ShellBankV1", "CrystalClusterV1", "AncientGroveTreeV1", "RootBridgeV1", "TideTempleColonnadeV1", "CrystalArchiveFacadeV1", "ThreeSealArchV1", "LighthouseTowerUnlitV2", "LighthouseCloisterArchV1", "TidewindFootbridgeV1", "TidewindLookoutScopeV1", "Lighthouse", "StoneArch", "Bridge", "Dock" })
-            {
+            foreach (string name in new[] { "SupplyShopV1", "StorageShedV1", "GuideStationV1", "ShellBankV1", "CrystalClusterV1", "AncientGroveTreeV1", "RootBridgeV1", "TideTempleColonnadeV1", "CrystalArchiveFacadeV1", "ThreeSealArchV1", "LighthouseTowerUnlitV2", "LighthouseCloisterArchV1", "TidewindFootbridgeV1", "TidewindLookoutScopeV1", "ForestSealGateV1", "Lighthouse", "StoneArch", "Bridge", "Dock" })
+                Validate(name);
+            foreach (var prop in ForestProps) Validate(prop.Name);
+            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS_VALIDATED: 26 independent sprites with actual clear alpha and point imports.");
+        }
+
+        private static void Validate(string name)
+        {
                 string path = Output + name + ".png";
                 Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
                 var importer = AssetImporter.GetAtPath(path) as TextureImporter;
@@ -121,8 +146,6 @@ namespace MistIsle.Editor
                     if (clear == 0 || solid == 0) throw new InvalidDataException("Addition has no usable alpha: " + name);
                 }
                 finally { UnityEngine.Object.DestroyImmediate(texture); }
-            }
-            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS_VALIDATED: 18 independent sprites with actual clear alpha and point imports. Visual rectangle review is separate from this check.");
         }
     }
 }

@@ -34,7 +34,7 @@ namespace MistIsle.World
         private Vector2[] conduitPoints;
         private float[] conduitDistances;
         private Transform sourceMapRoot;
-        private bool tidewindSurface;
+        private bool authoredSurface;
         public string MapId { get; private set; }
         public int LocalLightCount => lamps.Count + (beacon != null ? 1 : 0);
         public int DynamicParticleCount => motes.Count;
@@ -67,7 +67,8 @@ namespace MistIsle.World
         private void Initialize(Transform mapRoot, string id, Rect worldBounds)
         {
             MapId = id; bounds = worldBounds; sourceMapRoot = mapRoot;
-            tidewindSurface = mapRoot.GetComponentInChildren<DesignPackTidewindScene>() != null;
+            authoredSurface = mapRoot.GetComponentInChildren<DesignPackTidewindScene>() != null ||
+                mapRoot.GetComponentInChildren<DesignPackForestComposition>() != null;
             random = new System.Random(3819 + id[2] * 97);
             effects = new GameObject("Local lights and layered motion").transform;
             effects.SetParent(transform, false);
@@ -76,7 +77,7 @@ namespace MistIsle.World
             fxMaterial = new Material(shader) { name = "Mist Isle map-local FX " + id };
             ownedAssets.Add(fxMaterial);
             softSprite = CreateSprite(true); pixelSprite = CreateSprite(false);
-            if (tidewindSurface)
+            if (authoredSurface)
             {
                 HasSoftTerrain = true;
                 animatedWater = true;
@@ -158,7 +159,7 @@ namespace MistIsle.World
         /// <summary>Call after a water-level mechanism changes the Water tilemap. Collision remains the mechanism's responsibility.</summary>
         public void RefreshWaterBanks()
         {
-            if (tidewindSurface) return;
+            if (authoredSurface) return;
             if (sourceMapRoot == null || effects == null) return;
             foreach (var batch in foamBatches)
             {

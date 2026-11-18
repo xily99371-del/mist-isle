@@ -59,7 +59,8 @@ Shader "MistIsle/Forest Composition"
                     float grain=Noise(p*3.8)-.5;
                     float2 warp=float2(sin(p.y*.33),cos(p.x*.29))*.13;
                     half3 grass=SAMPLE_TEXTURE2D(_GrassTex,sampler_GrassTex,frac(p+warp)).rgb;
-                    grass=lerp(half3(.31,.46,.30),grass,.16)*(.92+macro*.16);
+                    grass=lerp(half3(.17,.34,.28),half3(.44,.55,.28),macro)*(.90+grain*.16);
+                    grass=lerp(grass,SAMPLE_TEXTURE2D(_GrassTex,sampler_GrassTex,frac(p*1.41+warp)).rgb,.21);
                     half3 earth=SAMPLE_TEXTURE2D(_PathTex,sampler_PathTex,frac(p*.85+warp)).rgb;
                     earth=lerp(half3(.57,.48,.32),earth,.24)*(.97+grain*.055);
                     float court=1-smoothstep(4.5,6.4,length((p-float2(47,42))*float2(1,.89))+(macro-.5)*1.15);
@@ -68,7 +69,7 @@ Shader "MistIsle/Forest Composition"
                     // Fine roots follow the worn clearing, with sparse detail rather than a repeated busy tile.
                     float roots=pow(saturate(sin(p.x*2.2+sin(p.y*.71)*1.6)),28)*court*.055;
                     albedo-=roots*half3(.7,.55,.34);
-                    alpha=data.g;
+                    alpha=1;
                 }
                 else if (_SurfaceMode<1.5)
                 {
@@ -126,11 +127,31 @@ Shader "MistIsle/Forest Composition"
                     float radial=saturate(1-length(input.uv*2-1));
                     albedo=half3(.77,.92,.94); alpha=radial*radial;
                 }
-                else
+                else if (_SurfaceMode<7.5)
                 {
                     half3 source=SAMPLE_TEXTURE2D(_RockTex,sampler_RockTex,float2(.2,.2)+input.uv*.55).rgb;
                     half luminance=dot(source,half3(.3,.5,.2));
                     albedo=half3(.32,.38,.39)*(.8+luminance*.35);
+                }
+                else if (_SurfaceMode<8.5)
+                {
+                    float2 drift = float2(p.x, p.y + _Time.y * .47);
+                    half coverage = SAMPLE_TEXTURE2D(_SurfaceData, sampler_SurfaceData, (p + float2(Noise(p*1.73)-.5, Noise(p*1.33+15)-.5)*.27)/_MapSize.xy).b;
+                    half shore = smoothstep(.21,.59,coverage) * (1-smoothstep(.61,.98,coverage));
+                    float glints = sin(drift.y*5.1 + sin(drift.x*2.1 + Noise(drift*.95)*4)*1.13);
+                    half ripple = smoothstep(.67,.995,glints) * (.27 + Noise(drift*1.8)*.73);
+                    albedo = lerp(half3(.048,.20,.28), half3(.20,.55,.51), shore*.86);
+                    albedo += half3(.26,.38,.32) * ripple * (.27 + shore*.66);
+                    alpha = smoothstep(.18,.72,coverage);
+                }
+                else
+                {
+                    float face = input.uv.y;
+                    float irregular = Noise(p * float2(1.8,.57));
+                    float fracture = smoothstep(.13,.34,abs(frac(input.uv.x*2.7 + irregular*.22 + face*.22)-.5));
+                    half3 slate = lerp(half3(.18,.25,.34),half3(.52,.57,.64),saturate(face*.68 + irregular*.32));
+                    half moss = smoothstep(.74+irregular*.17,.99,face);
+                    albedo = lerp(slate*(.84+fracture*.16),half3(.38,.49,.28), moss);
                 }
                 alpha*=input.color.a; albedo*=input.color.rgb;
                 SurfaceData2D surface; InputData2D lighting;

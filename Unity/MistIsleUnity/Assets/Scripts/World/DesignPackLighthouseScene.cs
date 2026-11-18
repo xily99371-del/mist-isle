@@ -166,7 +166,8 @@ namespace MistIsle.World
         {
             AddCourt("Resonance plaza inlaid circle", new Vector2(40, 36.4f), new Vector2(7.6f, 5.25f), Ivory);
             AddCourt("Observer's fourth trial court", new Vector2(40, 54.1f), new Vector2(7.75f, 2.96f), Ivory);
-            AddCourt("Final arena mosaic", new Vector2(40, 60.25f), new Vector2(8, 2.1f), Lavender);
+            AddCourt("Final arena mosaic", new Vector2(40, 60.35f), new Vector2(8.05f, 2.78f), Lavender);
+            BuildObservatoryCourt();
             var lower = new DesignPackSurfaceMesh();
             Stair(lower, 39, 4, 9, 4.4f, Ivory);
             Stair(lower, 36.65f, 13.55f, 17.8f, 6.3f, Ivory);
@@ -203,6 +204,36 @@ namespace MistIsle.World
                 new Vector2(54.7f, 39), new Vector2(49.8f, 32.45f), new Vector2(49.25f, 24.45f), new Vector2(43, 19.65f) })
                 PointLight(returnGuides.transform, "Warm return light", location, Gold, 3.5f, .38f);
             SpriteProp("East return sign", "Environment/Signpost", new Vector2(56.95f, 52.1f), 1.4f);
+        }
+
+        private void BuildObservatoryCourt()
+        {
+            var baseRing = new DesignPackSurfaceMesh();
+            baseRing.Disc(new Vector2(40, 60.09f), new Vector2(8.23f, 2.87f), new Color(.68f, .67f, .77f));
+            Draw(transform, "Raised rim of the observatory court", baseRing, 2, FloorOrder - 1);
+            var compass = new DesignPackSurfaceMesh();
+            foreach (float direction in new[] { 0f, 90f, 180f, 270f })
+            {
+                float angle = direction * Mathf.Deg2Rad;
+                var outward = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                var flank = new Vector2(-outward.y, outward.x) * .29f;
+                Vector2 middle = new Vector2(40, 60.35f) + Vector2.Scale(outward, new Vector2(4.88f, 1.46f));
+                Vector2 point = middle + outward * (Mathf.Abs(outward.x) > .5f ? 1.25f : .68f);
+                compass.Quad(middle - outward * .45f, middle - flank, point, middle + flank, Gold);
+            }
+            Draw(transform, "Gold compass points around the Observer", compass, 2, FloorOrder + 6);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Vector2 point = new Vector2(40 + side * 6.9f, 60.7f);
+                var obelisk = new DesignPackSurfaceMesh();
+                obelisk.Rect(new Rect(point.x - .73f, point.y, 1.46f, .47f), Ivory);
+                obelisk.Quad(point + new Vector2(-.49f, .39f), point + new Vector2(.49f, .39f),
+                    point + new Vector2(.37f, 3.0f), point + new Vector2(-.37f, 3.0f), Lavender);
+                obelisk.Disc(point + Vector2.up * 3.22f, new Vector2(.32f, .36f), Gold);
+                Draw(transform, "Observatory lantern obelisk", obelisk, 2, -6070);
+                Foundation("Observatory obelisk", point + Vector2.up * .27f, new Vector2(1.27f, .54f));
+                PointLight(transform, "Lantern on the final terrace", point + Vector2.up * 2.6f, Gold, 5.1f, .28f);
+            }
         }
 
         private void BuildGate()

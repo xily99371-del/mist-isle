@@ -15,6 +15,7 @@ namespace MistIsle.World
         public static IReadOnlyList<Vector2> LookoutAscent => ascent;
         private Tilemap ground, water, collision;
         private Material[] materials;
+        private readonly List<TilemapRenderer> replacedLayers = new List<TilemapRenderer>();
         public int StairTreadCount { get; private set; }
         public bool HasBlendedGround { get; private set; }
         public Vector2 WaterfallFoot => new Vector2(WaterfallBounds.center.x, WaterfallBounds.yMin);
@@ -48,7 +49,7 @@ namespace MistIsle.World
             var shader = Resources.Load<Shader>("Art/MapDesignAdditions/ForestComposition");
             if (shader == null) throw new InvalidOperationException("Missing forest composition shader.");
             Texture data = BuildSurfaceData();
-            materials = new Material[8];
+            materials = new Material[10];
             for (int mode = 0; mode < materials.Length; mode++)
             {
                 var material = new Material(shader) { name = "M02 forest surface " + mode };
@@ -63,6 +64,15 @@ namespace MistIsle.World
             }
             var floor = new Batch(); floor.Quad(Vector2.zero, new Vector2(96,0), new Vector2(96,72), new Vector2(0,72));
             Render("Continuous forest floor and root-worn court", floor, 0, -31996); HasBlendedGround = true;
+            Render("Animated woodland streams and soft river banks", floor, 8, -31897);
+            foreach (string layer in new[] { "Ground", "Water", "TerrainBack" })
+            {
+                var renderer = transform.parent.Find(layer).GetComponent<TilemapRenderer>();
+                if (!renderer.enabled) continue;
+                replacedLayers.Add(renderer);
+                renderer.enabled = false;
+            }
+            BuildContinuousScarps();
             BuildCliffsAndFalls();
             BuildLookout();
             BuildStairs();
@@ -102,6 +112,37 @@ namespace MistIsle.World
         {
             var cell = new Vector3Int(Mathf.FloorToInt(point.x),Mathf.FloorToInt(point.y),0);
             return ground.HasTile(cell) && !water.HasTile(cell) && !collision.HasTile(cell);
+        }
+
+        private void BuildContinuousScarps()
+        {
+            var rock = new Batch();
+            foreach (Rect wall in DesignPackForestGeometry.RimWalls)
+                AddScarp(rock, wall, 2.7f);
+            foreach (Rect wall in DesignPackForestGeometry.CourtWalls)
+                AddScarp(rock, wall, wall.yMin == 43f ? 3.2f : 2.38f);
+            AddScarp(rock, new Rect(62f, 2f, 5f, 19f), 2f);
+            AddScarp(rock, new Rect(31f, 35f, 2.8f, 6f), 1.9f);
+            Render("Continuous forest perimeter and sanctuary escarpments", rock, 9, -31005);
+        }
+
+        private static void AddScarp(Batch rock, Rect wall, float height)
+        {
+            if (wall.height > wall.width * 1.6f)
+            {
+                // The side cliff's face profile runs across its width, continuously along the path.
+                rock.Quad(new Vector2(wall.xMax, wall.yMin), new Vector2(wall.xMax, wall.yMax),
+                    new Vector2(wall.xMin, wall.yMax), new Vector2(wall.xMin, wall.yMin));
+                return;
+            }
+            Vector2 Foot(float x) => new Vector2(x, wall.yMin - .14f + .19f * Mathf.Sin(x * .79f));
+            Vector2 Crest(float x) => new Vector2(x, wall.yMin + height + .28f * Mathf.Sin(x * 1.23f + wall.yMin));
+            for (float left = wall.xMin; left < wall.xMax;)
+            {
+                float right = Mathf.Min(wall.xMax, left + 1.6f + .24f * Mathf.Sin(left));
+                rock.Quad(Foot(left), Foot(right), Crest(right), Crest(left));
+                left = right;
+            }
         }
 
         private void BuildCliffsAndFalls()
@@ -292,6 +333,8 @@ namespace MistIsle.World
 
         private void OnDestroy()
         {
+            foreach (var layer in replacedLayers)
+                if (layer != null) layer.enabled = true;
             foreach(var asset in owned) if(asset!=null)
             { if(Application.isPlaying) Destroy(asset); else DestroyImmediate(asset); }
         }

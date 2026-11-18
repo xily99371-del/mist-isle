@@ -5,6 +5,22 @@ namespace MistIsle.World
     /// <summary>Local construction details that complete M02's supplied loop and waterfall access. Original JSON stays unchanged.</summary>
     public static class DesignPackForestGeometry
     {
+        internal const string RootBridge = "M02_ROOT_BRIDGE";
+        internal const string SealGate = "M02_SEAL_GATE";
+        internal const string ReturnGate = "M02_SANCTUARY_RETURN";
+        internal const string Guardian = "glowglade-warden";
+        internal static readonly Vector2 ArenaCenter = new Vector2(79f, 51f);
+        internal static readonly Rect NorthThreshold = new Rect(77.96f, 61.5f, 6.08f, 1f);
+        internal static readonly Rect SouthThreshold = new Rect(80.96f, 43.55f, 4.08f, .92f);
+        internal static readonly Rect[] CourtWalls = {
+            new Rect(70,44,2,21), new Rect(88,44,2,21),
+            new Rect(72,61,6,2), new Rect(84,61,4,2),
+            new Rect(72,43,9,2), new Rect(85,43,3,2)
+        };
+        internal static readonly Rect[] RimWalls = {
+            new Rect(0,0,42,2), new Rect(54,0,42,2), new Rect(0,70,96,2),
+            new Rect(0,2,2,68), new Rect(94,2,2,68)
+        };
         public sealed class CliffProfile
         {
             public readonly Vector2[] Crest;
@@ -25,7 +41,14 @@ namespace MistIsle.World
         };
         // Join the two east branch ends to the guardian court, completing the documented ring.
         public static readonly Vector2[] EastReturn = {
-            new Vector2(80,27), new Vector2(86,33), new Vector2(85,42), new Vector2(79,51)
+            new Vector2(80,27), new Vector2(86,33), new Vector2(83,42), new Vector2(83,45), new Vector2(79,51)
+        };
+        internal static readonly Vector2[] NorthApproach = {
+            new Vector2(59,48), new Vector2(68.5f,54), new Vector2(68.1f,62), new Vector2(73,66.1f),
+            new Vector2(81,66), new Vector2(81,59), new Vector2(79,51)
+        };
+        internal static readonly Vector2[] ClearingPath = {
+            new Vector2(17,34), new Vector2(13.7f,37.7f), new Vector2(12.4f,41.2f), new Vector2(16,44), new Vector2(19,45)
         };
         public static readonly Vector2[] BridgeApproach = {
             new Vector2(55.1f,37),new Vector2(60,37),new Vector2(65.2f,37),new Vector2(68,31)
@@ -35,11 +58,28 @@ namespace MistIsle.World
             new Vector2(54,62),new Vector2(64,61),new Vector2(71,65),new Vector2(85,61),
             new Vector2(86,49),new Vector2(73,38),new Vector2(74,15),new Vector2(54,15),
             new Vector2(35,12),new Vector2(12,12),new Vector2(14,28),new Vector2(39,53),
-            new Vector2(51,57),new Vector2(69,24)
+            new Vector2(51,57),new Vector2(69,24),new Vector2(10,44.5f),new Vector2(12,48),
+            new Vector2(13,37),new Vector2(34,45),new Vector2(42,54),new Vector2(52,52),
+            new Vector2(48,29),new Vector2(53,22),new Vector2(66,20),new Vector2(70,30),
+            new Vector2(66,62),new Vector2(90,65),new Vector2(74,57),new Vector2(86,38),
+            new Vector2(49,15),new Vector2(36,7),new Vector2(56,8),new Vector2(81,19)
         };
 
         public static bool InRootValley(Vector2 point)
-            => point.y > 27f && point.y < 46f && Mathf.Abs(point.x - 60f) < 3.5f;
+        {
+            if (point.y <= 24f || point.y >= 48f) return false;
+            float fromBridge = Mathf.Sign(point.y - 37f) * Mathf.Max(0f, Mathf.Abs(point.y - 37f) - 1.5f);
+            float center = 60f + Mathf.Sin(fromBridge * .17f) * Mathf.Min(3.4f, Mathf.Abs(fromBridge) * .58f);
+            float width = 3.5f * Mathf.SmoothStep(.29f, 1f, Mathf.Min((point.y - 24f) / 7f, (48f - point.y) / 8f));
+            return Mathf.Abs(point.x - center) < width;
+        }
+
+        internal static bool OnFixedWall(Vector2 point)
+        {
+            foreach (Rect rect in CourtWalls) if (rect.Contains(point)) return true;
+            foreach (Rect rect in RimWalls) if (rect.Contains(point)) return true;
+            return false;
+        }
 
         public static bool OnLookoutAscent(Vector2 point, float halfWidth = 1.35f)
         {

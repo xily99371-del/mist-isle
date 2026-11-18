@@ -58,6 +58,7 @@ namespace MistIsle.Editor
                 camera.transform.position = new Vector3(bridge.x, bridge.y, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M02_ROOT_BRIDGE-restored-world-only.png"));
                 CaptureTidewind(camera, directory);
+                CaptureGlowglade(camera, layout, directory);
                 CaptureTidalRuins(camera, layout, directory);
                 CaptureLighthouse(camera, layout, root, directory);
                 File.WriteAllText(Path.Combine(directory, "capture-mode.txt"), "WORLD ONLY: Camera.Render in isolated temporary preview scene. No HUD, session progression or keyboard verification.\n");
@@ -115,6 +116,22 @@ namespace MistIsle.Editor
             Shot("return-stair-open", new Vector2(58.5f, 48.6f));
         }
 
+        private static void CaptureGlowglade(Camera camera, CoastalWorldLayout layout, string directory)
+        {
+            Vector2 origin = DesignPackCatalog.GetMap("M02").Origin;
+            camera.aspect = 16f / 9f;
+            camera.orthographicSize = 7.5f;
+            void Shot(string name, Vector2 point)
+            {
+                camera.transform.position = new Vector3(origin.x + point.x, point.y, -10f);
+                Save(camera, 1280, 720, Path.Combine(directory, "M02-" + name + "-world-only.png"));
+            }
+            Shot("hidden-glade", new Vector2(16, 44.5f));
+            Shot("forest-gate", new Vector2(81, 63.5f));
+            layout.OpenField("M02_SEAL_GATE");
+            Shot("guardian-court", new Vector2(79, 54.2f));
+        }
+
         private static void CaptureTidalRuins(Camera camera, CoastalWorldLayout layout, string directory)
         {
             Vector2 origin = DesignPackCatalog.GetMap("M03").Origin;
@@ -133,6 +150,8 @@ namespace MistIsle.Editor
             layout.OpenField("M03_CONDUIT");
             Shot("sluice-after", new Vector2(38, 54f));
             Shot("crystal-court-after", new Vector2(91, 52));
+            Shot("tide-guardian-court", new Vector2(66, 47.6f));
+            Shot("crystal-guardian-court", new Vector2(91, 58.5f));
             Shot("central-canal", new Vector2(54.5f, 43));
         }
 

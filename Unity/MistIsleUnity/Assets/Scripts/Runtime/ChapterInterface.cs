@@ -13,6 +13,7 @@ namespace MistIsle.Runtime
         public GameSession Session;
         public int DrawnFrameCount { get; private set; }
         private GUIStyle title, heading, body, small, button, card, panel, accent, dialogueBody, dialogueName;
+        private GUIStyle trialHeading, trialBody, trialSmall;
         private Texture2D dark, paper, selected, veil;
         private Font font;
         private Vector2 scroll;
@@ -41,6 +42,9 @@ namespace MistIsle.Runtime
             accent = new GUIStyle(small) { normal = { textColor = new Color(.94f, .83f, .56f) } };
             dialogueBody = new GUIStyle(body) { fontSize = 23, normal = { textColor = new Color(.96f, .95f, .88f) } };
             dialogueName = new GUIStyle(heading) { fontSize = 24, normal = { textColor = new Color(.99f, .88f, .61f) } };
+            trialHeading = new GUIStyle(heading) { fontSize = 29, normal = { textColor = new Color(1f, .94f, .75f) } };
+            trialBody = new GUIStyle(body) { normal = { textColor = new Color(.96f, .96f, .88f) } };
+            trialSmall = new GUIStyle(trialBody) { fontSize = 17 };
             button = new GUIStyle(GUI.skin.button) { font = font, fontSize = 18, wordWrap = true, padding = new RectOffset(10, 10, 3, 3) };
             button.normal.background = selected;
             button.normal.textColor = ink;
@@ -323,18 +327,38 @@ namespace MistIsle.Runtime
             if (battlePartyOpen) { DrawBattleParty(); return; }
             if (battle.FinalStage == FinalBossStage.Silence)
                 DrawRule(new Rect(0, 0, Width, Height), new Color(.035f, .06f, .14f, .63f));
-            GUI.Box(new Rect(80, 118, 1120, 545), GUIContent.none, panel);
-            GUI.Label(new Rect(108, 135, 1000, 45), (battle.Kind == BattleKind.Wild ? "野生遭遇 · " : "封印回响 · ") + battle.WildSpecies.displayName, heading);
+            bool trial = battle.Kind != BattleKind.Wild;
+            Color trialColor = Color.white;
+            string trialName = "野生遭遇";
+            if (trial)
+            {
+                (trialName, trialColor) = GuardianTrial(battle.Wild.speciesId);
+                DrawTrialFrame(trialColor);
+            }
+            else GUI.Box(new Rect(80, 118, 1120, 545), GUIContent.none, panel);
+            GUIStyle battleBody = trial ? trialBody : body;
+            GUIStyle battleSmall = trial ? trialSmall : small;
+            GUIStyle battleHeading = trial ? trialHeading : heading;
+            GUI.Label(new Rect(108, 135, 1000, 45), trialName + " · " + battle.WildSpecies.displayName, battleHeading);
             if (!string.IsNullOrEmpty(Session.TutorialHint))
                 GUI.Label(new Rect(112, 181, 670, 44), Session.TutorialHint, new GUIStyle(small) { normal = { textColor = new Color(.53f, .36f, .15f) } });
-            var opponentArea = new Rect(830, 190, 245, 210);
+            var opponentArea = battle.Kind == BattleKind.FinalBoss ? new Rect(748, 139, 422, 301) :
+                trial ? new Rect(758, 155, 403, 283) : new Rect(830, 190, 245, 210);
             if (battle.FinalStage == FinalBossStage.Charging)
                 DrawEchoRing(opponentArea, new Color(.94f, .55f, .21f), 1.3f);
+            else if (trial) DrawEchoRing(opponentArea, trialColor, .17f);
             DrawCreature(battle.Wild.speciesId, opponentArea);
-            GUI.Label(new Rect(840, 408, 290, 36), battle.IsCaptureLesson
+            GUI.Label(new Rect(840, trial ? 442f : 408f, 290, 36), battle.IsCaptureLesson
                 ? "警戒 " + battle.Wild.currentHp + "/" + CreatureInstance.MaxHp(battle.WildSpecies, battle.Wild.level)
-                : "Lv." + battle.Wild.level + "   HP " + battle.Wild.currentHp + "/" + CreatureInstance.MaxHp(battle.WildSpecies, battle.Wild.level), body);
-            GUI.Label(new Rect(840, 446, 320, 28), "状态 · " + battle.WildStatus, small);
+                : "Lv." + battle.Wild.level + "   HP " + battle.Wild.currentHp + "/" + CreatureInstance.MaxHp(battle.WildSpecies, battle.Wild.level), battleBody);
+            if (trial)
+            {
+                var hp = new Rect(842, 477, 235, 4);
+                DrawRule(hp, new Color(.27f, .33f, .34f));
+                hp.width *= Mathf.Clamp01((float)battle.Wild.currentHp / CreatureInstance.MaxHp(battle.WildSpecies, battle.Wild.level));
+                DrawRule(hp, trialColor);
+            }
+            GUI.Label(new Rect(840, trial ? 487f : 446f, 320, 28), "状态 · " + battle.WildStatus, battleSmall);
             for (int i = 0; i < Session.Party.DeployedIds.Count; i++)
             {
                 string id = Session.Party.DeployedIds[i];
@@ -349,9 +373,9 @@ namespace MistIsle.Runtime
                 DrawCreature(c.speciesId, companionArea);
                 GUI.color = before;
                 if (battle.CurrentActor == c) DrawRule(new Rect(x, 379, 177, 3), new Color(.77f, .54f, .23f));
-                GUI.Label(new Rect(x, 320, 210, 75), Session.Catalog[c.speciesId].displayName + " Lv." + c.level + "\nHP " + c.currentHp + "/" + CreatureInstance.MaxHp(Session.Catalog[c.speciesId], c.level), small);
+                GUI.Label(new Rect(x, 320, 210, 75), Session.Catalog[c.speciesId].displayName + " Lv." + c.level + "\nHP " + c.currentHp + "/" + CreatureInstance.MaxHp(Session.Catalog[c.speciesId], c.level), battleSmall);
             }
-            GUI.Label(new Rect(110, 398, 650, 80), string.Join("\n", battle.Log.Skip(Mathf.Max(0, battle.Log.Count - 3))), small);
+            GUI.Label(new Rect(110, 398, 650, 80), string.Join("\n", battle.Log.Skip(Mathf.Max(0, battle.Log.Count - 3))), battleSmall);
             if (battle.Outcome != BattleOutcome.Ongoing)
             {
                 if (GUI.Button(new Rect(430, 544, 420, 65), battle.Outcome == BattleOutcome.Victory ? "胜利 · 继续旅程" : battle.Outcome == BattleOutcome.Captured ? "伙伴回应了你 · 返回" : "返回探索", button)) Session.LeaveBattle();
@@ -359,12 +383,14 @@ namespace MistIsle.Runtime
             }
             if (battle.FinalStage == FinalBossStage.Silence)
             {
-                GUI.Label(new Rect(110, 488, 1020, 36), "一切声音都消失了。唯有最初的羁绊，还在回应你。", heading);
+                GUI.Label(new Rect(110, 486, 723, 43), "一切声音都消失了。唯有最初的羁绊，还在回应你。", battleHeading);
                 if (GUI.Button(new Rect(410, 552, 460, 63), "呼唤初始伙伴 · 共鸣觉醒", button)) Session.Act(BattleAction.Continue);
                 return;
             }
             string current = battle.CurrentActor == null ? "伙伴行动" : Session.Catalog[battle.CurrentActor.speciesId].displayName + "的行动";
-            GUI.Label(new Rect(110, 478, 1000, 32), battle.FinalStage == FinalBossStage.Charging ? "警告：观测者正在蓄能！下一轮共鸣冲击将击倒出战伙伴。" : current + "   ·   " + InventoryLine(), small);
+            string command = trial ? current : current + "   ·   " + InventoryLine();
+            GUI.Label(new Rect(110, 478, trial ? 714f : 1000f, 32), battle.FinalStage == FinalBossStage.Charging
+                ? "警告：观测者正在蓄能！下一轮共鸣冲击将击倒出战伙伴。" : command, battleSmall);
             BattleButton(110, battle.IsCaptureLesson ? "轻柔牵制\n让它安静下来" : "攻击\n削弱对手", BattleAction.Attack);
             BattleButton(287, "专属技能\n发挥伙伴特长", BattleAction.Skill);
             BattleButton(464, "防御\n减少本轮伤害", BattleAction.Defend);
@@ -377,6 +403,29 @@ namespace MistIsle.Runtime
                 if (GUI.Button(new Rect(550, 598, 340, 37), "归航回响 · 羁绊反击", button)) Session.Act(BattleAction.Resonance);
             }
             else if (battle.Kind == BattleKind.Wild && GUI.Button(new Rect(550, 598, 210, 37), "投喂野莓", button)) Session.Act(BattleAction.Feed, "berry");
+        }
+
+        private static (string, Color) GuardianTrial(string species)
+        {
+            switch (species)
+            {
+                case "glowglade-warden": return ("森印试炼", new Color(.70f, .91f, .52f));
+                case "tidal-warden": return ("潮印试炼", new Color(.46f, .85f, .99f));
+                case "crystal-warden": return ("晶印试炼", new Color(.83f, .68f, 1f));
+                case "lighthouse-warden": return ("灯塔试炼", new Color(1f, .81f, .51f));
+                default: return ("灯塔终局", new Color(1f, .83f, .57f));
+            }
+        }
+
+        private static void DrawTrialFrame(Color color)
+        {
+            DrawRule(new Rect(80, 118, 1120, 545), new Color(.032f, .075f, .093f, .80f));
+            DrawRule(new Rect(80, 518, 1120, 145), new Color(.036f, .080f, .10f, .64f));
+            color.a = .73f;
+            DrawRule(new Rect(80, 118, 1120, 2), color);
+            DrawRule(new Rect(80, 661, 1120, 2), color);
+            DrawRule(new Rect(80, 120, 2, 49), color);
+            DrawRule(new Rect(1198, 612, 2, 49), color);
         }
 
         private static void DrawEchoRing(Rect area, Color tint, float speed)

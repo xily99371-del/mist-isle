@@ -49,6 +49,11 @@ namespace MistIsle.World
                 BuildExits(map, layers["Triggers"], layout, art, onInteract);
                 SetOpeningLandmarks(map, layout);
                 if (map.Id == "M01") DesignPackTidewindScene.Attach(mapRoot);
+                if (map.Id == "M02")
+                {
+                    DesignPackForestComposition.Attach(mapRoot);
+                    DesignPackForestSanctuary.Attach(mapRoot, layout);
+                }
                 if (map.Id == "M04") DesignPackLighthouseScene.Attach(mapRoot, layout);
                 DesignPackAtmosphere.Attach(mapRoot, map.Id, map.Bounds);
                 if (map.Id == "M00") {
@@ -56,7 +61,6 @@ namespace MistIsle.World
                     DesignPackCampTerraces.Attach(mapRoot);
                     DesignPackCampBoundaryCliffs.Attach(mapRoot);
                 }
-                if (map.Id == "M02") DesignPackForestComposition.Attach(mapRoot);
                 if (map.Id == "M03")
                 {
                     DesignPackRuinsComposition.Attach(mapRoot);
@@ -235,7 +239,7 @@ namespace MistIsle.World
             if (map.Id == "M01" || map.Id == "M04") return;
             foreach (Rect rect in map.CollisionRects)
             {
-                if (map.Id == "M00" && IsBuildingFoundation(rect)) continue;
+                if (map.Id == "M02" || map.Id == "M00" && IsBuildingFoundation(rect)) continue;
                 var ledges = new List<Vector2>();
                 if (rect.width > 20f && rect.height <= 3f)
                     for (float x = rect.xMin + 2f; x < rect.xMax - 1f; x += 3.8f) ledges.Add(new Vector2(x, rect.yMin + .2f));
@@ -273,7 +277,8 @@ namespace MistIsle.World
                         band == 1 ? new Vector2(5f + (i % 3) * 1.3f, 11f + t * (map.Height - 19f)) :
                         new Vector2(map.Width - 6f - (i % 3) * 1.2f, 10f + t * (map.Height - 19f));
                     if (plan.OnRoute(point, 4.5f) || plan.NearNode(point, 4f) || plan.Water(point)) continue;
-                    Prop(layers["PropsFront"], "PerimeterGrove", art.Get("Environment/Tree"), point, map.Index == 2 ? 5.3f : 4.4f, art.Material);
+                    string tree = map.Id == "M02" ? DesignPackForestSanctuary.TreeKey(point) : "Environment/Tree";
+                    Prop(layers["PropsFront"], "PerimeterGrove", art.Get(tree), point, map.Id == "M02" ? 5.45f + 1.1f * Mathf.Sin(i * .82f + band) : 4.4f, art.Material);
                     Box(layers["Collision"], "TreeTrunkFootprint", point + Vector2.up * .3f, new Vector2(.9f, .6f));
                     Prop(layers["PropsBack"], "GroveUndergrowth", art.Get(i % 2 == 0 ? "Environment/BushWhite" : "Environment/BushPink"),
                         point + new Vector2(1.5f, -.5f), 1.3f, art.Material);
@@ -292,7 +297,8 @@ namespace MistIsle.World
                 foreach (var point in DesignPackForestGeometry.InteriorGroves)
                 {
                     if (plan.OnRoute(point,4.1f) || plan.NearNode(point,5f) || plan.Water(point)) continue;
-                    var crown = Prop(layers["PropsFront"], "InteriorForestGrove", art.Get("Environment/Tree"), point,6.4f,art.Material);
+                    var crown = Prop(layers["PropsFront"], "InteriorForestGrove", art.Get(DesignPackForestSanctuary.TreeKey(point)), point,
+                        5.9f + Mathf.Sin(point.x * 1.75f + point.y) * .8f, art.Material);
                     crown.GetComponent<SpriteRenderer>().color = new Color(.87f,.96f,.92f);
                     Box(layers["Collision"], "InteriorForestTrunk",point + Vector2.up * .3f,new Vector2(.9f,.6f));
                     Prop(layers["PropsBack"], "InteriorForestUnderstory",art.Get("Environment/BushWhite"),point + new Vector2(1.4f,-.25f),1.1f,art.Material);
@@ -354,15 +360,32 @@ namespace MistIsle.World
         {
             if (frames.Length == 0 || frames[0] == null) throw new InvalidOperationException("Missing approved world sprite for " + node.Id + ": " + node.SpriteKey);
             var actor = Child(parent, node.Id); actor.localPosition = point;
-            var sprite = Prop(actor, "Sprite", frames[0], Vector2.zero,
-                node.Kind == "npc" ? 1.62f : node.Kind == "guardian" || node.Kind == "boss" ? (node.MapId == "M04" ? 2.7f : 3.3f) : 1f, material);
+            bool guardian = node.Kind == "guardian" || node.Kind == "boss";
+            float height = node.Kind == "npc" ? ActorVisualSizing.HumanVisibleHeight :
+                guardian ? GuardianHeight(node.Id, frames[0]) : 1f;
+            var sprite = Prop(actor, "Sprite", frames[0], Vector2.zero, height, material);
             var renderer = sprite.GetComponent<SpriteRenderer>();
             if (node.Kind == "npc") ActorVisualSizing.ApplyHuman(renderer, frames[0]);
             var foot = actor.gameObject.AddComponent<CapsuleCollider2D>(); foot.direction = CapsuleDirection2D.Horizontal;
-            foot.size = node.Kind == "npc" ? new Vector2(.45f, .32f) : new Vector2(.4f, .26f); foot.offset = Vector2.up * foot.size.y * .5f;
+            foot.size = node.Kind == "npc" ? new Vector2(.45f, .32f) : guardian ? new Vector2(.84f, .36f) : new Vector2(.4f, .26f);
+            foot.offset = Vector2.up * foot.size.y * .5f;
             actor.gameObject.AddComponent<WorldActorPresentation>().Configure(renderer, frames);
             var interaction = Interaction(actor, layout, node.Kind, node.Id, node.DisplayName, Vector2.up * .15f, .6f, onInteract);
             interaction.RegisterInteractionBody(foot); layout.RegisterActor(node.Id, actor);
+        }
+
+        private static float GuardianHeight(string id, Sprite sprite)
+        {
+            Vector2 frame;
+            switch (id)
+            {
+                case "glowglade-warden": frame = new Vector2(6.6f, 5.7f); break;
+                case "tidal-warden": frame = new Vector2(8.2f, 6.25f); break;
+                case "crystal-warden": frame = new Vector2(9.2f, 6.15f); break;
+                case "final-boss": frame = new Vector2(6.65f, 6.85f); break;
+                default: frame = new Vector2(5.6f, 5.4f); break;
+            }
+            return Mathf.Min(frame.y, frame.x * sprite.bounds.size.y / sprite.bounds.size.x);
         }
 
         private static void BuildGate(DesignPackMap map, Dictionary<string, Transform> layers, CoastalWorldLayout layout, DesignPackNode node, Vector2 point, Art art, Action<string, string> onInteract)
@@ -509,7 +532,14 @@ namespace MistIsle.World
                     corridors.Add(new[] { new Vector2(3f, 28f), new Vector2(12f, 28f), new Vector2(19f, 32f), new Vector2(28f, 34f), new Vector2(31f, 35f) });
                     corridors.AddRange(DesignPackTidewindGeometry.Paths);
                 }
-                if (map.Id == "M02") { corridors.Add(DesignPackForestGeometry.LookoutAscent); corridors.Add(DesignPackForestGeometry.EastReturn); corridors.Add(DesignPackForestGeometry.BridgeApproach); }
+                if (map.Id == "M02")
+                {
+                    corridors.Add(DesignPackForestGeometry.LookoutAscent);
+                    corridors.Add(DesignPackForestGeometry.EastReturn);
+                    corridors.Add(DesignPackForestGeometry.BridgeApproach);
+                    corridors.Add(DesignPackForestGeometry.NorthApproach);
+                    corridors.Add(DesignPackForestGeometry.ClearingPath);
+                }
                 if (map.Id == "M03")
                 {
                     corridors.Add(DesignPackRuinsGeometry.SouthCrossing);
@@ -564,8 +594,8 @@ namespace MistIsle.World
                         !DesignPackTidewindGeometry.BridgeDeck.Contains(point) && !DesignPackTidewindGeometry.Ford(point));
                 if (RootBridgeGap(point)) return true;
                 if (map.Id == "M04" && DesignPackLighthouseGeometry.IsTierWall(point)) return true;
-                if (map.Id == "M02" && DesignPackForestGeometry.RockFaceAt(point)
-                    && !OnRoute(point,1.4f) && !NearNode(point,1.6f)) return true;
+                if (map.Id == "M02" && (DesignPackForestGeometry.OnFixedWall(point) ||
+                    DesignPackForestGeometry.RockFaceAt(point) && !OnRoute(point, 1.4f) && !NearNode(point, 1.6f))) return true;
                 foreach (var exit in map.Exits) {
                     Rect apron = exit.TriggerRect; apron.position -= map.Origin + Vector2.one; apron.size += Vector2.one * 2f;
                     if (apron.Contains(point)) return false;

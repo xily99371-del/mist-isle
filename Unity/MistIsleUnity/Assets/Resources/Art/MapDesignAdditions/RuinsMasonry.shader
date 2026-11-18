@@ -90,7 +90,20 @@ Shader "MistIsle/Tidal Ruins Masonry"
                 float2 p = floor(input.local * 24) / 24;
                 half3 albedo = Flagstone(p) * input.color.rgb;
                 half alpha = 1;
-                if (_Mode > 9.5)
+                if (_Mode > 10.5)
+                {
+                    float2 q = input.uv * 2 - 1;
+                    float arch = length(float2(q.x, max(q.y, 0)));
+                    half edge = 1 - smoothstep(.89, 1, arch);
+                    float side = abs(q.x);
+                    half stem = 1 - smoothstep(.018, .046, side);
+                    float branch = abs(side - (.28 + q.y * .22 + sin(q.y * 5) * .052));
+                    half veins = (1 - smoothstep(.015, .057, branch)) * smoothstep(-.88, -.65, q.y) * (1-smoothstep(.37,.59,q.y));
+                    float pulse = .61 + .19 * sin(q.y * 8 - _Time.y * 2.7);
+                    albedo = lerp(half3(.042,.26,.11),half3(.75,1,.58),saturate((stem + veins) * .72 + pulse * .34));
+                    alpha = edge * (.79 + pulse * .13) * input.color.a;
+                }
+                else if (_Mode > 9.5)
                 {
                     float2 wood = p * float2(.32, 5.3);
                     wood.x += Weather(wood * float2(.5, .24)) * .17;

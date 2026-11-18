@@ -140,6 +140,10 @@ namespace MistIsle.World
             AddCourt("Tide temple forecourt", new Vector2(27.6f, 56.55f), new Vector2(5.9f, 4.7f), TideStone);
             AddCourt("Tide Seal arena", DesignPackRuinsGeometry.TideCourt, new Vector2(6.05f, 4.85f), TideStone);
             AddCourt("Crystal Seal arena", DesignPackRuinsGeometry.CrystalCourt, new Vector2(6.2f, 3.85f), CrystalStone);
+            var foundations = new SurfaceMesh();
+            foundations.Disc(DesignPackRuinsGeometry.TideCourt + Vector2.down * .28f, new Vector2(6.25f, 4.97f), TideStone * .73f);
+            foundations.Disc(DesignPackRuinsGeometry.CrystalCourt + Vector2.down * .24f, new Vector2(6.42f, 4.06f), CrystalStone * .73f);
+            Render(transform, "Raised plinths of the two seal arenas", foundations, 2, CourtOrder - 1);
             var paving = new SurfaceMesh();
             paving.Rect(new Rect(47.2f, 25.45f, 15.6f, 3.1f), Limestone);
             paving.Rect(new Rect(46.9f, 41.55f, 3.1f, 2.9f), TideStone);
@@ -204,6 +208,27 @@ namespace MistIsle.World
             }
             Light(transform, "Temple reflected daylight", templeFoot + new Vector2(0, 2.2f), new Color(.4f, .84f, 1), 6.8f, .21f);
             Light(transform, "Archive shelf light", archiveFoot + new Vector2(0, 2.4f), new Color(.74f, .54f, 1), 7.6f, .21f);
+            BuildGuardianLandmarks();
+        }
+
+        private void BuildGuardianLandmarks()
+        {
+            foreach (var point in new[] { new Vector2(62.8f, 47.3f), new Vector2(68.8f, 48.25f), new Vector2(70.55f, 45.2f) })
+            {
+                if (Wet(Mathf.FloorToInt(point.x), Mathf.FloorToInt(point.y))) continue;
+                Pillar(transform, "Tide court standing column", point, 1.04f, 3.72f, TideStone, true);
+                Light(transform, "Tide court reflected light", point + Vector2.up * 1.35f, new Color(.51f, .87f, 1f), 5.4f, .18f);
+            }
+            var crystalCourt = DesignPackRuinsGeometry.CrystalCourt;
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Vector2 point = crystalCourt + new Vector2(side * 4.85f, 2.3f);
+                if (Wet(Mathf.FloorToInt(point.x), Mathf.FloorToInt(point.y))) continue;
+                Pillar(transform, "Crystal court standing column", point, 1.1f, 4.1f, CrystalStone, true);
+                Vector2 facet = point + new Vector2(side * .68f, -.45f);
+                SpriteProp(transform, "Crystal court geode", "MapDesignAdditions/CrystalClusterV1", facet, 3.45f);
+                Light(transform, "Crystal court prism light", point + Vector2.up * .95f, new Color(.75f, .56f, 1f), 6.3f, .28f);
+            }
         }
 
         private void BuildWaterworks()

@@ -69,10 +69,20 @@ namespace MistIsle.Runtime
             foreach (var ruins in GetComponentsInChildren<DesignPackRuinsComposition>(true))
                 ruins.ApplyGuardianRecovery(Progress.seals.HasSeal("tidal-warden"), Progress.seals.HasSeal("crystal-warden"));
             if (World == null) return;
+            RefreshForestPassages();
             RefreshLighthouseProgress();
             foreach (var target in World.Interactions.Where(value => value.Kind == "resource"))
                 if (DesignPackCatalog.TryGetInteraction(target.Id, out var node) && !string.IsNullOrEmpty(node.RequiredGuardianId))
                     target.SetAvailable(NodeAvailable(target.Id));
+        }
+
+        private void RefreshForestPassages()
+        {
+            bool restored = Progress.seals.HasSeal(DesignPackForestGeometry.Guardian);
+            bool inTrial = Battle != null && encounterId == DesignPackForestGeometry.Guardian;
+            World.SetFieldOpen(DesignPackForestGeometry.SealGate, !inTrial &&
+                (restored || Progress.completedFieldIds.Contains(DesignPackForestGeometry.RootBridge)));
+            World.SetFieldOpen(DesignPackForestGeometry.ReturnGate, !inTrial && restored);
         }
 
         private void SyncDesignExitGates()
@@ -129,12 +139,12 @@ namespace MistIsle.Runtime
             }
             if (kind == "guardian" || kind == "boss")
             {
+                if (kind == "guardian" && Progress.seals.HasSeal(id))
+                { SayPages(DesignPackNarrative.AfterGuardian(id)); return true; }
                 string prerequisite = id == "glowglade-warden" ? "M02_ROOT_BRIDGE" : id == "tidal-warden" ? "M03_WATER_CHANNEL"
                     : id == "crystal-warden" ? "M03_CONDUIT" : "M04_THREE_SEAL_GATE";
                 if (!Progress.completedFieldIds.Contains(prerequisite))
                 { Say("守护之路", "先照看这里尚未恢复的机关，再向守卫请求认可。\n\n" + Objective); return true; }
-                if (kind == "guardian" && Progress.seals.HasSeal(id))
-                { SayPages(DesignPackNarrative.AfterGuardian(id)); return true; }
                 if (kind == "boss" && !Progress.seals.CanEnterLighthouse)
                 { Say("灯塔前庭", "观测者仍在等待第四场守护试炼的回应。先到前庭与它见面。 "); return true; }
                 if (Progress.chapterCompleted && kind == "boss") { Say("雾散之后", "航路已经重新开放。你与伙伴仍可以回到各处继续旅行。 "); return true; }
@@ -176,6 +186,11 @@ namespace MistIsle.Runtime
                 case "field": return OpenDesignField(node);
                 case "sign": case "story":
                     if (node.SourceId == "M00_STORAGE") { OpenStorage(); return true; }
+                    if (node.SourceId == DesignPackForestGeometry.SealGate && !World.IsFieldOpen(node.SourceId))
+                    {
+                        Say("森林封印门", "门下的细根干枯了。顺着它们回到古树环庭，让一位苔藓系伙伴把谷上的根重新接起来。");
+                        return true;
+                    }
                     if (node.SourceId == "M02_ANCIENT_GROVE")
                     {
                         DesignPackCatalog.TryGetInteraction("M02_ROOT_BRIDGE", out var rootBridge);
@@ -223,6 +238,7 @@ namespace MistIsle.Runtime
                 return true;
             }
             Progress.completedFieldIds.Add(node.Id); World.OpenField(node.Id);
+            if (node.Id == DesignPackForestGeometry.RootBridge) RefreshForestPassages();
             foreach (var creature in Party.Members) creature.bond = Mathf.Min(100, creature.bond + 3);
             Inventory.Add(ShopCatalog.CurrencyItemId, 12);
             ObserveDesignStory(node.SourceId);

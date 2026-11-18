@@ -171,13 +171,24 @@ namespace MistIsle.Tests
             Assert.That(consequence.ForestRestored, Is.False);
             Assert.That(consequence.GetComponentsInChildren<SpriteRenderer>(), Is.Empty);
             Assert.That(Target("M02_RECOVERY_HERBS").CanInteract, Is.False);
+            Assert.That(session.World.IsFieldOpen("M02_SEAL_GATE"), Is.True,
+                "An already repaired root bridge did not open the north seal when loading.");
+            Assert.That(session.World.IsFieldOpen("M02_SANCTUARY_RETURN"), Is.False);
             session.HandleWorldAction("resource", "M02_RECOVERY_HERBS");
             Assert.That(session.Inventory.GetCount("pollen"), Is.Zero, "A locked harvest paid out.");
             yield return Interact("glowglade-warden"); yield return ReadDialogue();
             Assert.That(session.Panel, Is.EqualTo(GamePanel.Battle));
+            var guardianSprite = session.World.GetActor("glowglade-warden").GetComponentInChildren<SpriteRenderer>();
+            Assert.That(guardianSprite.forceRenderingOff, Is.True);
+            Assert.That(session.World.IsFieldOpen("M02_SEAL_GATE"), Is.False, "The threshold stayed open during the trial.");
+            var threshold = root.GetComponentsInChildren<BoxCollider2D>().Single(body => body.name == "FieldBarrier-M02_SEAL_GATE");
+            Assert.That(threshold, Is.Not.Null);
             for (int i = 0; i < 80 && session.Battle.Outcome == BattleOutcome.Ongoing; i++) session.Act(BattleAction.Attack);
             Assert.That(session.Battle.Outcome, Is.EqualTo(BattleOutcome.Victory));
             session.LeaveBattle();
+            Assert.That(guardianSprite.forceRenderingOff, Is.False);
+            Assert.That(threshold.gameObject.activeSelf, Is.False, "The seal did not lift after the trial.");
+            Assert.That(session.World.IsFieldOpen("M02_SANCTUARY_RETURN"), Is.True);
             Assert.That(consequence.ForestRestored, Is.True, "The real victory path did not update the world.");
             Assert.That(consequence.GetComponentsInChildren<SpriteRenderer>(), Is.Not.Empty);
             Assert.That(Target("M02_RECOVERY_HERBS").CanInteract, Is.True);
@@ -192,6 +203,7 @@ namespace MistIsle.Tests
             long deadline = session.Progress.nodeRefreshStates.Single(state => state.id == "M02_RECOVERY_HERBS").availableAtUtc;
             Assert.That(deadline - DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Is.InRange(110, 120));
             yield return Restart();
+            Assert.That(session.World.IsFieldOpen("M02_SEAL_GATE") && session.World.IsFieldOpen("M02_SANCTUARY_RETURN"), Is.True);
             consequence = root.GetComponentInChildren<DesignPackWorldConsequences>(true);
             Assert.That(consequence.ForestRestored, Is.True);
             Assert.That(Target("M02_RECOVERY_HERBS").CanInteract, Is.False);
@@ -200,6 +212,24 @@ namespace MistIsle.Tests
             Assert.That(session.Progress.nodeRefreshStates.Single(state => state.id == "M02_RECOVERY_HERBS").availableAtUtc, Is.EqualTo(deadline));
             session.HandleWorldAction("resource", "M02_RECOVERY_HERBS");
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2), "A saved cooldown was bypassed.");
+        }
+
+        [UnityTest]
+        public IEnumerator TheHiddenClearingRewardCanBeFoundBeforeTheRootAndOnlyTakenOnce()
+        {
+            Resume(room: "glowglade-0");
+            Assert.That(session.World.IsFieldOpen("M02_SEAL_GATE"), Is.False);
+            yield return Interact("M02_HIDDEN_CLEARING");
+            Assert.That(session.DialogueText, Does.Contain("花圃"));
+            yield return ReadDialogue();
+            yield return Interact("M02_HIDDEN_CACHE");
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2));
+            Assert.That(session.Inventory.GetCount("resonance-capsule"), Is.EqualTo(1));
+            yield return ReadDialogue();
+            yield return Restart();
+            Assert.That(Target("M02_HIDDEN_CACHE").CanInteract, Is.False);
+            Assert.That(session.World.IsFieldOpen("M02_SEAL_GATE"), Is.False);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2));
         }
 
         [UnityTest]

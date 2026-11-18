@@ -90,7 +90,7 @@ namespace MistIsle.Runtime
             switch (guardianId)
             {
                 case "glowglade-warden": return Lines(
-                    L("narrator", "花冠鹿灵收起枝冠，将森印轻轻推向你。根系中的微光接续成线，穿过幼苗，也照向林地的归路。"),
+                    L("narrator", "花冠鹿灵收起枝冠，将森印轻轻推向你。根系中的微光沿着圆台四周铺开，南边的枝栅让出了归路。"),
                     L("traveler", "我会告诉营地的人，这条路可以一起照看了。药草要留根，走路也慢一点。"),
                     L("narrator", "古树环庭的森息药草舒展开花穗。轻取花粉，清凉的草香也能让受伤的同行者缓一口气；留下根，过一会儿还会再开。鹿灵仍守着林地，把这条可以共同照看的路交给你们。"));
                 case "tidal-warden": return Lines(
@@ -178,14 +178,18 @@ namespace MistIsle.Runtime
                     L("traveler", "根桥是这张网的一部分。看看伙伴能怎样帮它重新接续，再去请求守卫。"));
                 case "M02_ROOT_BRIDGE": return Lines(
                     L("narrator", "伙伴的回应顺着根系传开，原本蜷缩的枝根重新接住两岸。桥下的嫩芽没有被压住，回环的小路也有了更近的走法。"),
-                    L("traveler", "谢谢你。这样回营采药的人就不用踩过草甸了。我们也慢慢走。"));
+                    L("traveler", "北边叶门下面的根也亮了。循着石阶绕上去，让守卫看看我们接好的路。"));
                 case "M02_WATERFALL_LOOKOUT": return Lines(
                     L("narrator", "瀑布把山里的水送往小径，再流向海边。石栏上刻着旧巡路记录：‘水声变小时，先看上游的根。’"),
                     L("traveler", "原来森林和遗迹一直在照看同一股水。只修一头，另一头还是会等不到。"));
                 case "M02_HIDDEN_CLEARING": return Lines(
                     L("narrator", "隐蔽的空地上留着一块没有采摘的花圃。旧木签写着：‘给受伤的伙伴留一份，也给明年留一份。’"));
+                case "M02_HIDDEN_CACHE": return Lines(
+                    L("narrator", "箱里的捕获器包着软布，花粉已经晒干。巡路人把它们留在这里，供照料走失伙伴的人取用。"),
+                    L("traveler", "那就替下一个来的人护好花圃。沿原先的小道走，脚下的嫩芽不会被踩到。"));
                 case "M02_SEAL_GATE": return Lines(
-                    L("narrator", "森林封印门刻着相互托住的枝叶。石上的字迹仍能辨认：‘请守护者见证来路，也让来路见证所护之物。’"));
+                    L("narrator", "相互托住的枝叶亮了起来。门后的圆台上，花冠鹿灵正守着刚萌芽的一圈幼苗。"),
+                    L("traveler", "我们已经把水送回来了。继续走，让它亲眼看看是谁修好的。"));
                 case "M02_GUARDIAN": return BeforeGuardian("glowglade-warden");
                 case "M02_CHEST": return Lines(
                     L("narrator", "古树旁的箱盖没有上锁，封条却仔细护着里面的物资。纸条上的字被水晕开了，只剩‘雨后巡路’四个字。"),
@@ -247,6 +251,8 @@ namespace MistIsle.Runtime
         public static StoryLine[] Observe(string stablePoiId, SealProgression seals, bool completed)
         {
             if (stablePoiId == "M00_NOTICE") return Notice(seals, completed);
+            if (stablePoiId == "M02_SEAL_GATE" && seals != null && seals.HasSeal("glowglade-warden"))
+                return Lines(L("narrator", "石门的根仍在送水。穿过圆台往南，经过打开的枝栅，就能从林谷绕回古树。"));
             if (stablePoiId == "M04_RETURN_SIGN")
                 return Lines(L("narrator", completed
                     ? "东阶重新接合了。顺着石阶和暖灯往下走，可以绕过共鸣广场，回到前庭回廊与南入口。"

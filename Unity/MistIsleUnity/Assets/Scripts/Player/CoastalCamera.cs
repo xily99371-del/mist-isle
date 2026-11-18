@@ -8,6 +8,7 @@ namespace MistIsle.Player
         public Rect Bounds;
         public Vector2? FocusPoint;
         public bool RevealLighthouseSummit;
+        internal SpriteRenderer[] GuardianSubjects = System.Array.Empty<SpriteRenderer>();
         private float normalSize;
         private void Awake() => normalSize = GetComponent<Camera>().orthographicSize;
         public void ClearFocus() { FocusPoint = null; }
@@ -43,12 +44,38 @@ namespace MistIsle.Player
             Vector2 p = FocusPoint ?? (Vector2)Target.position;
             float summit = RevealLighthouseSummit && !FocusPoint.HasValue
                 ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(52f, 61f, p.y - Bounds.yMin)) : 0f;
-            camera.orthographicSize = normalSize + summit * 2.4f;
+            float size = normalSize + summit * 2.4f;
+            if (!FocusPoint.HasValue && !RevealLighthouseSummit) FrameGuardian(ref p, ref size);
+            camera.orthographicSize = size;
             float h = camera.orthographicSize;
             float w = h * camera.aspect;
             float x = Bounds.width > w * 2f ? Mathf.Clamp(p.x, Bounds.xMin + w, Bounds.xMax - w) : Bounds.center.x;
             float y = Bounds.height > h * 2f ? Mathf.Clamp(p.y + summit * 4.25f, Bounds.yMin + h, Bounds.yMax + summit * 11f - h) : Bounds.center.y;
             return new Vector3(x, y, -10f);
+        }
+
+        private void FrameGuardian(ref Vector2 focus, ref float size)
+        {
+            SpriteRenderer nearest = null;
+            float distance = 8.5f;
+            foreach (var subject in GuardianSubjects)
+            {
+                if (subject == null || !subject.gameObject.activeInHierarchy) continue;
+                UnityEngine.Bounds silhouette = subject.bounds;
+                var feet = new Vector2(silhouette.center.x, silhouette.min.y);
+                if (!Bounds.Contains(feet)) continue;
+                float next = Vector2.Distance(focus, feet);
+                if (next >= distance) continue;
+                distance = next;
+                nearest = subject;
+            }
+            if (nearest == null) return;
+            var bounds = nearest.bounds;
+            float blend = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.2f, 8.5f, distance));
+            float bottom = Mathf.Min(focus.y - .6f, bounds.min.y - 1.4f);
+            float top = Mathf.Max(focus.y + 2.1f, bounds.max.y + .85f);
+            focus = Vector2.Lerp(focus, new Vector2(Mathf.Lerp(focus.x, bounds.center.x, .52f), (bottom + top) * .5f), blend);
+            size = Mathf.Lerp(size, Mathf.Max(size + .65f, (top - bottom) * .55f), blend);
         }
         private void LateUpdate()
         {
