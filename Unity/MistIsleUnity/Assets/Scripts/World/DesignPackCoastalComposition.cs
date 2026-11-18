@@ -14,6 +14,8 @@ namespace MistIsle.World
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
         private readonly List<Vector2> decorationAnchors = new List<Vector2>();
         private Tilemap ground, water, collision;
+        private TilemapRenderer waterRenderer;
+        private bool previousWaterVisibility;
         private DesignPackMap map;
         private Material groundMaterial, rockMaterial, rimMaterial, washMaterial;
         public int CliffSegmentCount { get; private set; }
@@ -49,11 +51,12 @@ namespace MistIsle.World
             rockMaterial = Material(shader, data, 1f);
             rimMaterial = Material(shader, data, 2f);
             washMaterial = Material(shader, data, 3f);
-            var groundMesh = new MeshBatch();
-            groundMesh.Quad(new Vector2(0, 0), new Vector2(map.Width, 0), new Vector2(map.Width, map.Height), new Vector2(0, map.Height), Color.white);
+            var groundMesh = new DesignPackSurfaceMesh();
+            groundMesh.Rect(new Rect(0, 0, map.Width, map.Height), Color.white);
             Render("Worn sand clearing and continuous camp paths", groundMesh, groundMaterial, -31998);
             HasBlendedGround = true;
             BuildCoast();
+            BuildTide(shader, data);
             AddGardenClumps();
         }
 
@@ -74,16 +77,20 @@ namespace MistIsle.World
 
         private Texture2D CreateSurfaceData()
         {
-            // Data, not painted artwork: R is a low-pass footprint of the actual path tiles; G/B/A are water/deck/ground.
+            // R is the soft path footprint, G the continuous water edge, B the wading footprint, and A the ground coverage.
             int width = map.Width, height = map.Height;
             var paths = new bool[width, height];
+            var wadingCells = new bool[width, height];
             var grass = RequiredSprite("DesignPack/Tiles/Coastal/Tile_004");
             var sourcePath = new HashSet<Sprite>(new[] { RequiredSprite("DesignPack/Tiles/Coastal/Tile_012"), RequiredSprite("DesignPack/Tiles/Coastal/Tile_013") });
             for (int y = 0; y < height; y++) for (int x = 0; x < width; x++)
             {
-                var sprite = ground.GetSprite(new Vector3Int(x, y, 0));
+                var cell = new Vector3Int(x, y, 0);
+                var center = new Vector2(x + .5f, y + .5f);
+                var sprite = ground.GetSprite(cell);
                 paths[x, y] = sourcePath.Contains(sprite) || y > 12 && sprite != null && sprite != grass
-                    && Vector2.Distance(new Vector2(x + .5f, y + .5f), new Vector2(32f, 24f)) < 6f;
+                    && Vector2.Distance(center, new Vector2(32f, 24f)) < 6f;
+                wadingCells[x, y] = water.HasTile(cell) && DesignPackCampLanding.IsWadingCell(center);
             }
             const int samples = 4;
             var texture = new Texture2D(width * samples, height * samples, TextureFormat.RGBA32, false, true)
@@ -104,11 +111,10 @@ namespace MistIsle.World
                     if (paths[sx, sy]) weight += amount;
                 }
                 var cell = new Vector3Int(cellX, cellY, 0);
-                bool wet = water.HasTile(cell), solid = collision.HasTile(cell), floor = ground.HasTile(cell);
-                var sprite = ground.GetSprite(cell);
-                bool decking = sprite != null && sprite.name.IndexOf("Tile_03", StringComparison.Ordinal) >= 0 && cellY < 12;
+                float wetness = Mathf.Clamp01(.5f + DesignPackCampLanding.WaterDepth(new Vector2(px, py)));
                 colors[y * texture.width + x] = new Color32((byte)Mathf.RoundToInt(255f * weight / Mathf.Max(.001f, total)),
-                    wet ? (byte)255 : (byte)0, decking && !wet && !solid ? (byte)255 : (byte)0, floor ? (byte)255 : (byte)0);
+                    (byte)Mathf.RoundToInt(255f * wetness), wadingCells[cellX, cellY] ? (byte)255 : (byte)0,
+                    ground.HasTile(cell) ? (byte)255 : (byte)0);
             }
             texture.SetPixels32(colors); texture.Apply(false, true); owned.Add(texture);
             return texture;
@@ -116,7 +122,7 @@ namespace MistIsle.World
 
         private void BuildCoast()
         {
-            var faces = new MeshBatch(); var rims = new MeshBatch(); var wash = new MeshBatch();
+            var faces = new DesignPackSurfaceMesh(); var rims = new DesignPackSurfaceMesh(); var wash = new DesignPackSurfaceMesh();
             var boulderMaterial = new Material(rockMaterial) { name = "Approved slate boulders at waterline" };
             boulderMaterial.SetFloat("_SurfaceMode", 4f);
             boulderMaterial.SetTexture("_RockTex", RequiredSprite("Environment/RockLarge").texture);
@@ -130,7 +136,9 @@ namespace MistIsle.World
                 var bank = new Vector2(x + .5f, y + 1f);
                 if (Vector2.Distance(bank, map.Spawn - map.Origin) < 5f
                     || Vector2.Distance(bank, new Vector2(55f, 7f)) < 3.2f) continue;
-                float depth = water.HasTile(cell + Vector3Int.down) && collision.HasTile(cell + Vector3Int.down) ? 1.35f : .72f;
+                float cliffVariation = Mathf.PerlinNoise(x * .24f, .4f);
+                float depth = water.HasTile(cell + Vector3Int.down) && collision.HasTile(cell + Vector3Int.down)
+                    ? Mathf.Lerp(.94f, 2.02f, cliffVariation) : .72f;
                 float leftDepth = depth + Mathf.Sin(x * 2.3f) * .13f, rightDepth = depth + Mathf.Sin((x + 1) * 2.3f) * .13f;
                 var a = new Vector2(x, y + 1f); var b = new Vector2(x + 1f, y + 1f);
                 var c = new Vector2(x + 1f, y + 1f - rightDepth); var d = new Vector2(x, y + 1f - leftDepth);
@@ -155,6 +163,38 @@ namespace MistIsle.World
             Render("Gray rock faces at solid water banks", faces, rockMaterial, -31890);
             Render("Low grass and stone bank lip", rims, rimMaterial, -31889);
             Render("Wave wash beneath coastal rock ledges", wash, washMaterial, -31888);
+        }
+
+        private void BuildTide(Shader shader, Texture data)
+        {
+            var surface = Material(shader, data, 6f);
+            surface.SetTexture("_ShallowTex", RequiredSprite("DesignPack/Tiles/Coastal/Tile_042").texture);
+            surface.SetTexture("_DeepTex", RequiredSprite("DesignPack/Tiles/Coastal/Tile_046").texture);
+            var sea = new DesignPackSurfaceMesh();
+            sea.Rect(new Rect(0f, 0f, map.Width, 14f), Color.white);
+            waterRenderer = water.GetComponent<TilemapRenderer>();
+            previousWaterVisibility = waterRenderer.enabled;
+            Render("Clear tidal shallows and moving coastal water", sea, surface, waterRenderer.sortingOrder + 6);
+            waterRenderer.enabled = false;
+
+            var rockShade = Material(shader, data, 4f);
+            rockShade.SetTexture("_RockTex", RequiredSprite("Environment/RockLarge").texture);
+            var foam = new DesignPackSurfaceMesh();
+            AddOffshoreRock(new Vector2(4.2f, 3.35f), 1.44f, rockShade, foam);
+            AddOffshoreRock(new Vector2(5.95f, 2.45f), 1.06f, rockShade, foam);
+            AddOffshoreRock(new Vector2(3.15f, 2.05f), .64f, rockShade, foam);
+            Render("Broken foam around offshore slate", foam, Material(shader, data, 7f), -31892);
+        }
+
+        private void AddOffshoreRock(Vector2 foot, float height, Material material, DesignPackSurfaceMesh foam)
+        {
+            Vector3Int cell = Vector3Int.FloorToInt(foot);
+            if (!water.HasTile(cell) || !collision.HasTile(cell) || DesignPackCampLanding.Deck.Contains(foot)) return;
+            var sprite = RequiredSprite("Environment/RockLarge");
+            var renderer = DesignPackWorldBuilder.Prop(transform, "Offshore slate with breaking surf", sprite, foot, height, material)
+                .GetComponent<SpriteRenderer>();
+            renderer.sortingOrder = -31891;
+            foam.Disc(foot + Vector2.up * (height * .19f), new Vector2(height * 1.35f, height * .52f), Color.white);
         }
 
         private void AddGardenClumps()
@@ -221,11 +261,10 @@ namespace MistIsle.World
         private Sprite RequiredSprite(string path) => Resources.Load<Sprite>("Art/" + path)
             ?? throw new InvalidOperationException("Missing approved coastal art: " + path);
 
-        private void Render(string name, MeshBatch batch, Material material, int order)
+        private void Render(string name, DesignPackSurfaceMesh batch, Material material, int order)
         {
-            if (batch.Vertices.Count == 0) return;
-            var mesh = new Mesh { name = name };
-            mesh.SetVertices(batch.Vertices); mesh.SetUVs(0, batch.Uv); mesh.SetColors(batch.Colors); mesh.SetTriangles(batch.Triangles, 0); mesh.RecalculateBounds();
+            if (batch.IsEmpty) return;
+            var mesh = batch.Create(name);
             owned.Add(mesh);
             var host = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)); host.transform.SetParent(transform, false);
             host.GetComponent<MeshFilter>().sharedMesh = mesh;
@@ -234,26 +273,11 @@ namespace MistIsle.World
 
         private void OnDestroy()
         {
+            if (waterRenderer != null) waterRenderer.enabled = previousWaterVisibility;
             foreach (var asset in owned)
                 if (asset != null) { if (Application.isPlaying) Destroy(asset); else DestroyImmediate(asset); }
             owned.Clear();
         }
 
-        private sealed class MeshBatch
-        {
-            public readonly List<Vector3> Vertices = new List<Vector3>();
-            public readonly List<Vector2> Uv = new List<Vector2>();
-            public readonly List<Color> Colors = new List<Color>();
-            public readonly List<int> Triangles = new List<int>();
-            public void Quad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color color)
-            {
-                int start = Vertices.Count;
-                Vertices.Add(a); Vertices.Add(b); Vertices.Add(c); Vertices.Add(d);
-                Uv.Add(Vector2.zero); Uv.Add(Vector2.right); Uv.Add(Vector2.one); Uv.Add(Vector2.up);
-                for (int index = 0; index < 4; index++) Colors.Add(color);
-                Triangles.Add(start); Triangles.Add(start + 1); Triangles.Add(start + 2);
-                Triangles.Add(start); Triangles.Add(start + 2); Triangles.Add(start + 3);
-            }
-        }
     }
 }

@@ -196,6 +196,39 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheLandingsAndWadingShelvesCarryTheTravelerButTheOpenSeaDoesNot()
+        {
+            var camp = root.transform.Find("DesignPackWorld").GetChild(0);
+            var water = camp.Find("Water").GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            var deck = camp.Find("Objects").GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            var collision = camp.Find("Collision").GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            var sea = collision.GetComponent<CompositeCollider2D>();
+            foreach (var cell in new[] { new Vector3Int(9,5,0), new Vector3Int(10,8,0), new Vector3Int(13,3,0) })
+            {
+                Assert.That(water.HasTile(cell), Is.True, "The dock drained the sea at " + cell);
+                Assert.That(deck.HasTile(cell), Is.True, "Missing timber above " + cell);
+                Assert.That(collision.HasTile(cell), Is.False);
+            }
+            var grounding = camp.GetComponentInChildren<DesignPackGrounding>();
+            Assert.That(grounding.ReceivesShadowAt(new Vector2(9f, 5f)), Is.True);
+            Assert.That(grounding.ReceivesShadowAt(new Vector2(17.5f, 10.5f)), Is.False);
+            foreach (var cell in new[] { new Vector3Int(17,10,0), new Vector3Int(52,5,0) })
+            {
+                Assert.That(water.HasTile(cell), Is.True, "A wading shelf is drawn dry.");
+                Assert.That(deck.HasTile(cell), Is.False, "A wading shelf gained a second dock.");
+                Assert.That(collision.HasTile(cell), Is.False);
+            }
+            yield return ClearLeg(new Vector2(9,5), new Vector2(10.65f,5.45f));
+            yield return ClearLeg(new Vector2(10.65f,5.45f), new Vector2(10.65f,10.65f));
+            yield return ClearLeg(new Vector2(13.5f,5.45f), new Vector2(13.5f,3.35f));
+            yield return SolidLeg(new Vector2(13.5f,3.35f), new Vector2(13.5f,2f), sea);
+            yield return ClearLeg(new Vector2(17.5f,11.65f), new Vector2(17.5f,9.65f));
+            yield return SolidLeg(new Vector2(17.5f,9.65f), new Vector2(17.5f,8.1f), sea);
+            yield return ClearLeg(new Vector2(52.5f,7.4f), new Vector2(52.5f,5.5f));
+            yield return SolidLeg(new Vector2(52.5f,5.5f), new Vector2(52.5f,4.2f), sea);
+        }
+
+        [UnityTest]
         public IEnumerator WalkableFloorArtStaysBelowTheActualTravelerAtTheAuthoredDockSpawn()
         {
             Object.Destroy(root); yield return null;

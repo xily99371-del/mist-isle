@@ -5,8 +5,9 @@ Shader "MistIsle/Coastal Camp Composition"
         _GrassTex("Approved grass",2D)="white" {} _SandTex("Approved sand",2D)="white" {}
         _GrassDetailTex("Alternate grass artwork",2D)="white" {}
         _SandDetailTex("Approved sparse beach stones",2D)="white" {}
+        _ShallowTex("Approved tidal water",2D)="white" {} _DeepTex("Approved offshore water",2D)="white" {}
         _RockTex("Approved cliff",2D)="white" {} _SurfaceData("Authored footprint data",2D)="black" {}
-        _MapSize("Map size",Vector)=(64,48,0,0) _SurfaceMode("Ground,rock,lip,wash",Float)=0
+        _MapSize("Map size",Vector)=(64,48,0,0) _SurfaceMode("Coastal surface",Float)=0
     }
     SubShader
     {
@@ -28,6 +29,8 @@ Shader "MistIsle/Coastal Camp Composition"
             TEXTURE2D(_GrassDetailTex); SAMPLER(sampler_GrassDetailTex);
             TEXTURE2D(_SandTex); SAMPLER(sampler_SandTex);
             TEXTURE2D(_SandDetailTex); SAMPLER(sampler_SandDetailTex);
+            TEXTURE2D(_ShallowTex); SAMPLER(sampler_ShallowTex);
+            TEXTURE2D(_DeepTex); SAMPLER(sampler_DeepTex);
             TEXTURE2D(_RockTex); SAMPLER(sampler_RockTex);
             TEXTURE2D(_SurfaceData); SAMPLER(sampler_SurfaceData);
             CBUFFER_START(UnityPerMaterial) float4 _MapSize; half _SurfaceMode; CBUFFER_END
@@ -45,12 +48,73 @@ Shader "MistIsle/Coastal Camp Composition"
                 float2 cell=floor(p), blend=frac(p); blend=blend*blend*(3-2*blend);
                 return lerp(lerp(Hash(cell),Hash(cell+float2(1,0)),blend.x),lerp(Hash(cell+float2(0,1)),Hash(cell+1),blend.x),blend.y);
             }
+            half WaterAbove(float2 p,float distance)
+            {
+                return SAMPLE_TEXTURE2D(_SurfaceData,sampler_SurfaceData,(p+float2(0,distance))/_MapSize.xy).g;
+            }
             half4 Frag(Varyings input):SV_Target
             {
                 float2 terrainPosition=floor(input.local*16)/16;
                 half4 data=SAMPLE_TEXTURE2D(_SurfaceData,sampler_SurfaceData,terrainPosition/_MapSize.xy);
                 half3 albedo; half alpha=1;
-                if (_SurfaceMode<.5||_SurfaceMode>4.5)
+                if (_SurfaceMode>7.5)
+                {
+                    bool fascia=_SurfaceMode>9.5;
+                    bool alongRamp=_SurfaceMode>8.5 && !fascia;
+                    float2 axial=alongRamp ? input.local.yx : input.local;
+                    float course=floor(axial.y*3.33);
+                    float along=(axial.x+Hash(float2(course,2.83))*2.1)*.47;
+                    float joint=frac(along);
+                    float width=frac(axial.y*3.33);
+                    float2 timberUv=float2(lerp(.13,.89,joint),lerp(.15,.34,width));
+                    half3 timber=SAMPLE_TEXTURE2D(_RockTex,sampler_RockTex,timberUv).rgb;
+                    float gain=.81+Hash(float2(floor(along),course))*.25+Noise(axial*.55)*.12;
+                    float bevel=smoothstep(.03,.22,width)*(1-.23*smoothstep(.75,1,width));
+                    float endGrain=smoothstep(.0,.04,min(joint,1-joint));
+                    albedo=timber*gain*(.61+.39*bevel)*(.70+.30*endGrain);
+                    if (fascia)
+                    {
+                        float2 sideUv=float2(lerp(.12,.89,frac(axial.x*.46)),lerp(.13,.34,input.uv.y));
+                        albedo=SAMPLE_TEXTURE2D(_RockTex,sampler_RockTex,sideUv).rgb;
+                        albedo*=lerp(.46,.76,input.uv.y)*half3(.83,.91,1.02);
+                    }
+                }
+                else if (_SurfaceMode>6.5)
+                {
+                    clip(data.g-.43);
+                    float radius=length((input.uv-.5)*2);
+                    float pulse=sin(_Time.y*1.85+terrainPosition.x*.91)*.5+.5;
+                    float breaker=1-smoothstep(.02,.135,abs(radius-(.63+pulse*.15)));
+                    float fringe=1-smoothstep(.015,.07,abs(radius-(.87+pulse*.056)));
+                    float streaks=smoothstep(.29,.67,Noise(terrainPosition*3.7+float2(_Time.y*.32,0)));
+                    albedo=half3(.82,.96,.94);
+                    alpha=streaks*(breaker*.63+fringe*.29);
+                }
+                else if (_SurfaceMode>5.5)
+                {
+                    clip(data.g-.43);
+                    float depth=WaterAbove(terrainPosition,.46)*.19+WaterAbove(terrainPosition,1.02)*.26
+                        +WaterAbove(terrainPosition,1.72)*.25+WaterAbove(terrainPosition,2.72)*.3;
+                    float wading=data.b*(1-smoothstep(.83,1,depth));
+                    float shore=saturate(1-depth+wading*.34);
+                    float time=_Time.y;
+                    float warp=Noise(terrainPosition*.64+float2(time*.15,-time*.07));
+                    float2 drift=float2(time*.075+warp*.11,-time*.048);
+                    half3 sea=SAMPLE_TEXTURE2D(_DeepTex,sampler_DeepTex,frac(terrainPosition*float2(.84,.72)+drift)).rgb;
+                    half3 shallows=SAMPLE_TEXTURE2D(_ShallowTex,sampler_ShallowTex,frac(terrainPosition*float2(.68,.89)-drift)).rgb;
+                    sea=lerp(half3(.045,.255,.49),sea,.5);
+                    shallows=lerp(half3(.15,.66,.69),shallows,.44);
+                    float sparkle=sin(terrainPosition.x*2.9+terrainPosition.y*5.8-time*1.57+warp*4.4)*.5+.5;
+                    float caustic=smoothstep(.76,.98,sparkle)*smoothstep(.35,.72,warp);
+                    albedo=lerp(sea,shallows,shore)+caustic*half3(.065,.095,.092);
+                    float crest=sin(depth*17.3+time*1.6+warp*3.9)*.5+.5;
+                    float broken=smoothstep(.25,.70,Noise(terrainPosition*float2(1.67,2.43)+float2(time*.28,0)));
+                    float surf=smoothstep(.75,.98,crest)*broken*(1-smoothstep(.45,.91,depth));
+                    float wash=(1-smoothstep(.65,1,data.g))*.43;
+                    albedo=lerp(albedo,half3(.82,.97,.94),saturate(surf*.62+wash));
+                    alpha=smoothstep(.43,.61,data.g);
+                }
+                else if (_SurfaceMode<.5||_SurfaceMode>4.5)
                 {
                     float variation=Noise(terrainPosition*.3)*.65+Noise(terrainPosition*.84)*.35;
                     float2 warp=float2(sin(terrainPosition.y*.49),cos(terrainPosition.x*.43))*.17;
@@ -74,7 +138,7 @@ Shader "MistIsle/Coastal Camp Composition"
                         albedo=lerp(grass,paving,route);
                     }
                     else albedo=lerp(grass,sand,max(beach,max(route,plaza)));
-                    alpha=data.a*(1-smoothstep(.3,.7,data.b));
+                    alpha=data.a;
                 }
                 else if (_SurfaceMode<1.5)
                 {

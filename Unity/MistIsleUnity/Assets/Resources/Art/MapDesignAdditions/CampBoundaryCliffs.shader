@@ -4,6 +4,7 @@ Shader "MistIsle/Continuous Camp Boundary Cliffs"
     {
         _FaceTex("Approved cliff face",2D)="white" {} _CornerTex("Approved cliff corner",2D)="white" {}
         _StoneTex("Approved slate surface",2D)="white" {} _BandLimits("West end, north start, east start, north end",Vector)=(3,45,63,48)
+        _CrestTex("Approved coastal grass",2D)="white" {}
         _MapSize("Map dimensions",Vector)=(64,48,0,0)
     }
     SubShader
@@ -26,6 +27,7 @@ Shader "MistIsle/Continuous Camp Boundary Cliffs"
             TEXTURE2D(_FaceTex);SAMPLER(sampler_FaceTex);
             TEXTURE2D(_CornerTex);SAMPLER(sampler_CornerTex);
             TEXTURE2D(_StoneTex);SAMPLER(sampler_StoneTex);
+            TEXTURE2D(_CrestTex);SAMPLER(sampler_CrestTex);
             CBUFFER_START(UnityPerMaterial) float4 _BandLimits;float4 _MapSize; CBUFFER_END
             Varyings Vert(Attributes input)
             {
@@ -49,6 +51,36 @@ Shader "MistIsle/Continuous Camp Boundary Cliffs"
                 art=lerp(art,join,ends);
                 return lerp(reserve*.89,art.rgb,saturate(art.a))*(.88+Noise(localPosition*.32)*.18);
             }
+            float MirrorRun(float value) { return 1-abs(frac(value*.5)*2-1); }
+
+            half3 NorthHeadland(float2 position,float depth)
+            {
+                // The lookout and storage back onto taller shoulders. Between them, leave a lower
+                // saddle behind the hut so the roof and upper path retain their own silhouettes.
+                float westShoulder=smoothstep(3,10,position.x)*(1-smoothstep(18,27,position.x));
+                float eastShoulder=smoothstep(33,47,position.x)*(1-smoothstep(54,64,position.x));
+                float seamNoise=Noise(float2(position.x*.57,9));
+                float crest=.76+.15*westShoulder+.17*eastShoulder+(seamNoise-.5)*.09;
+                float rise=depth/crest;
+
+                // Mirror across the inner rock columns so horizontal UVs remain continuous and
+                // never stretch one opaque column across either transparent end of the artwork.
+                float run=position.x*.089+.14*Noise(float2(position.x*.17,11));
+                float2 mainUv=float2(lerp(.085,.915,MirrorRun(run)),lerp(.14,.96,saturate(rise)));
+                half4 face=SAMPLE_TEXTURE2D(_FaceTex,sampler_FaceTex,mainUv);
+
+                // A second sample in the opaque part of the same painted face backs the real
+                // crevices. It tracks the horizontal artwork instead of filling them with a stripe.
+                float2 slabUv=float2(lerp(.13,.89,MirrorRun(run*.82+.63)),lerp(.18,.61,saturate(rise)));
+                half3 rearStone=SAMPLE_TEXTURE2D(_FaceTex,sampler_FaceTex,slabUv).rgb*half3(.83,.88,.95);
+
+                float2 sodUv=frac(position*float2(.71,.93)+float2(seamNoise*.23,.29));
+                half3 sod=SAMPLE_TEXTURE2D(_CrestTex,sampler_CrestTex,sodUv).rgb;
+                float shelfEdge=rise+(seamNoise-.5)*.055;
+                half3 rearShelf=lerp(rearStone,sod*half3(.81,.91,.94),smoothstep(.78,.95,shelfEdge));
+                half3 frontFace=face.rgb*half3(.94,.98,1.02);
+                return lerp(rearShelf,frontFace,face.a*(1-smoothstep(.93,1.03,shelfEdge)));
+            }
             half4 Frag(Varyings input):SV_Target
             {
                 float2 localPosition=floor(input.local*16)/16;
@@ -56,10 +88,12 @@ Shader "MistIsle/Continuous Camp Boundary Cliffs"
                 float west=saturate((_BandLimits.x-localPosition.x)/max(.01,_BandLimits.x));
                 float east=saturate((localPosition.x-_BandLimits.z)/max(.01,_MapSize.x-_BandLimits.z));
                 float side=max(west,east);
-                float corner=step(_BandLimits.y,localPosition.y)*max(step(localPosition.x,_BandLimits.x),step(_BandLimits.z,localPosition.x));
-                half3 northFace=RockFace(localPosition.x,north,localPosition);
+                float northBand=step(_BandLimits.y,localPosition.y);
+                float corner=northBand*max(step(localPosition.x,_BandLimits.x),step(_BandLimits.z,localPosition.x));
+                half3 northFace=NorthHeadland(localPosition,north);
                 half3 sideFace=RockFace(localPosition.y,side,localPosition);
-                half3 albedo=lerp(northFace,sideFace,step(north,side));
+                float sideWeight=lerp(1,corner*smoothstep(-.14,.16,side-north),northBand);
+                half3 albedo=lerp(northFace,sideFace,sideWeight);
                 half3 cornerArt=SAMPLE_TEXTURE2D(_CornerTex,sampler_CornerTex,lerp(float2(.12,.12),float2(.88,.65),frac(localPosition*.37))).rgb;
                 half cornerGrain=dot(cornerArt,half3(.3,.5,.2));
                 albedo=lerp(albedo,albedo*(.90+cornerGrain*.25),corner*.65);

@@ -99,6 +99,30 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator NorthShelvesUseAuthoredRockAndGrassAndKeepLedgePlantsOffTravelRoutes()
+        {
+            var face = Resources.Load<Sprite>("Art/MapDesignAdditions/CoastalSlateFaceV1");
+            var crest = Resources.Load<Sprite>("Art/DesignPack/Tiles/Coastal/Tile_004");
+            var material = cliffs.GetComponentInChildren<MeshRenderer>().sharedMaterial;
+            Assert.That(material.GetTexture("_FaceTex"), Is.SameAs(face.texture));
+            Assert.That(material.GetTexture("_CrestTex"), Is.SameAs(crest.texture));
+
+            var plants = cliffs.GetComponentsInChildren<SpriteRenderer>()
+                .Where(renderer => renderer.name == "North cliff ledge plant").ToArray();
+            Assert.That(plants.Length, Is.EqualTo(8));
+            Assert.That(plants.Select(renderer => renderer.sprite).Distinct().Count(), Is.EqualTo(2));
+            foreach (var plant in plants)
+            {
+                Vector3 foot = camp.InverseTransformPoint(new Vector3(plant.bounds.center.x, plant.bounds.min.y));
+                Vector3Int cell = Vector3Int.FloorToInt(foot);
+                Assert.That(cell.y, Is.GreaterThanOrEqualTo(45));
+                Assert.That(cliffs.CoversCell(cell), Is.True, "A ledge plant stands outside dry boundary rock.");
+            }
+
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator ActualFeetCanCrossTheOnlyEastExitWithoutAnAirWall()
         {
             Assert.That(world.SetFieldOpen(DesignPackCatalog.GetMap("M00").Exits.Single().Id,true),Is.True,"The story-controlled exit gate must be opened before testing its passage.");
@@ -123,8 +147,10 @@ namespace MistIsle.Tests
         public IEnumerator DisablingAndRemovingTheBandRestoresOnlyTheReplacedSpritesAndLeavesTreesAlone()
         {
             var legacy=camp.GetComponentsInChildren<SpriteRenderer>(true).Where(renderer=>renderer.name=="AuthoredCliffFace").ToArray();
-            var trees=camp.GetComponentsInChildren<SpriteRenderer>(true).Where(renderer=>renderer.name=="PerimeterGrove").ToArray();
-            Assert.That(cliffs.SupersededSpriteCount,Is.GreaterThan(5));Assert.That(trees.Length,Is.GreaterThan(5));
+            var trees=camp.GetComponentsInChildren<SpriteRenderer>(true)
+                .Where(renderer=>renderer.name.StartsWith("Coastal woodland ",System.StringComparison.Ordinal)).ToArray();
+            Assert.That(cliffs.SupersededSpriteCount,Is.GreaterThan(5),"Missing superseded boundary rock sprites.");
+            Assert.That(trees.Length,Is.GreaterThan(5),"Missing camp woodland canopies.");
             Assert.That(legacy.All(renderer=>!renderer.enabled),Is.True);
             cliffs.gameObject.SetActive(false);
             Assert.That(legacy.All(renderer=>renderer.enabled),Is.True);Assert.That(trees.All(renderer=>renderer.enabled),Is.True);

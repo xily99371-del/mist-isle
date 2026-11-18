@@ -41,6 +41,15 @@ namespace MistIsle.Editor
                     camera.transform.position = new Vector3(map.Bounds.center.x, map.Bounds.center.y, -10f);
                     Save(camera, map.Width * 16, map.Height * 16, Path.Combine(directory, map.Id + "-world-only.png"));
                 }
+                camera.aspect = 16f / 9f;
+                camera.orthographicSize = 6.1f;
+                camera.transform.position = new Vector3(12.1f, 6.2f, -10f);
+                Save(camera, 1600, 900, Path.Combine(directory, "M00-south-landing-world-only.png"));
+                camera.transform.position = new Vector3(53.2f, 7.25f, -10f);
+                Save(camera, 1600, 900, Path.Combine(directory, "M00-shell-cove-world-only.png"));
+                camera.orthographicSize = 8.4f;
+                camera.transform.position = new Vector3(39.2f, 39.5f, -10f);
+                Save(camera, 1600, 900, Path.Combine(directory, "M00-north-headland-world-only.png"));
                 foreach (string landmark in new[] { "campfire-approach", "shiguang-approach", "tutorial-viewpoint" }) {
                     Vector2 point = layout.GetLandmarkPosition(landmark); camera.orthographicSize = 5.6f; camera.aspect = 16f / 9f;
                     camera.transform.position = new Vector3(point.x, point.y, -10f);

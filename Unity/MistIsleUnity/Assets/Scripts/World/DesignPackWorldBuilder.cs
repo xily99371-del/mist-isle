@@ -20,7 +20,7 @@ namespace MistIsle.World
             "Cut a 2-tile half-width corridor along supplied routes where coarse blockers overlap those routes.",
             "POI access spurs join the nearest supplied route; building interaction approaches are separate from exact source anchors.",
             "Keep source building rectangles as reference zones; reviewed M00 ground-contact polygons replace their coarse solid fill.",
-            "Water is a blueprint-derived first-pass overlay, with walkable route crossings rendered as bridge/dock decking.",
+            "M00 walkable dock decking sits above persistent water; the two sandy coves grade into wading shelves and solid offshore water.",
             "The M02 root bridge's source footprint is a flooded gap until its field gate restores the decking.",
             "M03 uses separated courts, a south causeway and actual deep gaps for the floating deck and powered crossing.",
             "M04 cliff terraces preserve the source anchors. Only the authored stairs cross their tier boundaries.",
@@ -55,6 +55,7 @@ namespace MistIsle.World
                     DesignPackForestSanctuary.Attach(mapRoot, layout);
                 }
                 if (map.Id == "M04") DesignPackLighthouseScene.Attach(mapRoot, layout);
+                if (map.Id == "M00") DesignPackCampLanding.Attach(mapRoot, art.Material);
                 DesignPackAtmosphere.Attach(mapRoot, map.Id, map.Bounds);
                 if (map.Id == "M00") {
                     DesignPackCoastalComposition.Attach(mapRoot);
@@ -104,7 +105,8 @@ namespace MistIsle.World
             var ground = new TileBase[size]; var water = new TileBase[size];
             var cliff = new TileBase[size]; var collision = new TileBase[size];
             bool tidewind = map.Id == "M01";
-            var bridgeFloor = tidewind ? new TileBase[size] : null;
+            bool coastalCamp = map.Id == "M00";
+            var bridgeFloor = tidewind || coastalCamp ? new TileBase[size] : null;
             var tiles = art.Tiles(map.Index);
             Tile collider = ScriptableObject.CreateInstance<Tile>(); collider.name = "DesignPackSolidCell"; collider.colliderType = Tile.ColliderType.Grid;
             for (int y = 0; y < map.Height; y++)
@@ -115,8 +117,7 @@ namespace MistIsle.World
                     bool route = plan.OnRoute(point, 1.8f);
                     bool wet = plan.Water(point);
                     bool rootGap = plan.RootBridgeGap(point);
-                    bool dockRamp = map.Index == 0 && point.y < 11f && point.x > 5f && point.x < 13f;
-                    bool coastalDeepWater = map.Index == 0 && wet && !dockRamp;
+                    bool landingDeck = coastalCamp && DesignPackCampLanding.Deck.Contains(point);
                     bool rootValley = map.Id == "M02" && DesignPackForestGeometry.InRootValley(point);
                     // Access spurs lead to shore pickups; they must not create new piers
                     // or punch holes in deep-water collision beside the one authored dock.
@@ -124,12 +125,12 @@ namespace MistIsle.World
                     bool lighthouseSea = map.Id == "M04" && wet;
                     bool tidewindDeck = tidewind && wet && DesignPackTidewindGeometry.BridgeDeck.Contains(point);
                     if (tidewind && wet) route = false;
-                    if (coastalDeepWater || rootValley || ruinsDeepWater || lighthouseSea) route = false;
+                    if ((coastalCamp && wet) || rootValley || ruinsDeepWater || lighthouseSea) route = false;
                     int variant = (x * 3 + y * 5) % 4;
                     int row = 0;
                     if (map.Index == 0 && point.y < 12f) row = 2;
                     if (plan.Plaza(point)) row = map.Index <= 1 ? 2 : 3;
-                    if (route) row = wet || dockRamp ? 4 : map.Index >= 3 ? 3 : 1;
+                    if (route) row = wet ? 4 : map.Index >= 3 ? 3 : 1;
                     // Row 1's first four cells are grass/dirt transitions, not full path
                     // surfaces. Water row 5 also mixes shallow and deep hues. Curate
                     // continuous surfaces instead of alternating incompatible cells.
@@ -137,7 +138,8 @@ namespace MistIsle.World
                     ground[index] = tiles[cell];
                     if (wet && (!route || rootGap)) water[index] = tiles[44 + variant % 2];
                     if (tidewindDeck) bridgeFloor[index] = tiles[34];
-                    if (coastalDeepWater || rootValley || ruinsDeepWater || lighthouseSea || plan.Blocked(point))
+                    if (landingDeck) bridgeFloor[index] = tiles[DesignPackCampLanding.Pier.Contains(point) ? 32 : 36];
+                    if (rootValley || ruinsDeepWater || lighthouseSea || plan.Blocked(point))
                     {
                         collision[index] = collider;
                         if (!wet && !tidewind && map.Id != "M04") cliff[index] = tiles[6 * 8 + variant];
@@ -147,9 +149,10 @@ namespace MistIsle.World
             layers["Ground"].GetComponent<Tilemap>().SetTilesBlock(bounds, ground);
             layers["Water"].GetComponent<Tilemap>().SetTilesBlock(bounds, water);
             layers["TerrainBack"].GetComponent<Tilemap>().SetTilesBlock(bounds, cliff);
-            if (tidewind)
+            if (bridgeFloor != null)
             {
                 layers["Objects"].GetComponent<Tilemap>().SetTilesBlock(bounds, bridgeFloor);
+                // The tiles hold the deck footprint for grounding; the two crossings have their own timber renderers.
                 layers["Objects"].GetComponent<TilemapRenderer>().enabled = false;
             }
             var solid = layers["Collision"].GetComponent<Tilemap>(); solid.SetTilesBlock(bounds, collision);
@@ -196,7 +199,6 @@ namespace MistIsle.World
                 Sprite sprite = null; float height = 1f; Vector2 placement = node.Position - map.Origin;
                 switch (node.SourceId)
                 {
-                    case "M00_SPAWN_DOCK": sprite = art.Get("MapDesignAdditions/Dock") ?? art.Get("Environment/DockPlatform"); height = 5f; placement = new Vector2(9f, 3f); break;
                     case "M00_SUPPLY_SHOP": sprite = art.Get("MapDesignAdditions/SupplyShopV1") ?? art.Get("Environment/CampSupply"); height = 6f; placement = new Vector2(16.5f, 27f); break;
                     case "M00_TRAVELER_HUT": sprite = art.Get("Environment/House"); height = 9f; placement = new Vector2(29f, 35f); break;
                     case "M00_STORAGE": sprite = art.Get("MapDesignAdditions/StorageShedV1"); height = 6.5f; placement = new Vector2(51f, 35f); break;
@@ -213,7 +215,7 @@ namespace MistIsle.World
                         // Sort at the actual ground wall so a traveler touching it stays visible.
                         visual.GetComponent<SpriteRenderer>().sortingOrder = Mathf.RoundToInt(
                             -(foundation.transform.position.y + foundation.points.Min(point => point.y)) * 100f);
-                    if (node.SourceId == "M00_SPAWN_DOCK" || node.SourceId == "M02_WATERFALL_LOOKOUT")
+                    if (node.SourceId == "M02_WATERFALL_LOOKOUT")
                         visual.GetComponent<SpriteRenderer>().sortingOrder = -29900;
                 }
                 if (node.SourceId == "M00_SHIGUANG_STATION")
@@ -234,8 +236,6 @@ namespace MistIsle.World
                         new Vector2(48.4f,47.6f),new Vector2(47.7f,46.8f),new Vector2(47.9f,44.7f) });
                     Box(layers["Collision"], "AncientTreeTrunk", new Vector2(47f,46.9f), new Vector2(1.7f,.4f));
                 }
-                if (node.SourceId == "M00_SPAWN_DOCK")
-                    Prop(layers["PropsBack"], "ArrivalBoat", art.Get("Environment/HarborBoat"), new Vector2(13f, 3.2f), 3.8f, art.Material);
             }
             // Give the supplied blocked ledges an actual cliff face. These sprites stay
             // on existing solid cells; they never invent a new impassable boundary.
@@ -379,6 +379,13 @@ namespace MistIsle.World
                 Prop(plants, "Shore windbreak shrub", art.Get("MapDesignAdditions/ForestShrub"), point + new Vector2(-.6f, .75f), 1.61f, art.Material);
             }
             Prop(plants, "Shell path lantern", art.Get("Environment/Lantern"), new Vector2(53.4f, 12.7f), 1.4f, art.Material);
+            foreach (var dune in new[] { new Vector2(47.6f, 8.9f), new Vector2(50.3f, 9.35f),
+                new Vector2(57.0f, 9.85f), new Vector2(59.4f, 8.4f), new Vector2(60.8f, 10.4f) })
+            {
+                Prop(plants, "Low slate in the dune grass", art.Get("Environment/RockSmall"), dune, .58f, art.Material);
+                Prop(plants, "Shell cove beach grass", art.Get("MapDesignAdditions/ForestGlowFlowers"),
+                    dune + new Vector2(.62f, .25f), .69f, art.Material);
+            }
         }
 
         private static void BuildInteractions(DesignPackMap map, Dictionary<string, Transform> layers, CoastalWorldLayout layout,
@@ -680,12 +687,7 @@ namespace MistIsle.World
             {
                 if (RootBridgeGap(point)) return true;
                 switch (map.Id) {
-                    case "M00":
-                        float shore = 8f + Mathf.Sin(point.x * .12f) * 1.6f;
-                        // The supplied shell bank is a beach, not an unplanned second dock.
-                        // Keep its original gathering anchor on land beside the low eastern shore.
-                        if (point.x > 48f) shore = Mathf.Lerp(shore, 5.75f, Mathf.Clamp01((point.x - 48f) / 6f));
-                        return point.y < shore;
+                    case "M00": return DesignPackCampLanding.IsWater(point);
                     case "M01": return DesignPackTidewindGeometry.Water(point);
                     case "M02": return DesignPackForestGeometry.Water(point);
                     case "M03": return DesignPackRuinsGeometry.Water(point, OnRoute(point, 2.35f));
@@ -695,6 +697,11 @@ namespace MistIsle.World
             }
             public bool Blocked(Vector2 point)
             {
+                if (map.Id == "M00")
+                {
+                    if (DesignPackCampLanding.Deck.Contains(point)) return false;
+                    if (Water(point)) return !DesignPackCampLanding.IsWadingCell(point);
+                }
                 if (map.Id == "M01")
                     return DesignPackTidewindGeometry.Wall(point) || (Water(point) &&
                         !DesignPackTidewindGeometry.BridgeDeck.Contains(point) && !DesignPackTidewindGeometry.Ford(point));
