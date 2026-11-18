@@ -12,6 +12,8 @@ namespace MistIsle.World
         internal static readonly Vector2 WestPier = new Vector2(48.55f, 43f);
         internal static readonly Vector2 EastPier = new Vector2(61.45f, 43f);
         internal static readonly Vector2 TideCourt = new Vector2(66, 45);
+        internal static readonly Vector2 TideTerrace = new Vector2(67.15f, 45.45f);
+        internal static readonly Vector2 TideTerraceRadii = new Vector2(7.95f, 6.03f);
         internal static readonly Vector2 CrystalCourt = new Vector2(91, 56);
         internal static readonly Rect SluiceBed = new Rect(34, 52, 8, 4);
         internal static readonly Rect CrystalSpan = new Rect(89, 45, 4, 7);
@@ -43,6 +45,8 @@ namespace MistIsle.World
             if (SluiceBed.Contains(p) || CrystalSpan.Contains(p)) return true;
             if (Along(p, SouthCrossing, 1.75f) || Along(p, NorthPass, 2.25f)) return false;
             if (p.x >= 50f && p.x < 60f && p.y < 64f) return true;
+            if (p.x >= 60f && p.x < 75f && p.y >= 39.5f && p.y < 52f
+                && Ellipse(p, TideTerrace, TideTerraceRadii.x + .32f, TideTerraceRadii.y + .15f)) return false;
             if (p.x >= 79f && p.y >= 45f && p.y < 52f) return true;
             if (p.x >= 73f && p.x < 79f && p.y >= 39.5f && p.y < 52f) return true;
             if (p.y >= 52f && p.y < 70f && p.x >= 73f && p.x < 83f) return true;

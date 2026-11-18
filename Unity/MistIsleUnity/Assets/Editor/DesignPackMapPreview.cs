@@ -173,9 +173,19 @@ namespace MistIsle.Editor
             layout.OpenField("M03_CONDUIT");
             Shot("sluice-after", new Vector2(38, 54f));
             Shot("crystal-court-after", new Vector2(91, 52));
-            Shot("tide-guardian-court", new Vector2(66, 47.6f));
-            Shot("crystal-guardian-court", new Vector2(91, 58.5f));
+            camera.orthographicSize = 9.5f;
+            Shot("tide-guardian-court", new Vector2(66.7f, 47.55f));
+            Shot("crystal-guardian-court", new Vector2(91, 58.7f));
             Shot("central-canal", new Vector2(54.5f, 43));
+            Shot("north-three-seal-pass", new Vector2(56, 76.7f));
+            foreach (string roomId in new[] { "tidal-cistern", "tidal-index" })
+            {
+                Rect room = layout.GetBounds(roomId);
+                camera.transform.position = new Vector3(room.center.x, room.center.y, -10f);
+                camera.aspect = room.width / room.height;
+                camera.orthographicSize = room.height * .5f;
+                Save(camera, 1250, 1000, Path.Combine(directory, "M03-" + roomId + "-world-only.png"));
+            }
         }
 
         private static void Save(Camera camera, int width, int height, string path)

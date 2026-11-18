@@ -9,6 +9,7 @@ namespace MistIsle.Player
         public Vector2? FocusPoint;
         public float? FocusSize;
         public bool RevealLighthouseSummit;
+        public bool RevealRuinsGate;
         internal SpriteRenderer[] GuardianSubjects = System.Array.Empty<SpriteRenderer>();
         private float normalSize;
         private void Awake() => normalSize = GetComponent<Camera>().orthographicSize;
@@ -51,7 +52,11 @@ namespace MistIsle.Player
             float h = camera.orthographicSize;
             float w = h * camera.aspect;
             float x = Bounds.width > w * 2f ? Mathf.Clamp(p.x, Bounds.xMin + w, Bounds.xMax - w) : Bounds.center.x;
-            float y = Bounds.height > h * 2f ? Mathf.Clamp(p.y + summit * 4.25f, Bounds.yMin + h, Bounds.yMax + summit * 11f - h) : Bounds.center.y;
+            float gate = RevealRuinsGate && !FocusPoint.HasValue
+                ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(69f, 76f, p.y - Bounds.yMin)) : 0f;
+            float y = Bounds.height > h * 2f
+                ? Mathf.Clamp(p.y + summit * 4.25f + gate * 2f, Bounds.yMin + h, Bounds.yMax + summit * 11f + gate * 6.2f - h)
+                : Bounds.center.y;
             return new Vector3(x, y, -10f);
         }
 
@@ -74,7 +79,7 @@ namespace MistIsle.Player
             var bounds = nearest.bounds;
             float blend = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.2f, 8.5f, distance));
             float bottom = Mathf.Min(focus.y - .6f, bounds.min.y - 1.4f);
-            float top = Mathf.Max(focus.y + 2.1f, bounds.max.y + .85f);
+            float top = Mathf.Max(focus.y + 2.1f, bounds.max.y + (RevealRuinsGate ? 5.25f : .85f));
             focus = Vector2.Lerp(focus, new Vector2(Mathf.Lerp(focus.x, bounds.center.x, .52f), (bottom + top) * .5f), blend);
             size = Mathf.Lerp(size, Mathf.Max(size + .65f, (top - bottom) * .55f), blend);
         }

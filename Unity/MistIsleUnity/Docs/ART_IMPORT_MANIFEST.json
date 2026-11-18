@@ -219,7 +219,7 @@
   "world_companion_pixels": {
     "import": "MistIsle.Editor.OverworldPixelArtImporter.Import",
     "outputs": "Art/WorldPixels/Companions/{speciesId}",
-    "original_poses": "144 frames selected from pixel_initial_companition.png and pixel_other.png, normalized to 64px canvases with Point sampling.",
+    "original_poses": "144 frames selected from pixel_initial_companition.png and pixel_other.png. Current imports preserve the native painted pixels when they fit and use 96px canvases, PPU48, Point sampling, no mipmaps, uncompressed default, and a four-pixel foot margin.",
     "candidate_poses": "24 directional poses from separate generated overworld interpretations of the six existing candidate designs. The concept portraits remain original."
   },
   "audio": {

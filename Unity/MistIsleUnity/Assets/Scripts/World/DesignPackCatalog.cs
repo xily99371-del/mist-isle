@@ -37,6 +37,10 @@ namespace MistIsle.World
             if (door != null) yield return door;
             door = DesignPackCompanionCenter.DoorFrom(sourceRoom);
             if (door != null) yield return door;
+            if (sourceRoom == DesignPackRuinsInterior.RuinsRoom || sourceRoom == "M03")
+                foreach (var chamber in DesignPackRuinsInterior.Chambers) yield return chamber.Enter();
+            var interior = DesignPackRuinsInterior.ForRoom(sourceRoom);
+            if (interior != null) yield return interior.Leave();
         }
         public static bool TryGetExitById(string id, out DesignPackExit exit)
         {
@@ -46,7 +50,7 @@ namespace MistIsle.World
             if (id == DesignPackTravelerHut.DoorOut) exit = DesignPackTravelerHut.DoorFrom(DesignPackTravelerHut.RoomId);
             if (id == DesignPackCompanionCenter.DoorIn) exit = DesignPackCompanionCenter.DoorFrom(DesignPackTravelerHut.CampRoom);
             if (id == DesignPackCompanionCenter.DoorOut) exit = DesignPackCompanionCenter.DoorFrom(DesignPackCompanionCenter.RoomId);
-            return exit != null;
+            return exit != null || DesignPackRuinsInterior.TryDoor(id, out exit);
         }
 
         private static void EnsureLoaded()
@@ -112,6 +116,12 @@ namespace MistIsle.World
             }
             byMap.Add(DesignPackTravelerHut.RoomId, parsed[0]);
             byMap.Add(DesignPackCompanionCenter.RoomId, parsed[0]);
+            foreach (var chamber in DesignPackRuinsInterior.Chambers)
+            {
+                byMap.Add(chamber.Id, parsed[3]);
+                byInteraction.Add(chamber.Record.Id, chamber.Record);
+                byInteraction.Add(chamber.Resource.Id, chamber.Resource);
+            }
         }
 
         private static DesignPackNode MakeNode(DesignPackMap map, Dictionary<string, object> source, Dictionary<string, object> overrides)
@@ -239,9 +249,9 @@ namespace MistIsle.World
         public string[] Requires { get; internal set; }
 
         internal static DesignPackExit CampDoor(string id, string from, string to, string otherDoor, Vector2 position,
-            Vector2 arrival, Vector2 facing) => new DesignPackExit {
+            Vector2 arrival, Vector2 facing, string mapId = "M00") => new DesignPackExit {
             Id = id, SourceRoom = from, TargetRoom = to,
-            SourceMap = "M00", TargetMap = "M00", SourceExitId = id, TargetEntryId = otherDoor,
+            SourceMap = mapId, TargetMap = mapId, SourceExitId = id, TargetEntryId = otherDoor,
             TriggerRect = new Rect(position - new Vector2(.51f, .29f), new Vector2(1.02f, .58f)),
             Spawn = arrival, Facing = facing, Requires = System.Array.Empty<string>()
         };

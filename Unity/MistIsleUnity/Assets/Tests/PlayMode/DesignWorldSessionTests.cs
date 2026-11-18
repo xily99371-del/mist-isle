@@ -359,7 +359,11 @@ namespace MistIsle.Tests
             yield return null;
             var companion = root.GetComponentsInChildren<CompanionTrail>().Single();
             Assert.That(companion.InstanceId, Is.EqualTo(selected.instanceId));
-            Assert.That(companion.GetComponentInChildren<SpriteRenderer>().sprite.texture.width, Is.EqualTo(64));
+            var sprite = companion.GetComponentInChildren<SpriteRenderer>().sprite;
+            Assert.That(sprite.texture.width, Is.EqualTo(96));
+            Assert.That(sprite.texture.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(ActorVisualSizing.GetVisibleLocalBounds(sprite).height * sprite.pixelsPerUnit, Is.GreaterThan(37f),
+                "The native pixel body was accidentally downsampled to the legacy 33-pixel height.");
             MovePlayer(new Vector2(26.2f, 15.2f));
             yield return new WaitForSecondsRealtime(.12f);
             Vector2 first = companion.transform.position;

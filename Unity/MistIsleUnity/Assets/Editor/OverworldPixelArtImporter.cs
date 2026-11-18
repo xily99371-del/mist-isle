@@ -13,7 +13,8 @@ namespace MistIsle.Editor
         private const string Source = "Assets/Art/WorldPixelSource/";
         private const string Original = "Assets/Art/SourceReference/";
         private const string Output = "Assets/Resources/Art/WorldPixels/";
-        private const int Canvas = 64;
+        private const int Canvas = 96;
+        private const int FootMargin = 4;
         private static readonly string[] StarterIds = { "moss-lumi", "moatail", "crystal-gecko" };
 
         [MenuItem("Mist Isle/Import World Pixel Motion")]
@@ -26,7 +27,7 @@ namespace MistIsle.Editor
                 string id = "wild-" + number.ToString("00");
                 using (var strip = new Board(Source + id + ".png"))
                     for (int direction = 0; direction < 4; direction++)
-                        Write(files, strip, strip.Cell(direction % 2, direction / 2, 2, 2), "Companions/" + id, direction, 33);
+                        Write(files, strip, strip.Cell(direction % 2, direction / 2, 2, 2), "Companions/" + id, direction, 65);
             }
 
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
@@ -38,7 +39,7 @@ namespace MistIsle.Editor
                     var importer = (TextureImporter)AssetImporter.GetAtPath(path);
                     importer.textureType = TextureImporterType.Sprite;
                     importer.spriteImportMode = SpriteImportMode.Single;
-                    importer.spritePixelsPerUnit = 32;
+                    importer.spritePixelsPerUnit = 48;
                     importer.mipmapEnabled = false;
                     importer.filterMode = FilterMode.Point;
                     importer.wrapMode = TextureWrapMode.Clamp;
@@ -48,7 +49,7 @@ namespace MistIsle.Editor
                     importer.ReadTextureSettings(settings);
                     settings.spriteMeshType = SpriteMeshType.FullRect;
                     settings.spriteAlignment = (int)SpriteAlignment.Custom;
-                    settings.spritePivot = new Vector2(.5f, 3f / Canvas);
+                    settings.spritePivot = new Vector2(.5f, (float)FootMargin / Canvas);
                     importer.SetTextureSettings(settings);
                     importer.SaveAndReimport();
                 }
@@ -62,7 +63,7 @@ namespace MistIsle.Editor
                 if (sprite == null || sprite.rect.size != new Vector2(Canvas, Canvas) || sprite.texture.filterMode != FilterMode.Point)
                     throw new InvalidOperationException("Pixel motion sprite import failed: " + path);
             }
-            Debug.Log("MIST_ISLE_WORLD_PIXELS: " + files.Count + " separate 64px point-filtered sprites imported.");
+            Debug.Log("MIST_ISLE_WORLD_PIXELS: " + files.Count + " separate " + Canvas + "px point-filtered sprites imported.");
         }
 
         private static void ImportOriginalCompanions(List<string> files)
@@ -94,7 +95,7 @@ namespace MistIsle.Editor
         {
             for (int direction = 0; direction < rows.Length; direction++) for (int frame = 0; frame < columns.Length; frame++)
                 Write(files, board, new RectInt(columns[frame] - width / 2, rows[direction] - height / 2, width, height),
-                    "Companions/" + id, direction * 3 + frame, 33, true, mirrorEast && direction == 2);
+                    "Companions/" + id, direction * 3 + frame, 65, true, mirrorEast && direction == 2);
         }
 
         private static void Write(List<string> files, Board board, RectInt crop, string folder, int index, int visibleHeight,
@@ -110,7 +111,9 @@ namespace MistIsle.Editor
                 down = Mathf.Min(down, y); up = Mathf.Max(up, y + 1);
             }
             if (right <= left || up <= down) throw new InvalidOperationException("No visible pixels in " + folder + " frame " + index);
-            float scale = Mathf.Min((float)visibleHeight / (up - down), 58f / (right - left));
+            float scale = Mathf.Min((float)visibleHeight / (up - down), (float)(Canvas - 2 * FootMargin) / (right - left));
+            // Preserve the original painted pixels when the selected board pose already fits.
+            if (paper) scale = Mathf.Min(1f, scale);
             int w = Mathf.RoundToInt((right - left) * scale), h = Mathf.RoundToInt((up - down) * scale);
             int margin = (Canvas - w) / 2;
             var output = new Color32[Canvas * Canvas];
@@ -122,11 +125,12 @@ namespace MistIsle.Editor
                 Color32 color = pixels[sy * crop.width + sx];
                 if (color.a < 128) continue;
                 color.a = 255;
-                output[(y + 3) * Canvas + margin + (mirror ? w - 1 - x : x)] = color;
-                firstVisibleRow = Mathf.Min(firstVisibleRow, y + 3);
+                int row = y + FootMargin;
+                output[row * Canvas + margin + (mirror ? w - 1 - x : x)] = color;
+                firstVisibleRow = Mathf.Min(firstVisibleRow, row);
             }
             if (firstVisibleRow == Canvas) throw new InvalidOperationException("Empty sampled sprite " + folder + " frame " + index);
-            int shift = (firstVisibleRow - 3) * Canvas;
+            int shift = (firstVisibleRow - FootMargin) * Canvas;
             if (shift > 0)
             {
                 Array.Copy(output, shift, output, 0, output.Length - shift);

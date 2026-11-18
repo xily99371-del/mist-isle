@@ -66,6 +66,8 @@ namespace MistIsle.World
                 if (map.Id == "M03")
                 {
                     DesignPackRuinsComposition.Attach(mapRoot);
+                    DesignPackRuinsNorthPass.Attach(mapRoot, art.Material);
+                    DesignPackRuinsInterior.Attach(parent, mapRoot, layout, art.Material, onInteract);
                     DesignPackTideFerry.Attach(mapRoot,
                         layout.Interactions.Single(item => item.Id == DesignPackRuinsGeometry.Ferry),
                         layout.Interactions.Single(item => item.Id == DesignPackRuinsGeometry.EastLanding));

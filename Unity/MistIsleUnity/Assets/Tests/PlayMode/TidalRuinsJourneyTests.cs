@@ -171,6 +171,73 @@ namespace MistIsle.Tests
             Assert.That(session.Party.Count, Is.EqualTo(2));
         }
 
+        [UnityTest]
+        public IEnumerator ChamberDoorsRevealTheRightChartsAndInteriorHarvestSurvivesReload()
+        {
+            Assert.That(session.Progress.visitedMapIds, Does.Not.Contain("tidal-index"));
+            Assert.That(session.Progress.visitedMapIds, Does.Not.Contain("tidal-cistern"));
+            yield return Interact("M03_INDEX_DOOR");
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-index"));
+            var index = session.World.GetBounds("tidal-index");
+            Assert.That(index.Contains(session.PlayerTransform.position), Is.True);
+            Assert.That(session.Progress.visitedMapIds, Does.Contain("tidal-index"));
+            Assert.That(session.Progress.visitedMapIds, Does.Not.Contain("tidal-cistern"));
+            yield return Interact("M03_INDEX_RECORD");
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Progress.storyFlags, Does.Contain("M03_INDEX_RECORD"));
+            yield return Interact("M03_INDEX_CRYSTAL");
+            yield return Restart();
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-index"));
+            Assert.That(index.Contains(session.PlayerTransform.position), Is.True);
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(2));
+            Assert.That(Target("M03_INDEX_CRYSTAL").CanInteract, Is.False);
+
+            yield return Interact("M03_INDEX_EXIT", Vector2.up * .8f);
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, origin + new Vector2(91f, 36.25f)), Is.LessThan(.2f));
+            yield return Interact("M03_CISTERN_DOOR");
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-cistern"));
+            Assert.That(session.Progress.visitedMapIds, Does.Contain("tidal-cistern"));
+            yield return Interact("M03_CISTERN_RECORD");
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Progress.storyFlags, Does.Contain("M03_CISTERN_RECORD"));
+            yield return Interact("M03_CISTERN_POLLEN");
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2));
+            yield return Interact("M03_CISTERN_EXIT", Vector2.up * .8f);
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
+            Assert.That(session.World.IsFieldOpen(WaterGate) || session.World.IsFieldOpen(Conduit), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator TideCourtColonnadeHasDryGroundFootprintsAndTheNorthGateFollowsTheThreeSeals()
+        {
+            var water = ruins.Find("Water").GetComponent<Tilemap>();
+            var sprites = ruins.GetComponentsInChildren<SpriteRenderer>(true);
+            Assert.That(sprites.Any(sprite => sprite.name == "Waterlogged pier remnant"), Is.False);
+            var pillars = sprites.Where(sprite => sprite.name == "Tide arena load-bearing outer pillar").ToArray();
+            Assert.That(pillars, Has.Length.EqualTo(4));
+            foreach (var column in pillars)
+            {
+                var foot = new Vector2(column.bounds.center.x, column.bounds.min.y) - origin;
+                Assert.That(water.HasTile(Vector3Int.FloorToInt(foot)), Is.False);
+                Assert.That(column.bounds.size.y, Is.GreaterThan(5));
+            }
+            var gate = ruins.Find("North three-seal pass");
+            var shutter = gate.Find("West sliding bronze seal shutter");
+            Assert.That(shutter.gameObject.activeSelf, Is.True);
+            session.Progress.seals.RecordGuardianVictory("tidal-warden");
+            session.Progress.seals.RecordGuardianVictory("crystal-warden");
+            yield return new WaitForSecondsRealtime(1.08f);
+            Assert.That(session.World.IsFieldOpen("C03_04"), Is.False);
+            Assert.That(shutter.gameObject.activeSelf, Is.True);
+            session.Progress.seals.RecordGuardianVictory("glowglade-warden");
+            float deadline = Time.realtimeSinceStartup + 3f;
+            while (shutter.gameObject.activeSelf && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(session.World.IsFieldOpen("C03_04"), Is.True);
+            Assert.That(shutter.gameObject.activeSelf, Is.False);
+        }
+
         private IEnumerator WinGuardian(string id)
         {
             yield return Interact(id);
@@ -189,11 +256,13 @@ namespace MistIsle.Tests
             Assert.That(ferry.IsMoving, Is.False, "The real floating deck failed to dock.");
         }
 
-        private IEnumerator Interact(string id)
+        private IEnumerator Interact(string id, Vector2? approach = null)
         {
             var target = Target(id);
             Assert.That(target.CanInteract, Is.True, id);
-            Move((Vector2)target.transform.position + Vector2.down * .8f);
+            Vector2 offset = approach ?? Vector2.down * .8f;
+            Move((Vector2)target.transform.position + offset);
+            if (approach.HasValue) session.PlayerTransform.GetComponent<TopDownPlayerMotor>().SetFacing(-offset);
             yield return new WaitForSecondsRealtime(.24f);
             var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
             Assert.That(sensor.Current, Is.SameAs(target), "Real interaction sensor cannot reach " + id);

@@ -98,6 +98,12 @@ namespace MistIsle.Runtime
 
         private bool HandleDesignAction(string kind, string id)
         {
+            if (kind == "ruins-door")
+            {
+                if (DesignPackCatalog.TryGetExitById(id, out var door) && door.SourceRoom == Progress.roomId)
+                    ChangeRoom(door.TargetRoom, true, Progress.roomId);
+                return true;
+            }
             if (EnterOrUseCompanionCenter(kind, id)) return true;
             if (kind == "hut-door")
             {
@@ -231,6 +237,8 @@ namespace MistIsle.Runtime
 
         private string CurrentRouteObjective()
         {
+            var chamber = DesignPackRuinsInterior.ForRoom(Progress.roomId);
+            if (chamber != null) return chamber.Description;
             if (Progress.roomId == DesignPackTravelerHut.RoomId) return "翻看桌上的求援航单，或打开窗边的航图。";
             if (Progress.roomId == DesignPackCompanionCenter.RoomId) return "西侧照看寄存伙伴，东侧种植。走上石台可训练、歇息或领取收藏奖励。";
             if (!Progress.chapterCompleted && Progress.roomId == "glowglade-0" && !Progress.seals.HasSeal("glowglade-warden"))

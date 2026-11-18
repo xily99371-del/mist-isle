@@ -316,11 +316,13 @@ namespace MistIsle.Runtime
             sensor?.SuppressInteraction();
             follow.Bounds = World.GetBounds(roomId);
             follow.RevealLighthouseSummit = roomId == "lighthouse-0";
+            follow.RevealRuinsGate = roomId == DesignPackRuinsInterior.RuinsRoom;
             follow.Snap();
             ChangeMusic(region);
             opening?.OnRoomEntered();
             if (!Progress.visitedMapIds.Contains(parentRoom)) Progress.visitedMapIds.Add(parentRoom);
-            if (roomId == DesignPackCompanionCenter.RoomId && !Progress.visitedMapIds.Contains(roomId)) Progress.visitedMapIds.Add(roomId);
+            bool isDiscoverableInterior = roomId == DesignPackCompanionCenter.RoomId || DesignPackRuinsInterior.ForRoom(roomId) != null;
+            if (isDiscoverableInterior && !Progress.visitedMapIds.Contains(roomId)) Progress.visitedMapIds.Add(roomId);
             nextCenterRefresh = 0f;
             if (save) { Notify(RoomName); Save(false); }
             return true;

@@ -213,6 +213,12 @@ namespace MistIsle.Runtime
                 case "M03_TIDE_TEMPLE": return Lines(
                     L("narrator", "神殿的水位刻度旁，旧维护者反复标着高低潮：‘留浅湾，缓急流。不可为一条近路放空整段水道。’"),
                     L("traveler", "这里调节的也是栖地。动机关前，要看清水会去哪里。"));
+                case "M03_CISTERN_RECORD": return Lines(
+                    L("narrator", "水位尺边画着三段水路。急流引到闸下，平缓的水留下给贝床和卵。巡路人在背面写了交接的话：东边的控水台，需要懂潮水的伙伴一起操作。"),
+                    L("traveler", "我们要恢复水流，也要给水里的伙伴留下能安静长大的地方。"));
+                case "M03_INDEX_RECORD": return Lines(
+                    L("narrator", "记录写着，三盏晶灯曾和水上的导能石一同亮起。灯下压着一张巡路图，印记一直连到室外东侧的控制台。接通那里，晶能才能送过断桥。"),
+                    L("traveler", "让晶能系的伙伴听听控制台的声音。桥通了，再去向守卫确认这条路。"));
                 case "M03_WATER_CHANNEL": return Lines(
                     L("narrator", "控水机关回应了伙伴，旧石槽间重新响起连续的水声。渠道把急流引向深处，也让较平缓的一段留给通行与栖息。"),
                     L("traveler", "水路接回来了。沿神殿东南的石路到西岸浮台，坐过水去，把这份变化带给蟹王看。"));

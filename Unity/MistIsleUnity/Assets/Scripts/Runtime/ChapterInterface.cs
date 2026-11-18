@@ -109,6 +109,7 @@ namespace MistIsle.Runtime
                 {
                     selectedMap = DesignPackCatalog.GetMap(Session.Progress.roomId).Index;
                     showCenterMap = Session.Progress.roomId == DesignPackCompanionCenter.RoomId;
+                    shownChamber = DesignPackRuinsInterior.ForRoom(Session.Progress.roomId);
                 }
             }
             if (Session.Panel == GamePanel.Title) DrawTitle();
@@ -185,7 +186,7 @@ namespace MistIsle.Runtime
                 float x = 337 + i * 289;
                 bool focus = starterSelection == i;
                 if (focus) DrawRule(new Rect(x + 24, 446, 218, 3), new Color(.72f, .51f, .24f));
-                DrawCreature(ids[i], new Rect(x + 27, 232 + Mathf.Sin(Time.unscaledTime * 1.5f + i) * 3f, 217, 190));
+                DrawCreature(ids[i], new Rect(x + 27, 232 + Mathf.Sin(Time.unscaledTime * 1.5f + i) * 3f, 217, 190), portrait: true);
                 GUI.Label(new Rect(x + 2, 455, 266, 37), Session.Catalog[ids[i]].displayName,
                     new GUIStyle(heading) { alignment = TextAnchor.MiddleCenter, normal = { textColor = focus ? new Color(.55f, .35f, .16f) : ink } });
                 GUI.Label(new Rect(x + 2, 493, 266, 31), roles[i], new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
