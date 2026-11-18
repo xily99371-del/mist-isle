@@ -15,7 +15,7 @@ namespace MistIsle.Runtime
         public GameSession Session;
         public int DrawnFrameCount { get; private set; }
         private GUIStyle title, heading, body, small, button, card, panel, accent, dialogueBody, dialogueName;
-        private GUIStyle trialHeading, trialBody, trialSmall;
+        private GUIStyle trialHeading, trialBody, trialSmall, growthLabel, trialGrowthLabel;
         private Texture2D dark, paper, selected, veil;
         private Font font;
         private Vector2 scroll;
@@ -48,6 +48,10 @@ namespace MistIsle.Runtime
             trialHeading = new GUIStyle(heading) { fontSize = 29, normal = { textColor = new Color(1f, .94f, .75f) } };
             trialBody = new GUIStyle(body) { normal = { textColor = new Color(.96f, .96f, .88f) } };
             trialSmall = new GUIStyle(trialBody) { fontSize = 17 };
+            growthLabel = new GUIStyle(small) {
+                alignment = TextAnchor.MiddleLeft, padding = new RectOffset(0, 0, 0, 0), wordWrap = false
+            };
+            trialGrowthLabel = new GUIStyle(growthLabel) { normal = { textColor = trialSmall.normal.textColor } };
             button = new GUIStyle(GUI.skin.button) { font = font, fontSize = 18, wordWrap = true, padding = new RectOffset(10, 10, 3, 3) };
             ApplyButtonAppearance(button, selected, paper);
             card = new GUIStyle(GUI.skin.box) { normal = { background = selected }, padding = new RectOffset(12,12,10,10) };
@@ -405,10 +409,15 @@ namespace MistIsle.Runtime
                 if (battle.CurrentActor == c) DrawRule(new Rect(x, 379, 177, 3), new Color(.77f, .54f, .23f));
                 GUI.Label(new Rect(x, 320, 210, 75), Session.Catalog[c.speciesId].displayName + " Lv." + c.level + "\nHP " + c.currentHp + "/" + CreatureInstance.MaxHp(Session.Catalog[c.speciesId], c.level), battleSmall);
             }
+            if (battle.Outcome == BattleOutcome.Victory || battle.Outcome == BattleOutcome.Captured)
+            {
+                DrawBattleGrowth(battle, trial);
+                return;
+            }
             GUI.Label(new Rect(110, 398, 650, 80), string.Join("\n", battle.Log.Skip(Mathf.Max(0, battle.Log.Count - 3))), battleSmall);
             if (battle.Outcome != BattleOutcome.Ongoing)
             {
-                if (GUI.Button(new Rect(430, 544, 420, 65), battle.Outcome == BattleOutcome.Victory ? "胜利 · 继续旅程" : battle.Outcome == BattleOutcome.Captured ? "伙伴回应了你 · 返回" : "返回探索", button)) Session.LeaveBattle();
+                if (GUI.Button(new Rect(430, 544, 420, 65), "返回探索", button)) Session.LeaveBattle();
                 return;
             }
             if (battle.FinalStage == FinalBossStage.Silence)
@@ -441,6 +450,36 @@ namespace MistIsle.Runtime
                 GUI.enabled = previousEnabled;
             }
             else if (battle.Kind == BattleKind.Wild && GUI.Button(new Rect(550, 598, 210, 37), "投喂野莓", button)) Session.Act(BattleAction.Feed, "berry");
+        }
+
+        private void DrawBattleGrowth(BattleSession battle, bool trial)
+        {
+            var label = trial ? trialGrowthLabel : growthLabel;
+            bool captured = battle.Outcome == BattleOutcome.Captured;
+            string summary = "战斗胜利 · 成长结算";
+            if (captured)
+                summary = battle.WildSpecies.displayName + (Session.Party.Members.Contains(battle.Wild)
+                    ? "加入旅队" : "已由伙伴中心照护") + " · 成长结算";
+            GUI.Label(new Rect(110, 391, 640, 30), summary, label);
+
+            Color background = trial ? new Color(.11f, .20f, .22f, .92f) : new Color(.83f, .90f, .79f);
+            for (int i = 0; i < battle.GrowthRewards.Count; i++)
+            {
+                var reward = battle.GrowthRewards[i];
+                float x = 110 + (i % 2) * 322;
+                float y = 422 + (i / 2) * 48;
+                DrawRule(new Rect(x, y, 312, 45), background);
+                string name = reward.EvolvedName == null ? reward.CompanionName
+                    : reward.CompanionName + " → " + reward.EvolvedName;
+                string stats = reward.Experience > 0 ? "经验 +" + reward.Experience : "已满级";
+                if (reward.Bond > 0) stats += "    亲密 +" + reward.Bond;
+                if (reward.Level > reward.PreviousLevel) stats += "    Lv." + reward.PreviousLevel + " → " + reward.Level;
+                GUI.Label(new Rect(x + 8, y, 296, 26), name, label);
+                GUI.Label(new Rect(x + 8, y + 20, 296, 25), stats, label);
+            }
+
+            if (GUI.Button(new Rect(430, 570, 420, 58), captured ? "返回探索" : "继续旅程", button))
+                Session.LeaveBattle();
         }
 
         private static (string, Color) GuardianTrial(string species)

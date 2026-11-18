@@ -55,6 +55,8 @@ namespace MistIsle.World
                 Plant("East stair stones", "Environment/RockSmall", new Vector2(63.67f, 37.67f), .62f);
             }
 
+            BuildLeewardPocket(shader, groundContact);
+
             if (!groundContact.IsEmpty)
                 Draw("Slate and rock contact shadows", groundContact, shader, 13, null, ContactOrder);
         }
@@ -119,6 +121,38 @@ namespace MistIsle.World
             Plant("Trail bank white flowers", "Environment/FlowerWhite", new Vector2(53.12f, 30.16f), .51f);
             groundContact.Disc(new Vector2(51.34f, 31.83f), new Vector2(1.09f, .43f),
                 new Color(.16f, .19f, .15f, .35f));
+        }
+
+        private void BuildLeewardPocket(Shader shader, DesignPackSurfaceMesh groundContact)
+        {
+            if (!BackedByShelf(59, 66, 23)) return;
+
+            // Frame the existing lower trail between the shelter on the west and the dew meadow on the south.
+            var face = new DesignPackSurfaceMesh();
+            face.Rect(new Rect(58.7f, 22.38f, 7.72f, 2.87f), Color.white);
+            Draw("Leeward meadow bluff", face, shader, 14, "MapDesignAdditions/CoastalSlateFaceV1", SlateOrder);
+            groundContact.Disc(new Vector2(62.42f, 22.64f), new Vector2(4.03f, .91f),
+                new Color(.15f, .18f, .14f, .5f));
+            groundContact.Disc(new Vector2(58.58f, 21.58f), new Vector2(1.14f, .51f),
+                new Color(.16f, .17f, .13f, .36f));
+
+            Plant("Fallen slate at the western shoulder", "Environment/RockLarge", new Vector2(59.46f, 22.34f), 1.08f);
+            Plant("Fallen slate at the eastern shoulder", "Environment/RockLarge", new Vector2(65.78f, 22.35f), 1.18f);
+            Plant("Crest flowers above the shelter", "Environment/BushPink", new Vector2(60.42f, 24.28f), .89f);
+            Plant("Crest scrub above the steep face", "MapDesignAdditions/ForestShrub", new Vector2(63.54f, 24.05f), 1.26f);
+            Plant("Pale flowers in a slate crevice", "Environment/FlowerWhite", new Vector2(64.52f, 24.1f), .57f);
+            Plant("Crest flowers where the slope falls away", "Environment/BushPink", new Vector2(65.22f, 23.66f), .72f);
+            Plant("Boulders beside the leeward trail", "Environment/RockSmall", new Vector2(60.23f, 21.7f), .52f);
+            Plant("Leeward blue flowers at the bluff's foot", "Environment/FlowerBlue", new Vector2(61.08f, 21.79f), .76f);
+            Plant("Leeward white flowers at the bluff's foot", "Environment/FlowerWhite", new Vector2(62.19f, 21.45f), .54f);
+            Plant("Leeward shrub under the eastern shoulder", "MapDesignAdditions/ForestShrub", new Vector2(64.78f, 21.47f), .96f);
+            Plant("Low blooms behind the treasure route", "Environment/BushPink", new Vector2(66.12f, 20.56f), .66f);
+
+            Plant("Loose slate at the meadow turn", "Environment/RockSmall", new Vector2(60.48f, 17.56f), .54f);
+            Plant("White flowers leading off the main track", "Environment/FlowerWhite", new Vector2(60.91f, 16.94f), .62f);
+            Plant("Low flowers on the opposite meadow edge", "Environment/BushPink", new Vector2(64.15f, 17.23f), .76f);
+            Plant("Low slate on the south meadow boundary", "Environment/RockSmall", new Vector2(63.56f, 15.36f), .63f);
+            Plant("White flowers below the dew pocket", "Environment/FlowerWhite", new Vector2(62.62f, 15.13f), .54f);
         }
 
         private bool HasTile(Tilemap map, Vector2 point)

@@ -65,7 +65,7 @@ namespace MistIsle.Runtime
                     : "林地与遗迹可以自由选择先后。\n森印、潮印与晶印齐全后，灯塔通路开启。"), body);
                 string mapLegend = waypoints != null && waypoints.Count > 0
                     ? WaypointLegend : "地图会随抵达区域展开。";
-                GUI.Label(new Rect(163, 478, 388, 91), "金色：你的位置\n蓝色：出入口　绿色：营地服务\n" + mapLegend, small);
+                GUI.Label(new Rect(163, 478, 388, 91), "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n" + mapLegend, small);
             }
             var area = new Rect(588, 266, 508, 317);
             GUI.Box(area, GUIContent.none, card);
@@ -97,6 +97,9 @@ namespace MistIsle.Runtime
                 {
                     foreach (var node in selectedRegion.Nodes.Where(n => n.Kind == "shop" || n.Kind == "campfire" || n.Id == "watcher" || n.Id == "shiguang"))
                         MapDot(mapRect, bounds, node.Position, new Color(.54f, 1f, .63f), 6);
+                    if (selectedRegion.Id == "M01" && Session.TidewindSupplyKnown)
+                        MapDot(mapRect, bounds, selectedRegion.Origin + DesignPackTidewindSupplies.Approach,
+                            new Color(.54f, 1f, .63f), 7);
                     if (selectedRegion.Id == "M03")
                         foreach (var chamber in DesignPackRuinsInterior.Chambers)
                             if (Session.Progress.visitedMapIds.Contains(chamber.Id))

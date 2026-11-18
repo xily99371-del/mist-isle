@@ -481,6 +481,60 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TidewindOrderConnectsARealHarvestToCampSuppliesWithoutDuplicatePay()
+        {
+            const string supplyPost = "M01_LEEWARD_SUPPLY_POST";
+            const string dewSite = "M01_LEEWARD_DEW";
+            ResumeExploration(roomId: "coast-0");
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain(supplyPost));
+            yield return Interact(Target(supplyPost));
+            Assert.That(session.DialogueText, Does.Contain("向南"));
+            yield return ReadDialogue();
+
+            yield return Interact(Target("dew-coast-0-1"));
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(2));
+            Assert.That(session.ChangeRoom("camp-0", false, "coast-0"), Is.True);
+            yield return Interact(Target("M00_SUPPLY_SHOP"));
+            session.DeliverTidewindSupply();
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(24),
+                "Generic dew cannot replace the fresh signed harvest.");
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(2));
+            session.ClosePanel();
+
+            Assert.That(session.ChangeRoom("coast-0", false, "camp-0"), Is.True);
+            yield return Interact(Target(dewSite));
+            Assert.That(session.Toast, Does.Contain("补给商店"));
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(4));
+            yield return RestartFromDisk();
+            Assert.That(session.ChangeRoom("camp-0", false, "coast-0"), Is.True);
+            yield return Interact(Target("M00_SUPPLY_SHOP"));
+            session.DeliverTidewindSupply();
+            session.DeliverTidewindSupply();
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(36));
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2));
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(3));
+
+            session.BuySupply("resonance-capsule");
+            Assert.That(session.Inventory.GetCount("resonance-capsule"), Is.EqualTo(1));
+            yield return RestartFromDisk();
+            yield return Interact(Target("M00_SUPPLY_SHOP"));
+            session.DeliverTidewindSupply();
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(24));
+            session.ClosePanel();
+
+            Assert.That(session.ChangeRoom("coast-0", false, "camp-0"), Is.True);
+            session.Progress.nodeRefreshStates.Single(state => state.id == dewSite).availableAtUtc = 0;
+            yield return new WaitForSecondsRealtime(1.15f);
+            yield return Interact(Target(dewSite));
+            Assert.That(session.ChangeRoom("camp-0", false, "coast-0"), Is.True);
+            yield return Interact(Target("M00_SUPPLY_SHOP"));
+            session.DeliverTidewindSupply();
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(28));
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2), "The first-order gift must remain a one-off.");
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(4));
+        }
+
+        [UnityTest]
         public IEnumerator ReefCachePaysItsStarterSuppliesOnce()
         {
             ResumeExploration();

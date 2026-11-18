@@ -106,6 +106,7 @@ namespace MistIsle.Editor
             }
             Shot("crossing", new Vector2(37, 31.2f));
             Shot("east-bank", new Vector2(48.7f, 32f));
+            Shot("leeward-supply-trail", new Vector2(61.8f, 20.35f));
             Shot("lookout-steps", new Vector2(60.8f, 39.5f));
             Shot("headwater", new Vector2(27.5f, 47.5f));
             Shot("lookout", new Vector2(61, 42.35f));

@@ -19,6 +19,26 @@ namespace MistIsle.Creatures
         { Success = success; Message = message; Outcome = outcome; }
     }
 
+    internal readonly struct BattleGrowthReward
+    {
+        internal readonly string CompanionName;
+        internal readonly int Experience;
+        internal readonly int Bond;
+        internal readonly int PreviousLevel;
+        internal readonly int Level;
+        internal readonly string EvolvedName;
+
+        internal BattleGrowthReward(string companionName, int experience, int bond, int previousLevel, int level, string evolvedName)
+        {
+            CompanionName = companionName;
+            Experience = experience;
+            Bond = bond;
+            PreviousLevel = previousLevel;
+            Level = level;
+            EvolvedName = evolvedName;
+        }
+    }
+
     // Owns one encounter. UI chooses actions; only this class changes combat state.
     public sealed class BattleSession
     {
@@ -31,6 +51,7 @@ namespace MistIsle.Creatures
         private readonly List<CreatureInstance> contributors = new List<CreatureInstance>();
         private readonly List<CreatureInstance> pending = new List<CreatureInstance>();
         private readonly List<string> log = new List<string>();
+        private readonly List<BattleGrowthReward> growthRewards = new List<BattleGrowthReward>();
         private readonly HashSet<string> guarding = new HashSet<string>();
         private readonly Dictionary<string, int> skillReadyRound = new Dictionary<string, int>();
         private readonly HashSet<string> usedHarborWard = new HashSet<string>();
@@ -50,6 +71,7 @@ namespace MistIsle.Creatures
         public BattleOutcome Outcome { get; private set; }
         public FinalBossStage FinalStage { get; private set; }
         public IReadOnlyList<string> Log => log;
+        internal IReadOnlyList<BattleGrowthReward> GrowthRewards => growthRewards;
         public string WildStatus => rooted ? "缠绕" : weakenedRounds > 0 ? "弱化"
             : round <= rootRecoveryUntilRound ? "挣脱中 · 本轮不再缠绕" : foodTrust > 0 ? "平静" : "正常";
         public CreatureInstance CurrentActor => FinalStage == FinalBossStage.Silence || Outcome != BattleOutcome.Ongoing
@@ -402,12 +424,28 @@ namespace MistIsle.Creatures
             foreach (var member in contributors)
             {
                 var species = catalog[member.speciesId];
+                int previousLevel = member.level;
+                int previousExperience = Mathf.Max(0, member.experience);
+                int previousBond = member.bond;
+                string previousName = member.nickname;
                 int levels = GrowthRules.GrantExperience(member, species, experience);
                 member.bond = Mathf.Clamp(member.bond + (IsCaptureLesson ? 2 : Kind == BattleKind.Wild ? 4 : 8), 0, 100);
-                log.Add(member.nickname + "获得 " + experience + " 经验" + (levels > 0 ? "，升至 Lv." + member.level : "") + "。");
-                string previousName = member.nickname;
+                // Count the experience spent on levels as well as the amount retained for the next one.
+                int gainedExperience = member.experience - previousExperience;
+                for (int level = previousLevel; level < member.level; level++)
+                    gainedExperience += GrowthRules.ExperienceToNextLevel(level);
+                gainedExperience = Mathf.Max(0, gainedExperience);
+                log.Add(gainedExperience > 0
+                    ? previousName + "获得 " + gainedExperience + " 经验" + (levels > 0 ? "，升至 Lv." + member.level : "") + "。"
+                    : previousName + "已达最高等级。");
+                string evolvedName = null;
                 if (GrowthRules.TryEvolve(member, catalog, out var evolved))
+                {
+                    evolvedName = evolved.displayName;
                     log.Add(previousName + "进化为 " + evolved.displayName + "！");
+                }
+                growthRewards.Add(new BattleGrowthReward(previousName, gainedExperience,
+                    member.bond - previousBond, previousLevel, member.level, evolvedName));
             }
         }
 

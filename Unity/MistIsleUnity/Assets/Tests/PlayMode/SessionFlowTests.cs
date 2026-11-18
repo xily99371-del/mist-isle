@@ -133,8 +133,8 @@ namespace MistIsle.Tests
             Assert.That(session.Party.Count, Is.Zero);
             Assert.That(session.OpeningPhase, Is.EqualTo(OpeningStage.MeetWatcher));
             Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
-            Assert.That(session.PlayerTransform.GetComponentInChildren<SpriteRenderer>().sprite.name, Does.StartWith("ApprovedTraveler_"));
-            Assert.That(session.World.GetActor("shiguang").GetComponentInChildren<SpriteRenderer>().sprite.name, Does.StartWith("ShiguangPixel_"));
+            Assert.That(session.PlayerTransform.GetComponentInChildren<SpriteRenderer>().sprite.name, Does.StartWith("traveler_"));
+            Assert.That(session.World.GetActor("shiguang").GetComponentInChildren<SpriteRenderer>().sprite.name, Does.StartWith("shiguang_"));
         }
     }
 }

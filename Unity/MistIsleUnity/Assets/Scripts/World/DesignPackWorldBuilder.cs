@@ -52,6 +52,7 @@ namespace MistIsle.World
                 {
                     DesignPackTidewindScene.Attach(mapRoot);
                     DesignPackTidewindRiverCourt.Attach(mapRoot, art.Material);
+                    DesignPackTidewindSupplies.Attach(mapRoot, layout, art.Material, onInteract);
                 }
                 if (map.Id == "M02")
                 {

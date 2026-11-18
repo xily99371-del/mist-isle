@@ -99,6 +99,11 @@ namespace MistIsle.Runtime
 
         private bool HandleDesignAction(string kind, string id)
         {
+            if (kind == DesignPackTidewindSupplies.Kind)
+            {
+                if (id == DesignPackTidewindSupplies.Station) ReadTidewindSupplyPost();
+                return true;
+            }
             if (kind == DesignPackWaypoints.Kind)
             {
                 UseWaypoint(id);
@@ -202,8 +207,9 @@ namespace MistIsle.Runtime
                             companion.currentHp = Mathf.Min(CreatureInstance.MaxHp(Catalog[companion.speciesId], companion.level), before + 4);
                             recovered += companion.currentHp - before;
                         }
-                    Notify("采集 " + GameCatalog.ItemName(node.ItemId) + " ×" + node.Amount
-                        + (id == "M02_RECOVERY_HERBS" ? recovered > 0 ? "，草香让伙伴共恢复体力 " + recovered + "。" : "。轻取花穗，留下的根还会再开。" : ""));
+                    string harvest = "采集 " + GameCatalog.ItemName(node.ItemId) + " ×" + node.Amount;
+                    if (MarkTidewindSample(id)) harvest += "。一份可交到营地补给商店。";
+                    Notify(harvest + (id == "M02_RECOVERY_HERBS" ? recovered > 0 ? "，草香让伙伴共恢复体力 " + recovered + "。" : "。轻取花穗，留下的根还会再开。" : ""));
                     opening.CheckIngredients(); Save(false); return true;
                 case "encounter":
                     if (!NodeAvailable(id)) { Notify("草丛暂时安静了，稍后再回来看看。 "); return true; }

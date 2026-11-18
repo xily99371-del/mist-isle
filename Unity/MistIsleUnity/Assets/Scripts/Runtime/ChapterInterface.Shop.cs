@@ -19,7 +19,16 @@ namespace MistIsle.Runtime
                 if (offer.BuyPrice > 0 && GUI.Button(new Rect(578, y + 4, 235, 33), "购买  " + offer.BuyPrice + " 共鸣贝", button)) Session.BuySupply(offer.Id);
                 if (offer.SellPrice > 0 && GUI.Button(new Rect(831, y + 4, 268, 33), "出售  " + offer.SellPrice + " 共鸣贝", button)) Session.SellSupply(offer.Id);
             }
-            GUI.Label(new Rect(162, 566, 860, 42), "每次交易一份。Watcher 的照护免费，采集点按时间恢复。", small);
+            if (Session.TidewindSupplyKnown)
+            {
+                GUI.Box(new Rect(157, 560, 964, 34), GUIContent.none, card);
+                GUI.Label(new Rect(173, 561, 690, 31),
+                    "背风坡补给  ·  " + Session.TidewindSupplyStatus + "  ·  " + Session.TidewindSupplyReward, small);
+                if (Session.CanTurnInTidewindSupply
+                    && GUI.Button(new Rect(862, 561, 237, 30), "交付巡路补给", button))
+                    Session.DeliverTidewindSupply();
+            }
+            GUI.Label(new Rect(162, 603, 728, 32), "每次交易一份。Watcher 的照护免费，采集点按时间恢复。", small);
             CloseButton();
         }
     }
