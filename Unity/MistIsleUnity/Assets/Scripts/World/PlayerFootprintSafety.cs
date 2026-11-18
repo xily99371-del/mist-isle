@@ -39,12 +39,34 @@ namespace MistIsle.World
                 layerMask = Physics2D.GetLayerCollisionMask(feet.gameObject.layer) };
             var hits = new List<Collider2D>(8);
             Physics2D.OverlapCapsule(centre, size, feet.direction, angle, filter, hits);
+            float contactSkin = Physics2D.defaultContactOffset * .5f + .0001f;
+            List<Collider2D> insetHits = null;
             foreach (var hit in hits)
             {
                 if (hit == null || hit.transform.IsChildOf(feet.transform)
                     || feet.attachedRigidbody != null && hit.attachedRigidbody == feet.attachedRigidbody
                     || Physics2D.GetIgnoreCollision(feet, hit)) continue;
-                return false;
+                // Unity's hypothetical-pose distance overload requires both bodies.
+                // For implicit static colliders, test the same capsule's solid core
+                // instead; no live transforms or collision bodies need to move.
+                if (feet.attachedRigidbody == null || hit.attachedRigidbody == null)
+                {
+                    if (insetHits == null)
+                    {
+                        insetHits = new List<Collider2D>(8);
+                        var core = Vector2.Max(size - Vector2.one * (2f * contactSkin), Vector2.one * .0001f);
+                        Physics2D.OverlapCapsule(centre, core, feet.direction, angle, filter, insetHits);
+                    }
+                    if (insetHits.Contains(hit)) return false;
+                    continue;
+                }
+                // OverlapCapsule includes the physics contact skin. A capsule resting
+                // against a wall can therefore be reported even at a legal solver pose.
+                // Check the candidate pose explicitly; the live traveler may still be
+                // at the default spawn while a saved position is being restored.
+                var distance = Physics2D.Distance(feet, position, angle,
+                    hit, hit.transform.position, hit.transform.eulerAngles.z);
+                if (!distance.isValid || distance.distance < -contactSkin) return false;
             }
             return true;
         }

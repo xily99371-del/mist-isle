@@ -4,7 +4,7 @@
 
 Target: Unity **6.3 LTS / 6000.3.28f1**, URP **17.3.0**, Windows x64.
 
-Open **this directory**, not the parent Git repository, in Unity Hub. Open `Assets/Scenes/CoastalCamp.unity` and press Play. Source is at the **local 0.4.2 checkpoint** on `unity/design-pack-world`, with no GitHub upload. The latest previously verified Windows output remains `Builds/DesignPack/Windows-0.4.1/MistIsle.exe`; the 0.4.2 Windows rebuild and native-input checks are pending. See `Docs/MAP_DESIGN_EXECUTION.md` for unfinished map work and `Docs/CHAPTER_ONE_STATUS.md` for verification.
+Open **this directory**, not the parent Git repository, in Unity Hub. Open `Assets/Scenes/CoastalCamp.unity` and press Play. Source is at the **local 0.4.2 checkpoint** on `unity/design-pack-world`, with no GitHub upload. Windows output: `Builds/DesignPack/Windows-0.4.2/MistIsle.exe`; local archive: `Builds/MistIsle-Unity-DesignPack-0.4.2-20261118.zip`. See `Docs/MAP_DESIGN_EXECUTION.md` for unfinished map work and `Docs/CHAPTER_ONE_STATUS.md` for verification.
 
 The current implementation is a playable chapter prototype, not a production-complete release. It connects starter choice, six-member travel party, three active combatants, wild encounters, feeding/capture, campfire crafting, Watcher recovery/storage, XP/evolution, field-ability side paths, four seals, and the Observer's final awakening encounter.
 

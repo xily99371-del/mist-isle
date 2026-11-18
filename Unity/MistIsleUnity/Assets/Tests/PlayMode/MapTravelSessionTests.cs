@@ -102,6 +102,27 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator NativeRestingWallContactSurvivesRestartButActualPenetrationDoesNot()
+        {
+            // Captured from the Windows player after walking north into the hut wall.
+            var resting = new Vector2(28.260875701904298f, 36.70500946044922f);
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            var bounds = session.World.GetBounds("camp-0");
+            Assert.That(PlayerFootprintSafety.IsClear(feet, resting, bounds), Is.True,
+                "A normal solver resting contact must be legal even when the live player is elsewhere.");
+            MovePlayer(resting); session.Save();
+            yield return Restart();
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, resting), Is.LessThan(.001f));
+
+            var penetrating = resting + Vector2.up * .03f;
+            Assert.That(PlayerFootprintSafety.IsClear(feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>(), penetrating, bounds), Is.False);
+            MovePlayer(penetrating); session.Save();
+            yield return Restart();
+            AssertAt(session.World.GetSpawn("camp-0"));
+            Assert.That(session.Progress.selectedStarterSpeciesId, Is.EqualTo("moss-lumi"));
+        }
+
+        [UnityTest]
         public IEnumerator ContinueRetainsALegalWallAdjacentFootPosition()
         {
             var wall = new GameObject("Authored low wall", typeof(BoxCollider2D));
