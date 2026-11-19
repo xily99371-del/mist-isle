@@ -23,6 +23,7 @@ namespace MistIsle.Tests
         private const string WestPier = "M03_FLOATING_PLATFORMS";
         private const string EastPier = "M03_FLOATING_PLATFORMS_EAST";
         private const string Shells = "M03_TIDE_RESTORED_SHELLS";
+        private const string SluiceShells = "M03_SLUICE_SHELLS";
         private const string Prism = "M03_CRYSTAL_RESTORED_PRISM";
         private GameObject root;
         private GameSession session;
@@ -240,6 +241,49 @@ namespace MistIsle.Tests
             Assert.That(ferry.IsRiding, Is.True);
             yield return WaitForDock(ferry);
             Assert.That(Vector2.Distance(session.PlayerTransform.position, Target(WestPier).transform.position), Is.LessThan(.025f));
+        }
+
+        [UnityTest]
+        public IEnumerator OpeningTheSluiceExposesHarvestsInTheRealDryBedAndTheSameDeadlineSurvivesReload()
+        {
+            var water = ruins.Find("Water").GetComponent<Tilemap>();
+            var collision = ruins.Find("Collision").GetComponent<Tilemap>();
+            var cell = new Vector3Int(39, 54, 0);
+            int originalShells = session.Inventory.GetCount("shell");
+            Assert.That(water.HasTile(cell) && collision.HasTile(cell), Is.True);
+            Assert.That(Target(SluiceShells).CanInteract || session.NodeAvailable(SluiceShells), Is.False);
+            session.HandleWorldAction("resource", SluiceShells);
+            Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(originalShells));
+
+            yield return Interact(WaterGate);
+            var composition = ruins.GetComponentInChildren<DesignPackRuinsComposition>();
+            var drain = composition.transform.Find("Moving waterline as the sluice drains");
+            Assert.That(drain.gameObject.activeSelf, Is.True);
+            Assert.That(water.HasTile(cell) || collision.HasTile(cell), Is.False);
+            Assert.That(Target(SluiceShells).CanInteract && session.NodeAvailable(SluiceShells), Is.True);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            session.Save(false);
+            yield return Restart();
+
+            composition = ruins.GetComponentInChildren<DesignPackRuinsComposition>();
+            Assert.That(composition.transform.Find("Moving waterline as the sluice drains").gameObject.activeSelf, Is.False);
+            Assert.That(Target(SluiceShells).CanInteract, Is.True, "An old open sluice save needs no new flag for the harvest.");
+            Move(origin + new Vector2(38f, 51.0f));
+            yield return WalkRealFeet(new Vector2(38f, 53.8f), new Vector2(39.15f, 54.09f));
+            var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+            yield return new WaitForSecondsRealtime(.24f);
+            Assert.That(sensor.Current, Is.SameAs(Target(SluiceShells)));
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+            Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(originalShells + 2));
+            var deadline = session.Progress.nodeRefreshStates.Single(state => state.id == SluiceShells).availableAtUtc;
+            Assert.That(deadline - DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Is.InRange(146L, 150L));
+            Assert.That(Target(SluiceShells).CanInteract, Is.False);
+
+            yield return Restart();
+            Assert.That(session.World.IsFieldOpen(WaterGate), Is.True);
+            Assert.That(Target(SluiceShells).CanInteract, Is.False);
+            Assert.That(session.Progress.nodeRefreshStates.Single(state => state.id == SluiceShells).availableAtUtc, Is.EqualTo(deadline));
+            Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(originalShells + 2));
         }
 
         [UnityTest]

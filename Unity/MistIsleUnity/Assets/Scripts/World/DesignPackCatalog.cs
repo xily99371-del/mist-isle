@@ -143,6 +143,7 @@ namespace MistIsle.World
                 EncounterSpeciesIds = Strings(extra, "encounter_species_ids"), MinLevel = Number(extra, "min_level", 1),
                 MaxLevel = Number(extra, "max_level", 3), FieldAbility = Text(extra, "field_ability"),
                 RequiredGuardianId = Text(extra, "requires_guardian"),
+                RequiredFieldId = Text(extra, "requires_field"),
                 IsNarrativeRecord = extra.TryGetValue("narrative_record", out var record) && record is bool marked && marked,
                 Reward = Text(extra, "reward"), SpriteKey = Text(extra, "sprite_key"), Raw = source,
                 RewardCoins = Mathf.Max(0, Number(extra, "reward_coins", 20)),
@@ -227,6 +228,7 @@ namespace MistIsle.World
         public int MaxLevel { get; internal set; }
         public string FieldAbility { get; internal set; }
         public string RequiredGuardianId { get; internal set; }
+        public string RequiredFieldId { get; internal set; }
         public bool IsNarrativeRecord { get; internal set; }
         public string Reward { get; internal set; }
         public int RewardCoins { get; internal set; }

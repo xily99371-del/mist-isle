@@ -19,8 +19,11 @@ namespace MistIsle.Runtime
         public bool NodeAvailable(string id)
         {
             if (id == "tutorial-coast-crab") return !Progress.captureTutorialCompleted;
-            if (DesignPackCatalog.TryGetInteraction(id, out var node) && !string.IsNullOrEmpty(node.RequiredGuardianId)
-                && !Progress.seals.HasSeal(node.RequiredGuardianId)) return false;
+            if (DesignPackCatalog.TryGetInteraction(id, out var node))
+            {
+                if (!string.IsNullOrEmpty(node.RequiredGuardianId) && !Progress.seals.HasSeal(node.RequiredGuardianId)) return false;
+                if (!string.IsNullOrEmpty(node.RequiredFieldId) && !Progress.completedFieldIds.Contains(node.RequiredFieldId)) return false;
+            }
             if (Progress.openedChestIds.Contains(id)) return false;
             var state = Progress.nodeRefreshStates.FirstOrDefault(value => value.id == id);
             return state != null ? DateTimeOffset.UtcNow.ToUnixTimeSeconds() >= state.availableAtUtc : !Progress.collectedNodeIds.Contains(id);
@@ -75,7 +78,8 @@ namespace MistIsle.Runtime
             RefreshForestPassages();
             RefreshLighthouseProgress();
             foreach (var target in World.Interactions.Where(value => value.Kind == "resource"))
-                if (DesignPackCatalog.TryGetInteraction(target.Id, out var node) && !string.IsNullOrEmpty(node.RequiredGuardianId))
+                if (DesignPackCatalog.TryGetInteraction(target.Id, out var node)
+                    && (!string.IsNullOrEmpty(node.RequiredGuardianId) || !string.IsNullOrEmpty(node.RequiredFieldId)))
                     target.SetAvailable(NodeAvailable(target.Id));
         }
 
@@ -327,9 +331,17 @@ namespace MistIsle.Runtime
             }
             Progress.completedFieldIds.Add(node.Id); World.OpenField(node.Id);
             if (node.Id == DesignPackForestGeometry.RootBridge) RefreshForestPassages();
+            bool openedSluice = node.Id == DesignPackRuinsGeometry.WaterGate;
+            if (openedSluice)
+            {
+                nextNodeRefresh = 0f;
+                RefreshDesignNodes();
+                GetComponentInChildren<DesignPackRuinsComposition>(true)?.PlaySluiceDrain();
+            }
             foreach (var creature in Party.Members) creature.bond = Mathf.Min(100, creature.bond + 3);
             Inventory.Add(ShopCatalog.CurrencyItemId, 12);
             ObserveDesignStory(node.SourceId);
+            if (openedSluice) FocusStory(node.Position + Vector2.down * 2.34f);
             Notify("机关已恢复，伙伴亲密度提升，获得共鸣贝 ×12。 ");
             Save(false); return true;
         }

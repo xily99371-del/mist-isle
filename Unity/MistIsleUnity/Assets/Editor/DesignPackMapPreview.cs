@@ -26,7 +26,8 @@ namespace MistIsle.Editor
             try {
                 scene = EditorSceneManager.NewPreviewScene();
                 var root = new GameObject("DesignPackWorldOnlyPreview"); SceneManager.MoveGameObjectToScene(root, scene);
-                var layout = DesignPackWorldBuilder.Build(root.transform, (_, __) => { });
+                var layout = DesignPackWorldBuilder.Build(root.transform, (_, __) => { }, id =>
+                    DesignPackCatalog.TryGetInteraction(id, out var node) && !string.IsNullOrEmpty(node.RequiredFieldId));
                 layout.SetActorVisible("final-boss", false);
                 layout.SetActorVisible("lighthouse-warden", false);
                 var daylight = new GameObject("PreviewDaylight", typeof(Light2D)); SceneManager.MoveGameObjectToScene(daylight, scene);
@@ -194,6 +195,7 @@ namespace MistIsle.Editor
             Shot("south-causeway", new Vector2(55, 25.25f));
             Shot("south-causeway-cache-spur", new Vector2(44, 24.9f));
             Shot("temple-podium", new Vector2(29.2f, 56.8f));
+            Shot("temple-tide-habitat", new Vector2(25.9f, 52.6f));
             camera.orthographicSize = 10.4f;
             Shot("temple", new Vector2(29.2f, 58.75f));
             Shot("archive", new Vector2(91, 40.65f));
@@ -206,6 +208,8 @@ namespace MistIsle.Editor
             Shot("conduit-bridge-before", new Vector2(91, 47));
             layout.OpenField("M03_WATER_CHANNEL");
             layout.OpenField("M03_CONDUIT");
+            layout.ResetCollected(id => DesignPackCatalog.TryGetInteraction(id, out var node)
+                && !string.IsNullOrEmpty(node.RequiredFieldId) && !layout.IsFieldOpen(node.RequiredFieldId));
             Shot("conduit-bridge-after", new Vector2(91, 47));
             camera.orthographicSize = 8.2f;
             Shot("sluice-after", new Vector2(38, 54f));

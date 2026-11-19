@@ -66,6 +66,7 @@ namespace MistIsle.Runtime
             RefreshLighthouseProgress();
             CreatePlayer();
             lighthouse.WatchTraveler(motor.transform);
+            GetComponentInChildren<DesignPackRuinsComposition>(true)?.WatchTideShallows(motor.transform);
             DesignPackEncounterZone.Install(this, transform);
             CreateCamera();
             opening = gameObject.AddComponent<OpeningDirector>();

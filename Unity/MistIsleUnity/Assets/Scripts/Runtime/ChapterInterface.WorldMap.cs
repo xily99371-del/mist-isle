@@ -71,6 +71,10 @@ namespace MistIsle.Runtime
                 && Session.Progress.storyFlags.Contains("M03_WEST_ENTRY");
             bool readCrystalHabitat = revealed && selectedRegion.Id == "M03" && shownChamber == null
                 && Session.Progress.storyFlags.Contains("M03_CRYSTAL_ARCHIVE");
+            bool readTideHabitat = revealed && selectedRegion.Id == "M03" && shownChamber == null
+                && Session.Progress.storyFlags.Contains("M03_TIDE_TEMPLE");
+            bool sluiceOpen = revealed && selectedRegion.Id == "M03" && shownChamber == null
+                && Session.Progress.completedFieldIds.Contains(DesignPackRuinsGeometry.WaterGate);
             bool ruinsCacheTaken = surveyedRuins && Session.Progress.openedChestIds.Contains(RuinsCausewayCache);
             var waypoints = revealed && !showCenterMap && shownChamber == null
                 ? DesignPackWaypoints.ForRoom(selectedRegion.RoomId) : null;
@@ -97,7 +101,7 @@ namespace MistIsle.Runtime
                     ? "西侧栖息庭，东侧苗圃。\n石阶上设有照护、训练和收藏服务。" : regionNote), body);
                 string mapLegend = waypoints != null && waypoints.Count > 0
                     ? WaypointLegend : "地图会随抵达区域展开。";
-                if (habitat != null) mapLegend += "\n淡紫色：已记录的伙伴栖地";
+                if (habitat != null || readCrystalHabitat || readTideHabitat) mapLegend += "\n淡紫色：已记录的伙伴栖地";
                 if (surveyedTidewind) mapLegend += "\n浅青虚线标出望台和补给小径";
                 if (surveyedRuins) mapLegend += "\n浅青虚线：双翼路线";
                 GUI.Label(new Rect(163, 465, 388, 109), "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n" + mapLegend, small);
@@ -153,6 +157,16 @@ namespace MistIsle.Runtime
                 if (readCrystalHabitat && Event.current.type == EventType.Repaint
                     && DesignPackCatalog.TryGetInteraction(DesignPackRuinsGeometry.CrystalHabitat, out var crystalHabitat))
                     DrawNamedPin(mapRect, bounds, crystalHabitat.ApproachPosition, "晶簇栖地", HabitatPinColor, 22f);
+                if (readTideHabitat && Event.current.type == EventType.Repaint
+                    && DesignPackCatalog.TryGetInteraction(DesignPackRuinsGeometry.TideHabitat, out var tideHabitat))
+                    DrawNamedPin(mapRect, bounds, tideHabitat.ApproachPosition, "神殿浅湾", HabitatPinColor, 16f);
+                if (sluiceOpen && Event.current.type == EventType.Repaint
+                    && DesignPackCatalog.TryGetInteraction(DesignPackRuinsGeometry.SluiceShells, out var sluiceShells))
+                {
+                    bool ready = Session.NodeAvailable(sluiceShells.Id);
+                    DrawNamedPin(mapRect, bounds, sluiceShells.ApproachPosition, ready ? "闸底贝屑" : "贝屑恢复中",
+                        ready ? new Color(.54f, 1f, .63f) : new Color(.77f, .82f, .85f), -30f);
+                }
                 if (waypoints != null && Event.current.type == EventType.Repaint)
                     foreach (var waypoint in waypoints)
                         if (Session.IsWaypointUnlocked(waypoint.Id))

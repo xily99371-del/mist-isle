@@ -131,11 +131,12 @@ namespace MistIsle.World
                     bool rootValley = map.Id == "M02" && DesignPackForestGeometry.InRootValley(point);
                     // Access spurs lead to shore pickups; they must not create new piers
                     // or punch holes in deep-water collision beside the one authored dock.
-                    bool ruinsDeepWater = map.Id == "M03" && wet;
+                    bool ruinsWet = map.Id == "M03" && wet;
+                    bool ruinsDeepWater = ruinsWet && !DesignPackRuinsGeometry.TideShallows.Contains(point);
                     bool lighthouseSea = map.Id == "M04" && wet;
                     bool tidewindDeck = tidewind && wet && DesignPackTidewindGeometry.BridgeDeck.Contains(point);
                     if (tidewind && wet) route = false;
-                    if ((coastalCamp && wet) || rootValley || ruinsDeepWater || lighthouseSea) route = false;
+                    if ((coastalCamp && wet) || rootValley || ruinsWet || lighthouseSea) route = false;
                     int variant = (x * 3 + y * 5) % 4;
                     int row = 0;
                     if (map.Index == 0 && point.y < 12f) row = 2;
@@ -456,11 +457,13 @@ namespace MistIsle.World
                 else if (node.Kind == "encounter" && node.Id != DesignPackTidewindGeometry.EncounterGrass)
                 {
                     bool crystalHabitat = node.Id == DesignPackRuinsGeometry.CrystalHabitat;
+                    bool tideHabitat = node.Id == DesignPackRuinsGeometry.TideHabitat;
                     var sighting = crystalHabitat ? art.Get("MapDesignAdditions/CrystalClusterV1")
+                        : tideHabitat ? art.Get("MapDesignAdditions/ShellBankV1")
                         : fixedEncounter ? CreatureWorldPixels.Idle(node.EncounterSpeciesIds[0])
                         ?? art.Get(node.SpriteKey != "" ? node.SpriteKey : DefaultCreature(map.Id)) : art.Get("Environment/BushWhite");
                     string visualName = node.Id + (fixedEncounter ? "_Encounter" : "_EncounterGrass");
-                    float height = crystalHabitat ? .62f : fixedEncounter ? 1f : 1.8f;
+                    float height = crystalHabitat ? .62f : tideHabitat ? .52f : fixedEncounter ? 1f : 1.8f;
                     visual = Prop(layers["Objects"], visualName, sighting, local, height, art.Material);
                     if (crystalHabitat) DesignPackRuinsComposition.AttachCrystalGlow(visual, node.ApproachPosition, .13f);
                 }
@@ -756,6 +759,7 @@ namespace MistIsle.World
                 if (map.Id == "M01")
                     return DesignPackTidewindGeometry.Wall(point) || (Water(point) &&
                         !DesignPackTidewindGeometry.BridgeDeck.Contains(point) && !DesignPackTidewindGeometry.Ford(point));
+                if (map.Id == "M03" && DesignPackRuinsGeometry.TideShallows.Contains(point)) return false;
                 if (RootBridgeGap(point)) return true;
                 if (map.Id == "M04" && DesignPackLighthouseGeometry.IsTierWall(point)) return true;
                 if (map.Id == "M02" && (DesignPackForestGeometry.OnFixedWall(point) ||

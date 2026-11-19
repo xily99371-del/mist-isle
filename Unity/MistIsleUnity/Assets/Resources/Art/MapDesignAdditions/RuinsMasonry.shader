@@ -12,6 +12,8 @@ Shader "MistIsle/Tidal Ruins Masonry"
         _UseCompassStone("Use worn compass stone inlay", Float) = 0
         _CrystalGravel("Shattered slate along the crystal shore", 2D) = "white" {}
         _UseCrystalGravel("Use layered crystal shore", Float) = 0
+        _TideStepA("Latest footfall in the shallows", Vector) = (0,0,0,0)
+        _TideStepB("Previous footfall in the shallows", Vector) = (0,0,0,0)
         _Mode("Ground, faces, paving, mosaics, falls, canal, cliffs, seals", Float) = 0
     }
     SubShader
@@ -50,6 +52,7 @@ Shader "MistIsle/Tidal Ruins Masonry"
                 half _Meadow;
                 half _UseCompassStone;
                 half _UseCrystalGravel;
+                float4 _TideStepA, _TideStepB;
             CBUFFER_END
 
             Varyings Vert(Attributes input)
@@ -87,6 +90,15 @@ Shader "MistIsle/Tidal Ruins Masonry"
                 half joint = 1 - smoothstep(.012, .055, min(edge.x, edge.y));
                 half varied = (Grain(floor(block)) - .5) * .14 + (texel - .5) * .19;
                 return half3(.71, .72, .76) + varied - joint * .078;
+            }
+
+            half FootRipple(float2 p, float4 step)
+            {
+                float age = max(0, _Time.y - step.z);
+                float range = length((p - step.xy) * float2(1, 1.48));
+                float outer = .11 + age * 1.07;
+                half crest = 1 - smoothstep(.019, .084, abs(range - outer));
+                return crest * (1 - smoothstep(.1, .54, age)) * step.w;
             }
 
             half4 Frag(Varyings input):SV_Target
@@ -252,6 +264,10 @@ Shader "MistIsle/Tidal Ruins Masonry"
                         albedo = lerp(albedo, half3(.77, .94, .86), whitewater);
                     }
                     alpha = smoothstep(.25, .72, bank.b);
+                    half wade = smoothstep(.18, .8, bank.g);
+                    albedo = lerp(albedo, lerp(half3(.17, .50, .49), half3(.27, .61, .53), broad), wade);
+                    albedo += wade * saturate(FootRipple(p, _TideStepA) + FootRipple(p, _TideStepB)) * half3(.49, .69, .70);
+                    alpha *= lerp(1, .59, wade);
                 }
                 else if (_Mode > 5.5 && _Mode < 6.5)
                 {

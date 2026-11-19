@@ -110,9 +110,9 @@ namespace MistIsle.Tests
         {
             var first = DesignPackEncounterZone.Install(session, root.transform);
             var second = DesignPackEncounterZone.Install(session, root.transform);
-            CollectionAssert.AreEquivalent(new[] { "M01_ENCOUNTER_GRASS", "M02_FIREFLY_MEADOW", "M03_CRYSTAL_ENCOUNTER" }, first.Select(value => value.NodeId));
+            CollectionAssert.AreEquivalent(new[] { "M01_ENCOUNTER_GRASS", "M02_FIREFLY_MEADOW", "M03_CRYSTAL_ENCOUNTER", "M03_TIDE_ENCOUNTER" }, first.Select(value => value.NodeId));
             CollectionAssert.AreEquivalent(first, second);
-            Assert.That(root.GetComponentsInChildren<DesignPackEncounterZone>().Length, Is.EqualTo(3));
+            Assert.That(root.GetComponentsInChildren<DesignPackEncounterZone>().Length, Is.EqualTo(4));
             Assert.That(zone.WorldBounds, Is.EqualTo(new Rect(256f + 24f, 37f, 9f, 7f)));
             Assert.That(zone.GetComponent<BoxCollider2D>().size, Is.EqualTo(new Vector2(9f, 7f)));
             Assert.That(zone.GetComponent<BoxCollider2D>().isTrigger, Is.True);
@@ -211,7 +211,7 @@ namespace MistIsle.Tests
         [UnityTest]
         public IEnumerator CrystalHabitatKeepsTheNorthernMainRoadOptionalAndBothSideEntrancesReallyWalkable()
         {
-            yield return UseCrystalHabitat(new Vector2(93.8f,34f));
+            yield return UseRuinsHabitat(new Vector2(93.8f,34f));
             int rolls = 0;
             zone.Configure(session, node, new EncounterZoneSettings(3f,.5f,0f,0f), () => { rolls++; return 1f; });
             Assert.That(zone.WorldBounds, Is.EqualTo(new Rect(768f+95f,27f,7f,5.5f)));
@@ -238,7 +238,7 @@ namespace MistIsle.Tests
         [UnityTest]
         public IEnumerator CrystalFootstepsUseTheOriginalPoolAndEscapeCannotImmediatelyRollAgain()
         {
-            yield return UseCrystalHabitat(new Vector2(93.8f,29.6f));
+            yield return UseRuinsHabitat(new Vector2(93.8f,29.6f));
             int rolls = 0;
             zone.Configure(session, node, new EncounterZoneSettings(3f,1f,.2f,0f,1.5f,8f), () => { rolls++; return 0f; });
             CollectionAssert.AreEquivalent(new[] { "wild-10", "wild-11", "wild-12" }, node.EncounterSpeciesIds);
@@ -275,7 +275,7 @@ namespace MistIsle.Tests
         [UnityTest]
         public IEnumerator AnOldCrystalPointDeadlineStillSuppressesBothEntryModesAfterSaveAndSessionRecreation()
         {
-            yield return UseCrystalHabitat(new Vector2(96f,29.6f));
+            yield return UseRuinsHabitat(new Vector2(96f,29.6f));
             string companionId = session.Party.Members[0].instanceId;
             long deadline = DateTimeOffset.UtcNow.ToUnixTimeSeconds()+120;
             // This is the existing schema4 manual-point payload: the map rectangle
@@ -311,7 +311,63 @@ namespace MistIsle.Tests
             Assert.That(rolls, Is.EqualTo(1));
         }
 
-        private IEnumerator UseCrystalHabitat(Vector2 localFoot)
+        [UnityTest]
+        public IEnumerator TideShallowsCarryRealFeetAndOnlyTheirOptionalBayWalkStartsTheOriginalWildPool()
+        {
+            yield return UseRuinsHabitat(new Vector2(28.5f,48.6f),"M03_TIDE_ENCOUNTER");
+            int rolls=0;
+            zone.Configure(session,node,new EncounterZoneSettings(3f,1f,.2f,0f),()=> { rolls++; return 0f; });
+            Assert.That(zone.WorldBounds,Is.EqualTo(new Rect(768f+23.75f,49.25f,2.75f,6.5f)));
+            CollectionAssert.AreEquivalent(new[] { "wild-07","wild-08","wild-09" },node.EncounterSpeciesIds);
+            Assert.That(node.MinLevel,Is.EqualTo(5)); Assert.That(node.MaxLevel,Is.EqualTo(8));
+            Assert.That(node.RespawnSeconds,Is.EqualTo(120));
+            var manual=session.World.Interactions.Single(value=>value.Id==node.Id);
+            Assert.That((Vector2)manual.transform.position,Is.EqualTo(Point(26f,52f)),"The old manual point moved away from its stable anchor.");
+            Assert.That(manual.GetComponent<CircleCollider2D>().radius,Is.EqualTo(.6f));
+            var map=DesignPackCatalog.GetMap("M03");
+            var mapRoot=root.transform.Find("DesignPackWorld/"+map.Id+" — "+map.Name);
+            var water=mapRoot.Find("Water").GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            var collision=mapRoot.Find("Collision").GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            var bayCell=new Vector3Int(24,52,0);
+            Assert.That(water.HasTile(bayCell),Is.True,"The shallow encounter bay was painted as dry ground.");
+            Assert.That(collision.HasTile(bayCell),Is.False,"Visible shallow water still blocks the real traveler.");
+            var roadCell=new Vector3Int(28,52,0);
+            Assert.That(water.HasTile(roadCell),Is.False,"The temple's optional bypass was flooded.");
+            Assert.That(collision.HasTile(roadCell),Is.False);
+
+            yield return WalkTo(Point(28.5f,56.15f));
+            yield return WalkTo(Point(28.5f,50.75f));
+            yield return WalkTo(Point(35.5f,50.75f));
+            yield return WalkTo(Point(28.5f,50.75f));
+            yield return WalkTo(Point(28.5f,48.6f));
+            Assert.That(rolls,Is.Zero,"The normal temple or sluice approach was forced into the optional wild bay.");
+            Assert.That(session.Battle,Is.Null);
+            yield return WalkTo(Point(24.8f,48.6f));
+            yield return WalkTo(Point(24.8f,49.65f));
+            yield return new WaitForSecondsRealtime(.25f);
+            Assert.That(rolls,Is.Zero,"Entering the shallows or standing still counted as a full walk.");
+            yield return WalkTo(Point(24.8f,51.5f));
+            Assert.That(rolls,Is.Zero,"Less than three units inside the bay triggered a battle.");
+            yield return WalkTo(Point(24.8f,55.2f),true);
+            Assert.That(rolls,Is.EqualTo(1));
+            Assert.That(player.position.y-zone.WorldBounds.yMin,Is.GreaterThanOrEqualTo(2.8f));
+            Assert.That(water.HasTile(Vector3Int.FloorToInt((Vector3)(player.position-map.Origin))),Is.True,
+                "The real encounter happened off the authored wading surface.");
+            Assert.That(session.Panel,Is.EqualTo(GamePanel.Battle));
+            Assert.That(session.Battle.Kind,Is.EqualTo(BattleKind.Wild));
+            Assert.That(node.EncounterSpeciesIds,Does.Contain(session.Battle.Wild.speciesId));
+            Assert.That(session.Battle.Wild.level,Is.InRange(5,8));
+            Assert.That(session.Battle.IsCaptureLesson,Is.False);
+            Assert.That(session.World.IsFieldOpen("M03_WATER_CHANNEL") || session.World.IsFieldOpen("M03_CONDUIT")
+                || session.World.IsFieldOpen("C03_04"),Is.False,"Walking in the bay bypassed a guardian or machinery gate.");
+            Assert.That(session.Progress.seals.Count,Is.Zero);
+            session.Act(BattleAction.Flee);
+            session.LeaveBattle();
+            Assert.That(session.NodeAvailable(node.Id),Is.True,"A safe retreat spent the old point's 120-second victory/capture cooldown.");
+            Assert.That(session.Progress.nodeRefreshStates.Any(state=>state.id==node.Id),Is.False);
+        }
+
+        private IEnumerator UseRuinsHabitat(Vector2 localFoot,string encounterId="M03_CRYSTAL_ENCOUNTER")
         {
             session.Save(false);
             Assert.That(session.Saves.TryLoad(session.Catalog,out var data,out var reason),Is.True,reason);
@@ -320,17 +376,17 @@ namespace MistIsle.Tests
             data.playerX=foot.x; data.playerY=foot.y;
             Assert.That(session.Saves.Save(data,out reason),Is.True,reason);
             session.ContinueJourney();
-            BindCrystalSession();
+            BindRuinsSession(encounterId);
             yield return new WaitForFixedUpdate();
             Assert.That(Vector2.Distance(player.position,foot),Is.LessThan(.05f),"The habitat's intended dry approach was unsafe.");
         }
 
-        private void BindCrystalSession()
+        private void BindRuinsSession(string encounterId="M03_CRYSTAL_ENCOUNTER")
         {
             session.GetComponent<OpeningDirector>().enabled=false;
             player=session.PlayerTransform.GetComponent<Rigidbody2D>();
             session.PlayerTransform.GetComponent<TopDownPlayerMotor>().enabled=false;
-            Assert.That(DesignPackCatalog.TryGetInteraction("M03_CRYSTAL_ENCOUNTER",out node),Is.True);
+            Assert.That(DesignPackCatalog.TryGetInteraction(encounterId,out node),Is.True);
             DesignPackEncounterZone.Install(session,root.transform);
             zone=root.GetComponentsInChildren<DesignPackEncounterZone>().Single(value=>value.NodeId==node.Id);
             Assert.That(session.Panel,Is.EqualTo(GamePanel.Explore));
@@ -347,7 +403,7 @@ namespace MistIsle.Tests
             session=root.AddComponent<GameSession>();session.SaveDirectoryOverride=saveDirectory;
             yield return null;
             session.ContinueJourney();
-            BindCrystalSession();
+            BindRuinsSession();
             yield return new WaitForFixedUpdate();
         }
 

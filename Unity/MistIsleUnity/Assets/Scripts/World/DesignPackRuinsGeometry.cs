@@ -11,6 +11,8 @@ namespace MistIsle.World
         internal const string EastLanding = "M03_FLOATING_PLATFORMS_EAST";
         internal const string CrystalHabitat = "M03_CRYSTAL_ENCOUNTER";
         internal const string CrystalResource = "M03_CRYSTAL_RESOURCE";
+        internal const string TideHabitat = "M03_TIDE_ENCOUNTER";
+        internal const string SluiceShells = "M03_SLUICE_SHELLS";
         internal static readonly Vector2 ArrivalCompass = new Vector2(15f, 39.05f);
         internal static readonly Vector2 TempleForkStair = new Vector2(26.83f, 43.17f);
         internal static readonly Vector2 WestPier = new Vector2(48.55f, 43f);
@@ -20,6 +22,7 @@ namespace MistIsle.World
         internal static readonly Vector2 TideTerraceRadii = new Vector2(7.95f, 6.03f);
         internal static readonly Vector2 CrystalCourt = new Vector2(91, 56);
         internal static readonly Rect SluiceBed = new Rect(34, 52, 8, 4);
+        internal static readonly Rect TideShallows = new Rect(24, 49, 2, 7);
         internal static readonly Rect CrystalSpan = new Rect(89, 45, 4, 7);
         internal static readonly Rect CrystalShoreCanopyGap = Rect.MinMaxRect(101.5f, 24.25f, 111f, 34.15f);
 
@@ -47,7 +50,7 @@ namespace MistIsle.World
         {
             // The river is physically deep at the ferry and in both machinery gaps.
             // Only the southern stone causeway connects the lower wings before either puzzle.
-            if (SluiceBed.Contains(p) || CrystalSpan.Contains(p)) return true;
+            if (SluiceBed.Contains(p) || CrystalSpan.Contains(p) || TideShallows.Contains(p)) return true;
             if (Along(p, SouthCrossing, 1.75f) || Along(p, NorthPass, 2.25f)) return false;
             if (p.x >= 50f && p.x < 60f && p.y < 64f) return true;
             if (p.x >= 60f && p.x < 75f && p.y >= 39.5f && p.y < 52f

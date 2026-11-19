@@ -247,6 +247,7 @@ namespace MistIsle.World
             foreach (var cell in water.cellBounds.allPositionsWithin)
             {
                 if (!water.HasTile(cell)) continue;
+                if (MapId == "M03" && DesignPackRuinsGeometry.TideShallows.Contains(new Vector2(cell.x + .5f, cell.y + .5f))) continue;
                 for (int side = 0; side < 4; side++)
                 {
                     Vector3Int neighbor = cell + neighbors[side];
