@@ -161,17 +161,21 @@ namespace MistIsle.Runtime
             if (!ReactionActive) return BattleSpritePose.Rest;
             float elapsed = ReactionElapsed;
             var hit = CurrentReactionHit(elapsed);
+            float sinceContact = reactionHitIndex > 0 ? elapsed - reactionPlan.Hits[reactionHitIndex - 1].ImpactTime : float.PositiveInfinity;
+            var lastResponse = reactionHitIndex > 0 ? reactionResponses[reactionHitIndex - 1] : BattleReactionResponse.Miss;
             if (enemy)
             {
+                if (lastResponse == BattleReactionResponse.Parry && sinceContact < .19f) return BattleSpritePose.Hurt;
                 float release = hit.ImpactTime - Mathf.Min(.15f, hit.WindupSeconds * .43f);
                 if (elapsed < release) return BattleSpritePose.Windup;
                 return elapsed < hit.ImpactTime + .14f ? BattleSpritePose.Strike : BattleSpritePose.Rest;
             }
             if (!IsReactionCompanion(creature)) return BattleSpritePose.Rest;
             if (elapsed - reactionRollAt < ReactionRollLength) return BattleSpritePose.Roll;
-            if (elapsed - reactionParryAt < .14f) return BattleSpritePose.Windup;
-            if (reactionHitIndex > 0 && reactionResponses[reactionHitIndex - 1] == BattleReactionResponse.Miss
-                && elapsed - reactionPlan.Hits[reactionHitIndex - 1].ImpactTime < .19f) return BattleSpritePose.Hurt;
+            if (elapsed - reactionParryAt < .14f) return BattleSpritePose.Parry;
+            if (lastResponse == BattleReactionResponse.Parry && sinceContact < .34f)
+                return sinceContact < .19f ? BattleSpritePose.Parry : BattleSpritePose.Recover;
+            if (lastResponse == BattleReactionResponse.Miss && sinceContact < .19f) return BattleSpritePose.Hurt;
             return BattleSpritePose.Rest;
         }
 

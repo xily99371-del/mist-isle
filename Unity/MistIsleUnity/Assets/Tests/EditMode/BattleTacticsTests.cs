@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MistIsle.Creatures;
 using MistIsle.Items;
+using MistIsle.Runtime;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -495,6 +496,22 @@ namespace MistIsle.Tests
             Assert.That(hp - actor.currentHp, Is.EqualTo(mixedDamage[1] + mixedDamage[2]));
             Assert.That(guard - mixed.BossGuard, Is.EqualTo(12));
             Assert.That(mixed.TideIsOpen, Is.False);
+        }
+
+        [Test]
+        public void AThirdHitParryChangesDisplayedGuardAtTheThirdImpact()
+        {
+            var party = CreateParty(1);
+            var battle = BeginTidalCombo(party);
+            var actor = battle.CurrentActor;
+            var before = BattleVisualSnapshot.Capture(battle, party, catalog);
+            var responses = new[] { BattleReactionResponse.Dodge, BattleReactionResponse.Dodge, BattleReactionResponse.Parry };
+
+            Assert.That(battle.TryAct(BattleAction.Dodge, reactionResponses: responses).Success, Is.True);
+            Assert.That(battle.BossGuard, Is.LessThan(before.Guard));
+            var presentation = new BattleActionPresentation(battle, BattleAction.Dodge, actor,
+                actor.speciesId, catalog[actor.speciesId].primaryElement, before: before);
+            Assert.That(presentation.GuardChangesAt, Is.EqualTo(BattleActionPresentation.ResponseImpact(2)));
         }
 
         [Test]

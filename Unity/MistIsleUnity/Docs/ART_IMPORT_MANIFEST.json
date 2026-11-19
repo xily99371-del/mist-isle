@@ -192,6 +192,10 @@
       "prompt": "Direct cleanup of the SINGLE supplied original pixel sprite for Mist Isle. Match the reference character as closely as possible: preserve exactly its pose, original silhouette and proportions, element count and placement, colors, features, expression, costume and accessories. Trace the pixel clusters and reconstruct applied hard-edge pixel art with clean discrete blocks, uniformly centered solid-color pixels, coherent ramps, clear stepped contours, sharply readable details, symmetric details where in the original, no gradients, no motion blur, no dimensional or color redesign. Remove every fuzzy double outline and edging color. This sprite will be rendered at 275 pixels tall; keep clear geometry at that size. Use true transparent background and fully transparent holes, single isolated character with generous transparent margins, no shadow, no floor, no background, no text, no extra designs, no sheet, no border. Preserve this quadruped crystal dragon in its original angled left-facing lunge, cream muzzle and violet scales, every large purple crystal cluster, gold bands, diamond crest and original claws. Remove all empty purple halo behind sprite. Preserve the yellow eye and stance. Reference art controls."
     }
   ],
+  "battle_action_frame_batches": [
+    "Docs/ArtProvenance/TIDAL_WARDEN_BATTLE_ACTIONS.json",
+    "Docs/ArtProvenance/MOATAIL_BATTLE_ACTIONS.json"
+  ],
   "battle_action_frames": [
     {
       "asset": "Assets/Resources/Art/Battlefields/Actions/crystal-gecko-evolved-strike.png",

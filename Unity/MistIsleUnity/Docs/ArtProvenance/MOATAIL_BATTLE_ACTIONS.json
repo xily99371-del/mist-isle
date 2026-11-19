@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-19",
+  "generator": "built-in image_gen, transparent independent battle frames",
+  "generationRunId": "01a1f00a-30d2-7600-bbee-bfd2ceb2b153",
+  "import": "Original generated PNG bytes, single sprite, 64 PPU, point filtering, mipmaps off, no compression. Ground pivot matches the bottom of the alpha >= 32 bounds.",
+  "sharedPrompt": "Create ONE isolated transparent pixel-art battle animation cel for the existing Mist Isle character Moatail. Image 1 is its approved identity, image 2 is the approved right-facing 3/4 combat viewpoint, silhouette vocabulary, and pixel rendering. Preserve exact juvenile proportions and signature midnight outline, sky/royal blue coat, cream muzzle/chest/paws, pink inner large ears, blue irises, forehead white wave, flank white crescent, gold round collar clasp, and the same compact blue foam-lobed tail (connected at base). Hard stair-step outlines and a small organized pixel palette as in reference. Transparent background, entire character and tail visible, 8% padding, single full-body cel. No text, ground shadows, particles, glow, added jewelry, tail duplicates, water splash, shields, enemy, or UI.",
+  "assets": [
+    {
+      "id": "moatail-parry",
+      "references": [
+        "Assets/Resources/Art/Creatures/moatail.png",
+        "Assets/Resources/Art/Battlefields/Actions/moatail-windup.png"
+      ],
+      "generatedFilename": "exec-df244611-1698-4c8b-babf-fe13e180f3a4.png",
+      "sourceSHA256": "dc294ca9c464afe1801c9faec4c4f9183b376aef7aaaaa60db385a93f9c7c567",
+      "runtime": "Assets/Resources/Art/Battlefields/Actions/moatail-parry.png",
+      "prompt": "One confident close-range defensive parry facing screen-right. Grounded and visibly braced, not leaping: both front paws spread outward at floor height, hind paws press back, belly and chin low, eye focused with a small closed mouth, ears pinned back and slightly apart. Show the existing compact spiral tail whipping forward from the LEFT rear across the back in a pronounced diagonal, its broad white-tipped blue foam lobe rising high and toward screen-right like the curved edge that has just batted an incoming blow away; the lobe is connected and belongs to the original tail. Keep the tail and face visually distinct, do not cover eyes, retain the spiral. Use a strong asymmetry, compressed front silhouette and extended tail gesture, versus the symmetric pre-attack windup. Draw the visible dramatic keyframe at contact even without effects."
+    },
+    {
+      "id": "moatail-recover",
+      "references": [
+        "Assets/Resources/Art/Creatures/moatail.png",
+        "Assets/Resources/Art/Battlefields/Actions/moatail-strike.png"
+      ],
+      "generatedFilename": "exec-38ef030a-bbad-47e1-96e7-684f3eb90652.png",
+      "sourceSHA256": "b7ca2a0a29f16adb389d2320ba7afc0d8c0ae04ed5c40d68337e9fefbcabb1c1",
+      "runtime": "Assets/Resources/Art/Battlefields/Actions/moatail-recover.png",
+      "prompt": "One recovery/catch-breath frame facing screen-right just following a fast planted close-range parry. All four visible paws land in a single horizontal ground baseline (far legs can be slightly behind), head low and beginning to lift naturally, regular open blue eyes with calm closed mouth and slight relief, gold round collar fully visible. The original compact blue foam-lobed tail has relaxed DOWN rear-left, its base visibly attached, 2 main spiral lobe masses preserving the original shape and palette. Body shorter and more upright than strike and less round than roll, no extended forepaw, head at mid-level in the motion. A tiny weight shift to near forepaw, slight ear lift and tail settling must make this usable as a clean transition to idle. Draw a single whole character."
+    }
+  ]
+}

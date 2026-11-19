@@ -52,6 +52,7 @@ namespace MistIsle.Runtime
         public readonly BattleVisualSnapshot Before;
         public readonly int ResponseEffectIndex;
         public readonly int LastResponseHit;
+        public readonly float GuardChangesAt;
         public bool HasResponse => ResponseEffectIndex >= 0;
         public float Duration => HasResponse ? ResponseImpact(LastResponseHit) + .66f : 1.25f;
         public const float PlayerImpact = .61f;
@@ -70,6 +71,11 @@ namespace MistIsle.Runtime
                 effect.Kind == BattleEffectKind.Damage && effect.SourceInstanceId == battle.Wild.instanceId
                 || effect.Kind == BattleEffectKind.Dodge || effect.Kind == BattleEffectKind.Parry);
             LastResponseHit = Mathf.Max(0, Effects.Select(effect => effect.ReactionHitIndex).DefaultIfEmpty(-1).Max());
+            int guardBreak = Array.FindIndex(Effects, effect => effect.Kind == BattleEffectKind.GuardBreak);
+            int firstParry = Array.FindIndex(Effects, effect => effect.Kind == BattleEffectKind.Parry);
+            GuardChangesAt = guardBreak >= 0 ? ImpactAt(guardBreak)
+                : before?.Guard == 0 && battle.BossGuard > 0 && HasResponse ? ResponseImpact(LastResponseHit) + .19f
+                : firstParry >= 0 ? ImpactAt(firstParry) : PlayerImpact;
         }
 
         public static float ResponseImpact(int hitIndex) => OpponentImpact + Mathf.Max(0, hitIndex) * ResponseHitInterval;
@@ -97,19 +103,8 @@ namespace MistIsle.Runtime
         public BattleOutcome DisplayedBattleOutcome => BattleEffectsBusy
             ? battlePresentation.Before?.Outcome ?? BattleOutcome.Ongoing : Session?.Battle?.Outcome ?? BattleOutcome.Ongoing;
 
-        private int DisplayedBattleGuard
-        {
-            get
-            {
-                if (BattleEffectsBusy && battlePresentation.Before != null)
-                {
-                    bool reacts = battlePresentation.Effects.Any(effect => effect.Kind == BattleEffectKind.Parry);
-                    if (BattleEffectAge < (reacts ? BattleActionPresentation.OpponentImpact : BattleActionPresentation.PlayerImpact))
-                        return battlePresentation.Before.Guard;
-                }
-                return Session?.Battle?.BossGuard ?? 0;
-            }
-        }
+        private int DisplayedBattleGuard => BattleEffectsBusy && battlePresentation.Before != null
+            && BattleEffectAge < battlePresentation.GuardChangesAt ? battlePresentation.Before.Guard : Session?.Battle?.BossGuard ?? 0;
 
         public FinalBossStage DisplayedBattleFinalStage => BattleEffectsBusy && battlePresentation.Before != null
             && BattleEffectAge < (battlePresentation.Battle.FinalStage == FinalBossStage.Silence
@@ -239,6 +234,8 @@ namespace MistIsle.Runtime
             float lunge = 0f, recoil = 0f, evade = 0f, impactFlash = 0f, windup = 0f;
             Vector2 displacement = ReactionPreviewMotion(creature, area, enemy) + FollowUpPreviewMotion(creature, area, enemy);
             BattleSpritePose pose = ReadReactionSpritePose(creature, enemy);
+            bool parryContact = false;
+            bool parryRecovery = false;
             if (FollowUpActive && followUpActor == creature)
                 pose = secondFollowUpHit ? BattleSpritePose.Strike : BattleSpritePose.Windup;
             if (BattleEffectsBusy)
@@ -250,6 +247,7 @@ namespace MistIsle.Runtime
                 {
                     if (age < .24f) pose = BattleSpritePose.Windup;
                     else if (age < .83f) pose = BattleSpritePose.Strike;
+                    else if (age < 1.02f) pose = BattleSpritePose.Recover;
                     lunge = BattleDashProgress(age, .24f, .61f, .73f, 1.02f);
                     windup = MotionEnvelope(age, 0f, .24f);
                     bool closeAttack = battlePresentation.Action is BattleAction.Attack or BattleAction.FollowUp;
@@ -284,10 +282,19 @@ namespace MistIsle.Runtime
                 for (int i = 0; i < battlePresentation.Effects.Length; i++)
                 {
                     var effect = battlePresentation.Effects[i];
-                    if (effect.TargetInstanceId != creature.instanceId) continue;
                     float sinceHit = age - battlePresentation.ImpactAt(i);
+                    if (effect.Kind == BattleEffectKind.Parry && sinceHit >= 0f && sinceHit < .34f
+                        && (enemy || effect.TargetInstanceId == creature.instanceId))
+                    {
+                        parryContact |= sinceHit < .19f;
+                        parryRecovery = !enemy;
+                    }
+                    if (effect.TargetInstanceId != creature.instanceId) continue;
                     if (effect.Kind == BattleEffectKind.Dodge)
+                    {
                         evade = Mathf.Max(evade, MotionEnvelope(sinceHit + .12f, 0f, .55f));
+                        if (sinceHit >= 0f && sinceHit < .19f) pose = BattleSpritePose.Roll;
+                    }
                     if (effect.Kind == BattleEffectKind.Parry)
                         displacement.x += MotionEnvelope(sinceHit, 0f, .34f) * 29f;
                     if (effect.Kind != BattleEffectKind.Damage) continue;
@@ -300,6 +307,16 @@ namespace MistIsle.Runtime
                     }
                 }
             }
+            if (parryContact)
+            {
+                pose = enemy ? BattleSpritePose.Hurt : BattleSpritePose.Parry;
+                if (!enemy) impactFlash *= .35f;
+            }
+            else if (parryRecovery && pose == BattleSpritePose.Rest) pose = BattleSpritePose.Recover;
+            if (enemy && (pose == BattleSpritePose.Rest || pose == BattleSpritePose.Hurt)
+                && Session.Battle.BossGuardMax > 0 && DisplayedBattleGuard == 0
+                && LoadBattleSprite(DisplayedBattleSpeciesId(creature), BattleSpritePose.Stagger) != null)
+                pose = BattleSpritePose.Stagger;
             float idle = DisplayedBattleHp(creature) > 0 ? Mathf.Sin(clock * 2.25f + (enemy ? 1.1f : area.x * .012f)) : 0f;
             area.x += displacement.x + direction * (-recoil * 29f - evade * 98f);
             EnsureBattleEffectTextures();
@@ -307,7 +324,7 @@ namespace MistIsle.Runtime
             float span = area.width * (enemy ? .73f : .54f);
             GUI.DrawTexture(new Rect(area.center.x - span * .5f, area.yMax - 15f, span, 30f), battleGlow);
             GUI.color = before;
-            area.y += idle * (enemy ? 2f : 1.35f);
+            if (pose != BattleSpritePose.Stagger) area.y += idle * (enemy ? 2f : 1.35f);
             area.y += displacement.y - evade * 32f;
             // Keep the feet fixed when a creature braces or recoils. No angled resampling or duplicate contour trails.
             float height = area.height * (1f - windup * .075f - recoil * .055f);

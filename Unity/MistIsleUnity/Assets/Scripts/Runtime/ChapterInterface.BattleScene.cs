@@ -12,11 +12,8 @@ namespace MistIsle.Runtime
         private Texture2D battleBackdrop;
         private readonly Dictionary<string, Sprite> battleActors = new Dictionary<string, Sprite>();
         private BattleSession battleArtPreparedFor;
-        private enum BattleSpritePose { Rest, Windup, Strike, Hurt, Roll }
-        private static readonly BattleSpritePose[] allBattlePoses =
-        {
-            BattleSpritePose.Rest, BattleSpritePose.Windup, BattleSpritePose.Strike, BattleSpritePose.Hurt, BattleSpritePose.Roll
-        };
+        private enum BattleSpritePose { Rest, Windup, Strike, Recover, Hurt, Roll, Parry, Stagger }
+        private static readonly BattleSpritePose[] allBattlePoses = (BattleSpritePose[])System.Enum.GetValues(typeof(BattleSpritePose));
 
         private void DrawBattleBackdrop()
         {
@@ -70,8 +67,11 @@ namespace MistIsle.Runtime
             {
                 BattleSpritePose.Windup => "-windup",
                 BattleSpritePose.Strike => "-strike",
+                BattleSpritePose.Recover => "-recover",
                 BattleSpritePose.Hurt => "-hurt",
                 BattleSpritePose.Roll => "-roll",
+                BattleSpritePose.Parry => "-parry",
+                BattleSpritePose.Stagger => "-stagger",
                 _ => ""
             };
             string key = assetId + suffix;
@@ -87,6 +87,11 @@ namespace MistIsle.Runtime
         private void DrawBattleSprite(string speciesId, Rect area, bool enemy, BattleSpritePose pose)
         {
             var frame = LoadBattleSprite(speciesId, pose);
+            if (frame == null && pose == BattleSpritePose.Parry)
+            {
+                pose = BattleSpritePose.Windup;
+                frame = LoadBattleSprite(speciesId, pose);
+            }
             var sprite = frame ?? LoadBattleSprite(speciesId, BattleSpritePose.Rest);
             if (sprite == null) return;
 
@@ -103,6 +108,8 @@ namespace MistIsle.Runtime
                     BattleSpritePose.Windup => .86f,
                     BattleSpritePose.Roll => .75f,
                     BattleSpritePose.Hurt => .96f,
+                    BattleSpritePose.Parry => .92f,
+                    BattleSpritePose.Stagger => .80f,
                     _ => 1f
                 };
             float width = area.width * (enemy ? 1f : .88f);

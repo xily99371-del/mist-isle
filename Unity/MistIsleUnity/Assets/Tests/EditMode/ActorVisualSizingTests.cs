@@ -65,6 +65,26 @@ namespace MistIsle.Tests
             Assert.That(frame.width, Is.GreaterThanOrEqualTo(1280));
         }
 
+        [TestCase("tidal-warden-hurt")]
+        [TestCase("tidal-warden-stagger")]
+        [TestCase("moatail-parry")]
+        [TestCase("moatail-recover")]
+        public void CombatPosesImportAsTransparentPixelSpritesWithGroundedPivots(string asset)
+        {
+            var pose = Resources.Load<Sprite>("Art/Battlefields/Actions/" + asset);
+            Assert.That(pose, Is.Not.Null, asset);
+            Assert.That(pose.pivot.x, Is.EqualTo(pose.rect.width * .5f).Within(.01f));
+            Assert.That(pose.texture.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(pose.texture.mipmapCount, Is.EqualTo(1));
+            Assert.That(UnityEngine.Experimental.Rendering.GraphicsFormatUtility.HasAlphaChannel(pose.texture.graphicsFormat), Is.True);
+            if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null)
+            {
+                Rect visible = ActorVisualSizing.GetVisibleLocalBounds(pose);
+                Assert.That(visible.height, Is.GreaterThan(0f));
+                Assert.That(visible.yMin * pose.pixelsPerUnit, Is.EqualTo(0f).Within(1f));
+            }
+        }
+
         [TestCase(128, 128, 29, 3, 69, 96)]
         [TestCase(128, 128, 33, 3, 62, 87)]
         [TestCase(64, 80, 10, 1, 44, 76)]

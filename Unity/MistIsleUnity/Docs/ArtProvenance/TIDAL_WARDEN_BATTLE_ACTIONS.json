@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-19",
+  "generator": "built-in image_gen, independent transparent battle poses",
+  "generationRunId": "01a1e558-23a2-7f70-86ba-cdeecfb35d5e",
+  "references": [
+    "Assets/Resources/Art/Battlefields/Actors/tidal-warden.png",
+    "Assets/Resources/Art/Battlefields/Actions/tidal-warden-windup.png",
+    "Assets/Resources/Art/Battlefields/Actions/tidal-warden-strike.png"
+  ],
+  "import": "Original generated RGBA bytes, 1374x1145 per pose, single sprite at 64 PPU, point filtering, no mipmaps or compression. The center ground pivot is aligned to the bottom edge measured at alpha 32.",
+  "assets": [
+    {
+      "runtime": "Assets/Resources/Art/Battlefields/Actions/tidal-warden-hurt.png",
+      "generatedFilename": "exec-81db26bf-7a7c-441d-9d77-06ea9b69d2b0.png",
+      "sha256": "7a043ac7f0b3f2f961c9dc9715a445c42a9fe32625965938a29ad467be005aa1",
+      "alphaBoundsTopLeft": [
+        97,
+        35,
+        1327,
+        1104
+      ],
+      "poseBrief": "Twist the carapace and retract the claws as a blow turns the guardian off balance. Retain the blue-and-gold shell, mossy pillars, coral and cream claws.",
+      "prompt": "Use case: identity-preserve. Asset type: ONE independent transparent high-resolution pixel RPG battle animation HURT/RECOIL keyframe for the existing Mist Isle tidal-warden (the Tidal Crab Warden). Reference image 1 is its approved current battle idle, reference image 2 is its existing windup and image 3 its strike. Preserve exactly this same character and pixel-art finish. Make a GENUINELY DIFFERENT articulated hurt pose: an impact arriving from image LEFT has forced the broad blue-and-gold shell to TWIST clockwise and recoil toward image RIGHT; the nearer large pincer folds sharply INWARD close to the V-shaped lower face, the far pincer retracts lower beside the torso instead of staying spread, and the short walking legs buckle unevenly/bracket the body as it loses balance. The face remains front/three-quarter toward the viewer and slightly LEFT as in the references; one yellow eye can pinch with strain but keep the characteristic sharp golden eyes and cream V-face plate recognizable. This must clearly change claw angles, shell-to-leg articulation and silhouette; do not just rotate or slide the original sprite. Keep the exact existing cobalt/periwinkle blue carapace, gold carved border and spiral pincer markings, cream pincer interiors, dark navy joints, green moss, TWO red coral clusters and THREE intact pale stone ruin arches on its back (one tall central arch plus two shorter flanking arches). Ruins tilt together with the shell but do not break or grow extra towers. Keep the original body and head proportions and original claw/leg anatomy; no new armor, spikes, additional claws or limbs. Match the same front three-quarter pixel view, chunky-but-clean deliberate pixel clusters, stepped dark outline and restrained blue/gold palette. No painterly redraw, blur, realistic texture or supersmooth vector look. Full body with all ruin arches/claws/feet visible on a roughly 6:5 canvas and modest transparent margins; scale and bodily mass should match the idle and windup, not a tiny icon. Genuinely transparent alpha background; absolutely no colored glow/background, floor, shadow, dust, debris, hit slash, particles, text, UI, border or baked checkerboard. Only ONE posed character."
+    },
+    {
+      "runtime": "Assets/Resources/Art/Battlefields/Actions/tidal-warden-stagger.png",
+      "generatedFilename": "exec-dde00eaa-06ce-48c0-809f-f4aa54204417.png",
+      "sha256": "c5b1b382a405b5f817cf8b78677400280e67ec534ac11011442a7cb0a2c68383",
+      "alphaBoundsTopLeft": [
+        10,
+        268,
+        1361,
+        1064
+      ],
+      "poseBrief": "Lower the shell and plant both claws wide to read as a sustained loss of stance. Keep the same three arch elements, two coral clusters and shell markings.",
+      "prompt": "Use case: identity-preserve. Asset type: ONE independent transparent high-resolution pixel RPG battle animation STAGGER/GUARD-BROKEN keyframe for the existing Mist Isle tidal-warden (Tidal Crab Warden). Reference image 1 is the approved current battle idle, image 2 the existing windup, image 3 the strike; keep exactly the same character, scale family, front three-quarter orientation toward the viewer and slightly LEFT, and pixel-game-art finish. Create a GENUINELY DIFFERENT low collapsed stance after its guard breaks: the heavy blue-and-gold shell sinks LOW and tips back slightly; the two huge pincers open and brace ON THE GROUND to either side/front as supports, with joints deeply bent, the small walking legs splayed and compressed beneath the body. Raise the front lip of the shell just enough to show a readable narrow dark navy segmented UNDER-SHELL gap below the cream V-shaped face plate, making its vulnerable low stance clear without inventing a new torso or organic flesh. Keep both characteristic golden eyes visible but strained. Its silhouette must be wide, low, visibly grounded and clearly different from the upright idle, raised-claw windup, forward strike and inward-claw hurt pose; actual anatomical reposing, not simply squash/rotate/translate the still. Preserve the exact original cobalt/periwinkle blue armor, gold carved edge and spiral pincer markings, cream pincers, dark navy joints, green moss, TWO red coral clusters, and THREE INTACT pale stone ruin arches attached to its back (tall middle, two shorter sides). The arches follow the lowered shell; do not crack them, remove them or add more. Retain the same juvenile-stylized guardian proportions and original anatomy, no extra claws/limbs, new jewelry, horns, weapons or armor. Render crisp intentional pixel clusters, clean stepped outline, same lighting and palette as references; no blur, watercolor, photoreal or smooth vector finish. Whole character including arches and grounded claw tips fully contained in a roughly 6:5 canvas, modest transparent margin, same bodily mass as reference. Genuinely transparent alpha background; no floor, shadow, environment, glow haze, dust, debris, stars, hit VFX, text, UI, frame or checkerboard. ONE complete independent sprite only."
+    }
+  ]
+}
