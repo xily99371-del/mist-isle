@@ -8,7 +8,7 @@ using SurfaceMesh = MistIsle.World.DesignPackSurfaceMesh;
 namespace MistIsle.World
 {
     [DisallowMultipleComponent]
-    public sealed class DesignPackRuinsComposition : MonoBehaviour
+    public sealed partial class DesignPackRuinsComposition : MonoBehaviour
     {
         private const int CourtOrder = -30950;
         private static readonly Color Limestone = new Color(.89f, .92f, 1f);
@@ -137,22 +137,24 @@ namespace MistIsle.World
 
         private bool HasFace(int x, int y)
         {
+            // The bridge has its own open, load-bearing bays instead of a filled shoreline face.
+            if (y == 25 && x >= 48 && x < 62) return false;
             var wetNeighbour = new Vector2(x + .5f, y - .5f);
             return !Wet(x, y) && Wet(x, y - 1) && !DesignPackRuinsGeometry.SluiceBed.Contains(wetNeighbour);
         }
 
         private void BuildCourts()
         {
-            AddCourt("Arrival compass mosaic", new Vector2(15, 39), new Vector2(5.3f, 4.2f), Limestone);
+            BuildArrivalForecourt();
             BuildTideTempleForecourt();
             BuildArenaTerraces("Tide", DesignPackRuinsGeometry.TideTerrace, DesignPackRuinsGeometry.TideTerraceRadii, TideStone);
             BuildArenaTerraces("Crystal", DesignPackRuinsGeometry.CrystalCourt, new Vector2(6.05f, 3.85f), CrystalStone);
+            BuildSouthCauseway();
             var paving = new SurfaceMesh();
-            paving.Rect(new Rect(47.2f, 25.45f, 15.6f, 3.1f), Limestone);
             paving.Rect(new Rect(46.9f, 41.55f, 3.1f, 2.9f), TideStone);
             paving.Rect(new Rect(60f, 41.55f, 3.3f, 2.9f), TideStone);
             paving.Rect(new Rect(54.45f, 70.9f, 3.1f, 6.6f), Limestone);
-            Render(transform, "South causeway and ferry landings", paving, 2, CourtOrder - 5);
+            Render(transform, "Ferry landings and north gate approach", paving, 2, CourtOrder - 5);
 
             AddSteps(transform, new Vector2(91, 42.45f), 3.6f, 2.16f, CrystalStone);
             AddSteps(transform, new Vector2(56, 72), 3.05f, 3.6f, Limestone);
@@ -341,13 +343,6 @@ namespace MistIsle.World
             Render(transform, name + " arena stair risers", risers, 2, -30942);
         }
 
-        private void AddCourt(string name, Vector2 centre, Vector2 radii, Color tint)
-        {
-            var image = DesignPackWorldBuilder.PlaceArt(transform, name, "MapDesignAdditions/IslandSealPlatform",
-                new Rect(centre - radii, radii * 2f), spriteLit, CourtOrder);
-            image.color = Color.Lerp(Color.white, tint, .58f);
-        }
-
         private void AddSteps(Transform parent, Vector2 start, float width, float height, Color tint)
         {
             var steps = DesignPackWorldBuilder.PlaceArt(parent, "Weathered ruins stairs", "MapDesignAdditions/IslandStoneSteps",
@@ -364,9 +359,7 @@ namespace MistIsle.World
             Foundation("Closed tide temple rear wall", templeFoot + Vector2.up * .78f, new Vector2(templeWidth * .29f, .92f));
 
             BuildArchiveFront();
-            AddArch("West arrival ruin arch", new Vector2(8, 39.8f), 4.05f);
-            AddArch("Broken causeway arch", new Vector2(68.5f, 29.1f), 3.35f);
-            foreach (var point in new[] { new Vector2(10, 35), new Vector2(18, 43), new Vector2(23, 49), new Vector2(32, 50),
+            foreach (var point in new[] { new Vector2(23, 49), new Vector2(32, 50),
                 new Vector2(45, 42), new Vector2(50.4f, 68.15f), new Vector2(58.5f, 73.7f) })
             {
                 if (Wet(Mathf.FloorToInt(point.x), Mathf.FloorToInt(point.y))) continue;

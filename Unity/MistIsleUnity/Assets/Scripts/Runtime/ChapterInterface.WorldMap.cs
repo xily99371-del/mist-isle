@@ -21,6 +21,17 @@ namespace MistIsle.Runtime
         private static readonly Color WaypointPinColor = new Color(1f, .56f, .44f);
         private static readonly Color SurveyTrailColor = new Color(.62f, .94f, .91f);
         private const string WaypointLegend = "橙色菱形：已登记的巡路锚点";
+        private const string RuinsCausewayCache = "M03_CAUSEWAY_CACHE";
+        private static readonly Vector2[] RuinsTempleTrail = {
+            DesignPackRuinsGeometry.ArrivalCompass, new Vector2(20.5f, 41.65f),
+            DesignPackRuinsGeometry.TempleForkStair + Vector2.up * 1.63f, new Vector2(28.5f, 51.5f)
+        };
+        private static readonly Vector2[] RuinsArchiveTrail = {
+            DesignPackRuinsGeometry.ArrivalCompass, new Vector2(19.85f, 38.55f), new Vector2(24f, 35f)
+        };
+        private static readonly Vector2[] RuinsCacheTrail = {
+            new Vector2(42f, 30f), new Vector2(44f, 25.5f), new Vector2(44f, 23f)
+        };
 
         private void DrawWorldMap()
         {
@@ -56,6 +67,9 @@ namespace MistIsle.Runtime
                 }
             }
             else shownChamber = null;
+            bool surveyedRuins = revealed && selectedRegion.Id == "M03" && shownChamber == null
+                && Session.Progress.storyFlags.Contains("M03_WEST_ENTRY");
+            bool ruinsCacheTaken = surveyedRuins && Session.Progress.openedChestIds.Contains(RuinsCausewayCache);
             var waypoints = revealed && !showCenterMap && shownChamber == null
                 ? DesignPackWaypoints.ForRoom(selectedRegion.RoomId) : null;
             var (habitat, species, habitatHint) = revealed && !showCenterMap && shownChamber == null
@@ -63,11 +77,15 @@ namespace MistIsle.Runtime
             if (lighthouseChart) DrawLighthouseChartNotes(revealed, returnOpen);
             else
             {
-                string subtitle = selectedRegion.Id == "M03" ? "潮汐神殿与晶簇档案馆\n北侧阶道通往灯塔庭院"
+                string subtitle = surveyedRuins ? "罗盘前庭 · 分路记录\n北侧阶道通往灯塔庭院"
+                    : selectedRegion.Id == "M03" ? "潮汐神殿与晶簇档案馆\n北侧阶道通往灯塔庭院"
                     : surveyedTidewind ? "瞭望高台 · 巡路勘记\n向北进林地，向东进遗迹"
                     : "营地 ↔ 潮风小径\n小径向北接林地，向东接遗迹";
                 GUI.Label(new Rect(163, 263, 388, 75), shownChamber?.Name ?? (showCenterMap ? "海岸伙伴中心\n储物棚前往院馆" : subtitle), body);
-                string regionNote = habitat != null ? habitatHint : surveyedTidewind
+                string regionNote = surveyedRuins
+                    ? "北路上潮汐神殿，南石桥通晶簇档案馆。\n西桥头下方的旧巡路补给箱 · " + (ruinsCacheTaken ? "已领" : "未取")
+                        + (habitat != null ? "\n晶角蜗牛喜欢莓果团。" : "")
+                    : habitat != null ? habitatHint : surveyedTidewind
                     ? "沿虚线下望台往南，读背风坡补给牌，再去石坡脚下采露草。\n进新区域后可展开那一带的航图。"
                     : Session.HasThreeSeals
                     ? "三处守护已经回应，遗迹北口通往灯塔。"
@@ -78,6 +96,7 @@ namespace MistIsle.Runtime
                     ? WaypointLegend : "地图会随抵达区域展开。";
                 if (habitat != null) mapLegend += "\n淡紫色：已记录的伙伴栖地";
                 if (surveyedTidewind) mapLegend += "\n浅青虚线标出望台和补给小径";
+                if (surveyedRuins) mapLegend += "\n浅青虚线：双翼路线";
                 GUI.Label(new Rect(163, 465, 388, 109), "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n" + mapLegend, small);
             }
             var area = new Rect(588, 266, 508, 317);
@@ -95,6 +114,7 @@ namespace MistIsle.Runtime
                 else GUI.Label(new Rect(618, 383, 450, 60), "正在绘制这一带的海岸和山路…", body);
                 if (returnOpen) DrawLighthouseReturnTrail(mapRect, bounds, selectedRegion);
                 if (surveyedTidewind) DrawTidewindSurvey(mapRect, bounds, selectedRegion);
+                if (surveyedRuins) DrawRuinsSurvey(mapRect, bounds, selectedRegion, ruinsCacheTaken);
 
                 var exits = shownChamber != null ? DesignPackCatalog.TravelExits(shownChamber.Id)
                     : showCenterMap ? DesignPackCatalog.TravelExits(DesignPackCompanionCenter.RoomId) : selectedRegion.Exits;
@@ -150,14 +170,8 @@ namespace MistIsle.Runtime
         {
             if (Event.current.type != EventType.Repaint) return;
 
-            void DrawPath(IReadOnlyList<Vector2> points)
-            {
-                for (int i = 1; i < points.Count; i++)
-                    DrawChartDashes(MapPoint(mapRect, bounds, region.Origin + points[i - 1]),
-                        MapPoint(mapRect, bounds, region.Origin + points[i]), SurveyTrailColor);
-            }
-            DrawPath(DesignPackTidewindGeometry.LookoutPath);
-            DrawPath(DesignPackTidewindSupplies.ApproachRoute);
+            DrawChartPath(mapRect, bounds, region.Origin, DesignPackTidewindGeometry.LookoutPath, SurveyTrailColor);
+            DrawChartPath(mapRect, bounds, region.Origin, DesignPackTidewindSupplies.ApproachRoute, SurveyTrailColor);
             foreach (var exit in region.Exits)
             {
                 string name = exit.TargetMap switch { "M02" => "北林门", "M03" => "遗迹东路", _ => null };
@@ -168,6 +182,45 @@ namespace MistIsle.Runtime
             var anchor = DesignPackWaypoints.Find("east-bridge");
             if (!Session.IsWaypointUnlocked(anchor.Id))
                 DrawNamedPin(mapRect, bounds, anchor.Position, "溪桥锚点 · 未登记", new Color(.77f, .82f, .85f), -23f);
+        }
+
+        private void DrawRuinsSurvey(Rect mapRect, Rect bounds, DesignPackMap region, bool cacheTaken)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+
+            Vector2 LocalPoint(Vector2 point) => MapPoint(mapRect, bounds, region.Origin + point);
+            var crossing = DesignPackRuinsGeometry.SouthCrossing;
+            DrawChartPath(mapRect, bounds, region.Origin, RuinsArchiveTrail, SurveyTrailColor);
+            DrawChartDashes(LocalPoint(RuinsArchiveTrail[RuinsArchiveTrail.Length - 1]), LocalPoint(crossing[0]), SurveyTrailColor);
+            DrawChartPath(mapRect, bounds, region.Origin, crossing, SurveyTrailColor);
+            DrawChartPath(mapRect, bounds, region.Origin, RuinsTempleTrail, SurveyTrailColor);
+
+            if (DesignPackCatalog.TryGetInteraction("M03_TIDE_TEMPLE", out var temple))
+            {
+                DrawChartDashes(LocalPoint(RuinsTempleTrail[RuinsTempleTrail.Length - 1]),
+                    MapPoint(mapRect, bounds, temple.ApproachPosition), SurveyTrailColor);
+                DrawNamedPin(mapRect, bounds, temple.ApproachPosition, "潮汐神殿", SurveyTrailColor);
+            }
+            if (DesignPackCatalog.TryGetInteraction("M03_CRYSTAL_ARCHIVE", out var archive))
+            {
+                DrawChartDashes(LocalPoint(crossing[crossing.Length - 1]),
+                    MapPoint(mapRect, bounds, archive.ApproachPosition), SurveyTrailColor);
+                DrawNamedPin(mapRect, bounds, archive.ApproachPosition, "晶簇档案馆", SurveyTrailColor);
+            }
+            if (DesignPackCatalog.TryGetInteraction(RuinsCausewayCache, out var cache))
+            {
+                var cacheColor = cacheTaken ? new Color(.77f, .82f, .85f) : new Color(.54f, 1f, .63f);
+                DrawChartPath(mapRect, bounds, region.Origin, RuinsCacheTrail, cacheColor);
+                DrawChartDashes(LocalPoint(RuinsCacheTrail[RuinsCacheTrail.Length - 1]),
+                    MapPoint(mapRect, bounds, cache.ApproachPosition), cacheColor);
+                DrawNamedPin(mapRect, bounds, cache.ApproachPosition, cacheTaken ? "补给箱 · 已领" : "补给箱 · 未取", cacheColor);
+            }
+        }
+
+        private static void DrawChartPath(Rect mapRect, Rect bounds, Vector2 origin, IReadOnlyList<Vector2> path, Color color)
+        {
+            for (int i = 1; i < path.Count; i++)
+                DrawChartDashes(MapPoint(mapRect, bounds, origin + path[i - 1]), MapPoint(mapRect, bounds, origin + path[i]), color);
         }
 
         private (DesignPackNode node, string species, string hint) RecordedHabitat(string mapId)

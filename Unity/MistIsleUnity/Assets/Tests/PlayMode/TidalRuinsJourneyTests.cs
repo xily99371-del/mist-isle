@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using MistIsle.Creatures;
+using MistIsle.Items;
 using MistIsle.Player;
 using MistIsle.Runtime;
 using MistIsle.World;
@@ -69,6 +70,108 @@ namespace MistIsle.Tests
             string parent = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar);
             Assert.That(full.StartsWith(parent + Path.DirectorySeparatorChar + "MistIsle-RuinsJourney-", StringComparison.Ordinal));
             if (Directory.Exists(full)) Directory.Delete(full, true);
+        }
+
+        [UnityTest]
+        public IEnumerator TheArrivalForkAndSouthCausewayCarryRealTravelerFeetAndTheOldCacheStaysClaimedAfterReload()
+        {
+            var archFeet = ruins.GetComponentsInChildren<BoxCollider2D>()
+                .Where(value => value.name == "Foundation-West arrival ruin arch pillar foot").ToArray();
+            Assert.That(archFeet, Has.Length.EqualTo(2), "The arrival arch needs two actual, separate ground feet.");
+            foreach (var wall in archFeet)
+            {
+                Vector2 start = new Vector2(wall.bounds.center.x, wall.bounds.min.y - 1.1f);
+                Move(start);
+                var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+                var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+                bool enabled = motor.enabled;
+                motor.enabled = false;
+                try
+                {
+                    for (int step = 0; step < 30; step++)
+                    { body.linearVelocity = Vector2.up * 4.2f; yield return new WaitForFixedUpdate(); }
+                    body.linearVelocity = Vector2.zero;
+                    Assert.That(session.PlayerTransform.GetComponent<CapsuleCollider2D>().IsTouching(wall), Is.True,
+                        "The real traveler passed through the arrival arch's visible stone foot.");
+                    Assert.That(body.position.y, Is.LessThan(wall.bounds.min.y), "The arch pillar only blocked its artwork.");
+                }
+                finally { body.linearVelocity = Vector2.zero; motor.enabled = enabled; }
+            }
+
+            // Only stage the initial west landing. Every following route leg uses the
+            // actual session Rigidbody, its original capsule and the map's live solids.
+            Move(origin + new Vector2(6.1f,39.8f));
+            yield return WalkRealFeet(new Vector2(8.22f,39.8f), new Vector2(8.22f,42.7f),
+                new Vector2(8.22f,39.8f), new Vector2(15f,39.05f));
+            var arrival = Target("M03_WEST_ENTRY");
+            yield return new WaitForSecondsRealtime(.24f);
+            var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+            Assert.That(sensor.Current, Is.SameAs(arrival), "The compass court lost its original readable route record.");
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.DialogueText, Does.Contain("向北"));
+            Assert.That(session.DialogueText, Does.Contain("潮汐神殿"));
+            Assert.That(session.DialogueText, Does.Contain("南石桥"));
+            Assert.That(session.DialogueText, Does.Contain("晶簇档案馆"));
+            Assert.That(session.DialoguePageCount, Is.EqualTo(2));
+            yield return new WaitForSecondsRealtime(.18f);
+            session.AdvanceDialogue();
+            Assert.That(session.DialogueText, Does.Contain("旧巡路补给箱"));
+            Assert.That(session.DialogueText, Does.Contain("西桥头"));
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain("M03_WEST_ENTRY"),
+                "The route record was saved before its actual second page finished.");
+            yield return OpeningTestDriver.FinishDialogue(session);
+
+            // The north arm remains a normal walk, while the south arm reaches the
+            // crystal wing without opening the unrelated sluice or either guardian.
+            yield return WalkRealFeet(new Vector2(20.7f,41.4f), new Vector2(26.9f,43.4f),
+                new Vector2(26.95f,46.7f), new Vector2(26.9f,43.4f),
+                new Vector2(20.7f,41.4f), new Vector2(15f,39.05f),
+                new Vector2(22f,36f), new Vector2(28f,35f), new Vector2(34f,31f),
+                new Vector2(42f,30f), new Vector2(48f,27f), new Vector2(55f,27f),
+                new Vector2(62f,27f), new Vector2(63f,27.35f), new Vector2(68.5f,28.1f),
+                new Vector2(68.5f,30.7f), new Vector2(71f,31f), new Vector2(77f,36f),
+                new Vector2(85f,33f), new Vector2(91f,32.0f));
+            Assert.That(session.World.IsFieldOpen(WaterGate) || session.World.IsFieldOpen(Conduit), Is.False);
+            Assert.That(session.World.IsFieldOpen("C03_04"), Is.False);
+            Assert.That(session.Progress.seals.Count, Is.Zero);
+            var collision = ruins.Find("Collision").GetComponent<Tilemap>();
+            foreach (var point in new[] { new Vector3Int(38,54,0), new Vector3Int(91,48,0), new Vector3Int(55,31,0) })
+                Assert.That(collision.HasTile(point), Is.True, "The scenic route accidentally opened a puzzle gap or deep water at " + point);
+
+            yield return WalkRealFeet(new Vector2(85f,33f), new Vector2(77f,36f), new Vector2(71f,31f),
+                new Vector2(68.5f,30.7f), new Vector2(68.5f,28.1f), new Vector2(63f,27.35f),
+                new Vector2(62f,27f), new Vector2(55f,27f), new Vector2(48f,27f),
+                new Vector2(45.8f,27f), new Vector2(44.5f,24.5f), new Vector2(44f,20.2f));
+            var cache = Target("M03_CAUSEWAY_CACHE");
+            var cacheNode = DesignPackCatalog.GetMap("M03").Nodes.Single(value => value.Id == cache.Id);
+            int crystals = session.Inventory.GetCount("crystal");
+            int coins = session.Inventory.GetCount(ShopCatalog.CurrencyItemId);
+            yield return new WaitForSecondsRealtime(.24f);
+            Assert.That(sensor.Current, Is.SameAs(cache), "The old cache is visible but cannot be reached from its south reading position.");
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+            if (session.Panel == GamePanel.Dialogue) yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Progress.openedChestIds.Count(id => id == cache.Id), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(crystals + 2));
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(coins + cacheNode.RewardCoins));
+            Assert.That(cache.CanInteract, Is.False);
+            Vector2 savedFoot = session.PlayerTransform.position;
+            session.Save(false);
+            yield return Restart();
+
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, savedFoot), Is.LessThan(.05f));
+            Assert.That(session.Progress.openedChestIds.Count(id => id == "M03_CAUSEWAY_CACHE"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(crystals + 2));
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(coins + cacheNode.RewardCoins));
+            Assert.That(session.Progress.storyFlags, Does.Contain("M03_WEST_ENTRY"));
+            Assert.That(session.World.IsFieldOpen(WaterGate) || session.World.IsFieldOpen(Conduit)
+                || session.World.IsFieldOpen("C03_04"), Is.False);
+            var restoredCache = Target("M03_CAUSEWAY_CACHE");
+            Assert.That(restoredCache.CanInteract, Is.False);
+            Assert.That(restoredCache.GetComponent<Collider2D>().enabled, Is.False);
+            restoredCache.Interact();
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(crystals + 2), "Reload allowed a second claim of the old cache.");
         }
 
         [UnityTest]
@@ -289,6 +392,39 @@ namespace MistIsle.Tests
             while (shutter.gameObject.activeSelf && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.That(session.World.IsFieldOpen("C03_04"), Is.True);
             Assert.That(shutter.gameObject.activeSelf, Is.False);
+        }
+
+        private IEnumerator WalkRealFeet(params Vector2[] localPoints)
+        {
+            var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+            bool enabled = motor.enabled;
+            motor.enabled = false;
+            var map = DesignPackCatalog.GetMap("M03");
+            var collision = ruins.Find("Collision").GetComponent<Tilemap>();
+            try
+            {
+                foreach (var point in localPoints)
+                {
+                    Vector2 target = origin + point;
+                    Vector2 start = body.position;
+                    int steps = Mathf.CeilToInt(Vector2.Distance(start,target)/(4.2f*Time.fixedDeltaTime)) + 35;
+                    for (int step = 0; step < steps && Vector2.Distance(body.position,target) > .045f; step++)
+                    {
+                        Vector2 delta = target - body.position;
+                        body.linearVelocity = delta.normalized * Mathf.Min(4.2f,delta.magnitude/Time.fixedDeltaTime);
+                        yield return new WaitForFixedUpdate();
+                        Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore), "A route crossed an unintended interaction or encounter.");
+                        Assert.That(map.Bounds.Contains(body.position), Is.True);
+                        var cell = Vector3Int.FloorToInt((Vector3)((Vector2)body.worldCenterOfMass - origin));
+                        Assert.That(collision.HasTile(cell), Is.False, "The traveler crossed a live solid/deep-water tile at " + cell);
+                    }
+                    body.linearVelocity = Vector2.zero;
+                    Assert.That(Vector2.Distance(body.position,target), Is.LessThan(.1f),
+                        "Real capsule stopped before " + point + " from " + (start-origin) + "; actual foot " + (body.position-origin));
+                }
+            }
+            finally { body.linearVelocity = Vector2.zero; motor.enabled = enabled; }
         }
 
         private IEnumerator WinGuardian(string id)

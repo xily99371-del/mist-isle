@@ -9,6 +9,8 @@ namespace MistIsle.World
         internal const string Conduit = "M03_CONDUIT";
         internal const string Ferry = "M03_FLOATING_PLATFORMS";
         internal const string EastLanding = "M03_FLOATING_PLATFORMS_EAST";
+        internal static readonly Vector2 ArrivalCompass = new Vector2(15f, 39.05f);
+        internal static readonly Vector2 TempleForkStair = new Vector2(26.83f, 43.17f);
         internal static readonly Vector2 WestPier = new Vector2(48.55f, 43f);
         internal static readonly Vector2 EastPier = new Vector2(61.45f, 43f);
         internal static readonly Vector2 TideCourt = new Vector2(66, 45);

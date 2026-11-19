@@ -8,6 +8,8 @@ Shader "MistIsle/Tidal Ruins Masonry"
         _ClifftopGrass("M04 vegetation outside paved routes", Float) = 0
         _Meadow("Tidewind grass, soil and freshwater", Float) = 0
         _MeadowArt("Tidewind hand-painted ground", 2D) = "white" {}
+        _CompassStone("Ruins hand-painted compass stone", 2D) = "white" {}
+        _UseCompassStone("Use worn compass stone inlay", Float) = 0
         _Mode("Ground, faces, paving, mosaics, falls, canal, cliffs, seals", Float) = 0
     }
     SubShader
@@ -37,11 +39,13 @@ Shader "MistIsle/Tidal Ruins Masonry"
             TEXTURE2D(_Stone); SAMPLER(sampler_Stone);
             TEXTURE2D(_Shoreline); SAMPLER(sampler_Shoreline);
             TEXTURE2D(_MeadowArt); SAMPLER(sampler_MeadowArt);
+            TEXTURE2D(_CompassStone); SAMPLER(sampler_CompassStone);
             CBUFFER_START(UnityPerMaterial)
                 float4 _MapExtent;
                 half _Mode;
                 half _ClifftopGrass;
                 half _Meadow;
+                half _UseCompassStone;
             CBUFFER_END
 
             Varyings Vert(Attributes input)
@@ -171,16 +175,29 @@ Shader "MistIsle/Tidal Ruins Masonry"
                 {
                     float2 q = input.uv * 2 - 1;
                     float radius = length(q), angle = atan2(q.y, q.x);
-                    half bands = (1 - smoothstep(.013, .026, abs(radius - .86)))
-                        + (1 - smoothstep(.012, .025, abs(radius - .62)));
-                    half bevel = smoothstep(.91, 1, radius);
-                    half petal = 1 - smoothstep(.026, .045, abs(radius - (.24 + .16 * cos(4 * angle + radius * 6))));
-                    half stoneWindow = smoothstep(.66, .82, radius) * (1 - smoothstep(.87, .95, radius));
-                    half split = 1 - smoothstep(.025, .05, abs(frac(angle * 3.2) - .5));
-                    half3 inlay = input.color.rgb * half3(.42, .61, .79);
-                    albedo = lerp(albedo * .91, albedo * 1.12, stoneWindow);
-                    albedo = lerp(albedo, inlay, saturate(bands * .7 + petal * .6 + split * stoneWindow * .47));
-                    albedo *= 1 - bevel * .21;
+                    if (_UseCompassStone > .5)
+                    {
+                        float2 carvedUV = float2(.503, .533) + q * float2(.356, .304);
+                        half3 painted = SAMPLE_TEXTURE2D(_CompassStone, sampler_CompassStone, carvedUV).rgb;
+                        half wornLine = smoothstep(.13, .26, painted.r - painted.b)
+                            * smoothstep(.53, .76, painted.r) * (.55 + .45 * Weather(p * 2.1));
+                        half rim = smoothstep(.86, .9, radius) * (1 - smoothstep(.92, .955, radius));
+                        albedo = lerp(albedo * .94, albedo * 1.03 + half3(.13, .105, .055), wornLine);
+                        albedo *= 1 - rim * .12;
+                    }
+                    else
+                    {
+                        half bands = (1 - smoothstep(.013, .026, abs(radius - .86)))
+                            + (1 - smoothstep(.012, .025, abs(radius - .62)));
+                        half bevel = smoothstep(.91, 1, radius);
+                        half petal = 1 - smoothstep(.026, .045, abs(radius - (.24 + .16 * cos(4 * angle + radius * 6))));
+                        half stoneWindow = smoothstep(.66, .82, radius) * (1 - smoothstep(.87, .95, radius));
+                        half split = 1 - smoothstep(.025, .05, abs(frac(angle * 3.2) - .5));
+                        half3 inlay = input.color.rgb * half3(.42, .61, .79);
+                        albedo = lerp(albedo * .91, albedo * 1.12, stoneWindow);
+                        albedo = lerp(albedo, inlay, saturate(bands * .7 + petal * .6 + split * stoneWindow * .47));
+                        albedo *= 1 - bevel * .21;
+                    }
                 }
                 else if (_Mode > 3.5 && _Mode < 4.5)
                 {

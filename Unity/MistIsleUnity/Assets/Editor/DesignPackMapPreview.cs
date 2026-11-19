@@ -190,6 +190,9 @@ namespace MistIsle.Editor
                 camera.transform.position = new Vector3(origin.x + local.x, origin.y + local.y, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M03-" + name + "-world-only.png"));
             }
+            Shot("west-compass-forecourt", new Vector2(14.7f, 41f));
+            Shot("south-causeway", new Vector2(55, 25.25f));
+            Shot("south-causeway-cache-spur", new Vector2(44, 24.9f));
             Shot("temple-podium", new Vector2(29.2f, 56.8f));
             camera.orthographicSize = 10.4f;
             Shot("temple", new Vector2(29.2f, 58.75f));
