@@ -5,10 +5,29 @@ using UnityEngine;
 
 namespace MistIsle.Creatures
 {
-    public enum BattleAction { Attack, Defend, Capture, Feed, Flee, Continue, Skill, Resonance, HarborWard }
+    public enum BattleAction { Attack, Defend, Capture, Feed, Flee, Continue, Skill, Resonance, HarborWard, Dodge, Parry }
     public enum BattleOutcome { Ongoing, Victory, Defeat, Captured, Escaped }
     public enum BattleKind { Wild, Guardian, FinalBoss }
     public enum FinalBossStage { None, Charging, Silence, Awakened }
+    public enum BattleEffectKind { Damage, Heal, Guard, Root, Weaken, Awaken, Dodge, Parry, GuardBreak }
+
+    public readonly struct BattleEffect
+    {
+        public readonly BattleEffectKind Kind;
+        public readonly string SourceInstanceId;
+        public readonly string TargetInstanceId;
+        public readonly int Amount;
+        public readonly ElementType Element;
+
+        internal BattleEffect(BattleEffectKind kind, string sourceInstanceId, string targetInstanceId, int amount, ElementType element)
+        {
+            Kind = kind;
+            SourceInstanceId = sourceInstanceId;
+            TargetInstanceId = targetInstanceId;
+            Amount = amount;
+            Element = element;
+        }
+    }
 
     public readonly struct BattleActionResult
     {
@@ -51,8 +70,11 @@ namespace MistIsle.Creatures
         private readonly List<CreatureInstance> contributors = new List<CreatureInstance>();
         private readonly List<CreatureInstance> pending = new List<CreatureInstance>();
         private readonly List<string> log = new List<string>();
+        private readonly List<BattleEffect> lastEffects = new List<BattleEffect>();
         private readonly List<BattleGrowthReward> growthRewards = new List<BattleGrowthReward>();
         private readonly HashSet<string> guarding = new HashSet<string>();
+        private readonly HashSet<string> dodging = new HashSet<string>();
+        private readonly HashSet<string> parrying = new HashSet<string>();
         private readonly Dictionary<string, int> skillReadyRound = new Dictionary<string, int>();
         private readonly HashSet<string> usedHarborWard = new HashSet<string>();
         private int round = 1;
@@ -63,6 +85,11 @@ namespace MistIsle.Creatures
         private float foodTrust;
         private bool rewardsGranted;
         private bool tideOpening;
+        private CreatureInstance threatenedCompanion;
+        private bool threatIntercepted;
+        private CreatureInstance counterReadyCompanion;
+        private int counterReadyRound;
+        private int guardRecoversOnRound;
 
         public CreatureInstance Wild { get; }
         public CreatureSpecies WildSpecies { get; }
@@ -76,8 +103,17 @@ namespace MistIsle.Creatures
         public bool CanUseFinalResonance => FinalStage == FinalBossStage.Awakened
             && AwakenedStarter != null && CurrentActor == AwakenedStarter;
         public IReadOnlyList<string> Log => log;
+        public IReadOnlyList<BattleEffect> LastEffects => lastEffects;
+        public int ActionSequence { get; private set; }
+        public int BossGuard { get; private set; }
+        public int BossGuardMax => Kind == BattleKind.Wild ? 0 : 100;
+        public bool BossGuardBroken => BossGuardMax > 0 && BossGuard == 0;
         private bool IsTidalTrial => Kind == BattleKind.Guardian && Wild.speciesId == "tidal-warden";
         public bool IsCrystalTrial => Kind == BattleKind.Guardian && Wild.speciesId == "crystal-warden";
+        public bool IsObserverTrial => Kind == BattleKind.Guardian && Wild.speciesId == "lighthouse-warden";
+        public CreatureInstance ThreatenedCompanion => Outcome == BattleOutcome.Ongoing ? threatenedCompanion : null;
+        public CreatureInstance CounterReadyCompanion => Outcome == BattleOutcome.Ongoing && counterReadyRound == round
+            && counterReadyCompanion != null && counterReadyCompanion.currentHp > 0 ? counterReadyCompanion : null;
         public bool TideWaveIncoming => IsTidalTrial && round % 3 == 2;
         public bool TideIsOpen => IsTidalTrial && round % 3 == 0 && tideOpening;
         public ElementType? CrystalAttunedElement { get; private set; }
@@ -87,6 +123,11 @@ namespace MistIsle.Creatures
             : round <= rootRecoveryUntilRound ? "挣脱中 · 本轮不再缠绕" : foodTrust > 0 ? "平静" : "正常";
         public CreatureInstance CurrentActor => FinalStage == FinalBossStage.Silence || Outcome != BattleOutcome.Ongoing
             ? null : pending.Find(x => x.currentHp > 0);
+        public bool CanTimeReaction => Kind != BattleKind.Wild && !rooted && CurrentActor is CreatureInstance actor
+            && (TideWaveIncoming || actor == ThreatenedCompanion);
+        public string CurrentSkillName => CurrentActor is CreatureInstance actor ? SkillName(catalog[actor.speciesId].primaryElement) : "";
+        public int CurrentSkillCooldown => CurrentActor is CreatureInstance actor && skillReadyRound.TryGetValue(actor.instanceId, out int ready)
+            ? Mathf.Max(0, ready - round) : 0;
         public bool CanUseHarborWard => !IsCaptureLesson && CurrentActor != null && CurrentActor.knowsHarborWard
             && !usedHarborWard.Contains(CurrentActor.instanceId);
 
@@ -103,6 +144,7 @@ namespace MistIsle.Creatures
                 throw new ArgumentException("Wild creature species is not in the catalog.", nameof(wild));
             WildSpecies = species;
             Kind = kind;
+            BossGuard = BossGuardMax;
             IsCaptureLesson = captureLesson && kind == BattleKind.Wild && species.capturable;
             this.rng = rng ?? (() => UnityEngine.Random.value);
             if (battleLevel > 0)
@@ -116,8 +158,9 @@ namespace MistIsle.Creatures
             log.Add("遭遇 " + WildSpecies.displayName + "！每只出战伙伴依次行动后，对手回应。");
         }
 
-        public BattleActionResult TryAct(BattleAction action, string itemId = null)
+        public BattleActionResult TryAct(BattleAction action, string itemId = null, bool timed = false)
         {
+            lastEffects.Clear();
             if (Outcome != BattleOutcome.Ongoing) return Result(false, "这场遭遇已经结束。");
             int firstMessage = log.Count;
             if (FinalStage == FinalBossStage.Silence)
@@ -135,13 +178,14 @@ namespace MistIsle.Creatures
                     DamageWild(actor, actorSpecies, 1f, "攻击");
                     break;
                 case BattleAction.Skill:
-                    if (skillReadyRound.TryGetValue(actor.instanceId, out int ready) && round < ready)
+                    if (CurrentSkillCooldown > 0)
                         return Result(false, "技能正在恢复，下轮可再次使用。");
                     UseSkill(actor, actorSpecies);
                     skillReadyRound[actor.instanceId] = round + 2;
                     break;
                 case BattleAction.Defend:
                     guarding.Add(actor.instanceId);
+                    RecordEffect(BattleEffectKind.Guard, actor, actor);
                     log.Add(actor.nickname + "专注防守，本轮受到的伤害降低。");
                     if (IsCrystalTrial && CrystalAttunedElement.HasValue)
                     {
@@ -150,6 +194,16 @@ namespace MistIsle.Creatures
                         log.Add("镜甲失去回声，下一击将命中裸露的晶面。");
                     }
                     break;
+                case BattleAction.Dodge:
+                case BattleAction.Parry:
+                    if (!CanTimeReaction) return Result(false, "等到对手预警这位伙伴将要受击，再尝试闪避或格挡。");
+                    if (!timed)
+                        log.Add(actor.nickname + "错过了时机，本轮没有护住身形。");
+                    else if (action == BattleAction.Dodge)
+                        dodging.Add(actor.instanceId);
+                    else
+                        parrying.Add(actor.instanceId);
+                    break;
                 case BattleAction.HarborWard:
                     if (!CanUseHarborWard) return Result(false, "潮息护航需要在伙伴中心学习，每场只能施展一次。");
                     UseHarborWard(actor);
@@ -157,12 +211,16 @@ namespace MistIsle.Creatures
                 case BattleAction.Resonance:
                     if (!CanUseFinalResonance)
                         return Result(false, "归航回响只能由终局觉醒后的初始伙伴使用。");
-                    DamageWild(actor, actorSpecies, 2.8f, "归航回响");
+                    DamageWild(actor, actorSpecies, 2.8f, "归航回响", guardDamage: 30);
                     if (!HasReleasedFinalResonance)
                     {
                         HasReleasedFinalResonance = true;
                         foreach (var member in participants)
-                            if (member.currentHp > 0) guarding.Add(member.instanceId);
+                            if (member.currentHp > 0)
+                            {
+                                guarding.Add(member.instanceId);
+                                RecordEffect(BattleEffectKind.Guard, actor, member);
+                            }
                         log.Add("回响护住了所有出战伙伴，本轮受到的反击伤害降低。");
                     }
                     break;
@@ -226,6 +284,7 @@ namespace MistIsle.Creatures
 
         public BattleActionResult TrySwap(string outgoingId, string incomingId)
         {
+            lastEffects.Clear();
             if (Outcome != BattleOutcome.Ongoing || FinalStage == FinalBossStage.Silence)
                 return Result(false, "当前不能更换出战伙伴。");
             var actor = CurrentActor;
@@ -243,42 +302,69 @@ namespace MistIsle.Creatures
             pending.Remove(actor);
             pending.Remove(outgoing);
             guarding.Remove(outgoing.instanceId);
+            dodging.Remove(outgoing.instanceId);
+            parrying.Remove(outgoing.instanceId);
+            if (counterReadyCompanion == outgoing) counterReadyCompanion = null;
             SyncDeployment();
             log.Add(actor.nickname + "消耗本次行动，让后备伙伴" + incoming.nickname + "替换" + outgoing.nickname + "出战。");
+            if (threatenedCompanion == outgoing)
+            {
+                threatenedCompanion = incoming;
+                threatIntercepted = true;
+                log.Add(incoming.nickname + "接住了来袭方向，蓄力攻击的威力降低。");
+            }
             if (pending.Count == 0) WildTurn();
             return NewMessages(firstMessage);
         }
 
         private void UseSkill(CreatureInstance actor, CreatureSpecies species)
         {
+            string skillName = SkillName(species.primaryElement);
             if (species.primaryElement == ElementType.Verdant)
             {
                 int healing = Mathf.Max(5, actor.Attack(species) / 2);
+                int healed = 0;
                 foreach (var ally in participants)
-                    if (ally.currentHp > 0) ally.currentHp = Mathf.Min(
-                        CreatureInstance.MaxHp(catalog[ally.speciesId], ally.level), ally.currentHp + healing);
+                    if (ally.currentHp > 0) healed += HealCompanion(actor, ally, healing);
                 if (round > rootRecoveryUntilRound)
                 {
                     rooted = true;
-                    log.Add(actor.nickname + "施展藤光：回复出战伙伴，并缠绕对手一轮。");
+                    RecordEffect(BattleEffectKind.Root, actor, Wild, 1);
+                    log.Add(actor.nickname + "施展藤光，共回复出战伙伴 " + healed + " 点体力，并缠绕对手一轮。");
                 }
                 else
-                    log.Add(actor.nickname + "施展藤光，回复出战伙伴；对手正在挣脱，暂时不会再次被缠绕。");
-                DamageWild(actor, species, 0.7f, "藤光");
+                    log.Add(actor.nickname + "施展藤光，共回复出战伙伴 " + healed + " 点体力。对手正在挣脱，暂时不会再次被缠绕。");
+                DamageWild(actor, species, 0.7f, skillName, guardDamage: 21);
             }
             else if (species.primaryElement == ElementType.Tide)
             {
-                actor.currentHp = Mathf.Min(CreatureInstance.MaxHp(species, actor.level),
-                    actor.currentHp + Mathf.Max(5, CreatureInstance.MaxHp(species, actor.level) / 4));
+                int healing = HealCompanion(actor, actor, Mathf.Max(5, CreatureInstance.MaxHp(species, actor.level) / 4));
                 weakenedRounds = 2;
-                log.Add(actor.nickname + "施展潮汐：回复生命，对手攻击降低两轮。");
-                DamageWild(actor, species, 0.9f, "潮汐");
+                RecordEffect(BattleEffectKind.Weaken, actor, Wild, weakenedRounds);
+                log.Add(actor.nickname + "施展潮汐，恢复 " + healing + " 点体力，对手攻击降低两轮。");
+                DamageWild(actor, species, 0.9f, skillName, guardDamage: 21);
             }
             else
             {
-                DamageWild(actor, species, species.primaryElement == ElementType.Crystal ? 1.75f : 1.4f,
-                    species.primaryElement == ElementType.Crystal ? "晶能爆发" : "共鸣技能");
+                DamageWild(actor, species, species.primaryElement == ElementType.Crystal ? 1.75f : 1.4f, skillName, guardDamage: 21);
             }
+        }
+
+        private static string SkillName(ElementType element) => element switch
+        {
+            ElementType.Verdant => "藤光",
+            ElementType.Tide => "潮汐",
+            ElementType.Crystal => "晶能爆发",
+            _ => "共鸣技能"
+        };
+
+        private int HealCompanion(CreatureInstance source, CreatureInstance target, int amount)
+        {
+            int maximum = CreatureInstance.MaxHp(catalog[target.speciesId], target.level);
+            int healed = Mathf.Clamp(maximum - target.currentHp, 0, amount);
+            target.currentHp += healed;
+            if (healed > 0) RecordEffect(BattleEffectKind.Heal, source, target, healed);
+            return healed;
         }
 
         private void UseHarborWard(CreatureInstance actor)
@@ -294,9 +380,9 @@ namespace MistIsle.Creatures
                 lowest = fraction;
             }
             int maximum = CreatureInstance.MaxHp(catalog[ally.speciesId], ally.level);
-            int healing = Mathf.Min(maximum - ally.currentHp, Mathf.CeilToInt(maximum * .3f));
-            ally.currentHp += healing;
+            int healing = HealCompanion(actor, ally, Mathf.CeilToInt(maximum * .3f));
             guarding.Add(ally.instanceId);
+            RecordEffect(BattleEffectKind.Guard, actor, ally);
             usedHarborWard.Add(actor.instanceId);
             log.Add(actor.nickname + "施展潮息护航，令" + ally.nickname + "恢复 " + healing + " 点体力，并在本轮受到保护。");
         }
@@ -304,10 +390,17 @@ namespace MistIsle.Creatures
         private float HealthFraction(CreatureInstance creature)
             => (float)creature.currentHp / CreatureInstance.MaxHp(catalog[creature.speciesId], creature.level);
 
-        private void DamageWild(CreatureInstance actor, CreatureSpecies species, float power, string label)
+        private void DamageWild(CreatureInstance actor, CreatureSpecies species, float power, string label, int guardDamage = 12)
         {
             float matchup = ElementChart.Multiplier(species.primaryElement, WildSpecies.primaryElement);
             float opening = TideIsOpen ? 1.36f : IsCrystalTrial ? RefractCrystalAttack(species.primaryElement) : 1f;
+            if (BossGuardBroken) opening *= 1.28f;
+            if (actor == CounterReadyCompanion)
+            {
+                opening *= 1.25f;
+                counterReadyCompanion = null;
+                log.Add(actor.nickname + "抓住对手收势的空当，发动反击。");
+            }
             int damage = Mathf.Max(1, Mathf.RoundToInt(
                 (actor.Attack(species) * power - Wild.Defense(WildSpecies) * 0.35f) * matchup * opening));
             int previousWildHp = Wild.currentHp;
@@ -315,9 +408,13 @@ namespace MistIsle.Creatures
             if (IsCaptureLesson) Wild.currentHp = Mathf.Max(1, Wild.currentHp);
             if (Kind == BattleKind.FinalBoss && FinalStage != FinalBossStage.Awakened)
                 Wild.currentHp = Mathf.Max(1, Wild.currentHp);
-            log.Add(IsCaptureLesson ? actor.nickname + "轻轻牵制它的动作，警戒降低了 " + (previousWildHp - Wild.currentHp) + "。" :
-                actor.nickname + "使用" + label + "，造成 " + damage + " 点伤害"
+            int actualDamage = previousWildHp - Wild.currentHp;
+            if (actualDamage > 0) RecordEffect(BattleEffectKind.Damage, actor, Wild, actualDamage);
+            log.Add(IsCaptureLesson ? actor.nickname + "轻轻牵制它的动作，警戒降低了 " + actualDamage + "。" :
+                actor.nickname + "使用" + label + "，造成 " + actualDamage + " 点伤害"
                 + (matchup > 1f ? "（克制）" : matchup < 1f ? "（抵抗）" : "") + "。");
+            if (actualDamage > 0 && Wild.currentHp > 0)
+                ChipBossGuard(actor, guardDamage + (matchup > 1f ? 8 : 0));
             if (Kind == BattleKind.FinalBoss && FinalStage == FinalBossStage.None
                 && Wild.currentHp <= CreatureInstance.MaxHp(WildSpecies, Wild.level) * 0.6f)
             {
@@ -325,6 +422,18 @@ namespace MistIsle.Creatures
                 chargeRound = round;
                 log.Add("灯塔守卫开始蓄能！下一次回应将释放全岛共鸣冲击。");
             }
+        }
+
+        private void ChipBossGuard(CreatureInstance actor, int amount)
+        {
+            if (BossGuard <= 0 || FinalStage == FinalBossStage.Charging || FinalStage == FinalBossStage.Silence)
+                return;
+            int chipped = Mathf.Min(BossGuard, amount);
+            BossGuard -= chipped;
+            if (BossGuard > 0) return;
+            guardRecoversOnRound = round + 2;
+            RecordEffect(BattleEffectKind.GuardBreak, actor, Wild, chipped);
+            log.Add(WildSpecies.displayName + "防势崩解！到下轮结束前，攻击会造成更多伤害。");
         }
 
         private float RefractCrystalAttack(ElementType element)
@@ -346,12 +455,13 @@ namespace MistIsle.Creatures
             return 1f;
         }
 
-        private int WildResponseDamage(CreatureInstance target, float power = 1f, bool wave = false)
+        private int WildResponseDamage(CreatureInstance target, float power = 1f, float? maximumHpFraction = null)
         {
             var species = catalog[target.speciesId];
             float multiplier = ElementChart.Multiplier(WildSpecies.primaryElement, species.primaryElement);
             float baseDamage = (Wild.Attack(WildSpecies) - target.Defense(species) * .35f) * multiplier * power;
-            if (wave) baseDamage = Mathf.Min(baseDamage, CreatureInstance.MaxHp(species, target.level) * .42f);
+            if (maximumHpFraction.HasValue)
+                baseDamage = Mathf.Min(baseDamage, CreatureInstance.MaxHp(species, target.level) * maximumHpFraction.Value);
             float reduction = (guarding.Contains(target.instanceId) ? .4f : 1f)
                 * (weakenedRounds > 0 ? .6f : 1f) * (foodTrust > 0 ? .9f : 1f);
             return Mathf.Max(1, Mathf.RoundToInt(baseDamage * reduction));
@@ -359,22 +469,66 @@ namespace MistIsle.Creatures
 
         private void ReleaseTideWave(List<CreatureInstance> living)
         {
-            tideOpening = living.Exists(target => guarding.Contains(target.instanceId));
+            tideOpening = living.Exists(target => guarding.Contains(target.instanceId) || parrying.Contains(target.instanceId));
             log.Add("断潮蟹王掀起浪涌，横扫所有出战伙伴！");
             foreach (var target in living)
             {
-                int damage = WildResponseDamage(target, .88f, wave: true);
-                target.currentHp = Mathf.Max(0, target.currentHp - damage);
+                int damage = ApplyReactableDamage(target, WildResponseDamage(target, .88f, maximumHpFraction: .42f));
+                if (damage == 0) continue;
                 log.Add(target.nickname + (guarding.Contains(target.instanceId) ? "稳住脚步" : "受到浪涌冲击")
                     + "，失去 " + damage + " 点体力。");
             }
+        }
+
+        private void ReleaseTargetedStrike(CreatureInstance target)
+        {
+            bool guarded = guarding.Contains(target.instanceId) || parrying.Contains(target.instanceId);
+            float power = threatIntercepted ? .75f : IsObserverTrial ? 1.38f : 1.32f;
+            string strike = IsObserverTrial ? "定向回响" : "蓄力重击";
+            int damage = ApplyReactableDamage(target, WildResponseDamage(target, power, maximumHpFraction: .52f));
+            if (damage > 0)
+                log.Add(WildSpecies.displayName + "放出" + strike + "，" + target.nickname + "受到 " + damage + " 点伤害。");
+            if (guarded && target.currentHp > 0)
+            {
+                counterReadyCompanion = target;
+                counterReadyRound = round + 1;
+                log.Add(target.nickname + "守住了这一击，下轮的第一次攻击更强。");
+            }
+        }
+
+        private int ApplyReactableDamage(CreatureInstance target, int amount)
+        {
+            if (dodging.Contains(target.instanceId))
+            {
+                RecordEffect(BattleEffectKind.Dodge, target, target);
+                log.Add(target.nickname + "及时闪开，避过了这一击。");
+                return 0;
+            }
+            if (parrying.Contains(target.instanceId))
+            {
+                int reduced = Mathf.Max(1, Mathf.RoundToInt(amount * .2f));
+                int prevented = Mathf.Min(target.currentHp, amount) - Mathf.Min(target.currentHp, reduced);
+                RecordEffect(BattleEffectKind.Parry, target, target, prevented);
+                log.Add(target.nickname + "在命中前格开冲击。");
+                ChipBossGuard(target, 38);
+                amount = reduced;
+            }
+            return ApplyWildDamage(target, amount);
+        }
+
+        private int ApplyWildDamage(CreatureInstance target, int amount)
+        {
+            int actualDamage = Mathf.Min(target.currentHp, amount);
+            target.currentHp -= actualDamage;
+            if (actualDamage > 0) RecordEffect(BattleEffectKind.Damage, Wild, target, actualDamage);
+            return actualDamage;
         }
 
         private void WildTurn()
         {
             if (Kind == BattleKind.FinalBoss && FinalStage == FinalBossStage.Charging && round > chargeRound)
             {
-                foreach (var member in participants) member.currentHp = 0;
+                foreach (var member in participants) ApplyWildDamage(member, member.currentHp);
                 FinalStage = FinalBossStage.Silence;
                 log.Add("共鸣冲击落下，出战伙伴全部倒下。海雾归于静默……");
                 pending.Clear();
@@ -406,6 +560,8 @@ namespace MistIsle.Creatures
                     tideOpening = true;
                     log.Add("藤蔓牵住了蟹王，蓄起的浪涌散了。");
                 }
+                else if (ThreatenedCompanion != null)
+                    log.Add("藤光缠住了对手，打断了它的蓄力。");
             }
             else if (TideWaveIncoming)
                 ReleaseTideWave(living);
@@ -413,11 +569,16 @@ namespace MistIsle.Creatures
                 log.Add("蟹王正稳住身形，这轮没能反击。");
             else
             {
+                // Every responding single-target turn uses the existing random draw, even if the aim was announced.
                 int targetIndex = Mathf.Min(living.Count - 1, Mathf.FloorToInt(Mathf.Clamp01(rng()) * living.Count));
-                var target = living[targetIndex];
-                int damage = WildResponseDamage(target);
-                target.currentHp = Mathf.Max(0, target.currentHp - damage);
-                log.Add(WildSpecies.displayName + "回应了攻击，" + target.nickname + "受到 " + damage + " 点伤害。");
+                if (ThreatenedCompanion is CreatureInstance target && target.currentHp > 0)
+                    ReleaseTargetedStrike(target);
+                else
+                {
+                    var recipient = living[targetIndex];
+                    int damage = ApplyWildDamage(recipient, WildResponseDamage(recipient));
+                    log.Add(WildSpecies.displayName + "回应了攻击，" + recipient.nickname + "受到 " + damage + " 点伤害。");
+                }
             }
             if (weakenedRounds > 0) weakenedRounds--;
             guarding.Clear();
@@ -429,6 +590,15 @@ namespace MistIsle.Creatures
 
         private void BeginRound()
         {
+            threatenedCompanion = null;
+            threatIntercepted = false;
+            dodging.Clear();
+            parrying.Clear();
+            if (BossGuardBroken && round >= guardRecoversOnRound)
+            {
+                BossGuard = BossGuardMax;
+                log.Add(WildSpecies.displayName + "重新稳住了防势。");
+            }
             pending.Clear();
             foreach (var member in participants)
                 if (member.currentHp > 0) pending.Add(member);
@@ -439,6 +609,22 @@ namespace MistIsle.Creatures
             }
             else if (TideIsOpen)
                 log.Add("浪头退去，蟹王的甲壳露出破绽。趁这一轮反击！");
+            else if (!IsCaptureLesson && (Kind != BattleKind.FinalBoss || FinalStage == FinalBossStage.Awakened)
+                && round % 3 == 2 && pending.Count > 0)
+                AnnounceTargetedStrike();
+        }
+
+        private void AnnounceTargetedStrike()
+        {
+            threatenedCompanion = pending[((round - 2) / 3) % pending.Count];
+            if (IsObserverTrial)
+            {
+                foreach (var member in pending)
+                    if (HealthFraction(member) < HealthFraction(threatenedCompanion)) threatenedCompanion = member;
+            }
+            string strike = IsObserverTrial ? "聚起定向回响" : "正在蓄力";
+            string options = Kind == BattleKind.Wild ? "防御或换人接应。" : "看准时机闪避或防反，也可防御。";
+            log.Add(WildSpecies.displayName + strike + "，瞄准了" + threatenedCompanion.nickname + "。" + options);
         }
 
         private bool EnsureLivingDeployment()
@@ -476,6 +662,7 @@ namespace MistIsle.Creatures
             starter.awakened = true;
             AwakenedStarter = starter;
             starter.bond = Mathf.Max(starter.bond, 50);
+            RecordEffect(BattleEffectKind.Awaken, starter, starter);
             if (!participants.Contains(starter))
             {
                 if (participants.Count >= PartyRoster.DeploymentCapacity) participants.RemoveAt(participants.Count - 1);
@@ -484,9 +671,19 @@ namespace MistIsle.Creatures
             }
             SyncDeployment();
             foreach (var member in participants)
+            {
+                int healthBefore = member.currentHp;
                 member.currentHp = Mathf.Max(1, Mathf.CeilToInt(CreatureInstance.MaxHp(catalog[member.speciesId], member.level) * 0.65f));
+                if (member.currentHp > healthBefore)
+                    RecordEffect(BattleEffectKind.Heal, starter, member, member.currentHp - healthBefore);
+            }
             FinalStage = FinalBossStage.Awakened;
+            BossGuard = BossGuardMax;
+            guardRecoversOnRound = 0;
+            int wildHealthBefore = Wild.currentHp;
             Wild.currentHp = Mathf.Max(Wild.currentHp, Mathf.CeilToInt(CreatureInstance.MaxHp(WildSpecies, Wild.level) * 0.45f));
+            if (Wild.currentHp > wildHealthBefore)
+                RecordEffect(BattleEffectKind.Heal, Wild, Wild, Wild.currentHp - wildHealthBefore);
             guarding.Clear();
             weakenedRounds = 0;
             rooted = false;
@@ -528,7 +725,14 @@ namespace MistIsle.Creatures
             }
         }
 
+        private void RecordEffect(BattleEffectKind kind, CreatureInstance source, CreatureInstance target, int amount = 0)
+            => lastEffects.Add(new BattleEffect(kind, source.instanceId, target.instanceId, amount, catalog[source.speciesId].primaryElement));
+
         private BattleActionResult Result(bool success, string message) => new BattleActionResult(success, message, Outcome);
-        private BattleActionResult NewMessages(int index) => Result(true, string.Join("\n", log.GetRange(index, log.Count - index)));
+        private BattleActionResult NewMessages(int index)
+        {
+            ActionSequence++;
+            return Result(true, string.Join("\n", log.GetRange(index, log.Count - index)));
+        }
     }
 }

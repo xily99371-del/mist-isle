@@ -43,6 +43,51 @@
       }
     ]
   },
+  "awakening_cinematics": {
+    "tool": "built-in image_gen.imagegen",
+    "format": "Widescreen full-bleed PNG, Bilinear, uncompressed, standalone story frames",
+    "files": [
+      {
+        "path": "Assets/Resources/Art/Cinematics/AwakeningMossCGV1.png",
+        "references": [
+          "Assets/Resources/Art/Portraits/TravelerApproved.png",
+          "Assets/Resources/Art/Portraits/AwakeningMossV1.png"
+        ],
+        "pixels": [
+          1672,
+          941
+        ],
+        "sha256": "8c32daa137ed9f58b7df1e22022767f695fca30c9dbe5e764b7b0dd8a53c0ed5",
+        "prompt": "Use case: illustration-story. A single widescreen, full-bleed, hand-painted anime RPG cinematic keyframe for original indie Mist Isle. Image 1 is the canonical traveler identity and costume ONLY. Keep her chestnut-brown ponytail and same large blue hair bow, blue neck bow, blue-and-cream short explorer cape, dark fingerless gloves, rolled backpack, canvas satchel and warm small hip lantern. Image 2 is the canonical awakened companion for this specific shot, carry its complete identity into this scene with precise anatomical and costume details. Scene: on the circular stone platform outside the unlit lighthouse, high above a foggy dark blue sea, immediately after the failed light caused absolute silence. A courageous young traveler kneels on the left of frame in 3/4 view, calls her closest companion by name, and holds one tiny glowing knot of thread with a small brass ring in a gloved hand. The companion is on her right, newly awakened in recognizable full silhouette, with its eyes or face turned toward her, in a moment of mutual trust. The small wick is a secondary detail. In the distant background an unlit stone lighthouse with violet cap, ruined pale arches, and slowly drifting moonlit mist. Wide 16:9 composition, richly layered teal, violet and moon-blue environment, contrast it with a single warm beacon reflected on the two subjects. Keep all important faces, hands and magic between 15% and 78% vertical frame so the UI at bottom will not cover them; low contrast lower foreground, meaningful lighting and depth. Crisp intentional drawing, soft painted color gradients, dark fine outlines; warm, personal, maritime fantasy adventure. Produce one integrated scenic illustration, with no montage, no cards, no labels, no lettering, no HUD, no symbols of another franchise, no extra people or creatures. Leave a little peripheral breathing room. Subject variant: the cream and olive seedlike moss spirit in the ref floats gently upright, no limbs appear, new lit leaf veins bloom across the actual fronds with gold spark-seeds, tiny five-petal flowers and ochre leaf edges. Surrounding stone is just beginning to glint olive green. The emotion is quiet and tender."
+      },
+      {
+        "path": "Assets/Resources/Art/Cinematics/AwakeningTideCGV1.png",
+        "references": [
+          "Assets/Resources/Art/Portraits/TravelerApproved.png",
+          "Assets/Resources/Art/Portraits/AwakeningTideV1.png"
+        ],
+        "pixels": [
+          1672,
+          941
+        ],
+        "sha256": "b157b3c16ebb58481366be38699b7aeee2c89d5b185cbc94fcfc3bda14b4b45a",
+        "prompt": "Use case: illustration-story. A single widescreen, full-bleed, hand-painted anime RPG cinematic keyframe for original indie Mist Isle. Image 1 is the canonical traveler identity and costume ONLY. Keep her chestnut-brown ponytail and same large blue hair bow, blue neck bow, blue-and-cream short explorer cape, dark fingerless gloves, rolled backpack, canvas satchel and warm small hip lantern. Image 2 is the canonical awakened companion for this specific shot, carry its complete identity into this scene with precise anatomical and costume details. Scene: on the circular stone platform outside the unlit lighthouse, high above a foggy dark blue sea, immediately after the failed light caused absolute silence. A courageous young traveler kneels on the left of frame in 3/4 view, calls her closest companion by name, and holds one tiny glowing knot of thread with a small brass ring in a gloved hand. The companion is on her right, newly awakened in recognizable full silhouette, with its eyes or face turned toward her, in a moment of mutual trust. The small wick is a secondary detail. In the distant background an unlit stone lighthouse with violet cap, ruined pale arches, and slowly drifting moonlit mist. Wide 16:9 composition, richly layered teal, violet and moon-blue environment, contrast it with a single warm beacon reflected on the two subjects. Keep all important faces, hands and magic between 15% and 78% vertical frame so the UI at bottom will not cover them; low contrast lower foreground, meaningful lighting and depth. Crisp intentional drawing, soft painted color gradients, dark fine outlines; warm, personal, maritime fantasy adventure. Produce one integrated scenic illustration, with no montage, no cards, no labels, no lettering, no HUD, no symbols of another franchise, no extra people or creatures. Leave a little peripheral breathing room. Subject variant: majestic white and blue tide fox retains exactly four fox legs, rose-lined tall blue ears, gold ribbon and blue diamond pendant. Its recognizable massive double-crested sea-glass foam tail curls aloft as the character plants a front paw on the lighthouse stone. One soft circular motion of blue mist and small suspended drops illustrates tides called back by the blue fox, keep clear subject contours. The emotion is sudden relief and trust."
+      },
+      {
+        "path": "Assets/Resources/Art/Cinematics/AwakeningCrystalCGV1.png",
+        "references": [
+          "Assets/Resources/Art/Portraits/TravelerApproved.png",
+          "Assets/Resources/Art/Portraits/AwakeningCrystalV1.png"
+        ],
+        "pixels": [
+          1672,
+          941
+        ],
+        "sha256": "f60d6bb58a127822a27452a4f9197b2a32a3f6d27f9412004665cca8657bbbe8",
+        "prompt": "Use case: illustration-story. A single widescreen, full-bleed, hand-painted anime RPG cinematic keyframe for original indie Mist Isle. Image 1 is the canonical traveler identity and costume ONLY. Keep her chestnut-brown ponytail and same large blue hair bow, blue neck bow, blue-and-cream short explorer cape, dark fingerless gloves, rolled backpack, canvas satchel and warm small hip lantern. Image 2 is the canonical awakened companion for this specific shot, carry its complete identity into this scene with precise anatomical and costume details. Scene: on the circular stone platform outside the unlit lighthouse, high above a foggy dark blue sea, immediately after the failed light caused absolute silence. A courageous young traveler kneels on the left of frame in 3/4 view, calls her closest companion by name, and holds one tiny glowing knot of thread with a small brass ring in a gloved hand. The companion is on her right, newly awakened in recognizable full silhouette, with its eyes or face turned toward her, in a moment of mutual trust. The small wick is a secondary detail. In the distant background an unlit stone lighthouse with violet cap, ruined pale arches, and slowly drifting moonlit mist. Wide 16:9 composition, richly layered teal, violet and moon-blue environment, contrast it with a single warm beacon reflected on the two subjects. Keep all important faces, hands and magic between 15% and 78% vertical frame so the UI at bottom will not cover them; low contrast lower foreground, meaningful lighting and depth. Crisp intentional drawing, soft painted color gradients, dark fine outlines; warm, personal, maritime fantasy adventure. Produce one integrated scenic illustration, with no montage, no cards, no labels, no lettering, no HUD, no symbols of another franchise, no extra people or creatures. Leave a little peripheral breathing room. Subject variant: cream lavender four-footed crystal gecko-dragon with chestnut-gold harness and central purple gem, alert amber eyes, and sharply distinctive branching violet crystal spines and forked crescent prism tail. No wings, always 4 feet. It lowers one shoulder toward the traveler as a delicate prism flare crosses the stone and their outlines. Keep both characters clearly separated against mist. The emotion is courage and mutual recognition."
+      }
+    ]
+  },
   "production_limitations": [
     "Creature and guardian artwork currently consists of one static image each; directional, idle, attack, capture and evolution animations are incomplete.",
     "Imagegen extraction is not pixel-identical lossless extraction; do not describe the resulting candidate cutouts as final approved production pixels.",

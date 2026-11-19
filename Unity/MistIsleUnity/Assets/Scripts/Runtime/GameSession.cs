@@ -22,6 +22,7 @@ namespace MistIsle.Runtime
         public WorldSaveData Progress { get; private set; } = new WorldSaveData();
         public GamePanel Panel { get; private set; } = GamePanel.Title;
         public BattleSession Battle { get; private set; }
+        public event Action<BattleActionPresentation> BattleActionPresented;
         public ChapterSaveStore Saves { get; private set; }
         public CoastalWorldLayout World { get; private set; }
         public string DialogueTitle { get; private set; }
@@ -402,18 +403,31 @@ namespace MistIsle.Runtime
             SetPanel(GamePanel.Battle);
         }
 
-        public void Act(BattleAction action, string item = null)
+        public void Act(BattleAction action, string item = null, bool timed = false)
         {
             if (Battle == null || Panel != GamePanel.Battle) return;
-            var result = Battle.TryAct(action, item);
+            var actor = Battle.CurrentActor;
+            string speciesId = actor?.speciesId;
+            string skillName = Battle.CurrentSkillName;
+            ElementType element = speciesId != null && Catalog.TryGetValue(speciesId, out var species)
+                ? species.primaryElement : ElementType.Radiant;
+            var result = Battle.TryAct(action, item, timed);
             if (!result.Success) Notify(result.Message);
+            else BattleActionPresented?.Invoke(new BattleActionPresentation(Battle, action,
+                actor ?? Battle.AwakenedStarter, speciesId ?? Battle.AwakenedStarter?.speciesId, element, false, skillName));
         }
 
         public void SwapBattle(string outgoing, string incoming)
         {
             if (Battle == null) return;
+            var actor = Battle.CurrentActor;
+            string speciesId = actor?.speciesId;
+            ElementType element = speciesId != null && Catalog.TryGetValue(speciesId, out var species)
+                ? species.primaryElement : ElementType.Neutral;
             var result = Battle.TrySwap(outgoing, incoming);
             if (!result.Success) Notify(result.Message);
+            else BattleActionPresented?.Invoke(new BattleActionPresentation(Battle, BattleAction.Defend,
+                actor, speciesId, element, true));
         }
 
         public void LeaveBattle()

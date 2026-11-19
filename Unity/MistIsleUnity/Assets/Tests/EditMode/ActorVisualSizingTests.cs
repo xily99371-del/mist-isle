@@ -54,6 +54,17 @@ namespace MistIsle.Tests
             Assert.That(portrait.filterMode, Is.EqualTo(FilterMode.Bilinear));
         }
 
+        [TestCase("AwakeningMossCGV1")]
+        [TestCase("AwakeningTideCGV1")]
+        [TestCase("AwakeningCrystalCGV1")]
+        public void AwakeningScenesImportAsWideIndependentFrames(string asset)
+        {
+            var frame = Resources.Load<Texture2D>("Art/Cinematics/" + asset);
+            Assert.That(frame != null, Is.True, asset);
+            Assert.That((float)frame.width / frame.height, Is.EqualTo(16f / 9f).Within(.03f));
+            Assert.That(frame.width, Is.GreaterThanOrEqualTo(1280));
+        }
+
         [TestCase(128, 128, 29, 3, 69, 96)]
         [TestCase(128, 128, 33, 3, 62, 87)]
         [TestCase(64, 80, 10, 1, 44, 76)]
