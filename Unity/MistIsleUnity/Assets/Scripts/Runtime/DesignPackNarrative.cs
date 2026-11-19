@@ -244,7 +244,7 @@ namespace MistIsle.Runtime
                     L("traveler", "回来的路也要记住。水在变化，我们就留心它的节奏。"));
                 case "M03_TIDE_GUARDIAN": return BeforeGuardian("tidal-warden");
                 case "M03_CRYSTAL_ARCHIVE": return Lines(
-                    L("narrator", "档案残页：‘灯塔接收根系、水道与各巡路站的回报，给出航路预警。遇险者仍保有请求援助与返航的权利。’"),
+                    L("narrator", "档案残页：‘灯塔接收根系、水道与各巡路站的回报，给出航路预警。遇险者仍保有请求援助与返航的权利。’\n残页旁写着：‘沿南侧晶簇缓步，常能碰见野生伙伴。进馆请走北侧石路。’"),
                     L("narrator", "较新的记录却只有一行反复的批注：‘保护条件不满足，出入请求暂缓。’后面的回执栏一直空着。"),
                     L("traveler", "求援不是没有送到。它被当成了需要继续关门的理由。我们得把完整的消息送上去。"));
                 case "M03_CONDUIT": return Lines(

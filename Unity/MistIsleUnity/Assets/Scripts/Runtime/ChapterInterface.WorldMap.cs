@@ -69,6 +69,8 @@ namespace MistIsle.Runtime
             else shownChamber = null;
             bool surveyedRuins = revealed && selectedRegion.Id == "M03" && shownChamber == null
                 && Session.Progress.storyFlags.Contains("M03_WEST_ENTRY");
+            bool readCrystalHabitat = revealed && selectedRegion.Id == "M03" && shownChamber == null
+                && Session.Progress.storyFlags.Contains("M03_CRYSTAL_ARCHIVE");
             bool ruinsCacheTaken = surveyedRuins && Session.Progress.openedChestIds.Contains(RuinsCausewayCache);
             var waypoints = revealed && !showCenterMap && shownChamber == null
                 ? DesignPackWaypoints.ForRoom(selectedRegion.RoomId) : null;
@@ -90,6 +92,7 @@ namespace MistIsle.Runtime
                     : Session.HasThreeSeals
                     ? "三处守护已经回应，遗迹北口通往灯塔。"
                     : "林地与遗迹可以自由选择先后。\n森印、潮印与晶印齐全后，灯塔通路开启。";
+                if (readCrystalHabitat) regionNote += "\n馆外晶簇栖地 · Lv.6–9";
                 GUI.Label(new Rect(163, 351, 388, 106), shownChamber?.Description ?? (showCenterMap
                     ? "西侧栖息庭，东侧苗圃。\n石阶上设有照护、训练和收藏服务。" : regionNote), body);
                 string mapLegend = waypoints != null && waypoints.Count > 0
@@ -147,6 +150,9 @@ namespace MistIsle.Runtime
                 }
                 if (habitat != null && Event.current.type == EventType.Repaint)
                     DrawNamedPin(mapRect, bounds, habitat.ApproachPosition, species, HabitatPinColor);
+                if (readCrystalHabitat && Event.current.type == EventType.Repaint
+                    && DesignPackCatalog.TryGetInteraction(DesignPackRuinsGeometry.CrystalHabitat, out var crystalHabitat))
+                    DrawNamedPin(mapRect, bounds, crystalHabitat.ApproachPosition, "晶簇栖地", HabitatPinColor, 22f);
                 if (waypoints != null && Event.current.type == EventType.Repaint)
                     foreach (var waypoint in waypoints)
                         if (Session.IsWaypointUnlocked(waypoint.Id))

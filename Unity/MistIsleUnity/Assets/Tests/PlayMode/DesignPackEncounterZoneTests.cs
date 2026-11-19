@@ -110,9 +110,9 @@ namespace MistIsle.Tests
         {
             var first = DesignPackEncounterZone.Install(session, root.transform);
             var second = DesignPackEncounterZone.Install(session, root.transform);
-            CollectionAssert.AreEquivalent(new[] { "M01_ENCOUNTER_GRASS", "M02_FIREFLY_MEADOW" }, first.Select(value => value.NodeId));
+            CollectionAssert.AreEquivalent(new[] { "M01_ENCOUNTER_GRASS", "M02_FIREFLY_MEADOW", "M03_CRYSTAL_ENCOUNTER" }, first.Select(value => value.NodeId));
             CollectionAssert.AreEquivalent(first, second);
-            Assert.That(root.GetComponentsInChildren<DesignPackEncounterZone>().Length, Is.EqualTo(2));
+            Assert.That(root.GetComponentsInChildren<DesignPackEncounterZone>().Length, Is.EqualTo(3));
             Assert.That(zone.WorldBounds, Is.EqualTo(new Rect(256f + 24f, 37f, 9f, 7f)));
             Assert.That(zone.GetComponent<BoxCollider2D>().size, Is.EqualTo(new Vector2(9f, 7f)));
             Assert.That(zone.GetComponent<BoxCollider2D>().isTrigger, Is.True);
@@ -206,6 +206,165 @@ namespace MistIsle.Tests
             yield return Walk(Vector2.left, .3f, true);
             Assert.That(rolls, Is.EqualTo(2));
             Assert.That(session.Panel, Is.EqualTo(GamePanel.Battle));
+        }
+
+        [UnityTest]
+        public IEnumerator CrystalHabitatKeepsTheNorthernMainRoadOptionalAndBothSideEntrancesReallyWalkable()
+        {
+            yield return UseCrystalHabitat(new Vector2(93.8f,34f));
+            int rolls = 0;
+            zone.Configure(session, node, new EncounterZoneSettings(3f,.5f,0f,0f), () => { rolls++; return 1f; });
+            Assert.That(zone.WorldBounds, Is.EqualTo(new Rect(768f+95f,27f,7f,5.5f)));
+            var manual = session.World.Interactions.Single(value => value.Id == node.Id);
+            Assert.That(manual.GetComponent<CircleCollider2D>().radius, Is.EqualTo(.6f));
+            Assert.That((Vector2)manual.transform.position, Is.EqualTo(Point(98f,30f)), "The old E interaction moved away from its saved point.");
+
+            yield return WalkTo(Point(103.3f,34f));
+            yield return WalkTo(Point(93.8f,34f));
+            Assert.That(rolls, Is.Zero, "The mandatory archive/conduit road entered the optional habitat.");
+            Assert.That(zone.GetComponent<BoxCollider2D>().IsTouching(session.PlayerTransform.GetComponent<Collider2D>()), Is.False);
+            yield return WalkTo(Point(93.8f,29.6f));
+            yield return WalkTo(Point(103.3f,29.6f));
+            Assert.That(rolls, Is.GreaterThan(0), "A real west-to-east crossing never entered the habitat's trigger.");
+            int westToEast = rolls;
+            yield return WalkTo(Point(93.8f,29.6f));
+            Assert.That(rolls, Is.GreaterThan(westToEast), "The east entrance was only decorative or kept old step state.");
+            Assert.That(session.Battle, Is.Null, "A deliberately failed roll started a battle.");
+            Assert.That(session.World.IsFieldOpen("M03_WATER_CHANNEL") || session.World.IsFieldOpen("M03_CONDUIT")
+                || session.World.IsFieldOpen("C03_04"), Is.False);
+            Assert.That(session.Progress.seals.Count, Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator CrystalFootstepsUseTheOriginalPoolAndEscapeCannotImmediatelyRollAgain()
+        {
+            yield return UseCrystalHabitat(new Vector2(93.8f,29.6f));
+            int rolls = 0;
+            zone.Configure(session, node, new EncounterZoneSettings(3f,1f,.2f,0f,1.5f,8f), () => { rolls++; return 0f; });
+            CollectionAssert.AreEquivalent(new[] { "wild-10", "wild-11", "wild-12" }, node.EncounterSpeciesIds);
+            Assert.That(node.MinLevel, Is.EqualTo(6)); Assert.That(node.MaxLevel, Is.EqualTo(9));
+            Assert.That(node.RespawnSeconds, Is.EqualTo(120));
+            yield return WalkTo(Point(95.4f,29.6f));
+            yield return new WaitForSecondsRealtime(.25f);
+            Assert.That(rolls, Is.Zero, "Entry or idle standing was counted as three steps.");
+            yield return WalkTo(Point(97f,29.6f));
+            Assert.That(rolls, Is.Zero, "Less than the authored three-unit walk started an encounter.");
+            yield return WalkTo(Point(100.4f,29.6f), true);
+            Assert.That(rolls, Is.EqualTo(1));
+            Assert.That(player.position.x-zone.WorldBounds.xMin, Is.GreaterThanOrEqualTo(2.8f));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Battle));
+            Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.Wild));
+            Assert.That(node.EncounterSpeciesIds, Does.Contain(session.Battle.Wild.speciesId));
+            Assert.That(session.Battle.Wild.level, Is.InRange(6,9));
+            Assert.That(session.Battle.IsCaptureLesson, Is.False);
+
+            session.Act(BattleAction.Flee);
+            Assert.That(session.Battle.Outcome, Is.EqualTo(BattleOutcome.Escaped));
+            session.LeaveBattle();
+            Assert.That(session.NodeAvailable(node.Id), Is.True, "Escape incorrectly depleted the old encounter node.");
+            Assert.That(session.Progress.nodeRefreshStates.Any(state => state.id == node.Id), Is.False);
+            Assert.That(session.Progress.collectedNodeIds, Does.Not.Contain(node.Id));
+            yield return WalkTo(Point(100.6f,29.6f));
+            yield return WalkTo(Point(95.4f,29.6f));
+            yield return WalkTo(Point(93.8f,29.6f));
+            yield return WalkTo(Point(97f,29.6f));
+            Assert.That(session.Battle, Is.Null, "Leaving and re-entering bypassed the native eight-second escape grace.");
+            Assert.That(rolls, Is.EqualTo(1), "The escape grace permitted another random roll after a full real walk.");
+        }
+
+        [UnityTest]
+        public IEnumerator AnOldCrystalPointDeadlineStillSuppressesBothEntryModesAfterSaveAndSessionRecreation()
+        {
+            yield return UseCrystalHabitat(new Vector2(96f,29.6f));
+            string companionId = session.Party.Members[0].instanceId;
+            long deadline = DateTimeOffset.UtcNow.ToUnixTimeSeconds()+120;
+            // This is the existing schema4 manual-point payload: the map rectangle
+            // belongs to content, so the saved stable id and UTC deadline stay identical.
+            session.Progress.collectedNodeIds.Add(node.Id);
+            session.Progress.nodeRefreshStates.Add(new NodeRefreshState { id=node.Id, availableAtUtc=deadline });
+            session.Save(false);
+            yield return RecreateCrystalSession();
+            Assert.That(session.Progress.nodeRefreshStates.Single(state => state.id==node.Id).availableAtUtc, Is.EqualTo(deadline));
+            Assert.That(session.Party.Members[0].instanceId, Is.EqualTo(companionId));
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
+            int rolls = 0;
+            zone.Configure(session,node,new EncounterZoneSettings(.6f,1f,.2f,0f),()=> { rolls++; return 0f; });
+            // Configure clears contact tracking; exit and enter through real physics.
+            yield return WalkTo(Point(93.8f,29.6f));
+            yield return WalkTo(Point(100.5f,29.6f));
+            var manual = session.World.Interactions.Single(value=>value.Id==node.Id);
+            Assert.That(session.NodeAvailable(node.Id), Is.False);
+            Assert.That(manual.CanInteract, Is.False);
+            manual.Interact();
+            Assert.That(session.Battle, Is.Null, "The retained E point bypassed its saved deadline.");
+            Assert.That(rolls, Is.Zero, "Walking bypassed the old manual-point deadline.");
+            session.Recover(false);
+            Assert.That(session.Progress.nodeRefreshStates.Single(state=>state.id==node.Id).availableAtUtc, Is.EqualTo(deadline));
+
+            // Advance only the saved clock fixture; production refresh and real steps
+            // must reactivate both paths without a new id or a new save schema.
+            session.Progress.nodeRefreshStates.Single(state=>state.id==node.Id).availableAtUtc=DateTimeOffset.UtcNow.ToUnixTimeSeconds()-1;
+            yield return new WaitForSecondsRealtime(1.15f);
+            Assert.That(manual.CanInteract, Is.True);
+            yield return WalkTo(Point(98.6f,29.6f),true);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Battle), "A refreshed old point remained permanently silent as a walking habitat.");
+            Assert.That(rolls, Is.EqualTo(1));
+        }
+
+        private IEnumerator UseCrystalHabitat(Vector2 localFoot)
+        {
+            session.Save(false);
+            Assert.That(session.Saves.TryLoad(session.Catalog,out var data,out var reason),Is.True,reason);
+            data.roomId="tidal-0"; data.hasPosition=true;
+            Vector2 foot=DesignPackCatalog.GetMap("M03").Origin+localFoot;
+            data.playerX=foot.x; data.playerY=foot.y;
+            Assert.That(session.Saves.Save(data,out reason),Is.True,reason);
+            session.ContinueJourney();
+            BindCrystalSession();
+            yield return new WaitForFixedUpdate();
+            Assert.That(Vector2.Distance(player.position,foot),Is.LessThan(.05f),"The habitat's intended dry approach was unsafe.");
+        }
+
+        private void BindCrystalSession()
+        {
+            session.GetComponent<OpeningDirector>().enabled=false;
+            player=session.PlayerTransform.GetComponent<Rigidbody2D>();
+            session.PlayerTransform.GetComponent<TopDownPlayerMotor>().enabled=false;
+            Assert.That(DesignPackCatalog.TryGetInteraction("M03_CRYSTAL_ENCOUNTER",out node),Is.True);
+            DesignPackEncounterZone.Install(session,root.transform);
+            zone=root.GetComponentsInChildren<DesignPackEncounterZone>().Single(value=>value.NodeId==node.Id);
+            Assert.That(session.Panel,Is.EqualTo(GamePanel.Explore));
+        }
+
+        private IEnumerator RecreateCrystalSession()
+        {
+            if(player!=null)player.linearVelocity=Vector2.zero;
+            Object.Destroy(root);
+            foreach(var camera in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
+                if(!previousCameras.ContainsKey(camera))Object.Destroy(camera.gameObject);
+            yield return null;
+            root=new GameObject("RecreatedCrystalHabitatSession");
+            session=root.AddComponent<GameSession>();session.SaveDirectoryOverride=saveDirectory;
+            yield return null;
+            session.ContinueJourney();
+            BindCrystalSession();
+            yield return new WaitForFixedUpdate();
+        }
+
+        private IEnumerator WalkTo(Vector2 target,bool stopAtBattle=false)
+        {
+            int steps=Mathf.CeilToInt(Vector2.Distance(player.position,target)/(4.2f*Time.fixedDeltaTime))+35;
+            for(int index=0;index<steps && Vector2.Distance(player.position,target)>.045f;index++)
+            {
+                if(stopAtBattle && session.Panel==GamePanel.Battle)break;
+                Vector2 delta=target-player.position;
+                player.linearVelocity=delta.normalized*Mathf.Min(4.2f,delta.magnitude/Time.fixedDeltaTime);
+                yield return new WaitForFixedUpdate();
+            }
+            player.linearVelocity=Vector2.zero;
+            yield return new WaitForFixedUpdate();
+            if(stopAtBattle && session.Panel==GamePanel.Battle)yield break;
+            Assert.That(Vector2.Distance(player.position,target),Is.LessThan(.1f),"A real habitat approach stopped at "+player.position+" before "+target);
         }
     }
 }

@@ -81,6 +81,7 @@ namespace MistIsle.World
             BuildBankFaces();
             BuildCourts();
             BuildLandmarks();
+            BuildCrystalHabitat();
             BuildWaterworks();
             BuildConduitBridge();
             BuildRecovery();
@@ -368,7 +369,7 @@ namespace MistIsle.World
             foreach (var point in new[] { new Vector2(13, 34), new Vector2(11, 43), new Vector2(20, 35), new Vector2(21, 62),
                 new Vector2(35, 64), new Vector2(44, 56.9f), new Vector2(36, 32), new Vector2(44, 24), new Vector2(68, 28),
                 new Vector2(63, 46.9f), new Vector2(69, 42), new Vector2(73, 48), new Vector2(80, 31), new Vector2(84, 42),
-                new Vector2(101, 32), new Vector2(105, 37), new Vector2(85.5f, 54), new Vector2(97, 57), new Vector2(101, 61) })
+                new Vector2(105, 37), new Vector2(85.5f, 54), new Vector2(97, 57), new Vector2(101, 61) })
             {
                 string asset = point.x > 77f ? "MapDesignAdditions/CrystalClusterV1" : "Environment/FlowerBlue";
                 SpriteProp(transform, "Bank detail", asset, point, point.x > 77f ? 1.55f : .9f);

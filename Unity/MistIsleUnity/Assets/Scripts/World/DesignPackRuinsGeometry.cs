@@ -9,6 +9,8 @@ namespace MistIsle.World
         internal const string Conduit = "M03_CONDUIT";
         internal const string Ferry = "M03_FLOATING_PLATFORMS";
         internal const string EastLanding = "M03_FLOATING_PLATFORMS_EAST";
+        internal const string CrystalHabitat = "M03_CRYSTAL_ENCOUNTER";
+        internal const string CrystalResource = "M03_CRYSTAL_RESOURCE";
         internal static readonly Vector2 ArrivalCompass = new Vector2(15f, 39.05f);
         internal static readonly Vector2 TempleForkStair = new Vector2(26.83f, 43.17f);
         internal static readonly Vector2 WestPier = new Vector2(48.55f, 43f);
@@ -19,6 +21,7 @@ namespace MistIsle.World
         internal static readonly Vector2 CrystalCourt = new Vector2(91, 56);
         internal static readonly Rect SluiceBed = new Rect(34, 52, 8, 4);
         internal static readonly Rect CrystalSpan = new Rect(89, 45, 4, 7);
+        internal static readonly Rect CrystalShoreCanopyGap = Rect.MinMaxRect(101.5f, 24.25f, 111f, 34.15f);
 
         // The layout establishes the landmark and route anchors. The plan leaves
         // water margins and platform endpoints to scene authoring.

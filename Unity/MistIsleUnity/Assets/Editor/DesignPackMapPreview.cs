@@ -198,6 +198,7 @@ namespace MistIsle.Editor
             Shot("temple", new Vector2(29.2f, 58.75f));
             Shot("archive", new Vector2(91, 40.65f));
             camera.orthographicSize = 8.2f;
+            Shot("archive-crystal-habitat", new Vector2(96.05f, 28.95f));
             Shot("western-snail-habitat", new Vector2(21.9f, 42.9f));
             Shot("sluice-before", new Vector2(38, 54f));
             Shot("crystal-court-before", new Vector2(91, 52));

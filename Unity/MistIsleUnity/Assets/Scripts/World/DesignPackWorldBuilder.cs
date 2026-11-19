@@ -306,6 +306,7 @@ namespace MistIsle.World
                     Vector2 point = band == 0 ? new Vector2(4f + t * (map.Width - 8f), map.Height - 5f - (i % 3)) :
                         band == 1 ? new Vector2(5f + (i % 3) * 1.3f, 11f + t * (map.Height - 19f)) :
                         new Vector2(map.Width - 6f - (i % 3) * 1.2f, 10f + t * (map.Height - 19f));
+                    if (map.Id == "M03" && DesignPackRuinsGeometry.CrystalShoreCanopyGap.Contains(point)) continue;
                     if (plan.OnRoute(point, 4.5f) || plan.NearNode(point, 4f) || plan.Water(point)) continue;
                     string tree = map.Id == "M02" ? DesignPackForestSanctuary.TreeKey(point) : "Environment/Tree";
                     Prop(layers["PropsFront"], "PerimeterGrove", art.Get(tree), point, map.Id == "M02" ? 5.45f + 1.1f * Mathf.Sin(i * .82f + band) : 4.4f, art.Material);
@@ -449,13 +450,19 @@ namespace MistIsle.World
                         local, node.ItemId == "shell" ? .55f : node.ItemId == "crystal" ? 1f : .8f, art.Material);
                     if (node.Id == DesignPackForestSporeCluster.ResourceId)
                         DesignPackForestSporeCluster.Attach(visual, node.ApproachPosition);
+                    else if (node.Id == DesignPackRuinsGeometry.CrystalResource)
+                        DesignPackRuinsComposition.AttachCrystalGlow(visual, node.ApproachPosition, .15f);
                 }
                 else if (node.Kind == "encounter" && node.Id != DesignPackTidewindGeometry.EncounterGrass)
                 {
-                    var sighting = fixedEncounter ? CreatureWorldPixels.Idle(node.EncounterSpeciesIds[0])
+                    bool crystalHabitat = node.Id == DesignPackRuinsGeometry.CrystalHabitat;
+                    var sighting = crystalHabitat ? art.Get("MapDesignAdditions/CrystalClusterV1")
+                        : fixedEncounter ? CreatureWorldPixels.Idle(node.EncounterSpeciesIds[0])
                         ?? art.Get(node.SpriteKey != "" ? node.SpriteKey : DefaultCreature(map.Id)) : art.Get("Environment/BushWhite");
                     string visualName = node.Id + (fixedEncounter ? "_Encounter" : "_EncounterGrass");
-                    visual = Prop(layers["Objects"], visualName, sighting, local, fixedEncounter ? 1f : 1.8f, art.Material);
+                    float height = crystalHabitat ? .62f : fixedEncounter ? 1f : 1.8f;
+                    visual = Prop(layers["Objects"], visualName, sighting, local, height, art.Material);
+                    if (crystalHabitat) DesignPackRuinsComposition.AttachCrystalGlow(visual, node.ApproachPosition, .13f);
                 }
                 else if (node.Kind == "chest")
                     visual = Prop(layers["Objects"], node.Id + "_Chest", art.Get(node.SpriteKey == "" ? "Environment/Crate" : node.SpriteKey), local, 1.2f, art.Material);

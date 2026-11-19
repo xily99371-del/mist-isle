@@ -378,6 +378,8 @@ namespace MistIsle.Runtime
             DrawBattleBackdrop();
             PrepareBattleActorArt(battle);
             var shownOutcome = DisplayedBattleOutcome;
+            bool captureSettled = shownOutcome == BattleOutcome.Captured;
+            bool capturePresenting = battle.Outcome == BattleOutcome.Captured && !captureSettled;
             var shownStage = DisplayedBattleFinalStage;
             if (shownStage == FinalBossStage.Awakened && DrawAwakeningReveal(battle)) return;
             RefreshBattlePartySelection(battle);
@@ -403,7 +405,7 @@ namespace MistIsle.Runtime
             for (int i = 0; i < Session.Party.DeployedIds.Count; i++)
             {
                 var c = Session.Party.Members.FirstOrDefault(v => v.instanceId == Session.Party.DeployedIds[i]);
-                if (c == null) continue;
+                if (c == null || capturePresenting && c == battle.Wild) continue;
                 float x = 52 + i * 240;
                 var species = Session.Catalog[DisplayedBattleSpeciesId(c)];
                 int shownLevel = DisplayedBattleLevel(c);
@@ -437,24 +439,27 @@ namespace MistIsle.Runtime
                 DrawBattleMeter(new Rect(x + 8, 477, 204, 6), shownHp, maximum, new Color(.45f, .88f, .70f));
             }
 
-            var opponentArea = trial ? new Rect(825, 152, 400, 278) : new Rect(875, 192, 320, 238);
-            DrawAnimatedBattleOpponent(battle, opponentArea);
-            int opponentHp = DisplayedBattleHp(battle.Wild);
-            int opponentMax = DisplayedBattleMaxHp(battle.Wild);
-            GUI.Label(new Rect(858, 29, 355, 27), "Lv." + DisplayedBattleLevel(battle.Wild) + "  ·  "
-                + ElementName(battle.WildSpecies.primaryElement) + "  ·  "
-                + (battle.IsCaptureLesson ? "警戒 " : "HP ") + opponentHp + " / " + opponentMax, battleUiText);
-            DrawBattleMeter(new Rect(858, 63, 366, 11), opponentHp, opponentMax, trialColor);
-            if (battle.BossGuardMax > 0)
+            if (!captureSettled)
             {
-                bool broken = DisplayedBattleGuard == 0;
-                GUI.Label(new Rect(858, 84, 366, 25), broken ? "架势击破 · 攻击伤害 +28%"
-                    : "架势  " + DisplayedBattleGuard + " / " + battle.BossGuardMax
-                        + (BattleEffectsBusy ? "" : "  ·  " + battle.WildStatus), battleUiSmall);
-                DrawBattleMeter(new Rect(858, 113, 366, 6), DisplayedBattleGuard,
-                    battle.BossGuardMax, broken ? new Color(1f, .85f, .45f) : new Color(.72f, .67f, .94f));
+                var opponentArea = trial ? new Rect(825, 152, 400, 278) : new Rect(875, 192, 320, 238);
+                DrawAnimatedBattleOpponent(battle, opponentArea);
+                int opponentHp = DisplayedBattleHp(battle.Wild);
+                int opponentMax = DisplayedBattleMaxHp(battle.Wild);
+                GUI.Label(new Rect(858, 29, 355, 27), "Lv." + DisplayedBattleLevel(battle.Wild) + "  ·  "
+                    + ElementName(battle.WildSpecies.primaryElement) + "  ·  "
+                    + (battle.IsCaptureLesson ? "警戒 " : "HP ") + opponentHp + " / " + opponentMax, battleUiText);
+                DrawBattleMeter(new Rect(858, 63, 366, 11), opponentHp, opponentMax, trialColor);
+                if (battle.BossGuardMax > 0)
+                {
+                    bool broken = DisplayedBattleGuard == 0;
+                    GUI.Label(new Rect(858, 84, 366, 25), broken ? "架势击破 · 攻击伤害 +28%"
+                        : "架势  " + DisplayedBattleGuard + " / " + battle.BossGuardMax
+                            + (BattleEffectsBusy ? "" : "  ·  " + battle.WildStatus), battleUiSmall);
+                    DrawBattleMeter(new Rect(858, 113, 366, 6), DisplayedBattleGuard,
+                        battle.BossGuardMax, broken ? new Color(1f, .85f, .45f) : new Color(.72f, .67f, .94f));
+                }
+                else GUI.Label(new Rect(858, 88, 366, 25), BattleEffectsBusy ? "正在回应…" : "状态 · " + battle.WildStatus, battleUiSmall);
             }
-            else GUI.Label(new Rect(858, 88, 366, 25), BattleEffectsBusy ? "正在回应…" : "状态 · " + battle.WildStatus, battleUiSmall);
 
             DrawBattleActionEffects();
             DrawReactionPreview(battle);
@@ -615,7 +620,7 @@ namespace MistIsle.Runtime
             if (captured)
                 summary = battle.WildSpecies.displayName + (Session.Party.Members.Contains(battle.Wild)
                     ? "加入旅队" : "已由伙伴中心照护") + " · 成长结算";
-            GUI.Label(new Rect(42, 500, 1194, 32), summary, battleUiTitle);
+            GUI.Label(new Rect(42, 493, 1194, 46), summary, battleUiTitle);
 
             Color background = trial ? new Color(.11f, .20f, .22f, .92f) : new Color(.83f, .90f, .79f);
             for (int i = 0; i < battle.GrowthRewards.Count; i++)

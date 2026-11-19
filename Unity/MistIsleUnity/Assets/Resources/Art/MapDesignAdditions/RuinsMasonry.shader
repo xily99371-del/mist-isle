@@ -10,6 +10,8 @@ Shader "MistIsle/Tidal Ruins Masonry"
         _MeadowArt("Tidewind hand-painted ground", 2D) = "white" {}
         _CompassStone("Ruins hand-painted compass stone", 2D) = "white" {}
         _UseCompassStone("Use worn compass stone inlay", Float) = 0
+        _CrystalGravel("Shattered slate along the crystal shore", 2D) = "white" {}
+        _UseCrystalGravel("Use layered crystal shore", Float) = 0
         _Mode("Ground, faces, paving, mosaics, falls, canal, cliffs, seals", Float) = 0
     }
     SubShader
@@ -40,12 +42,14 @@ Shader "MistIsle/Tidal Ruins Masonry"
             TEXTURE2D(_Shoreline); SAMPLER(sampler_Shoreline);
             TEXTURE2D(_MeadowArt); SAMPLER(sampler_MeadowArt);
             TEXTURE2D(_CompassStone); SAMPLER(sampler_CompassStone);
+            TEXTURE2D(_CrystalGravel); SAMPLER(sampler_CrystalGravel);
             CBUFFER_START(UnityPerMaterial)
                 float4 _MapExtent;
                 half _Mode;
                 half _ClifftopGrass;
                 half _Meadow;
                 half _UseCompassStone;
+                half _UseCrystalGravel;
             CBUFFER_END
 
             Varyings Vert(Attributes input)
@@ -170,6 +174,18 @@ Shader "MistIsle/Tidal Ruins Masonry"
                     albedo = albedo * lerp(half3(.28, .42, .55), half3(.86, .9, .99), face);
                     half moss = smoothstep(.64, .86, input.uv.y) * Weather(p * 1.9) * .6;
                     albedo = lerp(albedo, half3(.38, .53, .29), moss);
+                }
+                else if (_Mode < 2.5 && _UseCrystalGravel > .5)
+                {
+                    float2 q = input.uv * 2 - 1;
+                    half scatter = Weather(p * 1.28);
+                    half exposure = Weather(p * .31 + 3.7) * .63 + scatter * .37;
+                    float2 grain = frac(p * float2(1.16, 1.32) + exposure * .53);
+                    half3 stone = SAMPLE_TEXTURE2D(_CrystalGravel, sampler_CrystalGravel, grain).rgb;
+                    half3 seam = lerp(half3(.39, .42, .52), stone * half3(.91, .94, 1.11), .62);
+                    half remnants = smoothstep(.45, .72, exposure + abs(q.x) * .16);
+                    albedo = lerp(seam * input.color.rgb, albedo * half3(.89, .90, 1), remnants);
+                    alpha = 1 - smoothstep(.72, .99, length(q) + (scatter - .5) * .23);
                 }
                 else if (_Mode > 2.5 && _Mode < 3.5)
                 {
