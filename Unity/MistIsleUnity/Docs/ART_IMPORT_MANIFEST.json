@@ -7,6 +7,42 @@
   "validation_entrypoint": "MistIsle.Editor.ApprovedArtImporter.ValidateImportedArt",
   "original_art_policy": "Original user boards and frozen course-edition assets were copied without modification. Reference boards are outside Resources and are never used as runtime sprite sheets.",
   "review_status": "Playable integration candidates. Approved designs remain canonical; AI extraction outputs require final pixel/style review. New wild-07 through wild-12 are newly authorized original candidates, not user-approved final character designs.",
+  "awakening_portraits": {
+    "tool": "built-in image_gen.imagegen",
+    "format": "RGBA direct copy; independent 2D UI portraits, Bilinear, uncompressed, alpha preserved",
+    "files": [
+      {
+        "path": "Assets/Resources/Art/Portraits/AwakeningMossV1.png",
+        "reference": "Assets/Resources/Art/Creatures/moss-lumi-evolved.png",
+        "pixels": [
+          1145,
+          1374
+        ],
+        "sha256": "3c275cb6b9b9c55adf98095e49a14957f42638f87d3516fd900c539c78bae801",
+        "prompt": "Use case: stylized-concept. Standalone full-body transparent portrait for indie RPG Mist Isle. Reference is the current canonical 苔辉灵. Draw its next stage, 羁绊超进化, in the same anime hand-drawn RPG illustration palette and linework. Identity priority: same softly pointed cream seed-shaped face with a peaceful closed eye and tiny blush, same two asymmetrical curled ivory shoots, same round gold flower clasp, small 5-petal ivory daisy blossoms, layered olive-sage leaves and petal body. Keep the upright, gently hovering woodland spirit silhouette, compact seedlike cream torso and tapered petal lower half. No four-footed animal silhouette, no visible paws or human fingers, no animal muzzle, no huge new plant species or separate wings. For final evolution the mantle opens into three big overlapping green fronds with thin visible golden veins and curved edges, blending naturally into the body; slim overlapping ivory petals taper to ground, small five-petal blossoms follow a natural spiral on the crown and mantle. The two ivory shoots grow into a clearly recognizable upward crescent arch, with a tiny seed of amber light suspended between them. New poised 3/4 view, facing right and standing tall in the air, weightless then strong like a small ancient forest guardian. Richly polished dark warm outlines and distinct green / cream shapes from the authentic ref, a full portrait from shoot to petal tips with space at all edges. Isolated genuine transparent RGBA all around and in gaps. No scenery, no underpainting haze, no box behind the subject, no aura rings, no text, no labels. One character only."
+      },
+      {
+        "path": "Assets/Resources/Art/Portraits/AwakeningTideV1.png",
+        "reference": "Assets/Resources/Art/Creatures/moatail-evolved.png",
+        "pixels": [
+          1511,
+          1041
+        ],
+        "sha256": "5e44b37ccc70f7d50cfed2f743ad4a03cbbf09b782e75be6a0ed24cb4b766324",
+        "prompt": "Use case: stylized-concept. Original indie RPG Mist Isle, one independent, full-body final-evolution character portrait, an organic hand-illustrated anime RPG creature design. Input image shows this creature's current regular evolution and is an identity reference. Transfer the identifiable colors, face, proportions and signature accessory, and draw a NEW pose and clear new silhouette for the lighthouse awakening. Soft painted cel-shading and dark warm linework, refined and crisp, same visual language as the reference, large readable color groups optimized for a 400px game portrait. In a 3/4 pose, face toward the right, keep all tips and extremities inside the frame with 8 percent clearance. True clean transparent RGBA around the creature and all its gaps, no square backdrop, no scenery, no text, no logo, no panels, no additional creature, no huge magic ring. Light accents attached to anatomy are welcome. This is standalone portrait artwork, not a sprite sheet. Subject: the awakened water companion, formerly 沫尾兽 and 潮澜狐. Preserve the lean white and blue long-eared fox silhouette, peach ear interiors, amber eyes, gold travel ribbon and blue diamond pendant, wave-foamed curling tail, four elegant small paws. New alert braced landing pose, neck proud, one front paw raised. Grow the shaped surf mane into translucent deep-cobalt and sea-glass fronds sweeping back from the ears, and divide its original curling tail into a large layered double-crested tide silhouette with narrow ivory foam tips. Its gold ribbon now follows the crest like a reflected lighthouse ray. Two or three droplets only, no disconnected aura and no extra legs. Clearly the same gentle fox newly awakened, not a mermaid or dragon."
+      },
+      {
+        "path": "Assets/Resources/Art/Portraits/AwakeningCrystalV1.png",
+        "reference": "Assets/Resources/Art/Creatures/crystal-gecko-evolved.png",
+        "pixels": [
+          1536,
+          1024
+        ],
+        "sha256": "1b61902971ecd0cfa17626fce832159c3af7ed3274e512178b54c5a19f6afe7a",
+        "prompt": "Use case: stylized-concept. Original indie RPG Mist Isle, one independent, full-body final-evolution character portrait, an organic hand-illustrated anime RPG creature design. Input image shows this creature's current regular evolution and is an identity reference. Transfer the identifiable colors, face, proportions and signature accessory, and draw a NEW pose and clear new silhouette for the lighthouse awakening. Soft painted cel-shading and dark warm linework, refined and crisp, same visual language as the reference, large readable color groups optimized for a 400px game portrait. In a 3/4 pose, face toward the right, keep all tips and extremities inside the frame with 8 percent clearance. True clean transparent RGBA around the creature and all its gaps, no square backdrop, no scenery, no text, no logo, no panels, no additional creature, no huge magic ring. Light accents attached to anatomy are welcome. This is standalone portrait artwork, not a sprite sheet. Subject: the awakened crystal companion, formerly 鸣晶蜥 and 霆晶龙蜥. Preserve the long reptilian muzzle, alert amber eye, cream and lavender gecko-dragon skin, exactly four grounded clawed feet, lavender prismatic spine fins and high sweeping tail, and the brown-gold harness with one diamond chest gem. Recompose as a disciplined low 3/4 protective stance rather than the existing roaring side view. Grow the spine crystals into asymmetrical crown-like branching faceted amethyst ridges, and develop the recurved tail into a broad split prism edge that catches three thin warm gold refractions. Add small radiant facets along the harness and ear edges. Keep it a four-legged gecko-dragon with no wings, no extra limbs, no unrelated new species."
+      }
+    ]
+  },
   "production_limitations": [
     "Creature and guardian artwork currently consists of one static image each; directional, idle, attack, capture and evolution animations are incomplete.",
     "Imagegen extraction is not pixel-identical lossless extraction; do not describe the resulting candidate cutouts as final approved production pixels.",

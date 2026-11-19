@@ -75,6 +75,7 @@ namespace MistIsle.Tests
         public IEnumerator EverySealInsertionAndTheSlidingGateSurviveARestart()
         {
             Assert.That(stage.BeaconRelit, Is.False);
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.Zero);
             foreach (var pillar in new[] { new Vector2(36.82f, 36.37f), new Vector2(40, 38.54f), new Vector2(43.18f, 36.37f) })
                 Assert.That(IsSolid(pillar), Is.True, "The ritual pillar needs a solid foot.");
             foreach (float aisle in new[] { 38.55f, 41.45f })
@@ -94,8 +95,18 @@ namespace MistIsle.Tests
             Assert.That(stage.transform.Find("Placed seal 0").gameObject.activeSelf, Is.True);
             Assert.That(stage.transform.Find("Placed seal 1").gameObject.activeSelf, Is.False);
             Assert.That(session.World.IsFieldOpen(Gate), Is.False);
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.Zero,
+                "The altar awarded its quest item before the third seal was inserted.");
             yield return InsertRemainingSeals(2);
             Assert.That(stage.transform.Find("Placed seal 2").gameObject.activeSelf, Is.True);
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.EqualTo(1));
+            yield return Restart();
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.EqualTo(1),
+                "The actual altar reward did not survive a session restart.");
+            yield return TapWorld(Plaza);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.EqualTo(1),
+                "Revisiting the completed altar duplicated the quest item.");
             yield return TapWorld(Gate);
             Assert.That(stage.IsGateOpening, Is.True);
             Assert.That(IsSolid(new Vector2(40, 49)), Is.True);
@@ -193,6 +204,41 @@ namespace MistIsle.Tests
             Assert.That(session.Party.Members.Single(creature => creature.isStarter).awakened, Is.True);
             Assert.That(session.Inventory.GetCount("observer-core"), Is.EqualTo(1));
             Assert.That(IsSolid(new Vector2(58.5f, 49)), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator AnOldOpenGateSaveCanClaimItsMissingWickAndStillReachTheFinalTrial()
+        {
+            // These are the fields an already-open pre-wick save really contains.
+            // The compatibility fixture supplies no new quest item or quest reward flag.
+            session.Progress.storyFlags.AddRange(new[] {
+                "lighthouse-socket:forest", "lighthouse-socket:tide", "lighthouse-socket:crystal"
+            });
+            session.Progress.completedFieldIds.Add(Gate);
+            session.Save(false);
+            yield return Restart();
+            Assert.That(session.World.IsFieldOpen(Gate), Is.True);
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.Zero);
+            yield return TapWorld(Plaza);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.EqualTo(1),
+                "An old save with its third seal already placed cannot claim the new quest item.");
+            yield return TapWorld(Plaza);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.EqualTo(1));
+            yield return Restart();
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.EqualTo(1));
+            yield return TapWorld("lighthouse-warden");
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.Guardian));
+            FinishCombat();
+            session.LeaveBattle();
+            yield return OpeningTestDriver.FinishDialogue(session);
+            yield return TapWorld("final-boss");
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.Battle, Is.Null, "The compatibility path skipped its final introduction.");
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.FinalBoss));
         }
 
         private IEnumerator WaitForOpen()

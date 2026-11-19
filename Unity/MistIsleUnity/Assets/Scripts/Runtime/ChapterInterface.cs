@@ -104,7 +104,11 @@ namespace MistIsle.Runtime
             {
                 panelInitialized = true;
                 scroll = Vector2.zero;
-                if (Session.Panel != GamePanel.Battle) revealedAwakening = null;
+                if (Session.Panel != GamePanel.Battle)
+                {
+                    revealedAwakening = null;
+                    awakeningPortrait = null;
+                }
                 lastPanel = Session.Panel;
                 panelOpenedAt = Time.unscaledTime;
                 if (Session.Panel == GamePanel.Title) titlePresentation.Open(Session.Saves.Exists);
@@ -297,7 +301,8 @@ namespace MistIsle.Runtime
                 float x = 158 + (i % 2) * 487, y = 202 + (i / 2) * 124;
                 GUI.Box(new Rect(x, y, 466, 114), GUIContent.none, card);
                 DrawCreature(c.speciesId, new Rect(x + 7, y + 4, 92, 100));
-                GUI.Label(new Rect(x + 105, y + 6, 350, 32), species.displayName + "  Lv." + c.level + (c.isStarter ? " · 初始伙伴" : ""), body);
+                string starterStatus = c.isStarter ? (c.awakened ? " · 已超进化" : " · 初始伙伴") : "";
+                GUI.Label(new Rect(x + 105, y + 6, 350, 32), species.displayName + "  Lv." + c.level + starterStatus, body);
                 GUI.Label(new Rect(x + 105, y + 41, 350, 30), "HP " + c.currentHp + "/" + CreatureInstance.MaxHp(species, c.level)
                     + "   亲密 " + c.bond + "   " + ElementName(species.primaryElement) + "系" + (c.currentHp == 0 ? " · 需休息" : ""), small);
                 if (GUI.Button(new Rect(x + 105, y + 77, 107, 32), Session.Party.DeployedIds.Contains(c.instanceId) ? "取消出战" : "加入出战", button)) Session.ToggleDeployment(c);
@@ -409,11 +414,12 @@ namespace MistIsle.Runtime
                 if (c == null) continue;
                 float x = 110 + i * 217;
                 var companionArea = new Rect(x, 229, 135, 91);
-                if (c.isStarter && battle.FinalStage == FinalBossStage.Awakened)
-                    DrawEchoRing(companionArea, new Color(.29f, .62f, .92f), .7f);
+                bool awakened = c == battle.AwakenedStarter;
+                if (awakened) DrawEchoRing(companionArea, new Color(.29f, .62f, .92f), .7f);
                 Color before = GUI.color;
                 if (c.currentHp == 0) GUI.color = new Color(.62f, .65f, .75f, .66f);
-                DrawCreature(c.speciesId, companionArea);
+                if (awakened) DrawAwakeningPortrait(c, companionArea);
+                else DrawCreature(c.speciesId, companionArea);
                 GUI.color = before;
                 if (battle.CurrentActor == c) DrawRule(new Rect(x, 379, 177, 3), new Color(.77f, .54f, .23f));
                 var species = Session.Catalog[c.speciesId];

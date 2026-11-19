@@ -42,6 +42,18 @@ namespace MistIsle.Tests
             return renderer;
         }
 
+        [TestCase("AwakeningMossV1")]
+        [TestCase("AwakeningTideV1")]
+        [TestCase("AwakeningCrystalV1")]
+        public void AwakeningIllustrationsImportAsIndependentHighResolutionTransparentPortraits(string asset)
+        {
+            var portrait = Resources.Load<Texture2D>("Art/Portraits/" + asset);
+            Assert.That(portrait != null, Is.True, asset);
+            Assert.That(Mathf.Min(portrait.width, portrait.height), Is.GreaterThanOrEqualTo(900));
+            Assert.That(UnityEngine.Experimental.Rendering.GraphicsFormatUtility.HasAlphaChannel(portrait.graphicsFormat), Is.True);
+            Assert.That(portrait.filterMode, Is.EqualTo(FilterMode.Bilinear));
+        }
+
         [TestCase(128, 128, 29, 3, 69, 96)]
         [TestCase(128, 128, 33, 3, 62, 87)]
         [TestCase(64, 80, 10, 1, 44, 76)]

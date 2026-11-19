@@ -108,6 +108,28 @@ namespace MistIsle.Tests
             yield return Tap("M03_CONDUIT");
             yield return Read();
             Assert.That(session.World.IsFieldOpen("M03_CONDUIT"), Is.True);
+            yield return Tap("M03_INDEX_DOOR");
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-index"));
+            yield return Tap("M03_INDEX_RECORD");
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain("M03_INDEX_RECORD"),
+                "Entering the archive marked its ancient page read before the traveler finished it.");
+            var ancientPage = new List<string>();
+            for (int page = 0; page < 12 && session.Panel == GamePanel.Dialogue; page++)
+            {
+                ancientPage.Add(session.DialogueText);
+                yield return new WaitForSecondsRealtime(.18f);
+                session.AdvanceDialogue();
+            }
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            Assert.That(string.Join("\n", ancientPage), Does.Contain("无焰灯芯"),
+                "The real archive page did not introduce the wick legend before the final trial.");
+            Assert.That(session.Progress.storyFlags, Does.Contain("M03_INDEX_RECORD"));
+            Assert.That(starter.awakened, Is.False, "Reading a legend activated the final transformation early.");
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.Zero,
+                "Reading the archive granted the altar's quest item early.");
+            yield return Tap("M03_INDEX_EXIT");
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
             yield return Tap("M03_WATER_CHANNEL");
             yield return Read();
             Assert.That(session.World.IsFieldOpen("M03_WATER_CHANNEL"), Is.True);
@@ -178,6 +200,8 @@ namespace MistIsle.Tests
                 Assert.That(session.World.IsFieldOpen(field), Is.True, field);
             Assert.That(session.Progress.openingStage, Is.EqualTo((int)OpeningStage.Complete));
             Assert.That(session.Progress.chapterCompleted, Is.False);
+            Assert.That(session.Progress.storyFlags, Does.Contain("M03_INDEX_RECORD"));
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.Zero);
 
             yield return CompleteLighthouse();
             yield return Travel("tidal-0");
@@ -202,8 +226,22 @@ namespace MistIsle.Tests
             for (int placed = 0; placed < 3; placed++)
             {
                 yield return Tap("M04_RESONANCE_PLAZA");
+                Assert.That(session.Inventory.GetCount("unlit-wick"), Is.EqualTo(placed == 2 ? 1 : 0),
+                    "The third placement must award its quest item before the altar dialogue is dismissed.");
                 yield return Read();
+                Assert.That(session.Inventory.GetCount("unlit-wick"), Is.EqualTo(placed == 2 ? 1 : 0),
+                    "Only the actual third seal placement may award the unlit wick.");
             }
+            Assert.That(session.Progress.storyFlags, Does.Contain("lighthouse:unlit-wick-recovered"));
+            yield return Tap("M04_RESONANCE_PLAZA");
+            yield return Read();
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.EqualTo(1), "The completed altar duplicated its reward.");
+            session.Save(false);
+            Assert.That(session.Saves.TryLoad(session.Catalog, out var altarSave, out var altarError), Is.True, altarError);
+            int wickIndex = altarSave.inventoryItemIds.IndexOf("unlit-wick");
+            Assert.That(wickIndex, Is.GreaterThanOrEqualTo(0));
+            Assert.That(altarSave.inventoryCounts[wickIndex], Is.EqualTo(1));
+            Assert.That(altarSave.storyFlags, Does.Contain("lighthouse:unlit-wick-recovered"));
             yield return Tap("M04_THREE_SEAL_GATE");
             var tower = root.GetComponentInChildren<DesignPackLighthouseScene>();
             float deadline = Time.realtimeSinceStartup + 5f;

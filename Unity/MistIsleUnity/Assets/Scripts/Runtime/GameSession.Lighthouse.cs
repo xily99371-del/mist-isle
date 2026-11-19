@@ -1,4 +1,5 @@
 using System.Linq;
+using MistIsle.Creatures;
 using MistIsle.World;
 using UnityEngine;
 
@@ -6,6 +7,8 @@ namespace MistIsle.Runtime
 {
     public sealed partial class GameSession
     {
+        internal const string UnlitWickItemId = "unlit-wick";
+        private const string UnlitWickRecovered = "lighthouse:unlit-wick-recovered";
         private static readonly string[] LighthouseSeals = { "glowglade-warden", "tidal-warden", "crystal-warden" };
         private static readonly string[] LighthouseSealNames = { "森印", "潮印", "晶印" };
         private static readonly string[] PlacedSealFlags = { "lighthouse-socket:forest", "lighthouse-socket:tide", "lighthouse-socket:crystal" };
@@ -14,6 +17,7 @@ namespace MistIsle.Runtime
         private float lighthouseEndingStarted;
 
         internal bool CanLeaveLighthouseEnding => Time.unscaledTime - lighthouseEndingStarted >= 1.6f;
+        internal bool HasUnlitWick => Inventory.GetCount(UnlitWickItemId) > 0;
 
         public bool IsWorldInputPaused => IsFerryRiding || (lighthouse != null && lighthouse.IsGateOpening);
 
@@ -23,8 +27,9 @@ namespace MistIsle.Runtime
             if (!World.IsFieldOpen(DesignPackLighthouseGeometry.Gate))
             {
                 int inserted = InsertedSealCount();
-                return inserted < PlacedSealFlags.Length ? "在共鸣广场依次放入森印、潮印、晶印 · " + inserted + "/3" :
-                    "三印已归位。沿中央石阶到三印之门。";
+                if (inserted < PlacedSealFlags.Length) return "在共鸣广场依次放入森印、潮印、晶印 · " + inserted + "/3";
+                if (!Progress.storyFlags.Contains(UnlitWickRecovered)) return "三印已归位。可以查看广场石槽的暗格，再上中央石阶。";
+                return "三印已归位。沿中央石阶到三印之门。";
             }
             return Progress.seals.HasSeal("lighthouse-warden") ? "随观测者走向塔顶，让灯芯听见求援的回应。" :
                 "前往灯塔前庭，接受回响观测者的第四试炼。";
@@ -61,17 +66,34 @@ namespace MistIsle.Runtime
             int inserted = InsertedSealCount();
             if (inserted == PlacedSealFlags.Length)
             {
-                Say("共鸣广场", "三枚印记已接好。沿中间的石阶向北，到门前回应它们。");
+                if (RecoverUnlitWick())
+                {
+                    ObserveDesignStory("M04_RESONANCE_PLAZA");
+                    Save(false);
+                }
+                else Say("共鸣广场", "三枚印记已接好。沿中间的石阶向北，到门前回应它们。");
                 return;
             }
 
             Progress.storyFlags.Add(PlacedSealFlags[inserted]);
             lighthouse.SetInsertedSeals(inserted + 1);
             if (inserted == PlacedSealFlags.Length - 1)
+            {
+                RecoverUnlitWick();
                 ObserveDesignStory("M04_RESONANCE_PLAZA");
+            }
             else
                 Say("共鸣广场", LighthouseSealNames[inserted] + "放入石槽，微光沿广场的纹路流向上方。再放上" + LighthouseSealNames[inserted + 1] + "。");
             Save(false);
+        }
+
+        private bool RecoverUnlitWick()
+        {
+            if (Progress.storyFlags.Contains(UnlitWickRecovered)) return false;
+            if (!HasUnlitWick) Inventory.Add(UnlitWickItemId);
+            Progress.storyFlags.Add(UnlitWickRecovered);
+            Notify("从印槽的暗格取出" + GameCatalog.ItemName(UnlitWickItemId) + "。");
+            return true;
         }
 
         private void OpenLighthouseGate()
