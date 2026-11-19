@@ -517,6 +517,31 @@
       "unity_import": "Independent Sprite, Point, no mipmaps, uncompressed. Drawn with a common foot line."
     }
   ],
+  "tidewind_and_glowglade_field_art": [
+    {
+      "asset": "Assets/Resources/Art/MapDesignAdditions/TidewindEncounterGrassV1.png",
+      "method": "Built-in ImageGen, single cutout",
+      "references": [
+        "Docs/MapDesignSource/v01/01_Maps/M02_Glowglade/Blueprint.png (image titled M01 Tidewind Path)",
+        "Assets/Resources/Art/MapDesignAdditions/ForestShrub.png"
+      ],
+      "source_image": "exec-e1d75730-eccb-49b8-9af6-ff8017d5212c.png",
+      "prompt": "Use case: stylized-concept. Asset type: ONE independent transparent 2D pixel RPG environment sprite, an encounter tall-grass clump for Mist Isle Tidewind Path. Reference image 1 is the complete approved M01 Tidewind Path blueprint (the image title says M01 although its containing folder is M02_Glowglade); use ONLY its green narrow-leaf encounter grass illustrated in the lower-right Asset Kit and the grass tufts near the creek as the shape reference, never reproduce the map or its labels. Reference image 2 is an existing independent ForestShrub sprite: match its muted warm chartreuse/olive/dark teal-green palette, small pixel-art shading clusters and clean dark stepped outline, but this must be clearly GRASS with long tapered upright blades rather than a rounded shrub or flowers. Create one compact natural clump of 12–18 narrow arching blades: several taller blades in the rear, shorter crossing blades in front, subtly yellow-green sunlit tips and dark green roots. Front three-quarter/top-down RPG view matching the reference map, not side-on realistic photography. Low broad plant silhouette, approximately 1.7 times as wide as tall; intended world size about 1.6 tiles wide and 0.9 tiles high, so players can walk through it without covering their face. The blade shapes must remain readable at about 40–60 screen pixels high. Crisp deliberate fine pixel clusters, restrained 5–8 greens, no blurry enlarged blocks or smooth painterly gradients. Whole grass clump fully within the image with generous transparent margins and a flat-ish root baseline near the bottom. Genuinely transparent alpha background, no soil patch, dirt, rocks, flowers, pot, shadow, ground, horizon, characters, UI, text, labels, checkerboard, border or glow. ONE isolated usable game sprite only, not a tileset, poster or composed scene.",
+      "size": [
+        1620,
+        971
+      ],
+      "import": "Single Sprite, Point, no mipmaps or compression, world placement based on visible alpha bounds",
+      "sha256": "e4e4a22f8fe44f718e0b264bdba5445333475e309e5c5c4a49d76a3d92dda659"
+    },
+    {
+      "asset": "Assets/Resources/Art/MapDesignAdditions/ForestSporeClusterV1.png",
+      "method": "Built-in ImageGen, single cutout",
+      "source_record": "Assets/Art/MapDesignAdditions/Source/ForestSporeClusterV1-source.json",
+      "import": "Single Sprite, Point, color and URP 2D light use the existing harvest visual toggle",
+      "sha256": "77ce109b4332809494b415e360646cef6ce1a79b3cafcb45e5335d40f264f301"
+    }
+  ],
   "production_limitations": [
     "Creature and guardian artwork currently consists of one static image each; directional, idle, attack, capture and evolution animations are incomplete.",
     "Imagegen extraction is not pixel-identical lossless extraction; do not describe the resulting candidate cutouts as final approved production pixels.",

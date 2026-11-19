@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MistIsle.Player;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.Tilemaps;
@@ -272,11 +273,40 @@ namespace MistIsle.World
                 Place("Streamside bloom", i % 3 == 0 ? "MapDesignAdditions/ForestShrub" : "MapDesignAdditions/ForestGlowFlowers",
                     point, .71f + Jitter(.25f));
             }
-            for (int i = 0; i < 26; i++)
+            // Three interlocking beds fill the authored [24,37,9,7] encounter zone.
+            // Their gaps admit the traveller and keep the south approach/main bridge
+            // route open. The fixed first-capture crab at (28,39) retains clear space.
+            var grassBeds = new[] {
+                new Vector2(24.8f,37.6f), new Vector2(26f,37.8f), new Vector2(27.3f,37.65f),
+                new Vector2(24.9f,38.65f), new Vector2(26.3f,38.85f),
+                new Vector2(25f,39.65f), new Vector2(26.3f,39.9f),
+                new Vector2(24.8f,40.65f), new Vector2(26f,40.95f), new Vector2(27.3f,40.65f),
+                new Vector2(24.9f,42.2f), new Vector2(26.3f,42.35f), new Vector2(27.7f,42.2f),
+                new Vector2(25.4f,43.45f), new Vector2(26.9f,43.35f), new Vector2(28.4f,43.4f),
+                new Vector2(28.8f,41.8f), new Vector2(29.7f,41.6f),
+                new Vector2(28.8f,40.7f), new Vector2(30f,40.5f),
+                new Vector2(29.9f,39.2f), new Vector2(31.2f,39.5f),
+                new Vector2(30f,38f), new Vector2(31.5f,38f),
+                new Vector2(29.3f,37.2f), new Vector2(30.6f,37.2f)
+            };
+            var tallGrass = Sprite("MapDesignAdditions/TidewindEncounterGrassV1");
+            Rect silhouette = ActorVisualSizing.GetVisibleLocalBounds(tallGrass);
+            for (int i = 0; i < grassBeds.Length; ++i)
             {
-                var point = new Vector2(28.5f + Jitter(4.5f), 40.4f + Jitter(3.5f));
-                if (!DesignPackTidewindGeometry.Water(point))
-                    Place("Encounter grass clump", "Environment/BushWhite", point, .55f + Jitter(.17f));
+                Vector2 point = grassBeds[i];
+                if (DesignPackTidewindGeometry.Water(point) || DesignPackTidewindGeometry.Wall(point)) continue;
+                float visibleHeight = .86f + (i % 4) * .045f;
+                float scale = visibleHeight / silhouette.height;
+                bool flip = i % 2 == 1;
+                var spriteOffset = new Vector2(flip ? silhouette.center.x : -silhouette.center.x, -silhouette.yMin) * scale;
+                var rooted = new GameObject("Encounter tall-grass tuft " + i.ToString("00"));
+                rooted.transform.SetParent(transform, false);
+                rooted.transform.localPosition = point;
+                var visual = DesignPackWorldBuilder.Prop(rooted.transform, "Encounter grass clump", tallGrass,
+                    spriteOffset, tallGrass.bounds.size.y * scale, spriteLit).GetComponent<SpriteRenderer>();
+                visual.flipX = flip;
+                visual.sortingOrder = Mathf.RoundToInt(-(rooted.transform.position.y + .13f) * 100);
+                rooted.AddComponent<DesignPackEncounterGrassSway>().Configure(i * 1.73f);
             }
             BuildMeadowClusters();
             BuildPatrolTrailLandscape();

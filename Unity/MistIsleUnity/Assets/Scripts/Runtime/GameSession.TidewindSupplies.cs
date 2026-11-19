@@ -13,6 +13,20 @@ namespace MistIsle.Runtime
         private const int FirstSupplyPay = 12;
         private const int RepeatSupplyPay = 4;
 
+        public bool TidewindLookoutSurveyed => Progress.storyFlags.Contains(DesignPackTidewindGeometry.Lookout);
+
+        private void FrameTidewindSurvey(int page)
+        {
+            var (target, size) = page switch
+            {
+                0 => (new Vector2(42f, 47f), 9.2f),
+                1 => (new Vector2(68f, 27f), 8.1f),
+                _ => (new Vector2(59.5f, 19.75f), 9.3f)
+            };
+            follow.FocusPoint = DesignPackCatalog.GetMap("M01").Origin + target;
+            follow.FocusSize = size;
+        }
+
         internal bool TidewindSupplyKnown => CompanionCenterUnlocked && Progress.storyFlags.Contains(FoundSupplyPost);
         private bool SampleDocumented => Progress.storyFlags.Contains(HasSupplySample);
         private bool FirstSupply => !Progress.storyFlags.Contains(PaidFirstSupply);

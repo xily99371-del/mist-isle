@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using MistIsle.Player;
 using MistIsle.World;
 using NUnit.Framework;
 using UnityEngine;
@@ -117,6 +118,39 @@ namespace MistIsle.Tests
             Object.Destroy(composition.gameObject);yield return null;
             Assert.That(solid.GetTilesBlock(new BoundsInt(0,0,0,96,72,1)),Is.EqualTo(tiles));
             Assert.That(Resources.Load<Sprite>("Art/DesignPack/Tiles/Forest/Tile_004"),Is.Not.Null,"A borrowed original texture was destroyed.");
+        }
+
+        [UnityTest]
+        public IEnumerator TheLookoutSporeClusterHasClearFeetAndItsWholeLightFollowsCollection()
+        {
+            var cluster = root.GetComponentsInChildren<DesignPackForestSporeCluster>(true).Single();
+            var sprite = cluster.GetComponent<SpriteRenderer>();
+            var lamp = cluster.GetComponentInChildren<Light2D>(true);
+            Assert.That(sprite.sprite, Is.SameAs(Resources.Load<Sprite>("Art/" + DesignPackForestSporeCluster.SpriteKey)));
+            Assert.That(sprite.sprite.texture.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(sprite.sprite.texture.isReadable, Is.True, "Alpha bounds must also be measurable without a graphics device.");
+            Assert.That(sprite.sprite.texture.GetPixel(0, 0).a, Is.Zero, "The independent mushroom prop has an opaque background.");
+            Assert.That(sprite.sharedMaterial, Is.SameAs(Resources.Load<Material>("Settings/MistIsleSpriteLit")));
+            Assert.That(ActorVisualSizing.GetVisibleWorldHeight(sprite), Is.EqualTo(.82f).Within(.015f));
+            Rect visible = ActorVisualSizing.GetVisibleLocalBounds(sprite.sprite);
+            Assert.That(sprite.transform.position.y + visible.yMin * sprite.transform.lossyScale.y,
+                Is.EqualTo(origin.y + 58.7f).Within(.003f), "Transparent margins lifted the mushrooms off their authored foot.");
+            Assert.That(cluster.GetComponentsInChildren<Collider2D>(true), Is.Empty, "A harvest prop obstructed the overlook.");
+            Assert.That(lamp, Is.Not.Null);
+            Assert.That(lamp.isActiveAndEnabled, Is.True);
+            Assert.That(lamp.transform.lossyScale.x, Is.EqualTo(1f).Within(.01f), "Sprite scaling shrank the URP light to a few pixels.");
+            Assert.That(lamp.pointLightOuterRadius, Is.InRange(1.4f, 1.7f));
+            Assert.That(lamp.intensity, Is.InRange(.12f, .16f));
+
+            Place(origin + new Vector2(24f, 58f)); yield return new WaitForFixedUpdate();
+            yield return Walk(origin + new Vector2(25.5f, 57.9f));
+            var target = root.GetComponentsInChildren<WorldInteraction>().Single(value => value.Id == "M02_LOOKOUT_SPORES");
+            target.Collect();
+            Assert.That(cluster.gameObject.activeSelf, Is.False);
+            Assert.That(lamp.isActiveAndEnabled, Is.False, "A collected mushroom left its cyan light on the empty ground.");
+            target.SetAvailable(true); yield return null;
+            Assert.That(cluster.gameObject.activeSelf, Is.True);
+            Assert.That(lamp.isActiveAndEnabled, Is.True);
         }
 
         private void Place(Vector2 point)

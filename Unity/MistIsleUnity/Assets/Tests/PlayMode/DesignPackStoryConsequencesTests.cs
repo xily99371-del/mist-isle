@@ -8,6 +8,7 @@ using MistIsle.Runtime;
 using MistIsle.World;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -279,6 +280,44 @@ namespace MistIsle.Tests
             Assert.That(Target("M02_HIDDEN_CACHE").CanInteract, Is.False);
             Assert.That(session.World.IsFieldOpen("M02_SEAL_GATE"), Is.False);
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2));
+        }
+
+        [UnityTest]
+        public IEnumerator LookoutSporesKeepTheirSavedCooldownAndRelightOnlyWhenTheExistingNodeRefreshes()
+        {
+            const string id = "M02_LOOKOUT_SPORES";
+            Resume(room: "glowglade-0");
+            Assert.That(session.Progress.seals.HasSeal("glowglade-warden"), Is.False);
+            var cluster = root.GetComponentsInChildren<DesignPackForestSporeCluster>(true).Single();
+            var lamp = cluster.GetComponentInChildren<Light2D>(true);
+            Assert.That(Target(id).CanInteract && lamp.isActiveAndEnabled, Is.True,
+                "The optional overlook harvest was locked behind the Forest Seal.");
+            int pollen = session.Inventory.GetCount("pollen");
+            yield return Interact(id);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(pollen + 2));
+            Assert.That(Target(id).CanInteract || cluster.gameObject.activeSelf || lamp.isActiveAndEnabled, Is.False);
+            long ready = session.Progress.nodeRefreshStates.Single(value => value.id == id).availableAtUtc;
+            Assert.That(ready - DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Is.InRange(158L, 160L));
+            session.Recover(false);
+            Assert.That(session.Progress.nodeRefreshStates.Single(value => value.id == id).availableAtUtc, Is.EqualTo(ready));
+            Assert.That(Target(id).CanInteract || lamp.isActiveAndEnabled, Is.False, "Free care refreshed the harvested cluster.");
+
+            // The artwork introduces no save fields: the pre-existing stable id and refresh deadline own its state.
+            yield return Restart();
+            cluster = root.GetComponentsInChildren<DesignPackForestSporeCluster>(true).Single();
+            lamp = cluster.GetComponentInChildren<Light2D>(true);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(pollen + 2));
+            Assert.That(session.Progress.nodeRefreshStates.Single(value => value.id == id).availableAtUtc, Is.EqualTo(ready));
+            Assert.That(Target(id).CanInteract || cluster.gameObject.activeSelf || lamp.isActiveAndEnabled, Is.False,
+                "Restoring the saved harvest respawned its new artwork or light.");
+            session.Progress.nodeRefreshStates.Single(value => value.id == id).availableAtUtc
+                = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 1;
+            yield return new WaitForSecondsRealtime(1.15f);
+            Assert.That(Target(id).CanInteract && cluster.gameObject.activeSelf && lamp.isActiveAndEnabled, Is.True);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(pollen + 2), "Relighting paid out a duplicate harvest.");
+            yield return Interact(id);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(pollen + 4));
+            Assert.That(cluster.gameObject.activeSelf || lamp.isActiveAndEnabled, Is.False);
         }
 
         [UnityTest]

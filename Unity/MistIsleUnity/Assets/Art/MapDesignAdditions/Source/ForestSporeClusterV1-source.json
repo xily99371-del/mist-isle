@@ -1,0 +1,28 @@
+{
+  "resource": "Assets/Resources/Art/MapDesignAdditions/ForestSporeClusterV1.png",
+  "purpose": "M02_LOOKOUT_SPORES standalone luminous mushroom harvest prop. Stable id, pollen reward and 160-second cooldown unchanged.",
+  "source": "Built-in imagegen; no approved character art was edited.",
+  "originalPackInspection": [
+    "Builds/DesignReview/20261118/MistIsle_AssetPack_v01/03_Objects/Forest/Objects_Forest_Nature.png: trees, shrubs, flowers, stump; no separable mushrooms.",
+    "Builds/DesignReview/20261118/MistIsle_AssetPack_v01/02_Tilesets/Forest/TS_Forest_8x8_16px.png: terrain atlas; no complete readable mushroom cluster.",
+    "Builds/DesignReview/20261118/MistIsle_AssetPack_v01/03_Objects/Common/Objects_Environment_Atlas.png: environment props; no mushroom cluster.",
+    "The actual M02 visual blueprint is misfiled under 01_Maps/M01_TidewindPath/Blueprint.png and depicts luminous mushrooms."
+  ],
+  "prompt": "Create ONE isolated production-ready 2D pixel-art world prop for Mist Isle, a softly lit top-down three-quarter-view fantasy JRPG forest. Subject: a compact harvestable cluster of five bioluminescent woodland mushrooms, one medium blue-cyan cap at the rear, two small lavender violet caps and two tiny pale cyan caps, short cream stems growing together on a tiny dark moss tuft. Clear mushroom silhouettes and readable caps/stems, gentle cyan underside glow intrinsic to the caps only. Visual language: carefully hand-placed crisp square pixels, restrained 16-bit RPG palette and clustered pixel shading, as if designed on a native 64x64 pixel canvas; no painterly blur, no airbrush, no gradients outside the object. Frontal top-down three-quarter game camera, not a side-scrolling platformer. All stems rest on a shared level bottom baseline. The cluster should fill most of a square canvas with approximately 10 percent transparent margin, viewed fully, no crop. True transparent RGBA background, no scenery, no ground tile, no large halo, no cast shadow, no text, no border, no sprite sheet, no multiple separate variants, no character or face. This is a collectible environment prop, not a creature. Keep all glow tightly inside the mushroom pixels; URP2D lighting will be added in-engine.",
+  "generatedOriginal": "C:/Users/24017/.codex/generated_images/01a1e557-fdf8-7b22-aa72-55975e6a55e4/exec-20fbcc54-b5a8-4ab1-b336-3c41ab1c919c.png",
+  "sha256": "77ce109b4332809494b415e360646cef6ce1a79b3cafcb45e5335d40f264f301",
+  "inspected": {
+    "width": 1254,
+    "height": 1254,
+    "transparentPixels": 1023331,
+    "opaquePixels": 1985,
+    "alpha128BoundsTopLeft": [
+      219,
+      170,
+      996,
+      1152
+    ],
+    "review": "Visually inspected five recognizable blue/violet caps and cream stems, one independent cluster, true RGBA transparency, no text or backdrop. Generated alpha preserved without image resampling."
+  },
+  "runtimeReview": "Unity PlayMode confirmed foot alignment, collection, persisted cooldown and relighting. Windows 0.4.26 showed the cluster before harvest, its absence afterward, and the saved cooldown after resuming. Evidence: Builds/Verification/20261119-design-0426/Windows."
+}

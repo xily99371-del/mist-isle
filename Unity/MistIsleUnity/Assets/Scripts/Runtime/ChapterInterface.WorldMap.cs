@@ -19,6 +19,7 @@ namespace MistIsle.Runtime
         private static readonly Color HabitatPinColor = new Color(.83f, .66f, 1f);
         private static readonly Color ReturnTrailColor = new Color(.77f, .58f, 1f);
         private static readonly Color WaypointPinColor = new Color(1f, .56f, .44f);
+        private static readonly Color SurveyTrailColor = new Color(.62f, .94f, .91f);
         private const string WaypointLegend = "橙色菱形：已登记的巡路锚点";
 
         private void DrawWorldMap()
@@ -35,6 +36,7 @@ namespace MistIsle.Runtime
             }
             var selectedRegion = maps[selectedMap];
             bool revealed = Session.Progress.visitedMapIds.Contains(selectedRegion.RoomId);
+            bool surveyedTidewind = selectedRegion.Id == "M01" && revealed && Session.TidewindLookoutSurveyed;
             bool lighthouseChart = selectedRegion.Id == "M04";
             bool returnOpen = lighthouseChart && revealed && Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Shortcut);
             if (selectedMap == 0 && Session.Progress.visitedMapIds.Contains(DesignPackCompanionCenter.RoomId))
@@ -61,9 +63,13 @@ namespace MistIsle.Runtime
             if (lighthouseChart) DrawLighthouseChartNotes(revealed, returnOpen);
             else
             {
-                string subtitle = selectedRegion.Id == "M03" ? "潮汐神殿与晶簇档案馆\n北侧阶道通往灯塔庭院" : "营地 ↔ 潮风小径\n小径向北接林地，向东接遗迹";
+                string subtitle = selectedRegion.Id == "M03" ? "潮汐神殿与晶簇档案馆\n北侧阶道通往灯塔庭院"
+                    : surveyedTidewind ? "瞭望高台 · 巡路勘记\n向北进林地，向东进遗迹"
+                    : "营地 ↔ 潮风小径\n小径向北接林地，向东接遗迹";
                 GUI.Label(new Rect(163, 263, 388, 75), shownChamber?.Name ?? (showCenterMap ? "海岸伙伴中心\n储物棚前往院馆" : subtitle), body);
-                string regionNote = habitat != null ? habitatHint : Session.HasThreeSeals
+                string regionNote = habitat != null ? habitatHint : surveyedTidewind
+                    ? "沿虚线下望台往南，读背风坡补给牌，再去石坡脚下采露草。\n进新区域后可展开那一带的航图。"
+                    : Session.HasThreeSeals
                     ? "三处守护已经回应，遗迹北口通往灯塔。"
                     : "林地与遗迹可以自由选择先后。\n森印、潮印与晶印齐全后，灯塔通路开启。";
                 GUI.Label(new Rect(163, 351, 388, 106), shownChamber?.Description ?? (showCenterMap
@@ -71,6 +77,7 @@ namespace MistIsle.Runtime
                 string mapLegend = waypoints != null && waypoints.Count > 0
                     ? WaypointLegend : "地图会随抵达区域展开。";
                 if (habitat != null) mapLegend += "\n淡紫色：已记录的伙伴栖地";
+                if (surveyedTidewind) mapLegend += "\n浅青虚线标出望台和补给小径";
                 GUI.Label(new Rect(163, 465, 388, 109), "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n" + mapLegend, small);
             }
             var area = new Rect(588, 266, 508, 317);
@@ -87,6 +94,7 @@ namespace MistIsle.Runtime
                     GUI.DrawTexture(mapRect, texture, ScaleMode.StretchToFill, false);
                 else GUI.Label(new Rect(618, 383, 450, 60), "正在绘制这一带的海岸和山路…", body);
                 if (returnOpen) DrawLighthouseReturnTrail(mapRect, bounds, selectedRegion);
+                if (surveyedTidewind) DrawTidewindSurvey(mapRect, bounds, selectedRegion);
 
                 var exits = shownChamber != null ? DesignPackCatalog.TravelExits(shownChamber.Id)
                     : showCenterMap ? DesignPackCatalog.TravelExits(DesignPackCompanionCenter.RoomId) : selectedRegion.Exits;
@@ -103,7 +111,7 @@ namespace MistIsle.Runtime
                 {
                     foreach (var node in selectedRegion.Nodes.Where(n => n.Kind == "shop" || n.Kind == "campfire" || n.Id == "watcher" || n.Id == "shiguang"))
                         MapDot(mapRect, bounds, node.Position, new Color(.54f, 1f, .63f), 6);
-                    if (selectedRegion.Id == "M01" && Session.TidewindSupplyKnown)
+                    if (selectedRegion.Id == "M01" && Session.TidewindSupplyKnown && !surveyedTidewind)
                         MapDot(mapRect, bounds, selectedRegion.Origin + DesignPackTidewindSupplies.Approach,
                             new Color(.54f, 1f, .63f), 7);
                     if (selectedRegion.Id == "M03")
@@ -133,6 +141,30 @@ namespace MistIsle.Runtime
             }
             if (waypoints != null) DrawWaypointTravel(waypoints);
             CloseButton();
+        }
+
+        private void DrawTidewindSurvey(Rect mapRect, Rect bounds, DesignPackMap region)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+
+            void DrawPath(IReadOnlyList<Vector2> points)
+            {
+                for (int i = 1; i < points.Count; i++)
+                    DrawChartDashes(MapPoint(mapRect, bounds, region.Origin + points[i - 1]),
+                        MapPoint(mapRect, bounds, region.Origin + points[i]), SurveyTrailColor);
+            }
+            DrawPath(DesignPackTidewindGeometry.LookoutPath);
+            DrawPath(DesignPackTidewindSupplies.ApproachRoute);
+            foreach (var exit in region.Exits)
+            {
+                string name = exit.TargetMap switch { "M02" => "北林门", "M03" => "遗迹东路", _ => null };
+                if (name != null) DrawNamedPin(mapRect, bounds, exit.TriggerRect.center, name, new Color(.4f, .83f, 1f));
+            }
+            DrawNamedPin(mapRect, bounds, region.Origin + new Vector2(61f, 43f), "瞭望高台", SurveyTrailColor);
+            DrawNamedPin(mapRect, bounds, region.Origin + DesignPackTidewindSupplies.Approach, "背风坡补给牌", new Color(.54f, 1f, .63f));
+            var anchor = DesignPackWaypoints.Find("east-bridge");
+            if (!Session.IsWaypointUnlocked(anchor.Id))
+                DrawNamedPin(mapRect, bounds, anchor.Position, "溪桥锚点 · 未登记", new Color(.77f, .82f, .85f), -23f);
         }
 
         private (DesignPackNode node, string species, string hint) RecordedHabitat(string mapId)
@@ -229,7 +261,7 @@ namespace MistIsle.Runtime
             DrawNamedPin(mapRect, bounds, landmark.Position, landmark.DisplayName, color);
         }
 
-        private void DrawNamedPin(Rect mapRect, Rect bounds, Vector2 point, string name, Color color)
+        private void DrawNamedPin(Rect mapRect, Rect bounds, Vector2 point, string name, Color color, float labelShiftY = 0f)
         {
             if (mapPinLabel == null)
                 mapPinLabel = new GUIStyle(small) {
@@ -240,7 +272,7 @@ namespace MistIsle.Runtime
             var label = new GUIContent(name);
             float width = mapPinLabel.CalcSize(label).x + 10f;
             var backing = new Rect(Mathf.Clamp(pixel.x + 8f, mapRect.xMin, mapRect.xMax - width),
-                Mathf.Clamp(pixel.y - 10f, mapRect.yMin, mapRect.yMax - 20f), width, 20f);
+                Mathf.Clamp(pixel.y - 10f + labelShiftY, mapRect.yMin, mapRect.yMax - 20f), width, 20f);
             DrawRule(backing, new Color(.095f, .12f, .17f, .91f));
             GUI.Label(new Rect(backing.x + 5f, backing.y, backing.width - 5f, backing.height), label, mapPinLabel);
             MapDot(mapRect, bounds, point, color, 6f);
@@ -254,13 +286,13 @@ namespace MistIsle.Runtime
             foreach (Vector2 waypoint in DesignPackLighthouseGeometry.ReturnTrail)
             {
                 Vector2 next = MapPoint(mapRect, bounds, region.Origin + waypoint);
-                DrawReturnDashes(previous, next);
+                DrawChartDashes(previous, next, ReturnTrailColor);
                 previous = next;
             }
-            DrawReturnDashes(previous, MapPoint(mapRect, bounds, region.Spawn));
+            DrawChartDashes(previous, MapPoint(mapRect, bounds, region.Spawn), ReturnTrailColor);
         }
 
-        private static void DrawReturnDashes(Vector2 from, Vector2 to)
+        private static void DrawChartDashes(Vector2 from, Vector2 to, Color color)
         {
             Vector2 span = to - from;
             float length = span.magnitude;
@@ -270,7 +302,7 @@ namespace MistIsle.Runtime
             {
                 float width = Mathf.Min(6f, length - start);
                 DrawRule(new Rect(from.x + start, from.y - 2f, width, 4f), new Color(.20f, .13f, .33f));
-                DrawRule(new Rect(from.x + start, from.y - 1f, width, 2f), ReturnTrailColor);
+                DrawRule(new Rect(from.x + start, from.y - 1f, width, 2f), color);
             }
             GUI.matrix = matrix;
         }

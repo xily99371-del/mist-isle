@@ -6,6 +6,7 @@ namespace MistIsle.Runtime
     public sealed partial class GameSession
     {
         private StoryLine[] dialoguePages = Array.Empty<StoryLine>();
+        private Action<int> dialoguePageShown;
         private int dialogueIndex;
         private float nextDialogueInputAt;
         private OpeningDirector opening;
@@ -16,11 +17,12 @@ namespace MistIsle.Runtime
         public string TutorialHint => opening == null ? "" : opening.Hint;
         public OpeningStage OpeningPhase => (OpeningStage)Progress.openingStage;
         public Transform PlayerTransform => motor == null ? null : motor.transform;
-        public void SayPages(StoryLine[] pages, Action afterward = null)
+        public void SayPages(StoryLine[] pages, Action afterward = null, Action<int> onPage = null)
         {
             dialoguePages = pages ?? Array.Empty<StoryLine>();
             dialogueIndex = 0;
             afterDialogue = afterward;
+            dialoguePageShown = onPage;
             if (dialoguePages.Length == 0) { FinishDialogue(); return; }
             PresentDialoguePage();
             SetPanel(GamePanel.Dialogue);
@@ -33,6 +35,7 @@ namespace MistIsle.Runtime
             DialogueText = line.text;
             nextDialogueInputAt = Time.unscaledTime + .16f;
             opening?.FocusSpeaker(line.speakerId);
+            dialoguePageShown?.Invoke(dialogueIndex);
         }
         public void AdvanceDialogue()
         {
@@ -44,6 +47,7 @@ namespace MistIsle.Runtime
         {
             var callback = afterDialogue;
             afterDialogue = null;
+            dialoguePageShown = null;
             dialoguePages = Array.Empty<StoryLine>();
             dialogueIndex = 0;
             follow?.ClearFocus();

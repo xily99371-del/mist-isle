@@ -347,7 +347,9 @@ namespace MistIsle.Runtime
                 : DesignPackNarrative.Observe(id, Progress.seals, Progress.chapterCompleted, HomecomingReplySent);
             // Mark after the final page: quitting during a clue must not permanently swallow that clue.
             Progress.pendingStoryId = id;
+            bool survey = id == DesignPackTidewindGeometry.Lookout && Progress.roomId == "coast-0";
             SayPages(pages, () => {
+                bool newSurvey = survey && !TidewindLookoutSurveyed;
                 if (!Progress.storyFlags.Contains(id)) Progress.storyFlags.Add(id);
                 Progress.pendingStoryId = null;
                 if (id == "after:final-boss") ShowLighthouseEnding();
@@ -357,9 +359,10 @@ namespace MistIsle.Runtime
                         Progress.storyFlags.Add(DesignPackTravelerHut.Journal);
                     Notify("外海驿站已收到求援回执。");
                 }
+                if (newSurvey) Notify("航图已记录北林门、东侧遗迹路和背风坡补给支路。按 M 查看。");
                 Save(false);
                 after?.Invoke();
-            });
+            }, survey ? FrameTidewindSurvey : null);
         }
 
         public void BuySupply(string id)

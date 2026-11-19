@@ -103,6 +103,17 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheSurveyedSupplyApproachPassesWestOfTheSampleCrate()
+        {
+            Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;
+            Vector2 turn = origin + new Vector2(57f, 20.25f);
+            Vector2 post = layout.Interactions.Single(target => target.Id == "M01_LEEWARD_SUPPLY_POST").transform.position;
+            yield return ClearLeg(origin + new Vector2(57f, 23f), turn);
+            yield return MoveToward(post);
+            Assert.That(Vector2.Distance(body.position, post), Is.LessThan(.15f));
+        }
+
+        [UnityTest]
         public IEnumerator TheShopCounterBlocksBodiesButAllFourAwningSidesStayWalkable()
         {
             var polygon = Foundation("M00_SUPPLY_SHOP");

@@ -557,9 +557,46 @@ namespace MistIsle.Tests
         public IEnumerator TidewindLookoutAndBothOptionalShortcutsUseTheNormalSessionAndSave()
         {
             ResumeExploration("crystal-gecko", "coast-0");
-            yield return Interact(Target("M01_LOOKOUT"));
+            const string lookoutId = "M01_LOOKOUT";
+            var camera = Camera.main.GetComponent<CoastalCamera>();
+            var lookout = Target(lookoutId);
+            var approach = (Vector2)lookout.transform.position + Vector2.down * .8f;
+            var footprint = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            Assert.That(PlayerFootprintSafety.IsClear(footprint, approach, session.World.GetBounds("coast-0")), Is.True);
+            var knownAreas = session.Progress.visitedMapIds.ToArray();
+            Assert.That(session.TidewindLookoutSurveyed, Is.False);
+            Assert.That(camera.FocusPoint, Is.Null);
+
+            yield return Interact(lookout);
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, approach), Is.LessThan(.025f));
             Assert.That(session.DialogueText, Does.Contain("望远镜"));
+            Assert.That(session.DialoguePageCount, Is.EqualTo(3));
+            Assert.That(camera.FocusPoint, Is.Not.Null);
+            Assert.That(camera.FocusSize, Is.Not.Null);
+            Vector2 firstView = camera.FocusPoint.Value;
+            for (int page = 1; page < session.DialoguePageCount; page++)
+            {
+                Assert.That(session.TidewindLookoutSurveyed, Is.False);
+                yield return new WaitForSecondsRealtime(.18f);
+                session.AdvanceDialogue();
+                Assert.That(session.DialoguePageIndex, Is.EqualTo(page));
+                Assert.That(camera.FocusPoint, Is.Not.Null);
+                Assert.That(camera.FocusSize, Is.Not.Null);
+                if (page == 1) Assert.That(Vector2.Distance(camera.FocusPoint.Value, firstView), Is.GreaterThan(1f));
+            }
+            Assert.That(session.TidewindLookoutSurveyed, Is.False, "The chart should update only after finishing the last page.");
             yield return ReadDialogue();
+            Assert.That(session.TidewindLookoutSurveyed, Is.True);
+            Assert.That(camera.FocusPoint, Is.Null);
+            Assert.That(camera.FocusSize, Is.Null);
+            CollectionAssert.AreEquivalent(knownAreas, session.Progress.visitedMapIds);
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain("M01_LEEWARD_SUPPLY_POST"));
+            Assert.That(session.IsWaypointUnlocked("east-bridge"), Is.False);
+            session.SetPanel(GamePanel.WorldMap);
+            Assert.That(session.CanTravelToWaypoint("east-bridge"), Is.False);
+            Assert.That(session.CanTravelToWaypoint("ancient-grove"), Is.False);
+            Assert.That(session.CanTravelToWaypoint("ruins-court"), Is.False);
+            session.SetPanel(GamePanel.Explore);
             var fromTrail = Vector2.up * .7f;
             var vine = Target("M01_VINE_SHORTCUT");
             var rock = Target("M01_ROCK_SHORTCUT");
@@ -582,7 +619,11 @@ namespace MistIsle.Tests
             Assert.That(session.World.IsFieldOpen(vine.Id) && session.World.IsFieldOpen(rock.Id), Is.True);
             Assert.That(Target(vine.Id).CanInteract || Target(rock.Id).CanInteract, Is.False);
             Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(48));
-            Assert.That(session.Progress.storyFlags, Does.Contain("M01_LOOKOUT"));
+            Assert.That(session.TidewindLookoutSurveyed, Is.True);
+            Assert.That(session.Progress.storyFlags, Does.Contain(lookoutId));
+            Assert.That(session.IsWaypointUnlocked("east-bridge"), Is.False);
+            Assert.That(session.Progress.visitedMapIds, Does.Not.Contain("glowglade-0"));
+            Assert.That(session.Progress.visitedMapIds, Does.Not.Contain("tidal-0"));
         }
 
         [UnityTest]

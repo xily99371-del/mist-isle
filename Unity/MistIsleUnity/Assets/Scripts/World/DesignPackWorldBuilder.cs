@@ -432,9 +432,13 @@ namespace MistIsle.World
                 }
                 GameObject visual = null;
                 if (node.Kind == "resource")
+                {
                     visual = Prop(layers["Objects"], node.Id + "_Pickup", node.SpriteKey != "" ? art.Get(node.SpriteKey) : art.Resource(node.ItemId),
                         local, node.ItemId == "shell" ? .55f : node.ItemId == "crystal" ? 1f : .8f, art.Material);
-                else if (node.Kind == "encounter")
+                    if (node.Id == DesignPackForestSporeCluster.ResourceId)
+                        DesignPackForestSporeCluster.Attach(visual, node.ApproachPosition);
+                }
+                else if (node.Kind == "encounter" && node.Id != DesignPackTidewindGeometry.EncounterGrass)
                 {
                     var sighting = fixedEncounter ? CreatureWorldPixels.Idle(node.EncounterSpeciesIds[0])
                         ?? art.Get(node.SpriteKey != "" ? node.SpriteKey : DefaultCreature(map.Id)) : art.Get("Environment/BushWhite");
