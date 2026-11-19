@@ -18,14 +18,19 @@ namespace MistIsle.Creatures
         public readonly string TargetInstanceId;
         public readonly int Amount;
         public readonly ElementType Element;
+        public readonly int ReactionHitIndex;
+        public int HitIndex => ReactionHitIndex;
+        public readonly int HitCount;
 
-        internal BattleEffect(BattleEffectKind kind, string sourceInstanceId, string targetInstanceId, int amount, ElementType element)
+        internal BattleEffect(BattleEffectKind kind, string sourceInstanceId, string targetInstanceId, int amount, ElementType element,
+            int hitIndex = -1, int hitCount = 1)
         {
             Kind = kind;
             SourceInstanceId = sourceInstanceId;
             TargetInstanceId = targetInstanceId;
             Amount = amount;
             Element = element;
+            ReactionHitIndex = hitIndex; HitCount = hitCount;
         }
     }
 
@@ -75,6 +80,7 @@ namespace MistIsle.Creatures
         private readonly HashSet<string> guarding = new HashSet<string>();
         private readonly HashSet<string> dodging = new HashSet<string>();
         private readonly HashSet<string> parrying = new HashSet<string>();
+        private readonly Dictionary<string, SubmittedReaction> submittedReactions = new Dictionary<string, SubmittedReaction>();
         private readonly Dictionary<string, int> skillReadyRound = new Dictionary<string, int>();
         private readonly HashSet<string> usedHarborWard = new HashSet<string>();
         private int round = 1;
@@ -90,6 +96,9 @@ namespace MistIsle.Creatures
         private CreatureInstance counterReadyCompanion;
         private int counterReadyRound;
         private int guardRecoversOnRound;
+        private BattleReactionPlan roundReactionPlan;
+        private int responseParryGuardRemaining;
+        private const int ResponseParryGuardBudget = 48;
 
         public CreatureInstance Wild { get; }
         public CreatureSpecies WildSpecies { get; }
@@ -125,6 +134,9 @@ namespace MistIsle.Creatures
             ? null : pending.Find(x => x.currentHp > 0);
         public bool CanTimeReaction => Kind != BattleKind.Wild && !rooted && CurrentActor is CreatureInstance actor
             && (TideWaveIncoming || actor == ThreatenedCompanion);
+        public BattleReactionPlan ReactionPlan => CanTimeReaction ? roundReactionPlan : null;
+        public int LastReactionSuccessfulHits { get; private set; }
+        public int LastReactionHitCount { get; private set; }
         public string CurrentSkillName => CurrentActor is CreatureInstance actor ? SkillName(catalog[actor.speciesId].primaryElement) : "";
         public int CurrentSkillCooldown => CurrentActor is CreatureInstance actor && skillReadyRound.TryGetValue(actor.instanceId, out int ready)
             ? Mathf.Max(0, ready - round) : 0;
@@ -158,10 +170,15 @@ namespace MistIsle.Creatures
             log.Add("遭遇 " + WildSpecies.displayName + "！每只出战伙伴依次行动后，对手回应。");
         }
 
-        public BattleActionResult TryAct(BattleAction action, string itemId = null, bool timed = false)
+        public BattleActionResult TryAct(BattleAction action, string itemId = null, bool timed = false,
+            IReadOnlyList<bool> reactionHits = null, IReadOnlyList<BattleReactionResponse> reactionResponses = null)
         {
             lastEffects.Clear();
             if (Outcome != BattleOutcome.Ongoing) return Result(false, "这场遭遇已经结束。");
+            if (reactionHits != null && reactionResponses != null)
+                return Result(false, "请只提交一套逐段反应结果。");
+            if ((reactionHits != null || reactionResponses != null) && action != BattleAction.Dodge && action != BattleAction.Parry)
+                return Result(false, "逐段反应结果只能用于闪避或防反。");
             int firstMessage = log.Count;
             if (FinalStage == FinalBossStage.Silence)
             {
@@ -197,12 +214,33 @@ namespace MistIsle.Creatures
                 case BattleAction.Dodge:
                 case BattleAction.Parry:
                     if (!CanTimeReaction) return Result(false, "等到对手预警这位伙伴将要受击，再尝试闪避或格挡。");
-                    if (!timed)
-                        log.Add(actor.nickname + "错过了时机，本轮没有护住身形。");
-                    else if (action == BattleAction.Dodge)
-                        dodging.Add(actor.instanceId);
+                    if (reactionHits != null || reactionResponses != null)
+                    {
+                        int hitCount = reactionResponses?.Count ?? reactionHits.Count;
+                        if (ReactionPlan == null || hitCount != ReactionPlan.Hits.Count)
+                            return Result(false, "反应段数与当前招式不符，请重新观察起势。");
+                        if (reactionResponses != null)
+                            for (int index = 0; index < reactionResponses.Count; index++)
+                                if (reactionResponses[index] != BattleReactionResponse.Miss
+                                    && reactionResponses[index] != BattleReactionResponse.Dodge
+                                    && reactionResponses[index] != BattleReactionResponse.Parry)
+                                    return Result(false, "逐段反应包含无效结果。");
+                        var submission = reactionResponses != null ? new SubmittedReaction(ReactionPlan, reactionResponses)
+                            : new SubmittedReaction(action, ReactionPlan, reactionHits);
+                        submittedReactions[actor.instanceId] = submission;
+                        LastReactionSuccessfulHits = submission.SuccessfulHits;
+                        LastReactionHitCount = hitCount;
+                        log.Add(actor.nickname + "逐段回应" + ReactionPlan.AttackName + "："
+                            + submission.SuccessfulHits + "/" + hitCount + " 段避开或格开冲击。");
+                    }
                     else
-                        parrying.Add(actor.instanceId);
+                    {
+                        LastReactionSuccessfulHits = timed ? 1 : 0;
+                        LastReactionHitCount = 1;
+                        if (!timed) log.Add(actor.nickname + "错过了时机，本轮没有护住身形。");
+                        else if (action == BattleAction.Dodge) dodging.Add(actor.instanceId);
+                        else parrying.Add(actor.instanceId);
+                    }
                     break;
                 case BattleAction.HarborWard:
                     if (!CanUseHarborWard) return Result(false, "潮息护航需要在伙伴中心学习，每场只能施展一次。");
@@ -304,6 +342,7 @@ namespace MistIsle.Creatures
             guarding.Remove(outgoing.instanceId);
             dodging.Remove(outgoing.instanceId);
             parrying.Remove(outgoing.instanceId);
+            submittedReactions.Remove(outgoing.instanceId);
             if (counterReadyCompanion == outgoing) counterReadyCompanion = null;
             SyncDeployment();
             log.Add(actor.nickname + "消耗本次行动，让后备伙伴" + incoming.nickname + "替换" + outgoing.nickname + "出战。");
@@ -424,7 +463,7 @@ namespace MistIsle.Creatures
             }
         }
 
-        private void ChipBossGuard(CreatureInstance actor, int amount)
+        private void ChipBossGuard(CreatureInstance actor, int amount, int hitIndex = -1, int hitCount = 1)
         {
             if (BossGuard <= 0 || FinalStage == FinalBossStage.Charging || FinalStage == FinalBossStage.Silence)
                 return;
@@ -432,7 +471,7 @@ namespace MistIsle.Creatures
             BossGuard -= chipped;
             if (BossGuard > 0) return;
             guardRecoversOnRound = round + 2;
-            RecordEffect(BattleEffectKind.GuardBreak, actor, Wild, chipped);
+            RecordEffect(BattleEffectKind.GuardBreak, actor, Wild, chipped, hitIndex, hitCount);
             log.Add(WildSpecies.displayName + "防势崩解！到下轮结束前，攻击会造成更多伤害。");
         }
 
@@ -469,7 +508,8 @@ namespace MistIsle.Creatures
 
         private void ReleaseTideWave(List<CreatureInstance> living)
         {
-            tideOpening = living.Exists(target => guarding.Contains(target.instanceId) || parrying.Contains(target.instanceId));
+            tideOpening = living.Exists(target => guarding.Contains(target.instanceId) || parrying.Contains(target.instanceId)
+                || HasPlannedParry(target, true));
             log.Add("断潮蟹王掀起浪涌，横扫所有出战伙伴！");
             foreach (var target in living)
             {
@@ -482,7 +522,7 @@ namespace MistIsle.Creatures
 
         private void ReleaseTargetedStrike(CreatureInstance target)
         {
-            bool guarded = guarding.Contains(target.instanceId) || parrying.Contains(target.instanceId);
+            bool guarded = guarding.Contains(target.instanceId) || parrying.Contains(target.instanceId) || HasPlannedParry(target, false);
             float power = threatIntercepted ? .75f : IsObserverTrial ? 1.38f : 1.32f;
             string strike = IsObserverTrial ? "定向回响" : "蓄力重击";
             int damage = ApplyReactableDamage(target, WildResponseDamage(target, power, maximumHpFraction: .52f));
@@ -498,6 +538,8 @@ namespace MistIsle.Creatures
 
         private int ApplyReactableDamage(CreatureInstance target, int amount)
         {
+            if (submittedReactions.TryGetValue(target.instanceId, out var submission))
+                return ApplyPlannedReaction(target, amount, submission);
             if (dodging.Contains(target.instanceId))
             {
                 RecordEffect(BattleEffectKind.Dodge, target, target);
@@ -510,22 +552,108 @@ namespace MistIsle.Creatures
                 int prevented = Mathf.Min(target.currentHp, amount) - Mathf.Min(target.currentHp, reduced);
                 RecordEffect(BattleEffectKind.Parry, target, target, prevented);
                 log.Add(target.nickname + "在命中前格开冲击。");
-                ChipBossGuard(target, 38);
+                ChipParryGuard(target, 38);
                 amount = reduced;
             }
             return ApplyWildDamage(target, amount);
         }
 
-        private int ApplyWildDamage(CreatureInstance target, int amount)
+        private bool HasPlannedParry(CreatureInstance target, bool requireEveryHit)
+            => submittedReactions.TryGetValue(target.instanceId, out var reaction) && reaction.ParriedHits > 0
+                && (!requireEveryHit || reaction.SuccessfulHits == reaction.Responses.Length);
+
+        private void ChipParryGuard(CreatureInstance target, int requested, int hitIndex = -1, int hitCount = 1)
+        {
+            if (requested <= 0 || BossGuard <= 0 || responseParryGuardRemaining <= 0) return;
+            int allowed = Mathf.Min(requested, responseParryGuardRemaining);
+            responseParryGuardRemaining -= allowed;
+            ChipBossGuard(target, allowed, hitIndex, hitCount);
+        }
+
+        private int ApplyPlannedReaction(CreatureInstance target, int amount, SubmittedReaction reaction)
+        {
+            int totalDamage = 0;
+            int hitCount = reaction.Plan.Hits.Count;
+            for (int index = 0; index < hitCount && target.currentHp > 0; index++)
+            {
+                int segmentDamage = ReactionShare(amount, reaction.Plan, index);
+                if (reaction.Responses[index] == BattleReactionResponse.Dodge)
+                {
+                    RecordEffect(BattleEffectKind.Dodge, target, target, 0, index, hitCount);
+                    log.Add(target.nickname + "闪开第 " + (index + 1) + "/" + hitCount + " 段冲击。");
+                    continue;
+                }
+                if (reaction.Responses[index] == BattleReactionResponse.Parry)
+                {
+                    int reduced = segmentDamage == 0 ? 0 : Mathf.Max(1, Mathf.RoundToInt(segmentDamage * .22f));
+                    int prevented = Mathf.Min(target.currentHp, segmentDamage) - Mathf.Min(target.currentHp, reduced);
+                    RecordEffect(BattleEffectKind.Parry, target, target, prevented, index, hitCount);
+                    ChipParryGuard(target, ReactionShare(38, reaction.Plan, index), index, hitCount);
+                    log.Add(target.nickname + "格开第 " + (index + 1) + "/" + hitCount + " 段，守住这一拍的反击机会。");
+                    segmentDamage = reduced;
+                }
+                else log.Add(target.nickname + "未避过第 " + (index + 1) + "/" + hitCount + " 段冲击。");
+                totalDamage += ApplyWildDamage(target, segmentDamage, index, hitCount);
+            }
+            return totalDamage;
+        }
+
+        private static int ReactionShare(int total, BattleReactionPlan plan, int index)
+        {
+            float previousWeight = 0f;
+            for (int i = 0; i < index; i++) previousWeight += plan.Hits[i].DamageWeight;
+            int before = Mathf.RoundToInt(total * previousWeight);
+            int through = index == plan.Hits.Count - 1 ? total
+                : Mathf.RoundToInt(total * (previousWeight + plan.Hits[index].DamageWeight));
+            return Mathf.Max(0, through - before);
+        }
+
+        private sealed class SubmittedReaction
+        {
+            internal readonly BattleReactionPlan Plan;
+            internal readonly BattleReactionResponse[] Responses;
+            internal readonly int SuccessfulHits;
+            internal readonly int ParriedHits;
+
+            internal SubmittedReaction(BattleAction action, BattleReactionPlan plan, IReadOnlyList<bool> success)
+            {
+                Plan = plan; Responses = new BattleReactionResponse[success.Count];
+                int accepted = 0, parried = 0;
+                for (int index = 0; index < success.Count; index++)
+                {
+                    Responses[index] = !success[index] ? BattleReactionResponse.Miss : action == BattleAction.Parry
+                        ? BattleReactionResponse.Parry : BattleReactionResponse.Dodge;
+                    if (success[index]) accepted++;
+                    if (Responses[index] == BattleReactionResponse.Parry) parried++;
+                }
+                SuccessfulHits = accepted; ParriedHits = parried;
+            }
+
+            internal SubmittedReaction(BattleReactionPlan plan, IReadOnlyList<BattleReactionResponse> responses)
+            {
+                Plan = plan; Responses = new BattleReactionResponse[responses.Count];
+                int accepted = 0, parried = 0;
+                for (int index = 0; index < responses.Count; index++)
+                {
+                    Responses[index] = responses[index];
+                    if (responses[index] != BattleReactionResponse.Miss) accepted++;
+                    if (responses[index] == BattleReactionResponse.Parry) parried++;
+                }
+                SuccessfulHits = accepted; ParriedHits = parried;
+            }
+        }
+
+        private int ApplyWildDamage(CreatureInstance target, int amount, int hitIndex = -1, int hitCount = 1)
         {
             int actualDamage = Mathf.Min(target.currentHp, amount);
             target.currentHp -= actualDamage;
-            if (actualDamage > 0) RecordEffect(BattleEffectKind.Damage, Wild, target, actualDamage);
+            if (actualDamage > 0) RecordEffect(BattleEffectKind.Damage, Wild, target, actualDamage, hitIndex, hitCount);
             return actualDamage;
         }
 
         private void WildTurn()
         {
+            responseParryGuardRemaining = ResponseParryGuardBudget;
             if (Kind == BattleKind.FinalBoss && FinalStage == FinalBossStage.Charging && round > chargeRound)
             {
                 foreach (var member in participants) ApplyWildDamage(member, member.currentHp);
@@ -594,6 +722,8 @@ namespace MistIsle.Creatures
             threatIntercepted = false;
             dodging.Clear();
             parrying.Clear();
+            submittedReactions.Clear();
+            roundReactionPlan = Kind == BattleKind.Wild ? null : BattleReactionPlan.Create(Wild.speciesId, round, TideWaveIncoming);
             if (BossGuardBroken && round >= guardRecoversOnRound)
             {
                 BossGuard = BossGuardMax;
@@ -725,8 +855,10 @@ namespace MistIsle.Creatures
             }
         }
 
-        private void RecordEffect(BattleEffectKind kind, CreatureInstance source, CreatureInstance target, int amount = 0)
-            => lastEffects.Add(new BattleEffect(kind, source.instanceId, target.instanceId, amount, catalog[source.speciesId].primaryElement));
+        private void RecordEffect(BattleEffectKind kind, CreatureInstance source, CreatureInstance target, int amount = 0,
+            int hitIndex = -1, int hitCount = 1)
+            => lastEffects.Add(new BattleEffect(kind, source.instanceId, target.instanceId, amount,
+                catalog[source.speciesId].primaryElement, hitIndex, hitCount));
 
         private BattleActionResult Result(bool success, string message) => new BattleActionResult(success, message, Outcome);
         private BattleActionResult NewMessages(int index)

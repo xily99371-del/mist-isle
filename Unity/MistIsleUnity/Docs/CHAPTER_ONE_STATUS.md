@@ -2,7 +2,7 @@
 
 目标：第一章完整版，18–24 个可收集形态、四枚封印、观测者终局与初始伙伴超进化；60–90 分钟为尚待实际游玩验证的目标。
 
-当前分支为 **unity/design-pack-world**。本地 **0.4.23** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.23/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.23-20261119.zip`。完整地图包和第一章仍待逐区制作及验收。
+当前分支为 **unity/design-pack-world**。本地 **0.4.24** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.24/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.24-20261119.zip`。完整地图包和第一章仍待逐区制作及验收。
 
 ## 已接入的内容
 
@@ -43,6 +43,12 @@
 Unity 独立产品名与 persistentDataPath，**本轮仍为schema 4 / mapContentVersion 1**，原美术与既有迁移档保留。支持schema1/2/3迁移，保留队伍、寄存、封印、背包和开场进度；旧18房绝对坐标切到相应新图安全入口。迁移前原文件另存内容寻址 `.before-map-v1.*.history`，不被后续自动存档备份轮换抹去。当前格式保存采集刷新时刻、故事交接、到访图和一次性宝箱；中断的成功剧情可重播而不重复奖励。超额伙伴转寄存、坏档备份回退、未来版本拒读及新旅程归档继续保留。
 
 原 C/raylib v3.0.1 源码、发行文件与二进制旧档保持隔离。所有新内容均在 Unity/MistIsleUnity；当前工作分支unity/design-pack-world继承开场返工分支，未经用户另行授权不合并main。
+
+## 0.4.24 守卫连击与实时应战
+
+守卫的定向重击或全体浪涌预警出现时，选择「应战」进入实时走位。用 A/D 或方向键移动，Space 朝面向翻滚，F 在距离内防反。定向攻击先跟随，再锁定地面落点，走出范围可以避开。横扫覆盖应战路线，用短无敌翻过或近身防反。斟酌快击、延迟重击及后续连打，同一连击可混合走位、翻滚、防反。每段独立产生伤害或架势结果，普通防御仍可选。
+
+Unity 6.3 EditMode 73/73、PlayMode 21/21。Windows 潮印战实测同一套三连击依次走出锁定区、近身防反、漏掉第三击。实录位于 `Builds/Verification/20261119-design-0424/Windows`。
 
 ## 0.4.23 全屏战场与逐段战斗演出
 

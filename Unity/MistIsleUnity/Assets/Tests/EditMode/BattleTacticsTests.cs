@@ -378,6 +378,134 @@ namespace MistIsle.Tests
             Assert.That(battle.BossGuardBroken, Is.False);
         }
 
+        [Test]
+        public void TheForestGuardChangesWindupTimingAndCrystalStartsWithThreeHits()
+        {
+            var forest = CreateLongTrial(CreateParty(1));
+            forest.TryAct(BattleAction.Defend);
+            var quick = forest.ReactionPlan;
+            Assert.That(quick.Hits, Has.Count.EqualTo(2));
+            float quickParry = (quick.Hits[0].ParryOpen + quick.Hits[0].ParryClose) * .5f;
+            Assert.That(quick.Hits[0].IsInside(BattleAction.Parry, quickParry), Is.True);
+
+            for (int round = 0; round < 3; round++) forest.TryAct(BattleAction.Defend);
+            var delayed = forest.ReactionPlan;
+            Assert.That(delayed.Hits, Has.Count.EqualTo(2));
+            Assert.That(delayed.Hits[0].WindupSeconds, Is.GreaterThan(quick.Hits[0].WindupSeconds));
+            Assert.That(delayed.Hits[0].IsInside(BattleAction.Parry, quickParry), Is.False);
+
+            for (int round = 0; round < 3; round++) forest.TryAct(BattleAction.Defend);
+            Assert.That(forest.ReactionPlan.Hits, Has.Count.EqualTo(3));
+
+            var crystal = CreateRuinsTrial(CreateParty(1), "crystal-warden");
+            crystal.TryAct(BattleAction.Defend);
+            var prism = crystal.ReactionPlan;
+            Assert.That(prism.Hits, Has.Count.EqualTo(3));
+            Assert.That(prism.Hits.Select(hit => hit.ImpactTime),
+                Is.Not.EqualTo(forest.ReactionPlan.Hits.Select(hit => hit.ImpactTime)));
+            Assert.That(prism.Hits[0].ParryClose - prism.Hits[0].ParryOpen,
+                Is.LessThan(prism.Hits[0].DodgeClose - prism.Hits[0].DodgeOpen));
+        }
+
+        [Test]
+        public void APartialDodgeTakesOnlyTheMissedTideHitAndRejectsTheWrongHitCount()
+        {
+            var missed = BeginTidalCombo(CreateParty(1));
+            Assert.That(missed.TryAct(BattleAction.Dodge, reactionHits: new[] { false, false, false }).Success, Is.True);
+            int[] unprotectedSwings = missed.LastEffects.Where(effect => effect.Kind == BattleEffectKind.Damage)
+                .Select(effect => effect.Amount).ToArray();
+            Assert.That(unprotectedSwings, Has.Length.EqualTo(3));
+
+            var partial = BeginTidalCombo(CreateParty(1));
+            var target = partial.CurrentActor;
+            int sequence = partial.ActionSequence;
+            int health = target.currentHp;
+            Assert.That(partial.TryAct(BattleAction.Dodge, reactionHits: new[] { true, false }).Success, Is.False);
+            Assert.That(partial.ActionSequence, Is.EqualTo(sequence));
+            Assert.That(partial.CurrentActor, Is.SameAs(target));
+            Assert.That(partial.TryAct(BattleAction.Dodge, reactionHits: new[] { true, false, true }).Success, Is.True);
+            CollectionAssert.AreEqual(new[] { BattleEffectKind.Dodge, BattleEffectKind.Damage, BattleEffectKind.Dodge },
+                partial.LastEffects.Select(effect => effect.Kind));
+            CollectionAssert.AreEqual(new[] { 0, 1, 2 }, partial.LastEffects.Select(effect => effect.ReactionHitIndex));
+            Assert.That(health - target.currentHp, Is.EqualTo(unprotectedSwings[1]));
+
+            var clean = BeginTidalCombo(CreateParty(1));
+            target = clean.CurrentActor;
+            health = target.currentHp;
+            Assert.That(clean.TryAct(BattleAction.Dodge, reactionHits: new[] { true, true, true }).Success, Is.True);
+            Assert.That(clean.LastEffects.Count(effect => effect.Kind == BattleEffectKind.Dodge), Is.EqualTo(3));
+            Assert.That(target.currentHp, Is.EqualTo(health));
+        }
+
+        [Test]
+        public void ParryingIndividualHitsChipsGuardAndOneTideWaveHasATeamWideCap()
+        {
+            var partial = BeginTidalCombo(CreateParty(1));
+            Assert.That(partial.TryAct(BattleAction.Parry, reactionHits: new[] { false, true, false }).Success, Is.True);
+            Assert.That(partial.LastEffects.Single(effect => effect.Kind == BattleEffectKind.Parry).ReactionHitIndex, Is.EqualTo(1));
+            Assert.That(partial.BossGuardMax - partial.BossGuard, Is.GreaterThan(0).And.LessThan(38));
+            Assert.That(partial.TideIsOpen, Is.False, "A partial parry did not control the full surge.");
+
+            var party = CreateParty(3);
+            var full = BeginTidalCombo(party);
+            foreach (var member in party.Deployed)
+                Assert.That(full.TryAct(BattleAction.Parry, reactionHits: new[] { true, true, true }).Success, Is.True, member.nickname);
+            Assert.That(full.LastEffects.Count(effect => effect.Kind == BattleEffectKind.Parry), Is.EqualTo(9));
+            Assert.That(full.BossGuardMax - full.BossGuard, Is.EqualTo(48));
+            Assert.That(full.BossGuardBroken, Is.False);
+            Assert.That(full.TideIsOpen, Is.True);
+        }
+
+        [Test]
+        public void AComboCanDodgeParryAndTakeDamageOnDifferentHits()
+        {
+            var missed = BeginTidalCombo(CreateParty(1));
+            Assert.That(missed.TryAct(BattleAction.Dodge, reactionHits: new[] { false, false, false }).Success, Is.True);
+            var missedDamage = missed.LastEffects.Where(effect => effect.Kind == BattleEffectKind.Damage)
+                .ToDictionary(effect => effect.ReactionHitIndex, effect => effect.Amount);
+
+            var mixed = BeginTidalCombo(CreateParty(1));
+            var actor = mixed.CurrentActor;
+            int hp = actor.currentHp;
+            int guard = mixed.BossGuard;
+            int sequence = mixed.ActionSequence;
+            var responses = new[] { BattleReactionResponse.Dodge, BattleReactionResponse.Parry, BattleReactionResponse.Miss };
+            CollectionAssert.AreEqual(new[] { false, true, false }, mixed.ReactionPlan.Hits.Select(hit => hit.SweepsLane));
+
+            Assert.That(mixed.TryAct(BattleAction.Dodge, reactionHits: new[] { true, true, false },
+                reactionResponses: responses).Success, Is.False);
+            Assert.That(mixed.TryAct(BattleAction.Dodge, reactionResponses: new[] { responses[0], responses[1] }).Success, Is.False);
+            Assert.That(mixed.TryAct(BattleAction.Dodge,
+                reactionResponses: new[] { responses[0], (BattleReactionResponse)99, responses[2] }).Success, Is.False);
+            Assert.That(mixed.ActionSequence, Is.EqualTo(sequence));
+            Assert.That(mixed.CurrentActor, Is.SameAs(actor));
+            Assert.That(actor.currentHp, Is.EqualTo(hp));
+            Assert.That(mixed.BossGuard, Is.EqualTo(guard));
+
+            Assert.That(mixed.TryAct(BattleAction.Dodge, reactionResponses: responses).Success, Is.True);
+            Assert.That(mixed.LastReactionSuccessfulHits, Is.EqualTo(2));
+            Assert.That(mixed.LastReactionHitCount, Is.EqualTo(3));
+            CollectionAssert.AreEqual(new[] { BattleEffectKind.Dodge, BattleEffectKind.Parry,
+                BattleEffectKind.Damage, BattleEffectKind.Damage }, mixed.LastEffects.Select(effect => effect.Kind));
+            CollectionAssert.AreEqual(new[] { 0, 1, 1, 2 }, mixed.LastEffects.Select(effect => effect.ReactionHitIndex));
+            var mixedDamage = mixed.LastEffects.Where(effect => effect.Kind == BattleEffectKind.Damage)
+                .ToDictionary(effect => effect.ReactionHitIndex, effect => effect.Amount);
+            Assert.That(mixedDamage[1], Is.Positive.And.LessThan(missedDamage[1]));
+            Assert.That(mixedDamage[2], Is.EqualTo(missedDamage[2]));
+            Assert.That(hp - actor.currentHp, Is.EqualTo(mixedDamage[1] + mixedDamage[2]));
+            Assert.That(guard - mixed.BossGuard, Is.EqualTo(12));
+            Assert.That(mixed.TideIsOpen, Is.False);
+        }
+
+        private BattleSession BeginTidalCombo(PartyRoster party)
+        {
+            var battle = CreateRuinsTrial(party, "tidal-warden");
+            foreach (var member in party.Deployed)
+                Assert.That(battle.TryAct(BattleAction.Defend).Success, Is.True, member.nickname);
+            Assert.That(battle.ReactionPlan.Hits, Has.Count.EqualTo(3));
+            return battle;
+        }
+
         private BattleSession CreateTargetingBattle(PartyRoster party, string id = "wild-03", BattleKind kind = BattleKind.Wild)
         {
             var species = catalog[id];

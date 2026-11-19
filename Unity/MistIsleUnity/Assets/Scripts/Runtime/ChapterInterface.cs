@@ -392,8 +392,9 @@ namespace MistIsle.Runtime
             string encounterTitle = battle.Kind == BattleKind.FinalBoss
                 ? battle.WildSpecies.displayName : trialName + " · " + battle.WildSpecies.displayName;
             GUI.Label(new Rect(40, 23, 760, 50), encounterTitle, battleUiTitle);
-            if (shownOutcome == BattleOutcome.Ongoing && shownStage != FinalBossStage.Silence
+            if (shownOutcome == BattleOutcome.Ongoing && shownStage != FinalBossStage.Silence && !ReactionActive
                 && !BattleSkillCutInActive) DrawRuinsTrialHint(battle, trialColor);
+            DrawReactionGround();
 
             // Three companions share a ground line, with small depth differences in
             // their standing space. Information stays below their enlarged silhouettes.
@@ -423,6 +424,7 @@ namespace MistIsle.Runtime
                     new GUIStyle(battleUiSmall) { fontSize = 13, wordWrap = false, alignment = TextAnchor.MiddleRight, normal = { textColor = status } });
                 Color previous = GUI.color;
                 if (shownHp <= 0) GUI.color = new Color(.62f, .65f, .75f, .52f);
+                else if (ReactionActive && !IsReactionCompanion(c)) GUI.color = new Color(.75f, .78f, .83f, .45f);
                 float actorHeight = i == 1 ? 228f : i == 0 ? 202f : 196f;
                 DrawAnimatedBattleCompanion(c, new Rect(x, 426 - actorHeight, 220, actorHeight), awakened);
                 GUI.color = previous;
@@ -453,6 +455,7 @@ namespace MistIsle.Runtime
             else GUI.Label(new Rect(858, 88, 366, 25), BattleEffectsBusy ? "正在回应…" : "状态 · " + battle.WildStatus, battleUiSmall);
 
             DrawBattleActionEffects();
+            DrawReactionPreview(battle);
             if (shownOutcome == BattleOutcome.Victory || shownOutcome == BattleOutcome.Captured)
             {
                 DrawBattleGrowth(battle, true);
@@ -539,6 +542,11 @@ namespace MistIsle.Runtime
             {
                 tactic = "蓄能预警 · 观测者即将释放共鸣冲击。留意对方动作，准备防御与回应。";
                 signal = new Color(1f, .65f, .38f);
+            }
+            else if (battle.ReactionPlan is BattleReactionPlan plan)
+            {
+                tactic = plan.AttackName + "预警 · " + plan.Cue;
+                signal = new Color(1f, .68f, .47f);
             }
             else if (battle.ThreatenedCompanion is CreatureInstance target)
             {

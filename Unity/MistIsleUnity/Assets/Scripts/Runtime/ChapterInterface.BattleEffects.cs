@@ -51,10 +51,12 @@ namespace MistIsle.Runtime
         public readonly bool IsSwap;
         public readonly BattleVisualSnapshot Before;
         public readonly int ResponseEffectIndex;
+        public readonly int LastResponseHit;
         public bool HasResponse => ResponseEffectIndex >= 0;
-        public float Duration => HasResponse ? 2.18f : 1.25f;
+        public float Duration => HasResponse ? ResponseImpact(LastResponseHit) + .66f : 1.25f;
         public const float PlayerImpact = .61f;
         public const float OpponentImpact = 1.52f;
+        public const float ResponseHitInterval = .24f;
 
         public BattleActionPresentation(BattleSession battle, BattleAction action, CreatureInstance actor,
             string speciesId, ElementType element, bool isSwap = false, string skillName = null, BattleVisualSnapshot before = null)
@@ -67,9 +69,12 @@ namespace MistIsle.Runtime
             ResponseEffectIndex = Array.FindIndex(Effects, effect =>
                 effect.Kind == BattleEffectKind.Damage && effect.SourceInstanceId == battle.Wild.instanceId
                 || effect.Kind == BattleEffectKind.Dodge || effect.Kind == BattleEffectKind.Parry);
+            LastResponseHit = Mathf.Max(0, Effects.Select(effect => effect.ReactionHitIndex).DefaultIfEmpty(-1).Max());
         }
 
-        public float ImpactAt(int index) => HasResponse && index >= ResponseEffectIndex ? OpponentImpact : PlayerImpact;
+        public static float ResponseImpact(int hitIndex) => OpponentImpact + Mathf.Max(0, hitIndex) * ResponseHitInterval;
+        public float ImpactAt(int index) => HasResponse && index >= ResponseEffectIndex
+            ? ResponseImpact(Effects[index].ReactionHitIndex) : PlayerImpact;
     }
 
     public sealed partial class ChapterInterface
@@ -164,6 +169,7 @@ namespace MistIsle.Runtime
             if (Session == null || Session.Panel != GamePanel.Battle
                 || battlePresentation != null && battlePresentation.Battle != Session.Battle)
             { battlePresentation = null; battleActorAnchors.Clear(); return; }
+            UpdateBattleReactionControls();
             if (!BattleEffectsBusy) return;
             if (!battleWindupSoundPlayed && BattleEffectAge >= .20f)
             { battleWindupSoundPlayed = true; PlayBattleEffectAudio("dash", .15f); }
@@ -200,6 +206,11 @@ namespace MistIsle.Runtime
         {
             if (battlePresentation != null && battlePresentation.Battle == presentation.Battle
                 && battlePresentation.Sequence == presentation.Sequence) return;
+            if (presentation.Effects.Length == 0 && (presentation.Action == BattleAction.Dodge || presentation.Action == BattleAction.Parry))
+            {
+                battlePresentation = null;
+                return;
+            }
             battlePresentation = presentation;
             battleEffectStarted = Time.unscaledTime;
             battleWindupSoundPlayed = battleImpactSoundPlayed = battleResponseSoundPlayed = false;
@@ -225,7 +236,7 @@ namespace MistIsle.Runtime
             float age = BattleEffectAge;
             float direction = enemy ? -1f : 1f;
             float lunge = 0f, recoil = 0f, evade = 0f, impactFlash = 0f, windup = 0f;
-            Vector2 displacement = Vector2.zero;
+            Vector2 displacement = ReactionPreviewMotion(creature, area, enemy);
             if (BattleEffectsBusy)
             {
                 bool outgoing = !battlePresentation.IsSwap && battlePresentation.ActorId == creature.instanceId
@@ -278,7 +289,7 @@ namespace MistIsle.Runtime
                 }
             }
             float idle = DisplayedBattleHp(creature) > 0 ? Mathf.Sin(clock * 2.25f + (enemy ? 1.1f : area.x * .012f)) : 0f;
-            area.position += displacement + new Vector2(direction * (-recoil * 29f - evade * 98f), 0f);
+            area.x += displacement.x + direction * (-recoil * 29f - evade * 98f);
             EnsureBattleEffectTextures();
             GUI.color = new Color(.025f, .045f, .052f, before.a * (enemy ? .48f : .40f));
             float span = area.width * (enemy ? .73f : .54f);
@@ -442,8 +453,8 @@ namespace MistIsle.Runtime
                 if (effect.Kind != BattleEffectKind.Damage && !dodge || !TryBattleAnchor(sourceId, out var origin)
                     || !TryBattleAnchor(effect.TargetInstanceId, out var target)) continue;
                 bool response = battlePresentation.HasResponse && i >= battlePresentation.ResponseEffectIndex;
-                float launch = response ? 1.25f : .24f;
                 float impact = battlePresentation.ImpactAt(i);
+                float launch = response ? impact - (effect.ReactionHitIndex > 0 ? .18f : .27f) : .24f;
                 if (age < launch || age >= impact) continue;
                 float t = (age - launch) / (impact - launch);
                 bool physical = !response && battlePresentation.Action == BattleAction.Attack
