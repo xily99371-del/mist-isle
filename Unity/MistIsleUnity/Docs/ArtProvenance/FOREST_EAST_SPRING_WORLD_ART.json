@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-20",
+  "generator": "built-in image_gen.imagegen with transparent RGBA",
+  "generatedFilename": "exec-7e27f00d-d882-4197-8d11-b37b88c41371.png",
+  "source": {
+    "path": "Assets/Art/MapDesignAdditions/Source/ForestEastSpringHeadV1-source.png",
+    "sha256": "35b60bfc3797c9e6b530dd0802cf772c4331f26c51916be9ba40780691f3dc76"
+  },
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M01_TidewindPath/Blueprint.png (drawing title M02 Glowglade)",
+    "Docs/MapDesignSource/v01/03_Objects/Forest/Objects_Forest_Nature.png"
+  ],
+  "assets": [
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/ForestEastSpringHeadV1.png",
+      "sha256": "b3c48058da8d8be85b4fc8eb156d5c8f29bfca5a8b6448da15b760d9792aa7c0",
+      "use": "M02 east bank spring head. Moss and roots frame the separate animated spill."
+    }
+  ],
+  "import": "DesignPackArtAdditionsImporter trims visible alpha with a clear pixel margin and imports a single sprite with a custom bottom pivot, 16 PPU, point sampling, no mipmaps or compression.",
+  "prompt": "Generate one standalone transparent pixel-game environment sprite for 2D top-down RPG Mist Isle. Image 1 is the submitted M02 Glowglade blueprint and artist material reference, Image 2 is the existing forest nature prop atlas, preserve their perspective and foliage scale; don't reproduce any full scene or text. Draw a natural moss-and-root rocky ledge where a tiny forest spring would fall from. One low broad horizontally joined cluster of ancient blue-smoky slate blocks, with a left and right chunky tier (~two or three ground levels) and a clear wide, low hollow/notch centered in its lower front edge so the game can draw animated falling water separately through that gap. Let a thick dark ochre tree root curl around the left tier and drape down one outer side, growing between layered cracked rock. The foot rises from two grounded dark slate outcrops framing the center notch; moss shelf, small pale lilac and butter white field flowers at top and around upper rim. Rocky walls read predominantly front-facing with some top faces in this top-down three-quarter RPG angle. The silhouette is an asymmetrical grounded wide arc about twice as wide as tall; looking like old forest water has worn the rock. No water image, no streams, no blue droplets, no mist, no lighting halo or shadow beyond the object's own attached base, no big bare trunks, no dirt rectangle beneath, no floor tile, no sky, no detached pieces or extra objects, no characters, no text. Sharp restrained pixel clusters, strong well-placed planar shadows and muted moss and slate, clean grounded dark edges, readable around 250 pixels wide. Single isolated irregular shape on authentic RGBA transparent background with generous alpha margins all around."
+}

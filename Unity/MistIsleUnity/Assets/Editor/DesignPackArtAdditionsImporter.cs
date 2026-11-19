@@ -45,6 +45,7 @@ namespace MistIsle.Editor
             Import(Source + "LighthouseCloisterArchV1-source.png", null, "LighthouseCloisterArchV1");
             ImportLighthouseEastLookout();
             ImportForestMeadow();
+            ImportForestEastSpring();
             Import(Source + "TidewindFootbridgeV1-source.png", null, "TidewindFootbridgeV1");
             Import(Source + "TidewindLookoutScopeV1-source.png", null, "TidewindLookoutScopeV1");
             Import(Source + "ForestSealGateV1-source.png", null, "ForestSealGateV1");
@@ -82,6 +83,12 @@ namespace MistIsle.Editor
             Import(art, new RectInt(700, 0, 1215, 821), "ForestMeadowFlowerBankV1");
             Validate("ForestSouthLanternPierV1");
             Validate("ForestMeadowFlowerBankV1");
+        }
+
+        public static void ImportForestEastSpring()
+        {
+            Import(Source + "ForestEastSpringHeadV1-source.png", null, "ForestEastSpringHeadV1");
+            Validate("ForestEastSpringHeadV1");
         }
 
         [MenuItem("Mist Isle/Design Pack/Rebuild Art Additions With Backup")]
@@ -165,6 +172,7 @@ namespace MistIsle.Editor
             Validate("LighthouseEastParapetV1");
             Validate("ForestSouthLanternPierV1");
             Validate("ForestMeadowFlowerBankV1");
+            Validate("ForestEastSpringHeadV1");
             Debug.Log("MIST_ISLE_DESIGN_ADDITIONS_VALIDATED: independent sprites with actual clear alpha and point imports.");
         }
 

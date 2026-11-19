@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using MistIsle.Creatures;
+using MistIsle.Player;
 using MistIsle.Runtime;
 using MistIsle.World;
 using NUnit.Framework;
@@ -161,6 +162,99 @@ namespace MistIsle.Tests
             yield return Restart();
             Assert.That(session.Progress.storyFlags, Does.Contain("M02_ANCIENT_GROVE"));
             Assert.That(session.World.IsFieldOpen("M02_ROOT_BRIDGE"), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator TheEastSpringPaysOnceAndTheSouthStairChangesRealPassageOnlyAfterTheSeal()
+        {
+            const string springId = "M02_EAST_SPRING_DEW";
+            const string returnId = "M02_SANCTUARY_RETURN";
+            Resume(room: "glowglade-0", rootBridge: true);
+            Vector2 origin = DesignPackCatalog.GetMap("M02").Origin;
+            var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            body.position = origin + new Vector2(65.33f, 37.12f);
+            session.PlayerTransform.position = body.position;
+            Physics2D.SyncTransforms();
+
+            yield return WalkForestRoute(new Vector2(68f, 31f), new Vector2(74f, 28.9f),
+                new Vector2(77.1f, 28.45f), new Vector2(78.8f, 28.45f));
+            yield return new WaitForSecondsRealtime(.24f);
+            var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+            var spring = Target(springId);
+            Assert.That(sensor.Current, Is.SameAs(spring));
+            int initialDew = session.Inventory.GetCount("dew");
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(initialDew + 1));
+            Assert.That(spring.CanInteract, Is.False);
+            long ready = session.Progress.nodeRefreshStates.Single(value => value.id == springId).availableAtUtc;
+            Assert.That(ready, Is.GreaterThan(DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
+            spring.Interact();
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(initialDew + 1));
+
+            yield return Restart();
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(initialDew + 1));
+            Assert.That(Target(springId).CanInteract, Is.False);
+            Assert.That(session.Progress.nodeRefreshStates.Single(value => value.id == springId).availableAtUtc, Is.EqualTo(ready));
+            Assert.That(session.World.IsFieldOpen(returnId), Is.False);
+            yield return WalkForestRoute(new Vector2(80f, 27f), new Vector2(80f, 30.15f), new Vector2(86f, 33f),
+                new Vector2(84.5f, 37.4f), new Vector2(83f, 42.55f));
+            yield return HoldNorthAtForestReturn();
+            Assert.That(session.PlayerTransform.position.y, Is.InRange(42.9f, 43.55f),
+                "The repaired root bridge did not preserve the actual locked stair before the Forest Seal.");
+
+            // Reopen the same foothold with the one-seal state saved by older versions after the trial.
+            session.Progress.seals.RecordGuardianVictory("glowglade-warden");
+            session.Save(false);
+            yield return Restart();
+            Assert.That(session.World.IsFieldOpen(returnId), Is.True);
+            yield return WalkForestRoute(new Vector2(83f, 46.4f), new Vector2(83f, 42.45f));
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(initialDew + 1));
+        }
+
+        private IEnumerator WalkForestRoute(params Vector2[] localPoints)
+        {
+            Vector2 origin = DesignPackCatalog.GetMap("M02").Origin;
+            var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+            bool wasEnabled = motor.enabled;
+            motor.enabled = false;
+            try
+            {
+                foreach (Vector2 local in localPoints)
+                {
+                    Vector2 target = origin + local;
+                    int steps = Mathf.CeilToInt(Vector2.Distance(body.position, target) / (4.2f * Time.fixedDeltaTime)) + 35;
+                    for (int step = 0; step < steps && Vector2.Distance(body.position, target) > .06f; step++)
+                    {
+                        Vector2 delta = target - body.position;
+                        body.linearVelocity = delta.normalized * Mathf.Min(4.2f, delta.magnitude / Time.fixedDeltaTime);
+                        yield return new WaitForFixedUpdate();
+                        Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+                    }
+                    body.linearVelocity = Vector2.zero;
+                    Assert.That(Vector2.Distance(body.position, target), Is.LessThan(.12f),
+                        "The traveler stopped at " + (body.position - origin) + " on the route to " + local);
+                }
+            }
+            finally { body.linearVelocity = Vector2.zero; motor.enabled = wasEnabled; }
+        }
+
+        private IEnumerator HoldNorthAtForestReturn()
+        {
+            var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+            bool wasEnabled = motor.enabled;
+            motor.enabled = false;
+            try
+            {
+                int steps = Mathf.CeilToInt(1.1f / Time.fixedDeltaTime);
+                for (int step = 0; step < steps; step++)
+                {
+                    body.linearVelocity = Vector2.up * 4.2f;
+                    yield return new WaitForFixedUpdate();
+                }
+            }
+            finally { body.linearVelocity = Vector2.zero; motor.enabled = wasEnabled; }
         }
 
         [UnityTest]

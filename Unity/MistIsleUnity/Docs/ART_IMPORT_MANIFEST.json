@@ -199,7 +199,9 @@
     "Docs/ArtProvenance/AWAKENED_BATTLE_SPRITE_SHEETS.json",
     "Docs/ArtProvenance/FOREST_AND_CRYSTAL_WARDEN_BATTLE_SPRITES.json",
     "Docs/ArtProvenance/CRAB_AND_FIELD_MOUSE_BATTLE_SPRITES.json",
-    "Docs/ArtProvenance/FIREFLY_MEADOW_BATTLE_SPRITES.json"
+    "Docs/ArtProvenance/FIREFLY_MEADOW_BATTLE_SPRITES.json",
+    "Docs/ArtProvenance/LIGHTFEATHER_SPARROW_BATTLE_SPRITES.json",
+    "Docs/ArtProvenance/REGULAR_EVOLUTION_BATTLE_SPRITES.json"
   ],
   "battle_action_frames": [
     {
@@ -599,6 +601,13 @@
     "runtime_sprites": [
       "Assets/Resources/Art/MapDesignAdditions/ForestSouthLanternPierV1.png",
       "Assets/Resources/Art/MapDesignAdditions/ForestMeadowFlowerBankV1.png"
+    ]
+  },
+  "forest_east_spring_world_art": {
+    "source_record": "Docs/ArtProvenance/FOREST_EAST_SPRING_WORLD_ART.json",
+    "method": "Built-in ImageGen and a cropped point-sampled Unity sprite",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/ForestEastSpringHeadV1.png"
     ]
   },
   "production_limitations": [

@@ -330,14 +330,15 @@ namespace MistIsle.Runtime
                 return true;
             }
             Progress.completedFieldIds.Add(node.Id); World.OpenField(node.Id);
-            if (node.Id == DesignPackForestGeometry.RootBridge) RefreshForestPassages();
+            bool openedRootBridge = node.Id == DesignPackForestGeometry.RootBridge;
+            if (openedRootBridge) RefreshForestPassages();
             bool openedSluice = node.Id == DesignPackRuinsGeometry.WaterGate;
-            if (openedSluice)
+            if (openedRootBridge || openedSluice)
             {
                 nextNodeRefresh = 0f;
                 RefreshDesignNodes();
-                GetComponentInChildren<DesignPackRuinsComposition>(true)?.PlaySluiceDrain();
             }
+            if (openedSluice) GetComponentInChildren<DesignPackRuinsComposition>(true)?.PlaySluiceDrain();
             foreach (var creature in Party.Members) creature.bond = Mathf.Min(100, creature.bond + 3);
             Inventory.Add(ShopCatalog.CurrencyItemId, 12);
             ObserveDesignStory(node.SourceId);

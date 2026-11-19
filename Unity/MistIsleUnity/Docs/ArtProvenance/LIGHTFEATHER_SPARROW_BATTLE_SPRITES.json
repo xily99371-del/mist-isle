@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-20",
+  "generator": "built-in image_gen.imagegen with approved Mist Isle species artwork and original directional pixel sprite",
+  "generationRunId": "01a1f47e-e42e-75a3-88d1-7c4f1f7a5c35",
+  "encounterPool": "M01_ENCOUNTER_GRASS",
+  "registration": "Transparent 1792 × 896 atlas, eight 448 × 448 full body cells, right-facing, shared nominal footing 28 px from the bottom. Rest, windups, recovery and calm use the common footing. Strike rises 37 px and recoil 9 px above that line. Point filtering, uncompressed, no mipmaps.",
+  "generatedCelsInReadingOrder": [
+    "rest_0",
+    "windup_0",
+    "windup_1",
+    "strike_0",
+    "hurt_0",
+    "recover_0",
+    "calm_0",
+    "calm_1"
+  ],
+  "assets": [
+    {
+      "path": "Assets/Resources/Art/Battlefields/Actions/SpriteSheets/wild-02.png",
+      "displayName": "萤羽雀",
+      "generatedFilename": "exec-01e7c298-50fd-480f-829e-fe5c3c27421c.png",
+      "generatedSourceSHA256": "17e900de47c53fccc80a98ed6577b5265da09809898d8f5159f2e421ffb298eb",
+      "atlasSHA256": "04217e42b486e59300f57d44a091b7affd8b8486551c974f8ca6f36f441e2cbd",
+      "references": [
+        "Assets/Resources/Art/Creatures/wild-02.png",
+        "Assets/Resources/Art/WorldPixels/Companions/wild-02/pose-07.png"
+      ],
+      "prompt": "Create one production-ready 2D pixel character atlas for the original indie RPG Mist Isle. Layout strictly 4 columns × 2 rows containing eight complete and distinct full body sprite cels, exact reading order specified below. Every cel fully contained in its own transparent clear margins, no sprites touching. Genuine empty RGBA transparency in every margin and between all eight sprites, no opaque color, fog or checkerboard. No backdrop, dropshadow, glow, particles, stars, effects, speed lines, text, dividing grid, scenery, food icons or other objects. Readable 3/4 side-ish pose, facing SCREEN RIGHT in all eight frames. Use the approved front in reference 1 as strict character identity, and original right-facing world sprite in reference 2 as exact visual style, stance, and flank feature guide. Authentic native crisp deliberate dark pixel outlines, small shadow clusters, clear internal lavender and cream grouping, no realistic feathers, vector smoothness, or gradients. Match the original very small round bird proportions precisely and keep size consistent across the eight physically articulated poses.\n\nSubject the approved Mist Isle Lightfeather Sparrow. Very compact round pearly creamy white bird with scalloped pale yellow apricot chest bands, small lavender-blue cap, same two lavender-blue wings with creamy warm-gold tips and thin yellow accents, short lavender and cream feathered tail from the right-facing source, petite orange beak and original short orange feet; bright dark amber eyes and small peach daylight blush. Its hallmark single large curved sunrise-gold crest is attached directly at the lavender crown with a short curve, shaped like a slim gold scythe or swept curved forelock pointing over the head. Preserve one and only one crest, not a ring, halo, detached light, separate accessory, or extra plume. No redesign or additions. Use actual foot and wing joints to vary forms.\n\nUpper row left to right: (1) ready standing both tiny feet evenly grounded, alert head half turned to the right, wing feathers resting and original crest fully visible. (2) initial windup crouching on soft knees and gathering strength, one foot pushes back, near wing folds down closer to chest with far tip just visible, body compresses naturally and crest tilts lower. (3) late windup with near wing visibly raised tall front edge and the far wing tips sweep back, stronger low crested head over planted near foot, far toes tuck for launch, whole bird still facing right. (4) sharp rightward attack hop, original orange beak and head leading, near wing sweeps both outward and back in a fully extended broad downstroke and far wing follows upward, both tiny feet actually tuck, same tail and flexible crest whip rear with body but original curve recognizable. No fake additional wing.\n\nLower row left to right: (5) hurt recoil, neck retracts and both original wing joints bend unevenly inward, one eye squeezed slightly, far feet momentarily go forward as near toes brace, same gold crest tilts back. (6) recovery near wing opens down to steady the original bird and partially folds, one foot touches down ahead of other, body rises from the hop, crest goes forward but stays attached. (7) cautiously inspects, rightward beak gently inclines down, one foot lifts tentatively, eyes open, near wing slightly unfolded to balance, no food drawn. (8) calmer recognition, both feet at rest and close downstroke wings against sides with softened eyelid and small genuine cheerful expression, crest relaxed at a more upright angle, head lifts from inspection and feathers settle. Show as a different relaxed physical frame, no repeated idle silhouette. Keep original soft white peach and lavender gold theme, exact single gold crest, same full body shape, and true transparent image around the eight cels."
+    }
+  ]
+}

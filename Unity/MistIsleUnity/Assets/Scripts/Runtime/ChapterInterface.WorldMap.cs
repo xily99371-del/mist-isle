@@ -22,6 +22,7 @@ namespace MistIsle.Runtime
         private static readonly Color SurveyTrailColor = new Color(.62f, .94f, .91f);
         private const string WaypointLegend = "橙色菱形：已登记的巡路锚点";
         private const string RuinsCausewayCache = "M03_CAUSEWAY_CACHE";
+        private const string ForestEastSpringDew = DesignPackForestGeometry.EastSpringDew;
         private static readonly Vector2[] RuinsTempleTrail = {
             DesignPackRuinsGeometry.ArrivalCompass, new Vector2(20.5f, 41.65f),
             DesignPackRuinsGeometry.TempleForkStair + Vector2.up * 1.63f, new Vector2(28.5f, 51.5f)
@@ -52,10 +53,11 @@ namespace MistIsle.Runtime
             bool revealed = Session.Progress.visitedMapIds.Contains(selectedRegion.RoomId);
             bool surveyedTidewind = selectedRegion.Id == "M01" && revealed && Session.TidewindLookoutSurveyed;
             bool forestChart = selectedRegion.Id == "M02";
-            bool surveyedForest = forestChart && revealed && Session.Progress.storyFlags.Contains(DesignPackNarrative.ForestSouthEntry);
-            bool forestBridgeOpen = surveyedForest && Session.World.IsFieldOpen(DesignPackForestGeometry.RootBridge);
-            bool forestGateOpen = surveyedForest && Session.World.IsFieldOpen(DesignPackForestGeometry.SealGate);
-            bool forestReturnOpen = surveyedForest && Session.World.IsFieldOpen(DesignPackForestGeometry.ReturnGate);
+            bool forestRevealed = forestChart && revealed;
+            bool surveyedForest = forestRevealed && Session.Progress.storyFlags.Contains(DesignPackNarrative.ForestSouthEntry);
+            bool forestBridgeOpen = forestRevealed && Session.World.IsFieldOpen(DesignPackForestGeometry.RootBridge);
+            bool forestReturnOpen = forestRevealed && Session.World.IsFieldOpen(DesignPackForestGeometry.ReturnGate);
+            bool forestKnown = surveyedForest || forestBridgeOpen || forestReturnOpen;
             bool lighthouseChart = selectedRegion.Id == "M04";
             bool returnOpen = lighthouseChart && revealed && Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Shortcut);
             if (selectedMap == 0 && Session.Progress.visitedMapIds.Contains(DesignPackCompanionCenter.RoomId))
@@ -93,7 +95,8 @@ namespace MistIsle.Runtime
             {
                 string subtitle = surveyedRuins ? "罗盘前庭 · 分路记录\n北侧阶道通往灯塔庭院"
                     : selectedRegion.Id == "M03" ? "潮汐神殿与晶簇档案馆\n北侧阶道通往灯塔庭院"
-                    : forestChart ? surveyedForest ? "辉光林地 · 南门巡路记\n西岔去萤火草甸，北路到古树" : "辉光林地\n从南入口进入林地"
+                    : forestChart ? surveyedForest ? "辉光林地 · 南门巡路记\n西岔去萤火草甸，北路到古树"
+                        : forestBridgeOpen ? "辉光林地 · 东岸泉畔\n过根桥沿小径往东南走" : "辉光林地\n从南入口进入林地"
                     : surveyedTidewind ? "瞭望高台 · 巡路勘记\n向北进林地，向东进遗迹"
                     : "营地 ↔ 潮风小径\n小径向北接林地，向东接遗迹";
                 GUI.Label(new Rect(163, 263, 388, 75), shownChamber?.Name ?? (showCenterMap ? "海岸伙伴中心\n储物棚前往院馆" : subtitle), body);
@@ -106,11 +109,15 @@ namespace MistIsle.Runtime
                     ? "三处守护已经回应，遗迹北口通往灯塔。"
                     : "林地与遗迹可以自由选择先后。\n森印、潮印与晶印齐全后，灯塔通路开启。";
                 if (readCrystalHabitat) regionNote += "\n馆外晶簇栖地 · Lv.6–9";
-                if (surveyedForest)
-                    regionNote = forestReturnOpen ? forestBridgeOpen ? "森印已回应。从圆台南阶下行，经谷地回到古树。"
-                        : "森印已回应。南阶已开放，谷地的树根桥仍可修复。"
-                        : forestGateOpen ? "根桥已接好。沿北崖石阶，从森林封印门进入圆台。"
-                        : "在草甸东缘采花粉，往深处找藤角鹿。\n有懂根系的伙伴，可直接去古树接根桥。";
+                if (forestReturnOpen)
+                    regionNote = forestBridgeOpen ? "森印已回应。从圆台南阶下行，经泉边和根桥回古树。"
+                        : "森印已回应。南阶已开放，谷地的树根桥仍可修复。";
+                else if (forestBridgeOpen)
+                    regionNote = "根桥已接好。沿北崖石阶进入圆台，过根桥另有采集小径。";
+                else if (surveyedForest)
+                    regionNote = "在草甸东缘采花粉，往深处找藤角鹿。\n有懂根系的伙伴，可直接去古树接根桥。";
+                if (forestBridgeOpen)
+                    regionNote += "\n东岸泉边露草 · " + (Session.NodeAvailable(ForestEastSpringDew) ? "可采" : "恢复中");
                 GUI.Label(new Rect(163, 351, 388, 106), shownChamber?.Description ?? (showCenterMap
                     ? "西侧栖息庭，东侧苗圃。\n石阶上设有照护、训练和收藏服务。" : regionNote), body);
                 string mapLegend = waypoints != null && waypoints.Count > 0
@@ -136,7 +143,7 @@ namespace MistIsle.Runtime
                 else GUI.Label(new Rect(618, 383, 450, 60), "正在绘制这一带的海岸和山路…", body);
                 if (returnOpen) DrawLighthouseReturnTrail(mapRect, bounds, selectedRegion);
                 if (surveyedTidewind) DrawTidewindSurvey(mapRect, bounds, selectedRegion);
-                if (surveyedForest) DrawForestSurvey(mapRect, bounds, selectedRegion, forestBridgeOpen, forestGateOpen, forestReturnOpen);
+                if (forestKnown) DrawForestSurvey(mapRect, bounds, selectedRegion, surveyedForest, forestBridgeOpen, forestReturnOpen);
                 if (surveyedRuins) DrawRuinsSurvey(mapRect, bounds, selectedRegion, ruinsCacheTaken);
 
                 var exits = shownChamber != null ? DesignPackCatalog.TravelExits(shownChamber.Id)
@@ -260,46 +267,57 @@ namespace MistIsle.Runtime
             }
         }
 
-        private void DrawForestSurvey(Rect mapRect, Rect bounds, DesignPackMap region, bool bridgeOpen, bool gateOpen, bool returnOpen)
+        private void DrawForestSurvey(Rect mapRect, Rect bounds, DesignPackMap region, bool surveyed, bool bridgeOpen, bool returnOpen)
         {
             if (Event.current.type != EventType.Repaint) return;
 
             const int groveIndex = 5;
             var mainPath = region.Routes[0];
-            DrawChartPath(mapRect, bounds, region.Origin, mainPath, SurveyTrailColor, groveIndex + 1);
-            DrawChartPath(mapRect, bounds, region.Origin, FireflyMeadowTrail, SurveyTrailColor);
-            if (DesignPackCatalog.TryGetInteraction(DesignPackNarrative.ForestSouthEntry, out var entry))
-                DrawNamedPin(mapRect, bounds, entry.ApproachPosition, "南门巡路牌", SurveyTrailColor);
+            if (surveyed)
+            {
+                DrawChartPath(mapRect, bounds, region.Origin, mainPath, SurveyTrailColor, groveIndex + 1);
+                DrawChartPath(mapRect, bounds, region.Origin, FireflyMeadowTrail, SurveyTrailColor);
+                if (DesignPackCatalog.TryGetInteraction(DesignPackNarrative.ForestSouthEntry, out var entry))
+                    DrawNamedPin(mapRect, bounds, entry.ApproachPosition, "南门巡路牌", SurveyTrailColor);
+                if (DesignPackCatalog.TryGetInteraction("M02_FIREFLY_MEADOW", out var meadow))
+                    DrawNamedPin(mapRect, bounds, meadow.Position, "萤火草甸 · 藤角鹿", HabitatPinColor, 12f);
+                if (DesignPackCatalog.TryGetInteraction("M02_POLLEN", out var pollen))
+                    DrawNamedPin(mapRect, bounds, pollen.Position, "萤火花粉", new Color(.54f, 1f, .63f), -13f);
+            }
             DrawChartLandmark(mapRect, bounds, "M02_ANCIENT_GROVE", SurveyTrailColor);
-            if (DesignPackCatalog.TryGetInteraction("M02_FIREFLY_MEADOW", out var meadow))
-                DrawNamedPin(mapRect, bounds, meadow.Position, "萤火草甸 · 藤角鹿", HabitatPinColor, 12f);
-            if (DesignPackCatalog.TryGetInteraction("M02_POLLEN", out var pollen))
-                DrawNamedPin(mapRect, bounds, pollen.Position, "萤火花粉", new Color(.54f, 1f, .63f), -13f);
 
             Vector2 Plot(Vector2 localPoint) => MapPoint(mapRect, bounds, region.Origin + localPoint);
             Vector2 grove = mainPath[groveIndex];
             if (DesignPackCatalog.TryGetInteraction(DesignPackForestGeometry.RootBridge, out var bridge))
                 DrawNamedPin(mapRect, bounds, bridge.Position, bridgeOpen ? "树根桥 · 已接" : "树根桥 · 待修", SurveyTrailColor);
-            if (gateOpen)
+            if (Session.World.IsFieldOpen(DesignPackForestGeometry.SealGate))
             {
                 var north = DesignPackForestGeometry.NorthApproach;
                 DrawChartDashes(Plot(grove), Plot(north[0]), SurveyTrailColor);
                 DrawChartPath(mapRect, bounds, region.Origin, north, SurveyTrailColor);
                 DrawChartLandmark(mapRect, bounds, DesignPackForestGeometry.SealGate, SurveyTrailColor);
             }
+            var east = DesignPackForestGeometry.EastReturn;
+            if (bridgeOpen)
+            {
+                Color branchColor = returnOpen ? ReturnTrailColor : SurveyTrailColor;
+                var crossing = DesignPackForestGeometry.BridgeApproach;
+                DrawChartDashes(Plot(grove), Plot(crossing[0]), branchColor);
+                DrawChartPath(mapRect, bounds, region.Origin, crossing, branchColor);
+                DrawChartDashes(Plot(crossing[crossing.Length - 1]), Plot(east[0]), branchColor);
+                if (DesignPackCatalog.TryGetInteraction(ForestEastSpringDew, out var spring))
+                {
+                    DrawChartDashes(Plot(east[0]), MapPoint(mapRect, bounds, spring.Position), branchColor);
+                    bool ready = Session.NodeAvailable(spring.Id);
+                    DrawNamedPin(mapRect, bounds, spring.Position, ready ? "泉边露草 · 可采" : "泉边露草 · 恢复中",
+                        ready ? new Color(.54f, 1f, .63f) : new Color(.77f, .82f, .85f), 15f);
+                }
+            }
             if (returnOpen)
             {
-                var east = DesignPackForestGeometry.EastReturn;
                 DrawChartPath(mapRect, bounds, region.Origin, east, ReturnTrailColor);
                 DrawNamedPin(mapRect, bounds, region.Origin + DesignPackForestGeometry.SouthThreshold.center,
                     "南阶回路", ReturnTrailColor);
-                if (bridgeOpen)
-                {
-                    var crossing = DesignPackForestGeometry.BridgeApproach;
-                    DrawChartDashes(Plot(grove), Plot(crossing[0]), ReturnTrailColor);
-                    DrawChartPath(mapRect, bounds, region.Origin, crossing, ReturnTrailColor);
-                    DrawChartDashes(Plot(crossing[crossing.Length - 1]), Plot(east[0]), ReturnTrailColor);
-                }
             }
         }
 

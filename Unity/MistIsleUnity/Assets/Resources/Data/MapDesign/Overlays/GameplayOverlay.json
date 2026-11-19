@@ -57,6 +57,7 @@
     { "id": "M01_VINE_SHORTCUT", "map_id": "M01", "name": "西侧藤径", "type": "field_ability_gate", "xy": [20, 24], "approach_xy": [20, 25.05], "footprint": [4, 2], "field_ability": "verdant" },
     { "id": "M01_ROCK_SHORTCUT", "map_id": "M01", "name": "东侧碎石径", "type": "field_ability_gate", "xy": [68.5, 24], "approach_xy": [68.5, 25.05], "footprint": [5, 2], "field_ability": "crystal" },
     { "id": "M02_POLLEN", "map_id": "M02", "name": "萤火花粉", "type": "gather", "xy": [24, 23], "item_id": "pollen", "amount": 2, "respawn_seconds": 120, "sprite_key": "MapDesignAdditions/ForestMeadowFlowerBankV1" },
+    { "id": "M02_EAST_SPRING_DEW", "map_id": "M02", "name": "东岸泉边露草", "type": "gather", "xy": [78.8, 27.65], "item_id": "dew", "amount": 1, "respawn_seconds": 150, "requires_field": "M02_ROOT_BRIDGE", "sprite_key": "Environment/FlowerBlue" },
     { "id": "M02_HIDDEN_CACHE", "map_id": "M02", "name": "护苗人的补给箱", "type": "chest", "xy": [14.4, 45.5], "item_id": "pollen", "amount": 2, "reward": "forest-hidden-cache" },
     { "id": "M02_LOOKOUT_SPORES", "map_id": "M02", "name": "瀑雾孢粉", "type": "gather", "xy": [25.5, 58.7], "item_id": "pollen", "amount": 2, "respawn_seconds": 160, "sprite_key": "MapDesignAdditions/ForestSporeClusterV1" },
     { "id": "M02_RECOVERY_HERBS", "map_id": "M02", "name": "森息药草", "type": "gather", "xy": [43, 40], "item_id": "pollen", "amount": 2, "respawn_seconds": 120, "requires_guardian": "glowglade-warden", "sprite_key": "Environment/FlowerBlue" },

@@ -99,10 +99,16 @@ namespace MistIsle.World
             Prop(barrier.transform, "Thick sleeping forest roots", "Environment/Log", new Vector2(0f, -.44f), 1.65f);
             Prop(barrier.transform, "Forest gate brambles", ArtRoot + "ForestShrub", new Vector2(-1.28f, -.11f), 1.66f);
             Prop(barrier.transform, "Forest gate leaf mass", ArtRoot + "ForestShrub", new Vector2(1.1f, -.21f), 1.52f);
-            Place("Sanctuary return stair", "IslandStoneSteps", new Rect(rect.center.x - 1.825f, 42.5f, 3.65f, 3.25f), FloorOrder);
+            Place("Sanctuary return stair", "CampHutStoneStairV1",
+                new Rect(rect.center.x - 2.24f, 42.05f, 4.48f, 2.93f), FloorOrder);
             var guide = Child(transform, "Reopened loop to ancient tree");
             Prop(guide, "New gold flowers on return path", ArtRoot + "ForestGlowFlowers", new Vector2(81.7f, 43.24f), .88f);
             PointLight(guide, "Forest seal return stair light", rect.center, ForestGold, 4.1f, .22f);
+            foreach (var lamp in new[] { new Vector2(84.8f, 39.9f), new Vector2(87.5f, 34.45f) })
+            {
+                Prop(guide, "Relit eastern patrol lamp", "Environment/Lantern", lamp, 1.58f);
+                PointLight(guide, "Warm light on the eastern return path", lamp + Vector2.up * .95f, ForestGold, 4.1f, .19f);
+            }
             guide.gameObject.SetActive(false);
             layout.RegisterField(DesignPackForestGeometry.ReturnGate, barrier.gameObject, null, guide.gameObject);
         }

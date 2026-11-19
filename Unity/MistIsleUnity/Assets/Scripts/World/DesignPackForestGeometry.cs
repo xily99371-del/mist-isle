@@ -9,6 +9,9 @@ namespace MistIsle.World
         internal const string SealGate = "M02_SEAL_GATE";
         internal const string ReturnGate = "M02_SANCTUARY_RETURN";
         internal const string Guardian = "glowglade-warden";
+        internal const string EastSpringDew = "M02_EAST_SPRING_DEW";
+        internal static readonly Rect EastSpringSpill = new Rect(85.05f, 24.28f, 2.25f, 3.39f);
+        internal static readonly Vector2 EastSpringBasin = new Vector2(86.21f, 24.45f);
         internal static readonly Vector2 ArenaCenter = new Vector2(79f, 51f);
         internal static readonly Rect NorthThreshold = new Rect(77.96f, 61.5f, 6.08f, 1f);
         internal static readonly Rect SouthThreshold = new Rect(80.96f, 43.55f, 4.08f, .92f);
@@ -100,7 +103,9 @@ namespace MistIsle.World
             bool stream = point.y > 26f && point.y < 56f
                 && Mathf.Abs(point.x - (25f + Mathf.Sin(point.y * .2f) * 3f)) < 1.6f;
             // The lower/eastern crossing is the actual living-root gate, not a pond isolated from the valley.
-            return feed || basin || stream || WaterfallCurtain.Contains(point) || InRootValley(point);
+            bool eastPool = ((point - EastSpringBasin) / new Vector2(4.12f, 2.25f)).sqrMagnitude < 1f;
+            return feed || basin || stream || WaterfallCurtain.Contains(point) || InRootValley(point)
+                || eastPool || EastSpringSpill.Contains(point);
         }
 
         public static bool RockFaceAt(Vector2 point)

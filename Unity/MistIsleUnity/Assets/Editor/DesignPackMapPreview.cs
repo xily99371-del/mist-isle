@@ -174,6 +174,13 @@ namespace MistIsle.Editor
             Shot("ancient-approach", new Vector2(46.1f, 39.4f));
             Shot("hidden-glade", new Vector2(16, 44.6f));
             Shot("waterfall-approach", new Vector2(22.5f, 55.2f));
+            layout.SetFieldOpen("M02_ROOT_BRIDGE", false);
+            Shot("east-spring-before-bridge", new Vector2(82.65f, 27.65f));
+            layout.OpenField("M02_ROOT_BRIDGE");
+            layout.ResetCollected(id => DesignPackCatalog.TryGetInteraction(id, out var node)
+                && !string.IsNullOrEmpty(node.RequiredFieldId) && !layout.IsFieldOpen(node.RequiredFieldId));
+            Shot("east-spring-open", new Vector2(82.65f, 27.65f));
+            Shot("forest-return-closed", new Vector2(83, 43.8f));
             Shot("forest-gate", new Vector2(81, 63.5f));
             layout.OpenField("M02_SEAL_GATE");
             Shot("guardian-court", new Vector2(79, 54.2f));

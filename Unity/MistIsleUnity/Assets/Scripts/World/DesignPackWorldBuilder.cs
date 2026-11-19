@@ -453,6 +453,8 @@ namespace MistIsle.World
                         DesignPackForestSporeCluster.Attach(visual, node.ApproachPosition);
                     else if (node.Id == DesignPackForestComposition.PollenId)
                         DesignPackForestComposition.AttachPollenLight(visual, node.ApproachPosition);
+                    else if (node.Id == DesignPackForestGeometry.EastSpringDew)
+                        DesignPackForestComposition.AttachEastDewLight(visual, node.ApproachPosition);
                     else if (node.Id == DesignPackRuinsGeometry.CrystalResource)
                         DesignPackRuinsComposition.AttachCrystalGlow(visual, node.ApproachPosition, .15f);
                 }

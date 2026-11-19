@@ -80,6 +80,7 @@ namespace MistIsle.World
             BuildStairs();
             BuildSouthPass();
             BuildFireflyMeadow();
+            BuildEastBank();
             AddWoodlandBorders();
         }
 
