@@ -71,6 +71,10 @@ namespace MistIsle.Creatures
         public bool CaptureLessonWeakened => 1f - (float)Wild.currentHp / CreatureInstance.MaxHp(WildSpecies, Wild.level) >= .25f;
         public BattleOutcome Outcome { get; private set; }
         public FinalBossStage FinalStage { get; private set; }
+        public CreatureInstance AwakenedStarter { get; private set; }
+        public bool HasReleasedFinalResonance { get; private set; }
+        public bool CanUseFinalResonance => FinalStage == FinalBossStage.Awakened
+            && AwakenedStarter != null && CurrentActor == AwakenedStarter;
         public IReadOnlyList<string> Log => log;
         private bool IsTidalTrial => Kind == BattleKind.Guardian && Wild.speciesId == "tidal-warden";
         public bool IsCrystalTrial => Kind == BattleKind.Guardian && Wild.speciesId == "crystal-warden";
@@ -151,9 +155,16 @@ namespace MistIsle.Creatures
                     UseHarborWard(actor);
                     break;
                 case BattleAction.Resonance:
-                    if (Kind != BattleKind.FinalBoss || FinalStage != FinalBossStage.Awakened || !actor.isStarter)
+                    if (!CanUseFinalResonance)
                         return Result(false, "归航回响只能由终局觉醒后的初始伙伴使用。");
                     DamageWild(actor, actorSpecies, 2.8f, "归航回响");
+                    if (!HasReleasedFinalResonance)
+                    {
+                        HasReleasedFinalResonance = true;
+                        foreach (var member in participants)
+                            if (member.currentHp > 0) guarding.Add(member.instanceId);
+                        log.Add("回响护住了所有出战伙伴，本轮受到的反击伤害降低。");
+                    }
                     break;
                 case BattleAction.Capture:
                 case BattleAction.Feed:
@@ -463,6 +474,7 @@ namespace MistIsle.Creatures
             if (starter == null)
             { Outcome = BattleOutcome.Defeat; log.Add("没有初始伙伴回应共鸣。"); return; }
             starter.awakened = true;
+            AwakenedStarter = starter;
             starter.bond = Mathf.Max(starter.bond, 50);
             if (!participants.Contains(starter))
             {
@@ -481,6 +493,9 @@ namespace MistIsle.Creatures
             rootRecoveryUntilRound = 0;
             round++;
             BeginRound();
+            // Give the awakened starter the first response without reordering the player's active slots.
+            pending.Remove(starter);
+            pending.Insert(0, starter);
             log.Add(starter.nickname + "因羁绊完成超进化，唤醒了倒下的伙伴！最终反击仍需你的指挥。");
         }
 

@@ -163,7 +163,7 @@ namespace MistIsle.World
 
         private void BuildWalkableFeatures(CoastalWorldLayout layout)
         {
-            AddCourt("Resonance plaza", new Vector2(40, 36.35f), new Vector2(9.2f, 5.8f), Ivory, .52f);
+            AddCourt("Resonance plaza", new Vector2(40, 36.35f), new Vector2(9.2f, 5.8f), Ivory, .52f, false);
             AddCourt("Observer fourth trial court", new Vector2(40, 54.1f), new Vector2(9.85f, 3.68f), Ivory, .62f);
             AddCourt("Lantern summit arena", new Vector2(40, 60.57f), new Vector2(10.35f, 3.06f), Lavender, .81f);
             BuildObservatoryCourt();
@@ -238,33 +238,8 @@ namespace MistIsle.World
             leftLeaf = DoorLeaf("West bronze tide shutter", -portal * .5f, portal * .5f);
             rightLeaf = DoorLeaf("East bronze tide shutter", 0, portal * .5f);
 
-            Vector2[] sockets = { new Vector2(36.82f, 36.15f), new Vector2(40, 38.32f), new Vector2(43.18f, 36.15f) };
-            var carvedDoor = Resources.Load<Sprite>("Art/MapDesignAdditions/ThreeSealGateLeafV1");
-            var rows = new[] { .473f, .312f, .916f };
-            Rect source = carvedDoor.rect;
-            for (int i = 0; i < sockets.Length; i++)
-            {
-                Vector2 p = sockets[i];
-                var basin = new DesignPackSurfaceMesh();
-                basin.Disc(p - Vector2.up * .24f, new Vector2(1.15f, .77f), Lavender * .62f);
-                Draw(transform, "Recessed limestone seal socket " + i, basin, 2, FloorOrder + 3);
-                var cap = new DesignPackSurfaceMesh();
-                cap.Disc(p, new Vector2(1.08f, .68f), Ivory);
-                Draw(transform, "Dressed stone seal socket rim " + i, cap, 3, FloorOrder + 4);
-
-                var active = Child(transform, "Placed seal " + i);
-                Vector2 patch = Vector2.Scale(source.size, new Vector2(.47f, .122f));
-                var crop = new Rect(source.center.x - patch.x * .5f, source.yMin + source.height * rows[i] - patch.y * .5f,
-                    patch.x, patch.y);
-                var glyph = Sprite.Create(carvedDoor.texture, crop, new Vector2(.5f, 0f), carvedDoor.pixelsPerUnit, 0, SpriteMeshType.FullRect);
-                glyph.name = "Carved lighthouse seal glyph " + i;
-                materialsAndMeshes.Add(glyph);
-                var plaque = DesignPackWorldBuilder.Prop(active, glyph.name, glyph, p + Vector2.up * .18f, 1.33f, spriteLit)
-                    .GetComponent<SpriteRenderer>();
-                plaque.color = SealColors[i];
-                PointLight(active, "Placed seal light", p + Vector2.up * .6f, SealColors[i], 4.4f, .59f);
-                sealLights[i] = active.gameObject;
-            }
+            var pillars = DesignPackLighthouseResonance.Build(this, spriteLit, materialsAndMeshes, SealColors);
+            Array.Copy(pillars, sealLights, sealLights.Length);
         }
 
         private Transform DoorLeaf(string name, float x, float width)
@@ -334,7 +309,7 @@ namespace MistIsle.World
             }
         }
 
-        private void AddCourt(string name, Vector2 centre, Vector2 radii, Color tint, float height)
+        private void AddCourt(string name, Vector2 centre, Vector2 radii, Color tint, float height, bool compass = true)
         {
             var foundation = new DesignPackSurfaceMesh();
             const int segments = 32;
@@ -353,9 +328,12 @@ namespace MistIsle.World
             var court = new DesignPackSurfaceMesh();
             court.Disc(centre + Vector2.up * .06f, radii - new Vector2(.56f, .31f), tint);
             Draw(transform, name + " court flagstones", court, 2, FloorOrder + 1);
-            var emblem = new DesignPackSurfaceMesh();
-            emblem.Disc(centre, Vector2.Scale(radii, new Vector2(.79f,.74f)), tint * .95f);
-            Draw(transform, name + " inlaid compass stone", emblem, 3, FloorOrder + 2);
+            if (compass)
+            {
+                var emblem = new DesignPackSurfaceMesh();
+                emblem.Disc(centre, Vector2.Scale(radii, new Vector2(.79f,.74f)), tint * .95f);
+                Draw(transform, name + " inlaid compass stone", emblem, 3, FloorOrder + 2);
+            }
         }
 
         internal void Stair(Transform parent, float x, float start, float end, float width, Color tint)
@@ -439,7 +417,7 @@ namespace MistIsle.World
             renderer.sortingOrder = order;
         }
 
-        internal void SetInsertedSeals(int count)
+        public void SetInsertedSeals(int count)
         {
             for (int i = 0; i < sealLights.Length; i++) sealLights[i].SetActive(i < count);
         }

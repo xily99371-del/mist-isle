@@ -129,7 +129,12 @@ namespace MistIsle.Editor
             Shot("halfway-camp", new Vector2(20.6f, 29.15f));
             Shot("west-cloister", new Vector2(20.3f, 41.2f));
             Shot("east-headland", new Vector2(65.4f, 48.55f));
+            var lighthouse = root.GetComponentInChildren<DesignPackLighthouseScene>();
             Shot("resonance-plaza", new Vector2(40, 37.1f));
+            lighthouse.SetInsertedSeals(1);
+            Shot("resonance-forest-placed", new Vector2(40, 37.1f));
+            lighthouse.SetInsertedSeals(3);
+            Shot("resonance-plaza-complete", new Vector2(40, 37.1f));
             Shot("seal-door-closed", new Vector2(40, 49.9f));
             layout.OpenField("M04_THREE_SEAL_GATE");
             layout.SetActorVisible("lighthouse-warden", true);
@@ -141,7 +146,7 @@ namespace MistIsle.Editor
             Shot("observer-final-arena", new Vector2(40, 65.4f));
             layout.SetActorVisible("final-boss", false);
             layout.OpenField("M04_RETURN_STAIRS");
-            root.GetComponentInChildren<DesignPackLighthouseScene>().SetRecovered(true);
+            lighthouse.SetRecovered(true);
             Shot("lighthouse-restored", new Vector2(40, 65.4f));
             camera.orthographicSize = 8.55f;
             Shot("return-stair-open", new Vector2(58.5f, 48.6f));

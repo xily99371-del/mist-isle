@@ -313,5 +313,56 @@ namespace MistIsle.Tests
             yield return ReadDialogue();
             Assert.That(session.Panel, Is.EqualTo(GamePanel.Watcher));
         }
+
+        [UnityTest]
+        public IEnumerator TheLighthouseReplyIsSentFromTheHutOnceAndResumesAcrossSaves()
+        {
+            const string reply = "chapter:reply-sent";
+            Resume(threeSeals: true);
+            yield return Interact("M00_TRAVELER_HUT");
+            yield return Interact("M00_HUT_JOURNAL");
+            yield return ReadDialogue();
+            Assert.That(session.Progress.storyFlags, Does.Contain("M00_HUT_JOURNAL"));
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain(reply));
+
+            // An earlier build could record victory and Watcher's visit without a recorded reply.
+            session.Progress.seals.RecordGuardianVictory("lighthouse-warden");
+            session.Progress.chapterCompleted = true;
+            session.Progress.storyFlags.Add("camp-return:watcher:ftcl:home");
+            Assert.That(session.ChangeRoom("camp-0", true), Is.True);
+            yield return Restart();
+            Assert.That(session.Objective, Does.Contain("旅人小屋"));
+            yield return Interact("watcher");
+            Assert.That(session.DialogueText, Does.Contain("待寄"));
+            yield return ReadDialogue();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Watcher));
+            session.ClosePanel();
+
+            yield return Interact("M00_TRAVELER_HUT");
+            yield return Interact("M00_HUT_JOURNAL");
+            string firstPage = session.DialogueText;
+            Assert.That(firstPage, Does.Contain("回执一栏空着"));
+            Assert.That(session.Progress.pendingStoryId, Is.EqualTo(reply));
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain(reply));
+            yield return Restart();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.DialogueText, Is.EqualTo(firstPage));
+            yield return ReadDialogue();
+            Assert.That(session.Progress.pendingStoryId, Is.Null);
+            Assert.That(session.Progress.storyFlags.Count(flag => flag == reply), Is.EqualTo(1));
+            Assert.That(session.Objective, Does.Contain("已收到回执"));
+
+            yield return Restart();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            yield return Interact("M00_HUT_JOURNAL");
+            Assert.That(session.DialogueText, Does.Contain("收讫"));
+            yield return ReadDialogue();
+            Assert.That(session.Progress.storyFlags.Count(flag => flag == reply), Is.EqualTo(1));
+            Assert.That(session.ChangeRoom("camp-0", false), Is.True);
+            yield return Interact("watcher");
+            Assert.That(session.DialogueText, Does.Contain("已经收到回执"));
+            yield return ReadDialogue();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Watcher));
+        }
     }
 }

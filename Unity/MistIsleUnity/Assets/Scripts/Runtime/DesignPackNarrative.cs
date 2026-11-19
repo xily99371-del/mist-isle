@@ -7,6 +7,8 @@ namespace MistIsle.Runtime
     /// <summary>Authored chapter dialogue. Callers own progression, once-only flags and world changes.</summary>
     public static class DesignPackNarrative
     {
+        internal const string HomecomingReply = "chapter:reply-sent";
+
         public static OpeningStory CreateOpeningStory()
         {
             var story = OpeningStory.CreateDefault();
@@ -110,7 +112,7 @@ namespace MistIsle.Runtime
                 case "final-boss": return Lines(
                     L("narrator", "轰鸣渐渐停下。根系、水路与晶体的回响重新分开，又彼此接续。观测者终于收到了那条一直被退回的请求：请照亮航路，让需要归来的人能够归来。"),
                     L("narrator", "‘封闭指令解除。保留航路预警；出发与返航，由同行者决定。’灯光转向外海，雾里露出一道可以辨认的航线。仍是那位观测者，重新接起了守望的职责。"),
-                    L("traveler", "我们把回执送到了。等回营地，就告诉 Watcher 和拾光：灯会继续提醒风浪，也会为愿意回来的生命留着。"),
+                    L("traveler", "灯塔已经听见求援了。等回营地，我要把答复写进航单：灯会继续提醒风浪，也会为愿意回来的生命留着。"),
                     L("narrator", "最初的伙伴站到你身边，等你缓过气。那次倒下后的回应，没有替你们走完最后一步；是你再次作出指挥，它也再次选择与你并肩。"),
                     L("traveler", "辛苦了。下一段路，还是一起选吧。先回去让大家知道，我们都平安。"));
                 default: return Array.Empty<StoryLine>();
@@ -276,14 +278,18 @@ namespace MistIsle.Runtime
             }
         }
 
-        public static StoryLine[] Observe(string stablePoiId, SealProgression seals, bool completed)
+        public static StoryLine[] Observe(string stablePoiId, SealProgression seals, bool completed, bool replySent = false)
         {
-            if (stablePoiId == "M00_NOTICE") return Notice(seals, completed);
+            if (stablePoiId == "M00_NOTICE") return Notice(seals, completed, replySent);
+            if (stablePoiId == HomecomingReply) return Lines(
+                L("narrator", "你摊开从外海带来的求援航单。纸上还有盐渍，回执一栏空着。你记下从受伤的潮壳蟹到四位守护者的回应，也写下同行伙伴的名字。"),
+                L("traveler", "致外海驿站：灯塔恢复了航路预警，浅湾可以靠岸。若还有大浪，请在外礁等候灯号。雾屿的人和伙伴在这里等你们。"),
+                L("narrator", "你对照窗边航图上的联络刻度，让灯塔把回执转成灯号。过了一会儿，外海驿站回信：‘收讫。下一班补给船会循浅湾信标入港。’"));
             if (stablePoiId == "M00_HUT_JOURNAL")
             {
-                if (completed) return Lines(
-                    L("narrator", "墨迹干了。回执写着灯塔已经恢复照明，补给船可以沿新标出的浅湾航路入港。纸上还留着每一位守护者的名字。"),
-                    L("traveler", "有人会顺着光回来，也有人会从这里出发。我们把路交回给他们了。"));
+                if (completed && replySent) return Lines(
+                    L("narrator", "回执旁添了一行外海驿站的回信：‘收讫。下一班补给船会循浅湾信标入港。’同行伙伴和守护者的名字仍留在纸上。"),
+                    L("traveler", "来时我带着一张没有答复的航单。现在，岛外的人知道该往哪儿回来了。"));
                 if (seals != null && seals.Count > 0)
                 {
                     var notes = new List<StoryLine> {
@@ -308,11 +314,15 @@ namespace MistIsle.Runtime
         }
 
         /// <summary>The board reports changes the player has actually earned, in either branch order.</summary>
-        public static StoryLine[] Notice(SealProgression seals, bool completed)
+        public static StoryLine[] Notice(SealProgression seals, bool completed, bool replySent = false)
         {
-            if (completed) return Lines(
-                L("narrator", "原来的求援航单旁，多了一张填好日期的回执：‘灯塔已恢复航路预警，港口可以接收补给与返航请求。’底下还留着今天的风浪提醒。"),
-                L("traveler", "这次我能带回一封有回答的信了。路上帮过我们的伙伴，也都该被写进回执里。"));
+            if (completed)
+            {
+                if (replySent) return Lines(
+                    L("narrator", "告示板贴出外海驿站的确认回信。下一班补给船会循浅湾信标入港，Watcher 在下方添了明天的风浪提醒。"));
+                return Lines(
+                    L("narrator", "新抄的潮汐表压着旧便笺：灯塔已经点亮，港口可以接收补给。待寄的求援回执还在北侧旅人小屋的桌上。"));
+            }
             bool forest = seals != null && seals.HasSeal("glowglade-warden");
             bool tide = seals != null && seals.HasSeal("tidal-warden");
             bool crystal = seals != null && seals.HasSeal("crystal-warden");
@@ -331,14 +341,20 @@ namespace MistIsle.Runtime
         }
 
         /// <summary>Reactions to the carried seals; these pages never award or repeat progression rewards.</summary>
-        public static StoryLine[] ReturnToCamp(string actorId, SealProgression seals, bool completed)
+        public static StoryLine[] ReturnToCamp(string actorId, SealProgression seals, bool completed, bool replySent = false)
         {
             bool watcher = actorId == "watcher";
-            if (completed) return watcher ? Lines(
-                L("watcher", "你们平安回来了。灯光已经照向外海，我把回执的纸留在桌上。等补给船靠岸，就把你们沿路找回的声音一起送出去。"),
-                L("watcher", "路还很长，先让我看看伙伴的伤势。归来的位置一直给你们留着。")) : Lines(
-                L("shiguang", "收到回执以后，外面的人也能知道，雾屿还有大家在生活。那只潮壳蟹到这里的第一段路，和灯塔这最后一段，原来都接上了。"),
-                L("shiguang", "接下来想走哪儿，就和伙伴们一起选吧。遇到新朋友，仍然先观察它的回应。"));
+            if (completed)
+            {
+                if (watcher) return Lines(
+                    L("watcher", replySent
+                        ? "外海驿站已经收到回执。等补给船靠岸，我会把你的名字和伙伴们的名字一起告诉他们。先让我照看一下受伤的伙伴吧。"
+                        : "你们平安回来了。待寄的回执还在北侧旅人小屋。写好后用窗边航图的联络刻度，把消息传给外海驿站。累了的话，先到我这里歇一歇。"));
+                return Lines(
+                    L("shiguang", replySent
+                        ? "外海已经听到回信了。下一段路想去哪儿，就和伙伴们一起选吧。遇到新朋友，记得先观察它的回应。"
+                        : "写回执时，也记下那只潮壳蟹走过的第一段路吧。对等着回家的人来说，灯照亮的就是这样一段一段的路。"));
+            }
             var pages = new List<StoryLine>();
             if (seals != null && seals.HasSeal("glowglade-warden")) pages.Add(watcher
                 ? L("watcher", "森印也跟着你们回来了。古树脚下重新开花的消息，我会写到采药便笺上。采集的人能回林子，也要一起留住那些幼苗。")

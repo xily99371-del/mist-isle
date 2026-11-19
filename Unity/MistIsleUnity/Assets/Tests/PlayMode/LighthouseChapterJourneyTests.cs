@@ -75,6 +75,11 @@ namespace MistIsle.Tests
         public IEnumerator EverySealInsertionAndTheSlidingGateSurviveARestart()
         {
             Assert.That(stage.BeaconRelit, Is.False);
+            foreach (var pillar in new[] { new Vector2(36.82f, 36.37f), new Vector2(40, 38.54f), new Vector2(43.18f, 36.37f) })
+                Assert.That(IsSolid(pillar), Is.True, "The ritual pillar needs a solid foot.");
+            foreach (float aisle in new[] { 38.55f, 41.45f })
+                for (float y = 34.6f; y < 40f; y += .3f)
+                    Assert.That(IsSolid(new Vector2(aisle, y)), Is.False, "The plaza stair needs two clear approaches.");
             Assert.That(IsSolid(new Vector2(40, 49)), Is.True);
             Assert.That(IsSolid(new Vector2(58.5f, 49)), Is.True);
             yield return TapWorld(Gate);
@@ -157,7 +162,8 @@ namespace MistIsle.Tests
             session.Act(BattleAction.Continue);
             Assert.That(session.Battle.FinalStage, Is.EqualTo(FinalBossStage.Awakened));
             Assert.That(session.Party.Members.Single(creature => creature.isStarter).awakened, Is.True);
-            Assert.That(session.Battle.CurrentActor.isStarter, Is.True);
+            Assert.That(session.Battle.CurrentActor.isStarter && session.Battle.CanUseFinalResonance, Is.True);
+            Assert.That(session.Battle.AwakenedStarter, Is.SameAs(session.Battle.CurrentActor));
             int hpBeforeResonance = session.Battle.Wild.currentHp;
             session.Act(BattleAction.Resonance);
             Assert.That(session.Battle.Wild.currentHp, Is.LessThan(hpBeforeResonance));

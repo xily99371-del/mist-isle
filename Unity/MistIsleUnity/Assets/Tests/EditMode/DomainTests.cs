@@ -405,8 +405,44 @@ namespace MistIsle.Tests
             Assert.That(response.Message, Does.Contain("归航回响"));
             Assert.That(battle.Wild.currentHp, Is.LessThan(beforeSkill).And.GreaterThan(0));
             Assert.That(battle.Outcome, Is.EqualTo(BattleOutcome.Ongoing));
+            Assert.That(battle.HasReleasedFinalResonance, Is.True);
             Assert.That(battle.CurrentActor.isStarter, Is.False);
             Assert.That(battle.TryAct(BattleAction.Resonance).Success, Is.False);
+
+            var starter = party.Members[0];
+            int beforeResponse = starter.currentHp;
+            var defender = catalog[starter.speciesId];
+            float matchup = ElementChart.Multiplier(battle.WildSpecies.primaryElement, defender.primaryElement);
+            float baseDamage = (battle.Wild.Attack(battle.WildSpecies) - starter.Defense(defender) * .35f) * matchup;
+            battle.TryAct(BattleAction.Defend);
+            Assert.That(starter.currentHp, Is.EqualTo(beforeResponse - Mathf.Max(1, Mathf.RoundToInt(baseDamage * .4f))),
+                "First resonance guards the starter even though the other companion took the Defend action.");
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AwakeningLetsTheStarterRespondFirstEvenWithAnotherLead(bool starterWasActive)
+        {
+            var party = MakeParty(3);
+            var starter = party.Members[0];
+            var lead = party.Members[1];
+            var support = party.Members[2];
+            string secondId = starterWasActive ? starter.instanceId : support.instanceId;
+            Assert.That(party.TrySetDeployment(new[] { lead.instanceId, secondId }, out _), Is.True);
+            catalog["moss-lumi"].baseAttack = 1000;
+            var battle = new BattleSession(party, catalog, new Inventory(), Make("final-boss", 1, false),
+                () => 0f, BattleKind.FinalBoss);
+            Assert.That(battle.CurrentActor, Is.SameAs(lead));
+            for (int i = 0; i < 4; i++) battle.TryAct(BattleAction.Attack);
+            Assert.That(battle.FinalStage, Is.EqualTo(FinalBossStage.Silence));
+
+            battle.TryAct(BattleAction.Continue);
+            Assert.That(battle.AwakenedStarter, Is.SameAs(starter));
+            Assert.That(battle.CurrentActor, Is.SameAs(starter));
+            Assert.That(battle.CanUseFinalResonance, Is.True);
+            Assert.That(battle.HasReleasedFinalResonance, Is.False);
+            Assert.That(party.DeployedIds, Does.Contain(starter.instanceId));
+            if (starterWasActive) Assert.That(party.DeployedIds.First(), Is.EqualTo(lead.instanceId));
         }
 
         [Test]

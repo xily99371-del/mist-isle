@@ -13,11 +13,13 @@ namespace MistIsle.Runtime
         private Vector2 endingCameraStart;
         private float lighthouseEndingStarted;
 
+        internal bool CanLeaveLighthouseEnding => Time.unscaledTime - lighthouseEndingStarted >= 1.6f;
+
         public bool IsWorldInputPaused => IsFerryRiding || (lighthouse != null && lighthouse.IsGateOpening);
 
         private string LighthouseObjective()
         {
-            if (Progress.chapterCompleted) return "沿东回廊的灯下山，把答复带回海岸营地。";
+            if (Progress.chapterCompleted) return HomecomingObjective();
             if (!World.IsFieldOpen(DesignPackLighthouseGeometry.Gate))
             {
                 int inserted = InsertedSealCount();
@@ -112,7 +114,7 @@ namespace MistIsle.Runtime
             Vector2 lookout = DesignPackCatalog.GetMap("M04").Origin + new Vector2(40f, 65.9f);
             follow.FocusPoint = Vector2.Lerp(endingCameraStart, lookout, glide);
             follow.FocusSize = Mathf.Lerp(8f, 10.65f, glide);
-            if (elapsed > .36f && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape)))
+            if (CanLeaveLighthouseEnding && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape)))
                 ClosePanel();
         }
 

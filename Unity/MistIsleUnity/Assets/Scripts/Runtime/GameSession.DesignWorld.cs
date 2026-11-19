@@ -14,6 +14,7 @@ namespace MistIsle.Runtime
         private DesignPackTideFerry tideFerry;
         public bool IsFerryRiding => tideFerry != null && tideFerry.IsRiding;
         public bool HasThreeSeals => Progress.seals.HasSeal("glowglade-warden") && Progress.seals.HasSeal("tidal-warden") && Progress.seals.HasSeal("crystal-warden");
+        private bool HomecomingReplySent => Progress.storyFlags.Contains(DesignPackNarrative.HomecomingReply);
 
         public bool NodeAvailable(string id)
         {
@@ -159,10 +160,10 @@ namespace MistIsle.Runtime
                     + (Progress.seals.HasSeal("tidal-warden") ? "t" : "")
                     + (Progress.seals.HasSeal("crystal-warden") ? "c" : "")
                     + (Progress.seals.HasSeal("lighthouse-warden") ? "l" : "")
-                    + (Progress.chapterCompleted ? ":home" : ":journey");
+                    + (Progress.chapterCompleted ? HomecomingReplySent ? ":reply-received" : ":reply-pending" : ":journey");
                 if (id == "watcher" && Progress.storyFlags.Contains(returnKey))
                 { SetPanel(GamePanel.Watcher); return true; }
-                SayPages(DesignPackNarrative.ReturnToCamp(id, Progress.seals, Progress.chapterCompleted),
+                SayPages(DesignPackNarrative.ReturnToCamp(id, Progress.seals, Progress.chapterCompleted, HomecomingReplySent),
                     () => {
                         if (!Progress.storyFlags.Contains(returnKey)) Progress.storyFlags.Add(returnKey);
                         Save(false);
@@ -258,6 +259,8 @@ namespace MistIsle.Runtime
 
         private string CurrentRouteObjective()
         {
+            if (Progress.chapterCompleted && (!HomecomingReplySent || Progress.roomId == DesignPackTravelerHut.RoomId))
+                return HomecomingObjective();
             var chamber = DesignPackRuinsInterior.ForRoom(Progress.roomId);
             if (chamber != null) return chamber.Description;
             if (Progress.roomId == DesignPackTravelerHut.RoomId) return "翻看桌上的求援航单，或打开窗边的航图。";
@@ -276,7 +279,15 @@ namespace MistIsle.Runtime
                 if (!tide) return "前往潮汐神殿，顺着控水渠和浮台找到断潮蟹王。";
                 if (!crystal) return "前往晶簇档案馆，沿导能石路找到棱晶蛇王。";
             }
-            return DesignPackNarrative.ChapterObjective(Progress.seals, Progress.chapterCompleted);
+            return Progress.chapterCompleted ? HomecomingObjective() : DesignPackNarrative.ChapterObjective(Progress.seals, false);
+        }
+
+        private string HomecomingObjective()
+        {
+            if (HomecomingReplySent) return "外海驿站已收到回执。继续探索，照料同行的伙伴。";
+            if (Progress.roomId == DesignPackTravelerHut.RoomId) return "到桌边写下求援回执，传给外海驿站。";
+            if (Progress.roomId == "lighthouse-0") return "沿东回廊下山，回海岸营地的旅人小屋寄出求援回执。";
+            return "回海岸营地北侧的旅人小屋，在桌边写完并寄出求援回执。";
         }
 
         private bool OpenDesignField(DesignPackNode node)
@@ -319,14 +330,28 @@ namespace MistIsle.Runtime
 
         private void ObserveDesignStory(string id, Action after = null)
         {
+            if (id == DesignPackTravelerHut.Journal && Progress.roomId == DesignPackTravelerHut.RoomId
+                && Progress.chapterCompleted && !HomecomingReplySent)
+                id = DesignPackNarrative.HomecomingReply;
+            if (id == DesignPackNarrative.HomecomingReply && (!Progress.chapterCompleted || Progress.roomId != DesignPackTravelerHut.RoomId))
+            {
+                Progress.pendingStoryId = null;
+                return;
+            }
             var pages = id.StartsWith("after:", StringComparison.Ordinal) ? DesignPackNarrative.AfterGuardian(id.Substring(6))
-                : DesignPackNarrative.Observe(id, Progress.seals, Progress.chapterCompleted);
+                : DesignPackNarrative.Observe(id, Progress.seals, Progress.chapterCompleted, HomecomingReplySent);
             // Mark after the final page: quitting during a clue must not permanently swallow that clue.
             Progress.pendingStoryId = id;
             SayPages(pages, () => {
                 if (!Progress.storyFlags.Contains(id)) Progress.storyFlags.Add(id);
                 Progress.pendingStoryId = null;
                 if (id == "after:final-boss") ShowLighthouseEnding();
+                if (id == DesignPackNarrative.HomecomingReply)
+                {
+                    if (!Progress.storyFlags.Contains(DesignPackTravelerHut.Journal))
+                        Progress.storyFlags.Add(DesignPackTravelerHut.Journal);
+                    Notify("外海驿站已收到求援回执。");
+                }
                 Save(false);
                 after?.Invoke();
             });

@@ -104,6 +104,7 @@ namespace MistIsle.Runtime
             {
                 panelInitialized = true;
                 scroll = Vector2.zero;
+                if (Session.Panel != GamePanel.Battle) revealedAwakening = null;
                 lastPanel = Session.Panel;
                 panelOpenedAt = Time.unscaledTime;
                 if (Session.Panel == GamePanel.Title) titlePresentation.Open(Session.Saves.Exists);
@@ -355,6 +356,7 @@ namespace MistIsle.Runtime
         {
             var battle = Session.Battle;
             if (battle == null) return;
+            if (DrawAwakeningReveal(battle)) return;
             RefreshBattlePartySelection(battle);
             if (battlePartyOpen) { DrawBattleParty(); return; }
             if (battle.FinalStage == FinalBossStage.Silence)
@@ -449,9 +451,13 @@ namespace MistIsle.Runtime
             BattleButton(818, "共鸣捕获\n邀请它同行", BattleAction.Capture, "resonance-capsule");
             BattleButton(995, "撤离\n退回探索", BattleAction.Flee);
             DrawBattlePartyButton(battle);
-            if (battle.FinalStage == FinalBossStage.Awakened && battle.CurrentActor != null && battle.CurrentActor.isStarter)
+            if (battle.CanUseFinalResonance)
             {
-                if (GUI.Button(new Rect(550, 598, 340, 37), "归航回响 · 羁绊反击", button)) Session.Act(BattleAction.Resonance);
+                var response = new Rect(550, 596, 340, 41);
+                if (!battle.HasReleasedFinalResonance)
+                    DrawRule(new Rect(response.x, response.y - 4, response.width, 2), new Color(.98f, .80f, .51f));
+                string label = battle.HasReleasedFinalResonance ? "归航回响 · 羁绊反击" : "归航回响 · 首次施展保护全队";
+                if (GUI.Button(response, label, button)) Session.Act(BattleAction.Resonance);
             }
             if (battle.CurrentActor != null && battle.CurrentActor.knowsHarborWard && !battle.IsCaptureLesson)
             {
@@ -595,10 +601,13 @@ namespace MistIsle.Runtime
             DrawRule(new Rect(54, 502, 1168, 2), new Color(.71f, .56f, .32f));
             GUI.Label(new Rect(56, 506, 810, 61), "灯火回应了雾海", new GUIStyle(title) { fontSize = 35 });
             GUI.Label(new Rect(60, 577, 847, 41),
-                "伙伴和你一起照亮了归途。东回廊已经开放，把答复带回海岸营地。", dialogueBody);
-            GUI.Label(new Rect(60, 630, 820, 37), "第一章 · 归航之灯  完    四枚封印 · " + Session.Progress.discoveredSpeciesIds.Count
+                "灯塔重新照亮航道。沿东阶下山，到海岸营地的小屋写下求援回执。", dialogueBody);
+            GUI.Label(new Rect(60, 630, 820, 37), "第一章 · 归航之灯    四枚封印 · " + Session.Progress.discoveredSpeciesIds.Count
                 + " 个已发现形态 · " + Mathf.RoundToInt(Session.Progress.playSeconds / 60f) + " 分钟旅程", accent);
+            bool enabled = GUI.enabled;
+            GUI.enabled = enabled && Session.CanLeaveLighthouseEnding;
             if (GUI.Button(new Rect(963, 618, 252, 51), "返回庭院 · E", button)) Session.ClosePanel();
+            GUI.enabled = enabled;
         }
 
         private void CloseButton()
