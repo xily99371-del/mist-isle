@@ -43,6 +43,7 @@ namespace MistIsle.Editor
             Import(Source + "ThreeSealArchV1-source.png", null, "ThreeSealArchV1");
             Import(Source + "LighthouseTowerUnlitV2-source.png", null, "LighthouseTowerUnlitV2");
             Import(Source + "LighthouseCloisterArchV1-source.png", null, "LighthouseCloisterArchV1");
+            ImportLighthouseEastLookout();
             Import(Source + "TidewindFootbridgeV1-source.png", null, "TidewindFootbridgeV1");
             Import(Source + "TidewindLookoutScopeV1-source.png", null, "TidewindLookoutScopeV1");
             Import(Source + "ForestSealGateV1-source.png", null, "ForestSealGateV1");
@@ -61,7 +62,16 @@ namespace MistIsle.Editor
             Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(526, 151, 115, 112), "IslandSealPlatform");
             Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(646, 164, 109, 99), "IslandStoneSteps");
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS: 43 independent props imported with real alpha, 16PPU and bottom pivots.");
+            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS: independent props imported with real alpha, 16PPU and bottom pivots.");
+        }
+
+        public static void ImportLighthouseEastLookout()
+        {
+            const string art = Source + "LighthouseEastLookoutV1-source.png";
+            Import(art, new RectInt(0, 0, 650, 793), "LighthouseEastScopeV1");
+            Import(art, new RectInt(650, 0, 1333, 793), "LighthouseEastParapetV1");
+            Validate("LighthouseEastScopeV1");
+            Validate("LighthouseEastParapetV1");
         }
 
         [MenuItem("Mist Isle/Design Pack/Rebuild Art Additions With Backup")]
@@ -141,7 +151,9 @@ namespace MistIsle.Editor
             foreach (string art in SceneArtwork) Validate(art);
             Validate("IslandSealPlatform");
             Validate("IslandStoneSteps");
-            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS_VALIDATED: 43 independent sprites with actual clear alpha and point imports.");
+            Validate("LighthouseEastScopeV1");
+            Validate("LighthouseEastParapetV1");
+            Debug.Log("MIST_ISLE_DESIGN_ADDITIONS_VALIDATED: independent sprites with actual clear alpha and point imports.");
         }
 
         private static void Validate(string name)

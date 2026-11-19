@@ -329,6 +329,13 @@ namespace MistIsle.Runtime
                 DrawLighthousePin(mapRect, bounds, "M04_LIGHTHOUSE_FORECOURT", surveyed);
             if (Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Threshold))
                 DrawLighthousePin(mapRect, bounds, "M04_FINAL_ARENA", surveyed);
+            if (Session.Progress.storyFlags.Contains(DesignPackNarrative.LighthouseEastLookout)
+                && DesignPackCatalog.TryGetInteraction("M04_EAST_LOOKOUT_CACHE", out var cache))
+            {
+                bool taken = Session.Progress.openedChestIds.Contains(cache.Id);
+                var cacheColor = taken ? new Color(.77f, .82f, .85f) : new Color(.54f, 1f, .63f);
+                DrawNamedPin(mapRect, bounds, cache.Position, taken ? "东瞭望台补给 · 已领" : "东瞭望台补给 · 未取", cacheColor);
+            }
         }
 
         private void DrawLighthousePin(Rect mapRect, Rect bounds, string id, Color color)

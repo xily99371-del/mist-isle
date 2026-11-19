@@ -20,6 +20,8 @@ namespace MistIsle.Tests
         private const string Gate = "M04_THREE_SEAL_GATE";
         private const string Plaza = "M04_RESONANCE_PLAZA";
         private const string Return = "M04_RETURN_STAIRS";
+        private const string EastLookout = "M04_EAST_LOOKOUT";
+        private const string EastCache = "M04_EAST_LOOKOUT_CACHE";
         private GameObject root;
         private GameSession session;
         private DesignPackLighthouseScene stage;
@@ -239,6 +241,109 @@ namespace MistIsle.Tests
             Assert.That(session.Battle, Is.Null, "The compatibility path skipped its final introduction.");
             yield return OpeningTestDriver.FinishDialogue(session);
             Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.FinalBoss));
+        }
+
+        [UnityTest]
+        public IEnumerator TheEastLookoutIsWalkableBeforeVictoryAndItsSurveyAndCacheSurviveTheOpenedReturnStairs()
+        {
+            // Use the plaza as the start of the test route. Every later landing uses the real body and colliders.
+            MoveTo(LighthousePoint(new Vector2(42.2f, 34.4f)));
+            var previousPollen = session.Inventory.GetCount("pollen");
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain(EastLookout));
+            Assert.That(session.Progress.openedChestIds, Does.Not.Contain(EastCache));
+            Assert.That(session.World.IsFieldOpen(Return), Is.False);
+
+            yield return WalkLocal(new Vector2(48f, 35.5f), new Vector2(53.6f, 37.15f),
+                new Vector2(57.8f, 38.85f), new Vector2(60.0f, 40.65f), new Vector2(62f, 40.65f));
+            yield return TapNearby(EastLookout);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.DialoguePageCount, Is.GreaterThan(0));
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Progress.storyFlags, Does.Contain(EastLookout), "The chart needs the in-person survey flag.");
+
+            var cacheFoot = new Vector2(60.05f, 41f);
+            yield return WalkLocal(cacheFoot);
+            yield return TapNearby(EastCache);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(previousPollen + 3));
+            Assert.That(session.Progress.openedChestIds, Does.Contain(EastCache));
+            Assert.That(session.World.IsFieldOpen(Return), Is.False, "The optional east route did not finish the chapter.");
+
+            yield return WalkLocal(new Vector2(58.5f, 41f), new Vector2(58.5f, 46.8f));
+            yield return TryClosedEastStair();
+            Assert.That((session.PlayerTransform.position - (Vector3)LighthousePoint(Vector2.zero)).y, Is.LessThan(48f));
+
+            // This is the state a pre-lookout version wrote after the final battle.
+            session.Progress.seals.RecordGuardianVictory("lighthouse-warden");
+            session.Progress.completedFieldIds.Add(Gate);
+            session.Progress.chapterCompleted = true;
+            session.Save(false);
+            yield return Restart();
+
+            Assert.That(session.World.IsFieldOpen(Return), Is.True);
+            Assert.That(session.Progress.storyFlags, Does.Contain(EastLookout));
+            Assert.That(session.Progress.openedChestIds, Does.Contain(EastCache));
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(previousPollen + 3));
+            Assert.That(session.World.Interactions.Single(interaction => interaction.Id == EastCache).CanInteract, Is.False);
+            yield return WalkLocal(new Vector2(58.5f, 51.6f), new Vector2(58.5f, 44.3f));
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(previousPollen + 3));
+        }
+
+        private IEnumerator TryClosedEastStair()
+        {
+            var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+            bool enabled = motor.enabled;
+            motor.enabled = false;
+            try
+            {
+                int steps = Mathf.CeilToInt(1.3f / Time.fixedDeltaTime);
+                for (int i = 0; i < steps; i++)
+                {
+                    body.linearVelocity = Vector2.up * 4.2f;
+                    yield return new WaitForFixedUpdate();
+                }
+            }
+            finally { body.linearVelocity = Vector2.zero; motor.enabled = enabled; }
+        }
+
+        private IEnumerator WalkLocal(params Vector2[] localPoints)
+        {
+            var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+            bool enabled = motor.enabled;
+            motor.enabled = false;
+            try
+            {
+                foreach (var point in localPoints)
+                {
+                    Vector2 target = LighthousePoint(point);
+                    var origin = LighthousePoint(Vector2.zero);
+                    Vector2 start = body.position;
+                    int steps = Mathf.CeilToInt(Vector2.Distance(start, target) / (4.2f * Time.fixedDeltaTime)) + 35;
+                    for (int step = 0; step < steps && Vector2.Distance(body.position, target) > .06f; step++)
+                    {
+                        Vector2 delta = target - body.position;
+                        body.linearVelocity = delta.normalized * Mathf.Min(4.2f, delta.magnitude / Time.fixedDeltaTime);
+                        yield return new WaitForFixedUpdate();
+                        Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+                    }
+                    body.linearVelocity = Vector2.zero;
+                    Assert.That(Vector2.Distance(body.position, target), Is.LessThan(.11f),
+                        "Traveler stopped on the route from " + (start - origin) + " to " + point + " at " + (body.position - origin));
+                }
+            }
+            finally { body.linearVelocity = Vector2.zero; motor.enabled = enabled; }
+        }
+
+        private static Vector2 LighthousePoint(Vector2 local) => DesignPackCatalog.GetMap("M04").Origin + local;
+
+        private IEnumerator TapNearby(string id)
+        {
+            yield return new WaitForSecondsRealtime(.25f);
+            var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+            var target = session.World.Interactions.Single(interaction => interaction.Id == id);
+            Assert.That(sensor.Current, Is.EqualTo(target), "Could not reach " + id + " through the normal sensor after walking.");
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
         }
 
         private IEnumerator WaitForOpen()

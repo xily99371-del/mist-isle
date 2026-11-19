@@ -72,7 +72,8 @@
     { "id": "M04_LANDING_CACHE", "map_id": "M04", "name": "石阶补给箱", "type": "chest", "xy": [34.2, 10.9], "item_id": "berry", "amount": 2 },
     { "id": "M04_LOWER_CACHE", "map_id": "M04", "name": "山径巡守箱", "type": "chest", "xy": [22.6, 21.4], "item_id": "berry-treat", "amount": 2 },
     { "id": "M04_WEST_CLOISTER_CACHE", "map_id": "M04", "name": "西回廊遗物箱", "type": "chest", "xy": [14.4, 38.1], "item_id": "crystal", "amount": 3 },
-    { "id": "M04_EAST_LOOKOUT_CACHE", "map_id": "M04", "name": "东瞭望台补给箱", "type": "chest", "xy": [60.1, 42.0], "item_id": "pollen", "amount": 3 },
+    { "id": "M04_EAST_LOOKOUT_CACHE", "map_id": "M04", "name": "东瞭望台补给箱", "type": "chest", "xy": [60.1, 42.0], "item_id": "pollen", "amount": 3, "sprite_key": "MapDesignAdditions/CoastalPatrolChest" },
+    { "id": "M04_EAST_LOOKOUT", "map_id": "M04", "name": "东瞭望台", "type": "vantage", "kind": "story", "xy": [62, 41.45] },
     { "id": "M04_UPPER_CACHE", "map_id": "M04", "name": "守灯人遗物箱", "type": "chest", "xy": [47.6, 53.4], "item_id": "lighthouse-relic", "amount": 1 },
     { "id": "M04_RETURN_SIGN", "map_id": "M04", "name": "东回廊石牌", "type": "story", "kind": "story", "xy": [56.95, 52.1] },
     { "id": "lighthouse-warden", "map_id": "M04", "name": "回响观测者·前庭试炼", "type": "guardian_arena", "kind": "guardian", "xy": [40, 55], "sprite_key": "Creatures/GuardianLighthouse", "reward": "lighthouse_seal" }

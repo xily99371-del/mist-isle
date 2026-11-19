@@ -8,6 +8,7 @@ namespace MistIsle.Runtime
     public static class DesignPackNarrative
     {
         internal const string HomecomingReply = "chapter:reply-sent";
+        internal const string LighthouseEastLookout = DesignPackLighthouseGeometry.EastLookout;
 
         public static OpeningStory CreateOpeningStory()
         {
@@ -263,7 +264,10 @@ namespace MistIsle.Runtime
                     L("traveler", "这本来就是它答应做的事。我们把那些一直没回音的话，带到它面前。"));
                 case "M04_FORECOURT": return Lines(
                     L("narrator", "前庭回廊陈列着旧航路铭文。最初的保护协议要求持续收集岛上各处的回报；后来，‘暂缓出入’的批注越来越密，回报却越来越少。"),
-                    L("traveler", "路一关，送消息的人也回不来了。它就越发以为外面只剩危险。"));
+                    L("traveler", "路一关，送消息的人也回不来了。它就越发以为外面只剩危险。铭文边留着观测灯号的标记，从共鸣广场往东就能到瞭望台。"));
+                case LighthouseEastLookout: return Lines(
+                    L("narrator", "海雾漫过外礁，塔灯还没有回应。东崖上段的石阶断开，守灯人从前在这里等船借灯光辨认浅湾。"),
+                    L("traveler", "守灯人在台西的栏脚边留过补给。我把位置记进航图，等灯塔点亮后，再回来看看归航的路。"));
                 case "M04_CAMP": return Lines(
                     L("narrator", "半山营地还能挡住一阵山风。这里留着供巡检者休息的地方，也能整备食物与工具。"),
                     L("traveler", "先让伙伴歇好。前面的事需要大家一起面对，不能带着伤勉强往上走。"));
@@ -312,6 +316,10 @@ namespace MistIsle.Runtime
             }
             if (stablePoiId == "M02_SEAL_GATE" && seals != null && seals.HasSeal("glowglade-warden"))
                 return Lines(L("narrator", "石门的根仍在送水。穿过圆台往南，经过打开的枝栅，就能从林谷绕回古树。"));
+            if (stablePoiId == LighthouseEastLookout && completed)
+                return Lines(
+                    L("narrator", "灯束越过东崖的瀑布，照见外礁和浅湾之间的航路。回程灯顺着重新接合的石阶亮起来，往下就能回南入口。"),
+                    L("traveler", "现在船能看清从哪里靠岸了。台西栏脚边的补给箱也记到了航图，后来的人还找得到这里。"));
             if (stablePoiId == "M04_RETURN_SIGN")
                 return Lines(L("narrator", completed
                     ? "东阶重新接合了。顺着石阶和暖灯往下走，可以绕过共鸣广场，回到前庭回廊与南入口。"

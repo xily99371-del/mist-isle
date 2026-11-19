@@ -42,7 +42,9 @@ namespace MistIsle.Runtime
             "moatail" or "moss-lumi" or "crystal-gecko" => new Vector2(385, 305),
             "moatail-awakened" or "crystal-gecko-awakened" => new Vector2(340, 280),
             "moss-lumi-awakened" => new Vector2(335, 335),
+            "glowglade-warden" => new Vector2(414, 338),
             "tidal-warden" => new Vector2(410, 296),
+            "crystal-warden" => new Vector2(414, 270),
             _ => new Vector2(410, 384)
         };
 

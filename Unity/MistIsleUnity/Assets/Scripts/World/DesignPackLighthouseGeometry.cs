@@ -8,6 +8,7 @@ namespace MistIsle.World
         internal const string Gate = "M04_THREE_SEAL_GATE";
         internal const string Threshold = "M04_FINAL_THRESHOLD";
         internal const string Shortcut = "M04_RETURN_STAIRS";
+        internal const string EastLookout = "M04_EAST_LOOKOUT";
         internal static readonly Rect GateOpening = new Rect(33, 48, 14, 2);
         internal static readonly Rect ShortcutOpening = new Rect(56, 48, 5, 2);
         internal static readonly Rect FinalOpening = new Rect(36, 57, 8, 1);

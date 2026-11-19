@@ -31,6 +31,7 @@ namespace MistIsle.World
         private Light2D lampRoom;
         private GameObject relitWindows;
         private GameObject returnGuides;
+        private Light2D lookoutLamp;
         private Transform beam;
         private float openTime;
         private Action completeOpening;
@@ -83,6 +84,7 @@ namespace MistIsle.World
             DesignPackLighthouseHeadlands.Build(this);
             BuildWalkableFeatures(layout);
             DesignPackLighthouseCloister.Build(this);
+            lookoutLamp = DesignPackLighthouseEastLookout.Build(this, layout);
             BuildGate();
             BuildTower();
             BuildFoliage();
@@ -191,6 +193,7 @@ namespace MistIsle.World
             cheeks.Rect(new Rect(55.95f, 45.5f, .58f, 6.42f), Lavender);
             cheeks.Rect(new Rect(60.46f, 45.5f, .58f, 6.42f), Lavender);
             Draw(shortcut, "Ashlar retaining cheeks of the return stairs", cheeks, 2, FloorOrder + 6);
+            DesignPackLighthouseEastLookout.BuildReturnLandings(this, shortcut);
             shortcut.gameObject.SetActive(false);
             layout.RegisterField(DesignPackLighthouseGeometry.Shortcut, broken.gameObject, null, shortcut.gameObject);
             returnGuides = Child(transform, "Restored path lamps").gameObject;
@@ -275,7 +278,7 @@ namespace MistIsle.World
         {
             foreach (Vector2 p in new[] { new Vector2(29, 10.5f), new Vector2(45, 7.65f), new Vector2(19, 19.1f),
                 new Vector2(29, 23), new Vector2(49, 21.2f), new Vector2(61, 25.85f), new Vector2(14, 34.6f),
-                new Vector2(25, 37.2f), new Vector2(50, 37.5f), new Vector2(61, 34.5f), new Vector2(65, 45.1f),
+                new Vector2(25, 37.2f), new Vector2(50, 37.5f), new Vector2(61, 34.5f), new Vector2(68, 46.1f),
                 new Vector2(25, 47.05f), new Vector2(21, 52.45f), new Vector2(53, 55), new Vector2(27, 60.4f),
                 new Vector2(51, 61.3f) })
             {
@@ -286,7 +289,6 @@ namespace MistIsle.World
                 SpriteProp("Pale clifftop flowers", "Environment/FlowerWhite", p + new Vector2(-1.05f, .25f), .89f);
             }
             AddArch("South landing arch", new Vector2(39, 6), 6.55f);
-            AddArch("East lookout arch", new Vector2(64, 44.8f), 4.45f);
             AddArch("Pillars at the lighthouse forecourt", new Vector2(31, 55.2f), 4.3f);
             foreach (Vector2 p in new[] { new Vector2(34, 12), new Vector2(41.8f, 14.8f), new Vector2(21, 34.5f),
                 new Vector2(26.5f, 35), new Vector2(49.2f, 40.5f), new Vector2(56.1f, 42.45f), new Vector2(32, 53.35f),
@@ -363,11 +365,13 @@ namespace MistIsle.World
             return host;
         }
 
-        internal void Foundation(string name, Vector2 point, Vector2 size)
+        internal BoxCollider2D Foundation(string name, Vector2 point, Vector2 size)
         {
             var host = Child(solids, "Foundation-" + name);
             host.localPosition = point;
-            host.gameObject.AddComponent<BoxCollider2D>().size = size;
+            var body = host.gameObject.AddComponent<BoxCollider2D>();
+            body.size = size;
+            return body;
         }
 
         private void AddArch(string name, Vector2 point, float height)
@@ -425,6 +429,7 @@ namespace MistIsle.World
         public void SetRecovered(bool recovered)
         {
             lampRoom.enabled = recovered;
+            lookoutLamp.enabled = recovered;
             relitWindows.SetActive(recovered);
             returnGuides.SetActive(recovered);
             transform.parent.GetComponentInChildren<DesignPackAtmosphere>(true)?.SetBeaconRestored(recovered);

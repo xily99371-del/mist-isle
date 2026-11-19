@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-20",
+  "generator": "built-in image_gen.imagegen with authentic RGBA output",
+  "generatedFilename": "exec-2f6ee5d1-e2da-4e4c-b202-281653c2ce77.png",
+  "source": {
+    "path": "Assets/Art/MapDesignAdditions/Source/LighthouseEastLookoutV1-source.png",
+    "sha256": "a8a2d8706a7f7ac60f3d7e42afad8118334840eaf9a73de73eccc2e12f24c804"
+  },
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M04_LighthouseCourtyard/Blueprint.png",
+    "Docs/MapDesignSource/v01/03_Objects/Lighthouse/Objects_Lighthouse_Architecture.png"
+  ],
+  "assets": [
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/LighthouseEastScopeV1.png",
+      "originalTopLeftCrop": [
+        0,
+        0,
+        650,
+        793
+      ],
+      "sha256": "d3053cdbed98aac22bfcd3957612264e650627be79db6f9fc17dd0b07c85e363",
+      "use": "The object and interaction for M04_EAST_LOOKOUT. Rectangular base collision follows the visible bottom course."
+    },
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/LighthouseEastParapetV1.png",
+      "originalTopLeftCrop": [
+        650,
+        0,
+        1333,
+        793
+      ],
+      "sha256": "4c93e5f6c515be3168274182e2bca7333f3210ca4849e0e9a40d48b771af21f7",
+      "use": "The sea-facing lookout balustrade, with open slots and a separately placed foot collider."
+    }
+  ],
+  "import": "Exported by DesignPackArtAdditionsImporter. Real alpha, one clear pixel margin, custom bottom pivot, 16 PPU, Point sampling, no mipmaps or compression. The assembled terrain uses Unity URP 2D and the region's stone tile material.",
+  "prompt": "Use case stylized-concept. Create two usable transparent pixel-art sprite assets for the original 2D RPG Mist Isle, inspired by the submitted lighthouse courtyard concept's pale limestone columns, brass-filigree lantern architecture, sea-worn purple-blue cliff palette and white/lavender flowers. The lighthouse blueprint and architecture sheet are style and material references, not an edit target. One 2-column sheet with a large transparent gutter, with only TWO isolated objects, no floor or UI, no full scene. Left cel a distinctive fixed brass nautical scope / old beacon observer instrument with dull gold rings and a low masonry plaque on a worn octagonal pale limestone pedestal. The mouth points toward the camera's screen right, tipped slightly upward toward the sea. Anchor it in a built stone base, flecked pale purple and moss at the foot. Right cel a substantial wide white-stone balustrade section mounted on a thick rock coping, ends with square masonry posts stepped down, an open middle parapet with two rectangular slits showing transparency, a few lavender plants and green tendrils in its mortar. Face down screen, wide horizontally and upright, no diagonal isometric projection. Three-quarter 2D top-down game orbit which sees a bit of the flat top plus the tall front and right faces. Deliberate visibly sharp stepped pixel clusters and readable details, matching the stone stairs and light-and-dark stones in the supplied sprite atlas. Neutral daylight, desaturated coral limestone lights and indigo shaded texture, no broad ambient glow. No lettering, symbols, people, tools floating off base, outlines radiating, drop shadow or contact shadow beyond the objects. Genuine RGBA transparency through the entire outer background, the between-object gutter and slots in the balustrade. Keep both objects fully within independent cells with margins on all sides and no overlap. Game icon quality with roughly 110–160 visibly drawn pixel steps across each asset at display scale. Both objects as modular live gameplay pieces attachable to a stair terrace with aligned footing. Individual cels must read elegantly at minimum 110 pixels wide."
+}

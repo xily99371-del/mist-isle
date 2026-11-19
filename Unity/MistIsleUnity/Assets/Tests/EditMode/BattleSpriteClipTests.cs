@@ -22,6 +22,10 @@ namespace MistIsle.Tests
         [TestCase("moatail", "Roll", 3)]
         [TestCase("tidal-warden", "Windup", 3)]
         [TestCase("tidal-warden", "Strike", 3)]
+        [TestCase("glowglade-warden", "Windup", 2)]
+        [TestCase("glowglade-warden", "Strike", 2)]
+        [TestCase("crystal-warden", "Windup", 2)]
+        [TestCase("crystal-warden", "Strike", 2)]
         [TestCase("lighthouse-warden", "Windup", 2)]
         [TestCase("final-boss", "Strike", 2)]
         [TestCase("moss-lumi-awakened", "Step", 2)]
@@ -69,6 +73,8 @@ namespace MistIsle.Tests
 
         [TestCase("moatail", "Step")]
         [TestCase("tidal-warden", "Strike")]
+        [TestCase("glowglade-warden", "Windup")]
+        [TestCase("crystal-warden", "Strike")]
         [TestCase("final-boss", "Windup")]
         public void PresentationSelectsTheActualFrameAtTheStartAndEndOfAnAction(string species, string pose)
         {

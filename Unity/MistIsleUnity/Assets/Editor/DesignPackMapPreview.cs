@@ -134,6 +134,7 @@ namespace MistIsle.Editor
             Shot("west-cloister", new Vector2(20.3f, 41.2f));
             Shot("east-headland", new Vector2(65.4f, 48.55f));
             var lighthouse = root.GetComponentInChildren<DesignPackLighthouseScene>();
+            Shot("east-lookout", new Vector2(62.65f, 42.48f));
             Shot("resonance-plaza", new Vector2(40, 37.1f));
             lighthouse.SetInsertedSeals(1);
             Shot("resonance-forest-placed", new Vector2(40, 37.1f));
@@ -154,6 +155,7 @@ namespace MistIsle.Editor
             Shot("lighthouse-restored", new Vector2(40, 65.4f));
             camera.orthographicSize = 8.55f;
             Shot("return-stair-open", new Vector2(58.5f, 48.6f));
+            Shot("east-lookout-relit", new Vector2(62.65f, 42.48f));
         }
 
         private static void CaptureGlowglade(Camera camera, CoastalWorldLayout layout, GameObject root, string directory)

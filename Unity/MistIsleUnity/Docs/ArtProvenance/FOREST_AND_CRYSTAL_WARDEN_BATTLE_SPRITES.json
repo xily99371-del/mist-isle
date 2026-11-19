@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-20",
+  "generator": "built-in image_gen.imagegen with approved battle actor and strike references",
+  "generationRunId": "01a1f47e-e42e-75a3-88d1-7c4f1f7a5c35",
+  "registration": "Each image is a transparent 1792 × 896 atlas. Eight separate 448 × 448 cels have the same nominal footing 28 px from the bottom, no mipmaps, no compression, and point filtering.",
+  "generatedCelsInReadingOrder": [
+    "windup_0",
+    "windup_1",
+    "strike_1",
+    "recover_0",
+    "hurt_0",
+    "stagger_0"
+  ],
+  "assets": [
+    {
+      "path": "Assets/Resources/Art/Battlefields/Actions/SpriteSheets/glowglade-warden.png",
+      "generatedFilename": "exec-59c3d73a-3854-4596-aa94-3dbdd04277d7.png",
+      "generatedSourceSHA256": "edb11ca3c77afaa4a8fb4476ca569dcefb60cd944793d041ffa2fdd7d87dc8e4",
+      "atlasSHA256": "113d0a7c5b8377514bd821837de98be6e618ed91395b800354aab884eed139aa",
+      "references": [
+        "Assets/Resources/Art/Battlefields/Actors/glowglade-warden.png",
+        "Assets/Resources/Art/Battlefields/Actions/glowglade-warden-strike.png"
+      ],
+      "registeredExistingCels": {
+        "rest_0": "Assets/Resources/Art/Battlefields/Actors/glowglade-warden.png",
+        "strike_0": "Assets/Resources/Art/Battlefields/Actions/glowglade-warden-strike.png"
+      },
+      "prompt": "Make a production transparent pixel-art sprite sheet for the original Mist Isle game. Three equal columns by two equal rows, SIX clearly separate full-bodied drawings with generous transparent margins and gutters. Keep entire antler, tail, hooves/claws and glow trim inside each cell and away from divider lines. Reading order is row-major. Use the approved idle in image 1 as the strict identity and image 2 as the original combat example. Match their classic stylized dark stepped outlines, deliberate chunky pixel clusters, stable color ramps, shard and vein rendering, no watercolor or vector gradients. Keep same apparent skeleton scale, angle and direction. Each pose must articulate original limbs, tie weights to a common leg baseline, and keep one whole character per cell. Exclude backgrounds, shadows, UI, written labels, boxes, aura, speed lines, spell particles, separate plants, ground, reflections, mist, checkerboard. Transparent RGBA all around and through body gaps.\nMist Isle Flower-Crowned Deer Spirit, SCREEN RIGHT, exactly four ivory deer legs ending dark brown cloven hooves, tapered snout, refined white mane with stepped ruff, white/cream chest and forequarters, rounded long leafy olive-green mantle over back and rear sweeping to the left, slim gold vine/insignia body markings, gold forked asymmetrical antlers wrapped in olive leaves and clusters of little pale cream flowers with warm coral outlines. Match the shown color arrangement, neutral light, flowers, silhouette and long lean animal proportions; no changes to the antler branching, animal, costume or palette.\nUpper left preparation: gathers weight over hind hooves, shoulders rise, front near hoof draws clearly inward and antlers tip slightly rear-left, far front hoof supports weight. Upper middle late release tell: front near leg deliberately raised, far hoof forward, chest pushing outward, head lowered with broad antlers pointed diagonally toward the right while hind legs compress in preparation and existing leaf train lifts separate from the torso. Upper right extreme extension: powerful right-facing long stride, head and antlers sweep low and broadly to the right with near fore hoof reaching out and planted far hind hoof pushing off, leaf train follows backward. Lower left recover: pulls raised head back and takes a grounded step to settle, legs relaxed in an asymmetrical stance different from ready, leafy mantle falling back against haunches. Lower middle hurt: impact arrives from the right and this deer recoils back to the left, front legs bend unevenly and neck/antlers angle backwards preserving the botanical crown, head remains right facing. Lower right guard broken: both front knees visibly folded and kneeling on the ground, hind hooves braced and body low, head hanging with antlers held mostly out in front and clearly visible clear of the ground, leaf mantle opened and drooped. All four hooves distinct when possible, preserve the original deer anatomy exactly, no knocked-out stars or uprooted vegetation.",
+      "initialPoseSheet": {
+        "generatedFilename": "exec-8107c400-af3f-426a-ab26-394c8ba158c6.png",
+        "sha256": "f4460964ecc0faa9c12851bcd86eb1608535032bc902b3f0b783b87a6a033b33",
+        "usage": "Second-pass reference for removing the opaque gray background."
+      },
+      "alphaExtractionPrompt": "Remove every background and soft shadow from the provided six-frame pixel sprite sheet. The six Flower-Crowned Deer sprites (including every antler twig, white flower, foliage and full hooves) are already drawn in exactly the requested poses. Preserve full pixel-painted character appearance, dimensions, scale, facing, six separate silhouettes, and order precisely. Replace all gray fog, backdrop gray and drop shadows INCLUDING INSIDE between antlers, under the bellies and between the legs, with real transparent alpha zero. NO opaque fill, new color background, checkerboard, backdrop, outlines glow, framing or floor. Maintain sharp stepped hair and leaf edges. Actual empty alpha around all 6 sprites is the primary deliverable, an RGBA PNG asset to be sliced into six independent game sprites. No retouching, character redesign or character recomposition. If reconstruction is required, draw the same six isolated sprites over transparent canvas, three equal columns and two equal rows, with clear consistent side margins and generous gutters. Each of the six equally scaled full character sprites faces right. Preserve distinct poses and weight distribution: two clear windups (light upward bent hoof, and a hard leaning lifted hoof), stretched low strike, landing recovery, rear hinged hurt, lowered kneeling guardbreak. Keep exactly four hoof-tipped legs per animal and existing leaf mantle, white collar mane, gold antler with pale cream flowers and olive foliage, linework and color exact to image. Do not keep any gray screen pixels in the background, not even in closed holes. No text or UI."
+    },
+    {
+      "path": "Assets/Resources/Art/Battlefields/Actions/SpriteSheets/crystal-warden.png",
+      "generatedFilename": "exec-d402831d-372a-45d6-aaa4-3c908216476e.png",
+      "generatedSourceSHA256": "259b650b7a524e4a8fd0e95a73eab74181137cd145eab5eb08637a30e36c43e3",
+      "atlasSHA256": "b6c678b4a67000d49dd1fc56b427a45742763e4917828be6704043c284969f71",
+      "references": [
+        "Assets/Resources/Art/Battlefields/Actors/crystal-warden.png",
+        "Assets/Resources/Art/Battlefields/Actions/crystal-warden-strike.png"
+      ],
+      "registeredExistingCels": {
+        "rest_0": "Assets/Resources/Art/Battlefields/Actors/crystal-warden.png",
+        "strike_0": "Assets/Resources/Art/Battlefields/Actions/crystal-warden-strike.png"
+      },
+      "prompt": "Make a production transparent pixel-art sprite sheet for the original Mist Isle game. Three equal columns by two equal rows, SIX clearly separate full-bodied drawings with generous transparent margins and gutters. Keep entire antler, tail, hooves/claws and glow trim inside each cell and away from divider lines. Reading order is row-major. Use the approved idle in image 1 as the strict identity and image 2 as the original combat example. Match their classic stylized dark stepped outlines, deliberate chunky pixel clusters, stable color ramps, shard and vein rendering, no watercolor or vector gradients. Keep same apparent skeleton scale, angle and direction. Each pose must articulate original limbs, tie weights to a common leg baseline, and keep one whole character per cell. Exclude backgrounds, shadows, UI, written labels, boxes, aura, speed lines, spell particles, separate plants, ground, reflections, mist, checkerboard. Transparent RGBA all around and through body gaps.\nMist Isle Crystal Seal Warden, the same four-legged amethyst-backed creature in both references, facing SCREEN LEFT. Precisely preserve the long light lavender muzzle, sharp amber eye, ventral pale lavender throat, deeper lavender body, dark plum socket outlines, four stout low legs with original gold talons, angular purple dorsal crystals of the approved original with the largest shards just behind its head, original gold brow trim, gold-rimmed large magenta diamond shoulder emblem and painted angular gold stripes down its flank and recurved violet tail. The multi-shard crest and serial tail spikes are attached to the body and retain their rhythm. Lock original quadruped shape, no redesign or limbs added.\nUpper left initial windup: forelegs actually spread wider and flex as torso compresses toward its haunches, tail curls slightly above its base and head moves low, teeth hidden as jaws tighten; chest diamond forward. Upper middle late tell: distinct foreleg lifted and the nearer wrist drawn under neck, tail rises in a sharp curve behind back, shoulders coil and gold chest mark visible, projecting sharp head and crystal frill to left. Upper right full strike extension: a clearly different hard pounce, whole leftward diagonal pose unlike the reference lower strike, main foreleg thrust out far ahead of the jaw toward screen left, other paw flexed close beneath shoulder, jaw open fully, rear legs drive forward with the tail extended up behind and long. Lower left recover: front paws wide and grounded, body weight settles and jaw is closed, relaxed shoulders lift while the tail drops behind in a visibly different position. Lower middle hurt: head and large crest snap up and back toward the right from a hit from screen left, neck folds; evenly identifiable torso and armor markings angle while nearer paw spreads and front knee buckles separately. Lower right guard broken: front elbows nearly on the ground, shoulders and head lowered under dorsal crest, paws splayed to show the belly came down, peak tail arc collapsed, eye still visible, no broken-off crystals. Clear distinct three-quarter dimensions with color as in references. No extra crystals or parts, no decorative elements separate from the body."
+    }
+  ]
+}

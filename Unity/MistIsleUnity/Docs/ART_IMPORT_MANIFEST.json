@@ -196,7 +196,8 @@
     "Docs/ArtProvenance/TIDAL_WARDEN_BATTLE_ACTIONS.json",
     "Docs/ArtProvenance/MOATAIL_BATTLE_ACTIONS.json",
     "Docs/ArtProvenance/REGISTERED_BATTLE_SPRITE_SHEETS.json",
-    "Docs/ArtProvenance/AWAKENED_BATTLE_SPRITE_SHEETS.json"
+    "Docs/ArtProvenance/AWAKENED_BATTLE_SPRITE_SHEETS.json",
+    "Docs/ArtProvenance/FOREST_AND_CRYSTAL_WARDEN_BATTLE_SPRITES.json"
   ],
   "battle_action_frames": [
     {
@@ -582,8 +583,16 @@
       ]
     }
   ],
+  "lighthouse_east_lookout_art": {
+    "source_record": "Docs/ArtProvenance/LIGHTHOUSE_EAST_LOOKOUT_PROPS.json",
+    "method": "Built-in ImageGen and two reviewed Unity sprite crops",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/LighthouseEastScopeV1.png",
+      "Assets/Resources/Art/MapDesignAdditions/LighthouseEastParapetV1.png"
+    ]
+  },
   "production_limitations": [
-    "Creature and guardian artwork currently consists of one static image each; directional, idle, attack, capture and evolution animations are incomplete.",
+    "The four seal guardians and the three starter families have registered battle action frames. Complete battle motion and evolution animations for the remaining wild species are pending.",
     "Imagegen extraction is not pixel-identical lossless extraction; do not describe the resulting candidate cutouts as final approved production pixels.",
     "Traveler movement currently reuses the frozen edition's existing transparent four-direction sprites; needs full accessory-by-accessory comparison with the newer art bible.",
     "Only authorized-source short sound effects were copied. The course edition's commercial music files were excluded from the Unity content copy.",
