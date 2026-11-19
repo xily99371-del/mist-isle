@@ -5,11 +5,11 @@ using UnityEngine;
 
 namespace MistIsle.Creatures
 {
-    public enum BattleAction { Attack, Defend, Capture, Feed, Flee, Continue, Skill, Resonance, HarborWard, Dodge, Parry, FollowUp }
+    public enum BattleAction { Attack, Defend, Capture, Feed, Flee, Continue, Skill, Resonance, HarborWard, Dodge, Parry, FollowUp, ShellCalm }
     public enum BattleOutcome { Ongoing, Victory, Defeat, Captured, Escaped }
     public enum BattleKind { Wild, Guardian, FinalBoss }
     public enum FinalBossStage { None, Charging, Silence, Awakened }
-    public enum BattleEffectKind { Damage, Heal, Guard, Root, Weaken, Awaken, Dodge, Parry, GuardBreak }
+    public enum BattleEffectKind { Damage, Heal, Guard, Root, Weaken, Awaken, Dodge, Parry, GuardBreak, Calm }
 
     public readonly struct BattleEffect
     {
@@ -100,6 +100,7 @@ namespace MistIsle.Creatures
         private BattleReactionPlan roundReactionPlan;
         private int responseParryGuardRemaining;
         private const int ResponseParryGuardBudget = 48;
+        public const float ShellCalmCaptureBonus = .12f;
 
         public CreatureInstance Wild { get; }
         public CreatureSpecies WildSpecies { get; }
@@ -131,8 +132,16 @@ namespace MistIsle.Creatures
         public ElementType? CrystalAttunedElement { get; private set; }
         public bool CrystalIsOpen { get; private set; }
         internal IReadOnlyList<BattleGrowthReward> GrowthRewards => growthRewards;
-        public string WildStatus => rooted ? "缠绕" : weakenedRounds > 0 ? "弱化"
-            : round <= rootRecoveryUntilRound ? "挣脱中 · 本轮不再缠绕" : foodTrust > 0 ? "平静" : "正常";
+        public string WildStatus
+        {
+            get
+            {
+                string status = rooted ? "缠绕" : weakenedRounds > 0 ? "弱化"
+                    : round <= rootRecoveryUntilRound ? "挣脱中 · 本轮不再缠绕" : null;
+                if (status != null) return ShellCalmed ? status + " · 已安抚" : status;
+                return ShellCalmed ? "已安抚" : foodTrust > 0 ? "平静" : "正常";
+            }
+        }
         public CreatureInstance CurrentActor => FinalStage == FinalBossStage.Silence || Outcome != BattleOutcome.Ongoing
             ? null : pending.Find(x => x.currentHp > 0);
         public bool CanTimeReaction => Kind != BattleKind.Wild && !rooted && CurrentActor is CreatureInstance actor
@@ -145,6 +154,9 @@ namespace MistIsle.Creatures
             ? Mathf.Max(0, ready - round) : 0;
         public bool CanUseHarborWard => !IsCaptureLesson && CurrentActor != null && CurrentActor.knowsHarborWard
             && !usedHarborWard.Contains(CurrentActor.instanceId);
+        public bool ShellCalmed { get; private set; }
+        public bool CanUseShellCalm => Kind == BattleKind.Wild && !IsCaptureLesson && WildSpecies.capturable
+            && !ShellCalmed && CurrentActor is CreatureInstance actor && actor.knowsShellCalm;
 
         public BattleSession(PartyRoster party, IReadOnlyDictionary<string, CreatureSpecies> catalog,
             Inventory inventory, CreatureInstance wild, Func<float> rng = null,
@@ -258,6 +270,12 @@ namespace MistIsle.Creatures
                     if (!CanUseHarborWard) return Result(false, "潮息护航需要在伙伴中心学习，每场只能施展一次。");
                     UseHarborWard(actor);
                     break;
+                case BattleAction.ShellCalm:
+                    if (!CanUseShellCalm) return Result(false, "贝声安抚需要在伙伴中心学习，仅能对普通野生伙伴使用，每场一次。");
+                    ShellCalmed = true;
+                    RecordEffect(BattleEffectKind.Calm, actor, Wild);
+                    log.Add(actor.nickname + "使出贝声安抚，" + WildSpecies.displayName + "放松了警惕。投喂和捕获器获得 12 个百分点的捕获加成。");
+                    break;
                 case BattleAction.Resonance:
                     if (!CanUseFinalResonance)
                         return Result(false, "归航回响只能由终局觉醒后的初始伙伴使用。");
@@ -292,7 +310,7 @@ namespace MistIsle.Creatures
                         : WildSpecies.dislikedFoodIds.Contains(usedItem) ? 0f : 0.35f;
                     var context = new CaptureContext(1f - (float)Wild.currentHp / CreatureInstance.MaxHp(WildSpecies, Wild.level),
                         affinity + foodTrust, rooted || weakenedRounds > 0 ? 0.6f : 0f, 0.65f,
-                        WildSpecies.temperamentResistance);
+                        WildSpecies.temperamentResistance, ShellCalmed ? ShellCalmCaptureBonus : 0f);
                     bool captured = (IsCaptureLesson && CaptureLessonWeakened)
                         || Mathf.Clamp01(rng()) < CaptureCalculator.Calculate(context, feeding);
                     if (captured)

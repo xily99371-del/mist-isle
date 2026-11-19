@@ -9,6 +9,7 @@ namespace MistIsle.Runtime
     {
         internal const string HomecomingReply = "chapter:reply-sent";
         internal const string LighthouseEastLookout = DesignPackLighthouseGeometry.EastLookout;
+        internal const string CampShellSign = "M00_SHELL_PATH_SIGN";
 
         public static OpeningStory CreateOpeningStory()
         {
@@ -142,9 +143,10 @@ namespace MistIsle.Runtime
                 case "M00_WEST_LOOKOUT": return Lines(
                     L("narrator", "从坡顶能望见外礁之间细细的一道水路。潮涨时，礁尖刚好会沉进水下。"),
                     L("traveler", "那就是来时守望者在岸上举灯示意的地方。等灯塔亮了，夜里进湾的人也能早点认出这条路。"));
-                case "M00_SHELL_PATH_SIGN": return Lines(
+                case CampShellSign: return Lines(
                     L("narrator", "路牌低处刻着贝壳记号。沿右边浅沙往外走，有一小片低潮时露出的贝滩。"),
-                    L("traveler", "拾光说过，完整的空贝壳可以拿回补给铺换共鸣贝。住着小生灵的就让它留在岸边。"));
+                    L("narrator", "拾光的补记：贝壳轻敲两下，等对方停下脚步，再让同行伙伴应一声。花粉能留下它们熟悉的气味。"),
+                    L("traveler", "带一枚空贝壳和一份花粉回伙伴中心训练台，就能练习贝声安抚。住着小生灵的贝壳留在原处。"));
                 case "M00_SHIGUANG_STATION": return Lines(
                     L("narrator", "拾光的笔记把野生伙伴的偏好记在前面，受惊时的动作记在后面。页边还有一行：‘留出退路，等它回应。’"),
                     L("traveler", "先观察，再靠近。它们愿意同行时，我也得学会照顾那份信任。"));

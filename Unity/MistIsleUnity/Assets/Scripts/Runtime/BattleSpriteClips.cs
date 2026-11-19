@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace MistIsle.Runtime
 {
-    internal enum BattleSpritePose { Rest, Windup, Strike, Recover, Hurt, Roll, Parry, Stagger, Step }
+    internal enum BattleSpritePose { Rest, Windup, Strike, Recover, Hurt, Roll, Parry, Stagger, Step, Calm }
 
     internal static class BattleSpriteClips
     {
@@ -42,6 +42,8 @@ namespace MistIsle.Runtime
             "moatail" or "moss-lumi" or "crystal-gecko" => new Vector2(385, 305),
             "moatail-awakened" or "crystal-gecko-awakened" => new Vector2(340, 280),
             "moss-lumi-awakened" => new Vector2(335, 335),
+            "wild-01" => new Vector2(340, 315),
+            "wild-03" => new Vector2(360, 318),
             "glowglade-warden" => new Vector2(414, 338),
             "tidal-warden" => new Vector2(410, 296),
             "crystal-warden" => new Vector2(414, 270),

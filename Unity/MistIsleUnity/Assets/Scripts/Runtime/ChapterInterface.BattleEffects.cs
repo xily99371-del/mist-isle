@@ -168,7 +168,10 @@ namespace MistIsle.Runtime
             UpdateBattleFollowUp();
             if (!BattleEffectsBusy) return;
             if (!battleWindupSoundPlayed && BattleEffectAge >= .20f)
-            { battleWindupSoundPlayed = true; PlayBattleEffectAudio("dash", .15f); }
+            {
+                battleWindupSoundPlayed = true;
+                PlayBattleEffectAudio(battlePresentation.Action == BattleAction.ShellCalm ? "interact" : "dash", .15f);
+            }
             if (!battleImpactSoundPlayed && BattleEffectAge >= BattleActionPresentation.PlayerImpact)
             {
                 battleImpactSoundPlayed = true;
@@ -239,6 +242,13 @@ namespace MistIsle.Runtime
             bool parryRecovery = false;
             if (BattleEffectsBusy)
             {
+                if (enemy && age >= BattleActionPresentation.PlayerImpact && age < 1.17f
+                    && (battlePresentation.Action is BattleAction.Feed or BattleAction.ShellCalm
+                        || battlePresentation.Action == BattleAction.Capture && battlePresentation.Battle.Outcome == BattleOutcome.Captured))
+                {
+                    pose = BattleSpritePose.Calm;
+                    poseProgress = Mathf.InverseLerp(BattleActionPresentation.PlayerImpact, 1.05f, age);
+                }
                 bool outgoing = !battlePresentation.IsSwap && battlePresentation.ActorId == creature.instanceId
                     && (battlePresentation.Action == BattleAction.Attack || battlePresentation.Action == BattleAction.Skill
                         || battlePresentation.Action == BattleAction.Resonance || battlePresentation.Action == BattleAction.FollowUp);
@@ -454,6 +464,12 @@ namespace MistIsle.Runtime
                     DrawBattleNumber(hit + new Vector2(0f, target.height * .28f - 14f * t), feedback,
                         new Color(reactionColor.r, reactionColor.g, reactionColor.b, 1f - t));
                 }
+                else if (effect.Kind == BattleEffectKind.Calm)
+                {
+                    var tint = new Color(.93f, .80f, .57f, 1f - t);
+                    DrawBattleHalo(hit, new Vector2(target.width * .42f, target.height * .34f), t, tint, false);
+                    DrawBattleNumber(new Vector2(hit.x, target.y - 6f - 8f * t), "已安抚", tint);
+                }
                 else
                 {
                     DrawBattleHalo(hit, new Vector2(target.width * .40f, target.height * .32f), t, color, false);
@@ -470,6 +486,14 @@ namespace MistIsle.Runtime
                 Vector2 point = Vector2.Lerp(from, to, travel) + Vector2.up * Mathf.Sin(travel * Mathf.PI) * 65f;
                 if (age < .61f) DrawBattleGlow(point, 29f + 7f * Mathf.Sin(age * 13f), new Color(.98f, .79f, .44f, .92f));
                 else DrawBattleHalo(to, new Vector2(74, 54), (age - .61f) / .64f, new Color(.99f, .83f, .53f), false);
+            }
+            if (battlePresentation.Action == BattleAction.ShellCalm && age < BattleActionPresentation.PlayerImpact
+                && TryBattleAnchor(battlePresentation.ActorId, out var listener))
+            {
+                var sound = new Color(.98f, .81f, .56f, .85f);
+                float travel = Mathf.InverseLerp(.17f, BattleActionPresentation.PlayerImpact, age);
+                Vector2 point = Vector2.Lerp(listener.center, battleOpponentAnchor.center, travel);
+                DrawBattleHalo(point, new Vector2(39f, 28f), travel * .72f, sound, false);
             }
             if (battlePresentation.Action == BattleAction.Skill || battlePresentation.Action == BattleAction.Resonance)
                 DrawBattleSkillCutIn(age);

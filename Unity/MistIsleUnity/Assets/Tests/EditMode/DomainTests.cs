@@ -127,6 +127,82 @@ namespace MistIsle.Tests
                 Is.GreaterThan(CaptureCalculator.Calculate(new CaptureContext(0, 0, 0, 0, 0), true)));
         }
 
+        [TestCase(BattleAction.Capture, "resonance-capsule", .40f)]
+        [TestCase(BattleAction.Feed, "berry-treat", .66f)]
+        public void ShellCalmAddsCaptureChanceAndUsesOnlyOneActionPerBattle(BattleAction approach, string item, float roll)
+        {
+            var baselineInventory = new Inventory();
+            baselineInventory.Add(item);
+            var baseline = new BattleSession(MakeParty(), catalog, baselineInventory, Make("wild-01", starter: false), () => roll);
+            Assert.That(baseline.CanUseShellCalm, Is.False);
+            Assert.That(baseline.TryAct(BattleAction.ShellCalm).Success, Is.False);
+            Assert.That(baseline.ActionSequence, Is.Zero);
+            Assert.That(baseline.TryAct(approach, item).Outcome, Is.EqualTo(BattleOutcome.Ongoing));
+
+            var party = MakeParty(2);
+            foreach (var creature in party.Members) creature.knowsShellCalm = true;
+            var inventory = new Inventory();
+            inventory.Add(item);
+            var wild = Make("wild-01", starter: false);
+            int wildHp = wild.currentHp;
+            var battle = new BattleSession(party, catalog, inventory, wild, () => roll);
+            Assert.That(battle.CanUseShellCalm, Is.True);
+
+            var result = battle.TryAct(BattleAction.ShellCalm);
+            Assert.That(result.Success, Is.True);
+            Assert.That(result.Message, Does.Contain("贝声安抚"));
+            Assert.That(battle.ShellCalmed, Is.True);
+            Assert.That(battle.WildStatus, Is.EqualTo("已安抚"));
+            Assert.That(wild.currentHp, Is.EqualTo(wildHp));
+            Assert.That(inventory.GetCount(item), Is.EqualTo(1));
+            var effect = battle.LastEffects.Single();
+            Assert.That(effect.Kind, Is.EqualTo(BattleEffectKind.Calm));
+            Assert.That(effect.SourceInstanceId, Is.EqualTo(party.Members[0].instanceId));
+            Assert.That(effect.TargetInstanceId, Is.EqualTo(wild.instanceId));
+            Assert.That(battle.CurrentActor, Is.SameAs(party.Members[1]));
+
+            Assert.That(battle.CanUseShellCalm, Is.False);
+            Assert.That(battle.TryAct(BattleAction.ShellCalm).Success, Is.False);
+            Assert.That(battle.ActionSequence, Is.EqualTo(1));
+            Assert.That(battle.CurrentActor, Is.SameAs(party.Members[1]));
+            Assert.That(battle.TryAct(approach, item).Outcome, Is.EqualTo(BattleOutcome.Captured));
+            Assert.That(inventory.GetCount(item), Is.Zero);
+        }
+
+        [TestCase(BattleKind.Wild, "wild-03", true)]
+        [TestCase(BattleKind.Wild, "glowglade-warden", false)]
+        [TestCase(BattleKind.Guardian, "glowglade-warden", false)]
+        [TestCase(BattleKind.FinalBoss, "final-boss", false)]
+        public void ShellCalmIsOnlyAvailableInOrdinaryCapturableEncounters(BattleKind kind, string target, bool lesson)
+        {
+            var party = MakeParty();
+            var trained = party.Members[0];
+            trained.knowsShellCalm = true;
+            var battle = new BattleSession(party, catalog, new Inventory(), Make(target, starter: false), () => 0f,
+                kind, captureLesson: lesson);
+            Assert.That(battle.CanUseShellCalm, Is.False);
+            Assert.That(battle.TryAct(BattleAction.ShellCalm).Success, Is.False);
+            Assert.That(battle.ShellCalmed, Is.False);
+            Assert.That(battle.ActionSequence, Is.Zero);
+            Assert.That(battle.CurrentActor, Is.SameAs(trained));
+        }
+
+        [Test]
+        public void CalmingCaptureBonusKeepsTheExistingCap()
+        {
+            var strong = new CaptureContext(1f, 0f, 0f, .8f, .1f, BattleSession.ShellCalmCaptureBonus);
+            Assert.That(CaptureCalculator.Calculate(strong, false), Is.EqualTo(.92f).Within(.0001f));
+        }
+
+        [Test]
+        public void ShellCalmTrainingPersistsAndDefaultsToUnlearnedForOldCompanions()
+        {
+            var old = JsonUtility.FromJson<CreatureInstance>("{\"speciesId\":\"moss-lumi\"}");
+            Assert.That(old.knowsShellCalm, Is.False);
+            old.knowsShellCalm = true;
+            Assert.That(JsonUtility.FromJson<CreatureInstance>(JsonUtility.ToJson(old)).knowsShellCalm, Is.True);
+        }
+
         [Test]
         public void GuardianCannotBeCapturedAndRejectedActionConsumesNoItemOrTurn()
         {

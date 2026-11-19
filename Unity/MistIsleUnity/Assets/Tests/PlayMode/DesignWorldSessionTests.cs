@@ -461,6 +461,101 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheShellShoreLessonPersistsAndChangesAnActualWildCapture()
+        {
+            ResumeExploration(starterId: "crystal-gecko");
+            var learner = session.Party.Members.Single();
+            learner.level = 4;
+            session.Inventory.Add("pollen", 1);
+            session.Inventory.Add("resonance-capsule", 1);
+            Assert.That(session.ShellCalmTrainingUnlocked, Is.False);
+            Assert.That(session.ShellCalmRequirement(learner), Does.Contain("贝滩路牌"));
+
+            yield return Interact(Target("M00_SHELL_PATH_SIGN"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            yield return ReadDialogue();
+            Assert.That(session.ShellCalmTrainingUnlocked, Is.True);
+            Assert.That(session.ShellCalmRequirement(learner), Does.Contain("贝壳"));
+            yield return Interact(Target("M00_GATHER_SHELL"), Vector2.up * .8f);
+            Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(1));
+
+            yield return Interact(Target("M00_STORAGE"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.CenterReveal));
+            session.FinishCenterReveal();
+            yield return Interact(Target("M00_CENTER_TRAINING"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.CenterTraining));
+            Assert.That(session.ShellCalmRequirement(learner), Is.Null);
+            session.TeachShellCalm(learner.instanceId);
+            session.TeachShellCalm(learner.instanceId);
+            Assert.That(learner.knowsShellCalm, Is.True);
+            Assert.That(session.Inventory.GetCount("shell"), Is.Zero);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.Zero);
+            yield return RestartFromDisk();
+
+            Assert.That(session.ShellCalmTrainingUnlocked, Is.True);
+            Assert.That(session.Party.Members.Single().knowsShellCalm, Is.True);
+            Assert.That(session.Inventory.GetCount("shell"), Is.Zero);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.Zero);
+            yield return Interact(Target("M00_CENTER_EXIT"), Vector2.up * .8f);
+            Assert.That(session.Progress.roomId, Is.EqualTo("camp-0"));
+            var exit = session.World.Interactions.Single(target => target.Kind == "exit" && target.Id == "coast-0"
+                && session.World.GetRoomId(target.transform.position) == "camp-0");
+            yield return new WaitForSecondsRealtime(.75f);
+            MovePlayer(exit.transform.position);
+            yield return new WaitForFixedUpdate();
+            yield return null;
+            Assert.That(session.Progress.roomId, Is.EqualTo("coast-0"));
+            yield return Interact(Target("M01_ENCOUNTER_GRASS"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Battle));
+            Assert.That(session.Battle.IsCaptureLesson, Is.False);
+            Assert.That(session.Battle.CanUseShellCalm, Is.True);
+            int wildHp = session.Battle.Wild.currentHp;
+
+            session.Act(BattleAction.ShellCalm);
+            Assert.That(session.Battle.ShellCalmed, Is.True);
+            Assert.That(session.Battle.LastEffects.Any(effect => effect.Kind == BattleEffectKind.Calm), Is.True);
+            Assert.That(session.Battle.Wild.currentHp, Is.EqualTo(wildHp));
+            Assert.That(session.Battle.CanUseShellCalm, Is.False);
+            int actionAfterCalming = session.Battle.ActionSequence;
+            session.Act(BattleAction.ShellCalm);
+            Assert.That(session.Battle.ActionSequence, Is.EqualTo(actionAfterCalming));
+
+            var wild = session.Battle.Wild;
+            float resistance = session.Battle.WildSpecies.temperamentResistance;
+            float before = CaptureCalculator.Calculate(new CaptureContext(0f, 0f, 0f, .65f, resistance), feeding: false);
+            float after = CaptureCalculator.Calculate(new CaptureContext(0f, 0f, 0f, .65f, resistance,
+                BattleSession.ShellCalmCaptureBonus), feeding: false);
+            RollCaptureBetween(before, after);
+            Assert.That(session.Battle.Outcome, Is.EqualTo(BattleOutcome.Captured));
+            Assert.That(session.Party.Members, Does.Contain(wild));
+            Assert.That(session.Inventory.GetCount("resonance-capsule"), Is.Zero);
+            session.LeaveBattle();
+            yield return RestartFromDisk();
+            Assert.That(session.Party.Members.Any(member => member.instanceId == wild.instanceId), Is.True);
+            Assert.That(session.Party.Members.Single(member => member.isStarter).knowsShellCalm, Is.True);
+        }
+
+        private void RollCaptureBetween(float uncalmed, float calmed)
+        {
+            var original = UnityEngine.Random.state;
+            try
+            {
+                UnityEngine.Random.InitState(3417);
+                for (int sample = 0; sample < 256; sample++)
+                {
+                    var beforeRoll = UnityEngine.Random.state;
+                    float value = UnityEngine.Random.value;
+                    if (value < uncalmed || value >= calmed) continue;
+                    UnityEngine.Random.state = beforeRoll;
+                    session.Act(BattleAction.Capture);
+                    return;
+                }
+                Assert.Fail("No deterministic Unity random sample fell between the uncalmed and calmed probabilities.");
+            }
+            finally { UnityEngine.Random.state = original; }
+        }
+
+        [UnityTest]
         public IEnumerator TheMeadowSignAndLeewardDewRewardTheOptionalRoute()
         {
             ResumeExploration(roomId: "coast-0");

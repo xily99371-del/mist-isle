@@ -26,6 +26,7 @@ namespace MistIsle.Runtime
             || OpeningPhase == OpeningStage.None && Party.Count > 0;
         public bool ForestNurseryUnlocked => Progress.seals.HasSeal(DesignPackForestGeometry.Guardian)
             && Progress.storyFlags.Contains(ForestNurseryClue);
+        public bool ShellCalmTrainingUnlocked => Progress.storyFlags.Contains(DesignPackNarrative.CampShellSign);
         public int NurseryPlotIndex => nurseryPlotIndex;
         public int CollectedSpeciesCount => Progress.adoptedSpeciesIds.Count;
         internal float CenterRevealTime => Time.unscaledTime - centerRevealStarted;
@@ -161,6 +162,28 @@ namespace MistIsle.Runtime
             Inventory.TryConsume("dew");
             creature.knowsHarborWard = true;
             FinishCenterAction(creature.nickname + "学会了潮息护航。");
+        }
+
+        public string ShellCalmRequirement(CreatureInstance creature)
+        {
+            if (creature.knowsShellCalm) return "已学会";
+            if (!ShellCalmTrainingUnlocked) return "先读营地东南的贝滩路牌";
+            if (creature.level < 4 || creature.bond < 6) return "需要四级和六点亲密度";
+            if (Inventory.GetCount("shell") < 1 || Inventory.GetCount("pollen") < 1) return "需要贝壳 ×1、花粉 ×1";
+            return null;
+        }
+
+        public void TeachShellCalm(string instanceId)
+        {
+            if (!CanUseCenterPanel(GamePanel.CenterTraining)) return;
+            var creature = Party.Members.FirstOrDefault(member => member.instanceId == instanceId);
+            if (creature == null) return;
+            string reason = ShellCalmRequirement(creature);
+            if (reason != null) { Notify(reason); return; }
+            Inventory.TryConsume("shell");
+            Inventory.TryConsume("pollen");
+            creature.knowsShellCalm = true;
+            FinishCenterAction(creature.nickname + "学会了贝声安抚。");
         }
 
         private void TrackAdoptedSpecies()

@@ -148,6 +148,13 @@ namespace MistIsle.Runtime
                     if (selectedRegion.Id == "M00" && Event.current.type == EventType.Repaint
                         && DesignPackCatalog.TryGetInteraction(GameSession.CampNoticeId, out var notice))
                         DrawNamedPin(mapRect, bounds, notice.Position, "任务告示板", new Color(.54f, 1f, .63f));
+                    if (selectedRegion.Id == "M00" && Session.ShellCalmTrainingUnlocked && Event.current.type == EventType.Repaint
+                        && DesignPackCatalog.TryGetInteraction("M00_GATHER_SHELL", out var shellSite))
+                    {
+                        bool shellReady = Session.NodeAvailable(shellSite.Id);
+                        DrawNamedPin(mapRect, bounds, shellSite.ApproachPosition, shellReady ? "贝滩 · 可采" : "贝滩 · 恢复中",
+                            shellReady ? new Color(.54f, 1f, .63f) : new Color(.77f, .82f, .85f), -19f);
+                    }
                     if (selectedMap == 0 && Session.Progress.visitedMapIds.Contains(DesignPackCompanionCenter.RoomId)
                         && DesignPackCatalog.TryGetInteraction(DesignPackCompanionCenter.DoorIn, out var entrance))
                         MapDot(mapRect, bounds, entrance.ApproachPosition, new Color(.54f, 1f, .63f), 6);

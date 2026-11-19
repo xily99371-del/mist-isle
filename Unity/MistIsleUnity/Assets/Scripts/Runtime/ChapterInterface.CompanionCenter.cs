@@ -6,6 +6,8 @@ namespace MistIsle.Runtime
 {
     public sealed partial class ChapterInterface
     {
+        private bool shellCalmTraining;
+
         private void DrawCenterReveal()
         {
             float fade = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.64f, 1.83f, Session.CenterRevealTime));
@@ -85,26 +87,44 @@ namespace MistIsle.Runtime
 
         private void DrawCenterTraining()
         {
-            BeginWindow("伙伴训练 · 潮息护航");
-            GUI.Label(new Rect(159, 197, 956, 66), "为生命最低的出战伙伴回复最多三成体力，并保护它一轮。每位学会的伙伴每场可施展一次。", body);
+            BeginWindow("伙伴训练");
+            if (GUI.Button(new Rect(158, 193, 219, 42), "潮息护航", button)) shellCalmTraining = false;
+            if (GUI.Button(new Rect(395, 193, 219, 42), "贝声安抚", button)) shellCalmTraining = true;
+            DrawRule(new Rect(shellCalmTraining ? 395 : 158, 238, 219, 3), new Color(.30f, .56f, .46f));
+            if (shellCalmTraining)
+                GUI.Label(new Rect(666, 204, 447, 28), "背包  贝壳 ×" + Session.Inventory.GetCount("shell")
+                    + "    花粉 ×" + Session.Inventory.GetCount("pollen"), small);
+            int calmBonus = Mathf.RoundToInt(BattleSession.ShellCalmCaptureBonus * 100f);
+            string lesson = !shellCalmTraining
+                ? "回复体力最低的出战伙伴最多三成体力，并保护它一轮。每位学会的伙伴每场可施展一次。"
+                : Session.ShellCalmTrainingUnlocked
+                    ? "在普通野生遭遇中占用一次行动。之后本场投喂和捕获机会最多提高 " + calmBonus + " 个百分点，全队限用一次。"
+                    : "拾光把方法记在营地东南的贝滩路牌上。读完后，带一枚空贝壳和一份花粉回来。";
+            GUI.Label(new Rect(159, 248, 956, 55), lesson, body);
             for (int i = 0; i < Session.Party.Members.Count; i++)
             {
                 var creature = Session.Party.Members[i];
-                if (DrawCenterCompanionAction(creature, i, Session.HarborWardRequirement(creature), "花粉 ×2、露水 ×1 学习"))
-                    Session.TeachHarborWard(creature.instanceId);
+                string requirement = shellCalmTraining
+                    ? Session.ShellCalmRequirement(creature) : Session.HarborWardRequirement(creature);
+                string action = shellCalmTraining ? "贝壳 ×1、花粉 ×1 学习" : "花粉 ×2、露水 ×1 学习";
+                if (!DrawCenterCompanionAction(creature, 310 + i * 47, 43, requirement, action)) continue;
+                if (shellCalmTraining) Session.TeachShellCalm(creature.instanceId);
+                else Session.TeachHarborWard(creature.instanceId);
             }
             CloseButton();
         }
 
         private bool DrawCenterCompanionAction(CreatureInstance creature, int index, string requirement, string action)
+            => DrawCenterCompanionAction(creature, 260 + index * 57, 51, requirement, action);
+
+        private bool DrawCenterCompanionAction(CreatureInstance creature, float y, float height, string requirement, string action)
         {
-            float y = 260 + index * 57;
-            GUI.Box(new Rect(158, y, 960, 51), GUIContent.none, card);
-            DrawCreature(creature.speciesId, new Rect(168, y + 3, 45, 45));
-            GUI.Label(new Rect(228, y + 8, 620, 40), creature.nickname + "  Lv." + creature.level + "   亲密 " + creature.bond, body);
+            GUI.Box(new Rect(158, y, 960, height), GUIContent.none, card);
+            DrawCreature(creature.speciesId, new Rect(168, y + 3, height - 6, height - 6));
+            GUI.Label(new Rect(228, y + 5, 565, height - 10), creature.nickname + "  Lv." + creature.level + "   亲密 " + creature.bond, body);
             bool enabledBefore = GUI.enabled;
             GUI.enabled = enabledBefore && requirement == null;
-            bool clicked = GUI.Button(new Rect(827, y + 5, 281, 41), requirement ?? action, button);
+            bool clicked = GUI.Button(new Rect(827, y + 4, 281, height - 8), requirement ?? action, button);
             GUI.enabled = enabledBefore;
             return clicked;
         }

@@ -197,7 +197,8 @@
     "Docs/ArtProvenance/MOATAIL_BATTLE_ACTIONS.json",
     "Docs/ArtProvenance/REGISTERED_BATTLE_SPRITE_SHEETS.json",
     "Docs/ArtProvenance/AWAKENED_BATTLE_SPRITE_SHEETS.json",
-    "Docs/ArtProvenance/FOREST_AND_CRYSTAL_WARDEN_BATTLE_SPRITES.json"
+    "Docs/ArtProvenance/FOREST_AND_CRYSTAL_WARDEN_BATTLE_SPRITES.json",
+    "Docs/ArtProvenance/CRAB_AND_FIELD_MOUSE_BATTLE_SPRITES.json"
   ],
   "battle_action_frames": [
     {

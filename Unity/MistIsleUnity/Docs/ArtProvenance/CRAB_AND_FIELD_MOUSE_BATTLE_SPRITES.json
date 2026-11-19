@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-20",
+  "generator": "built-in image_gen.imagegen with existing Mist Isle sprites as identity and pixel-style references",
+  "generationRunId": "01a1f47e-e42e-75a3-88d1-7c4f1f7a5c35",
+  "registration": "Transparent 1792 × 896 4-column atlas, eight separate 448 × 448 cels, each facing right and aligned to the same foot pivot 28 px from the bottom. Runtime can mirror for opponent use. Point filtering, no compression, no mipmaps.",
+  "generatedCelsInReadingOrder": [
+    "rest_0",
+    "windup_0",
+    "windup_1",
+    "strike_0",
+    "hurt_0",
+    "recover_0",
+    "calm_0",
+    "calm_1"
+  ],
+  "assets": [
+    {
+      "path": "Assets/Resources/Art/Battlefields/Actions/SpriteSheets/wild-03.png",
+      "generatedFilename": "exec-cc712bcd-c77f-42ad-8bf4-61dd2dddb5eb.png",
+      "generatedSourceSHA256": "ad2a7addcd089f2bd01d9ce3183a879c231a4af741401a52afa2a4f5fc71ebfc",
+      "atlasSHA256": "98eda4e29fe14df1d08a8bcfadbc1886d5bcd5e2a8e1df62abcff1b673f56279",
+      "references": [
+        "Assets/Resources/Art/Creatures/PixelWildCrab.png",
+        "Assets/Resources/Art/Creatures/wild-03.png",
+        "Assets/Resources/Art/Battlefields/Actions/wild-03-strike.png"
+      ],
+      "prompt": "Create a transparent game asset for original Mist Isle: a clean 4-column × 2-row atlas of EIGHT independent pixel-art combat cels. 2D top-down-leaning three-quarter side view, creature faces SCREEN RIGHT in EVERY pose. Clear alpha zero around each cel, 12% transparent side gutters, no overlaps, no clipping at sprite or sheet borders, no baked background of any sort, no shadows, fog, glow, checkerboard, text, numbers, panel frames, scenery, spell effects, food icons or floating accessory pieces. The eight positions are regular and equally spaced. Composition aligns all eight to a common ground line in each row, body size remains identical to one approved creature. Palette and intentional square pixel clusters from the approved pixel reference, dark broken stepped outline, selected broad shading blocks, stable no gradient, no painterly texture. Readable at 180–200px screen-height without relying on tiny details. Each pose belongs to exactly the supplied character, preserve already-confirmed palette/proportions/adornments. Image 1 is the approved field pixel crab; in image 2 its exact finer features are clearer, image 3 shows its established claw strike, but use the deliberate pixel finish in image 1. Lock its lilac-pale lavender spiraling conch, coral-pink reef branch attached to left behind the crest, upper blue lobes, yellow star fixed to shell's brow, small gold shoulder-ring and bone spiral barnacles, a low crab with a rounded peeking eye region and tiny round eyeglasses as visible in image 2, exactly two fleshy salmon-peach front claws and existing orange jointed short legs. Natural soft crab expression, no human arms, new limbs, shell accessories, or larger predatory features. Art is solo on transparent canvas, no actual berries or food illustrations.\nTop row left to right (1) alert ready, both original claws forward low, eyes looking right, conch at natural angle; (2) prep, rear legs plant wider, near claw folds up guarding face, eyes focus; (3) a more loaded tall open near claw with fingers apart, the other claw stays low and forelegs actively brace, conch rear tips as the body pushes back; (4) full extension, one large original near claw pinches strongly out to SCREEN RIGHT, far claw tucked protectively, leg positions clearly different and conch leans subtly toward strike. Bottom row left to right (5) hurt or startled, body tucks back, claws fold before eyes, conch shifts down as near knee bends; (6) recovery, open claws separate and touch ground as rear legs return weight, eyes open steadily; (7) observing safely offered food, one claw pauses halfway but the far claw is already lowered and eyes peak cautiously forward from under its original shell, no food yet; (8) quiet acceptance, both claws visibly set low and wide by its sides, its face leans out of the conch toward the right with a small confident softened expression, visible same glasses and broad shell. Keep the character's scale appropriately small and friendly. No stage mirrors or unexpected view angles. Draw actual articulate different cels, not static replicas or soft rubber squash."
+    },
+    {
+      "path": "Assets/Resources/Art/Battlefields/Actions/SpriteSheets/wild-01.png",
+      "generatedFilename": "exec-127d8fd1-8a8f-4a09-9de0-93465e1eb5ec.png",
+      "generatedSourceSHA256": "d18cf5be7227093c7b128e3b15489d3ce77d82544dc2cabd49662fb78c74e82c",
+      "atlasSHA256": "b2bc3de8789fa5885bb6442f343ae94dfb03552d0abae4222f1223b230a2e557",
+      "references": [
+        "Assets/Resources/Art/Creatures/wild-01.png",
+        "Assets/Resources/Art/WorldPixels/Companions/wild-01/pose-04.png"
+      ],
+      "prompt": "Create a transparent game asset for original Mist Isle: a clean 4-column × 2-row atlas of EIGHT independent pixel-art combat cels. 2D top-down-leaning three-quarter side view, creature faces SCREEN RIGHT in EVERY pose. Clear alpha zero around each cel, 12% transparent side gutters, no overlaps, no clipping at sprite or sheet borders, no baked background of any sort, no shadows, fog, glow, checkerboard, text, numbers, panel frames, scenery, spell effects, food icons or floating accessory pieces. The eight positions are regular and equally spaced. Composition aligns all eight to a common ground line in each row, body size remains identical to one approved creature. Palette and intentional square pixel clusters from the approved pixel reference, dark broken stepped outline, selected broad shading blocks, stable no gradient, no painterly texture. Readable at 180–200px screen-height without relying on tiny details. Each pose belongs to exactly the supplied character, preserve already-confirmed palette/proportions/adornments. Mist Isle's Dew Chestnut Fieldmouse, image 1 is the approved identity, image 2 is its existing low-res world-sprite pixel grammar. Keep the compact warm-cream fieldmouse shape, toasted cinnamon contours and limbs, round prominent pink ear interiors, curved cheeks, tiny closed or bright dark eyes as in the artwork, olive-sage leafy hat with its small clusters of cream daisies, the original single compact brown acorn carried in front of its belly, and the unchanged cross-body brown satchel with plant crest. Keep four existing small limbs, no visible added tail beside the satchel, new clothes, bags, belt or new flower species. Every pose balances the acorn or braces it against its belly as the supplied character does; no throwing or new objects.\nTop row LEFT→RIGHT (1) guarded standing ready, both short feet planted, acorn held around chest, head lifted; (2) windup begins with soft crouch, near foot takes a deliberate small step forward while acorn pulls back beside belly, ear angle and leaf hat begin to tip; (3) distinct late windup, far hind foot pushes, shoulders twist as one forepaw draws back and the other visibly braces the existing acorn, wearing original satchel; (4) forward strike, near forepaw thrusts strongly to screen RIGHT while front body and both of its short steps physically shift weight, acorn hugged by far arm, hats and satchel trail from their actual attachment, no action streak. Bottom row LEFT→RIGHT (5) startled hurt, body visibly tilted back, short paws bend inward, close both elbows protectively round acorn, eyes pinch; (6) recovery, one foot settles forward and head lifts again while leaf hat and satchel follow through, forward paw returns to acorn; (7) cautiously sniffing offered food, leans nose and whiskers forward/down, one paw pauses close with acorn, friend remains right-facing; (8) trust acceptance, paws relax, the same acorn lowers against belly, ears relaxed forward, body weight settles after sniff, tiny pleased close-eye smile. Do not draw food, fruit or object beyond its one existing acorn. Preserve formal outfit and hairstyle, draw actual new anatomy movement frame-to-frame. No cartoon cuteness redesign or rubber silhouette scaling."
+    }
+  ]
+}

@@ -83,6 +83,7 @@ namespace MistIsle.Runtime
                 BattleSpritePose.Parry => "-parry",
                 BattleSpritePose.Stagger => "-stagger",
                 BattleSpritePose.Step => "-step",
+                BattleSpritePose.Calm => "-calm",
                 _ => ""
             };
             string key = assetId + suffix;
@@ -114,7 +115,6 @@ namespace MistIsle.Runtime
             Rect source = sprite.textureRect;
             float height = area.height * (enemy ? 1f : .76f);
             float width = area.width * (enemy ? 1f : .88f);
-            bool usesActionFrame = pose != BattleSpritePose.Rest;
             bool registered = BattleSpriteClips.GetFrames(speciesId, pose).Length > 0;
             Vector2 framing = BattleSpriteClips.Framing(speciesId);
             float feet = sprite.pivot.y;
@@ -148,7 +148,7 @@ namespace MistIsle.Runtime
 
             float u = source.x / sprite.texture.width;
             float uSpan = source.width / sprite.texture.width;
-            bool flip = enemy && (speciesId == "glowglade-warden" || usesActionFrame && speciesId == "wild-03")
+            bool flip = enemy && (speciesId is "glowglade-warden" or "wild-01" or "wild-03")
                 || reversed && !enemy;
             var uv = new Rect(flip ? u + uSpan : u, source.y / sprite.texture.height,
                 flip ? -uSpan : uSpan, source.height / sprite.texture.height);

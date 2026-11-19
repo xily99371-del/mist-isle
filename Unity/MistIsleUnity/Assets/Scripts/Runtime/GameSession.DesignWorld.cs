@@ -363,6 +363,7 @@ namespace MistIsle.Runtime
             bool survey = id == DesignPackTidewindGeometry.Lookout && Progress.roomId == "coast-0";
             SayPages(pages, () => {
                 bool newSurvey = survey && !TidewindLookoutSurveyed;
+                bool newShellLesson = id == DesignPackNarrative.CampShellSign && !ShellCalmTrainingUnlocked;
                 if (!Progress.storyFlags.Contains(id)) Progress.storyFlags.Add(id);
                 Progress.pendingStoryId = null;
                 if (id == "after:final-boss") ShowLighthouseEnding();
@@ -373,6 +374,7 @@ namespace MistIsle.Runtime
                     Notify("外海驿站已收到求援回执。");
                 }
                 if (newSurvey) Notify("航图已记录北林门、东侧遗迹路和背风坡补给支路。按 M 查看。");
+                if (newShellLesson) Notify("已记录贝声安抚的方法。伙伴中心训练台可查看。");
                 Save(false);
                 after?.Invoke();
             }, survey ? FrameTidewindSurvey : null);

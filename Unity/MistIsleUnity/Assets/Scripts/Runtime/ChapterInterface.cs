@@ -536,12 +536,20 @@ namespace MistIsle.Runtime
                     Session.Act(BattleAction.HarborWard);
                 GUI.enabled = previous;
             }
-            else if (battle.Kind == BattleKind.Wild)
+            if (battle.Kind == BattleKind.Wild)
             {
                 bool previous = GUI.enabled;
                 GUI.enabled = previous && Session.Inventory.GetCount("berry") > 0;
                 if (GUI.Button(new Rect(550, 598, 210, 37), "投喂野莓 ×" + Session.Inventory.GetCount("berry"), battleUiCommand))
                     Session.Act(BattleAction.Feed, "berry");
+                GUI.enabled = previous;
+            }
+            if (actor != null && actor.knowsShellCalm && !battle.IsCaptureLesson && !trial && battle.WildSpecies.capturable)
+            {
+                bool previous = GUI.enabled;
+                GUI.enabled = previous && battle.CanUseShellCalm;
+                if (GUI.Button(new Rect(766, 598, 135, 37), battle.ShellCalmed ? "本场已安抚" : "贝声安抚", battleUiCommand))
+                    Session.Act(BattleAction.ShellCalm);
                 GUI.enabled = previous;
             }
             GUI.enabled = enabledBefore;
@@ -587,15 +595,19 @@ namespace MistIsle.Runtime
             GUI.Label(new Rect(52, 81, 714, 57), tactic, battleUiText);
         }
 
-        private string BattlePhaseCaption() => PresentationPhase switch
+        private string BattlePhaseCaption() => (battlePresentation?.Action, PresentationPhase) switch
         {
-            BattlePresentationPhase.Windup => "伙伴正在蓄力…",
-            BattlePresentationPhase.Launch => "伙伴出手——",
-            BattlePresentationPhase.Impact => "命中。",
-            BattlePresentationPhase.Return => "伙伴正在归位…",
-            BattlePresentationPhase.OpponentWindup => "对方正在蓄势…",
-            BattlePresentationPhase.OpponentLaunch => "对方回应——",
-            BattlePresentationPhase.OpponentImpact => "回应命中。",
+            (BattleAction.ShellCalm, BattlePresentationPhase.Windup or BattlePresentationPhase.Launch)
+                => "伙伴轻轻敲响贝壳，等待回应…",
+            (BattleAction.ShellCalm, BattlePresentationPhase.Impact or BattlePresentationPhase.Return)
+                => "野生伙伴放松了警惕。本场投喂和捕获机会提高。",
+            (_, BattlePresentationPhase.Windup) => "伙伴正在蓄力…",
+            (_, BattlePresentationPhase.Launch) => "伙伴出手——",
+            (_, BattlePresentationPhase.Impact) => "命中。",
+            (_, BattlePresentationPhase.Return) => "伙伴正在归位…",
+            (_, BattlePresentationPhase.OpponentWindup) => "对方正在蓄势…",
+            (_, BattlePresentationPhase.OpponentLaunch) => "对方回应——",
+            (_, BattlePresentationPhase.OpponentImpact) => "回应命中。",
             _ => "等待这次交锋落定…"
         };
 
