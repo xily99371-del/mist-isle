@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MistIsle.Creatures;
 using MistIsle.Player;
 using MistIsle.World;
 using UnityEngine;
@@ -10,6 +11,12 @@ namespace MistIsle.Runtime
         private string battleBackdropKey;
         private Texture2D battleBackdrop;
         private readonly Dictionary<string, Sprite> battleActors = new Dictionary<string, Sprite>();
+        private BattleSession battleArtPreparedFor;
+        private enum BattleSpritePose { Rest, Windup, Strike, Hurt, Roll }
+        private static readonly BattleSpritePose[] allBattlePoses =
+        {
+            BattleSpritePose.Rest, BattleSpritePose.Windup, BattleSpritePose.Strike, BattleSpritePose.Hurt, BattleSpritePose.Roll
+        };
 
         private void DrawBattleBackdrop()
         {
@@ -37,15 +44,50 @@ namespace MistIsle.Runtime
                 DrawRule(frame, new Color(.055f, .12f, .17f));
         }
 
-        private void DrawBattleSprite(string speciesId, Rect area, bool enemy)
+        private void PrepareBattleActorArt(BattleSession battle)
         {
-            if (!battleActors.TryGetValue(speciesId, out var sprite))
+            if (Event.current.type != EventType.Repaint || battleArtPreparedFor == battle) return;
+            battleArtPreparedFor = battle;
+            PrepareSpeciesFrames(battle.Wild.speciesId);
+            foreach (var pet in Session.Party.Deployed)
+                PrepareSpeciesFrames(pet.speciesId);
+        }
+
+        private void PrepareSpeciesFrames(string speciesId)
+        {
+            // First-use texture uploads and alpha bounds measurements happen before the combat clock starts.
+            foreach (var pose in allBattlePoses)
             {
-                string assetId = speciesId == "final-boss" ? "lighthouse-warden" : speciesId;
-                sprite = Resources.Load<Sprite>("Art/Battlefields/Actors/" + assetId)
-                    ?? GetCreatureSprite(speciesId, portrait: true);
-                battleActors[speciesId] = sprite;
+                var frame = LoadBattleSprite(speciesId, pose);
+                if (frame != null) ActorVisualSizing.GetVisibleLocalBounds(frame);
             }
+        }
+
+        private Sprite LoadBattleSprite(string speciesId, BattleSpritePose pose)
+        {
+            string assetId = speciesId == "final-boss" ? "lighthouse-warden" : speciesId;
+            string suffix = pose switch
+            {
+                BattleSpritePose.Windup => "-windup",
+                BattleSpritePose.Strike => "-strike",
+                BattleSpritePose.Hurt => "-hurt",
+                BattleSpritePose.Roll => "-roll",
+                _ => ""
+            };
+            string key = assetId + suffix;
+            if (battleActors.TryGetValue(key, out var sprite)) return sprite;
+
+            sprite = pose == BattleSpritePose.Rest
+                ? Resources.Load<Sprite>("Art/Battlefields/Actors/" + assetId) ?? GetCreatureSprite(speciesId, portrait: true)
+                : Resources.Load<Sprite>("Art/Battlefields/Actions/" + key);
+            battleActors[key] = sprite;
+            return sprite;
+        }
+
+        private void DrawBattleSprite(string speciesId, Rect area, bool enemy, BattleSpritePose pose)
+        {
+            var frame = LoadBattleSprite(speciesId, pose);
+            var sprite = frame ?? LoadBattleSprite(speciesId, BattleSpritePose.Rest);
             if (sprite == null) return;
 
             Rect source = sprite.textureRect;
@@ -55,6 +97,14 @@ namespace MistIsle.Runtime
                     visible.size * sprite.pixelsPerUnit);
 
             float height = area.height * (enemy ? 1f : .76f);
+            if (frame != null)
+                height *= pose switch
+                {
+                    BattleSpritePose.Windup => .86f,
+                    BattleSpritePose.Roll => .75f,
+                    BattleSpritePose.Hurt => .96f,
+                    _ => 1f
+                };
             float width = area.width * (enemy ? 1f : .88f);
             float fit = Mathf.Min(width / source.width, height / source.height);
             var size = new Vector2(Mathf.Round(source.width * fit * viewportScale),
@@ -66,7 +116,9 @@ namespace MistIsle.Runtime
 
             float u = source.x / sprite.texture.width;
             float uSpan = source.width / sprite.texture.width;
-            bool flip = speciesId == "glowglade-warden" && enemy;
+            bool usesActionFrame = frame != null && pose != BattleSpritePose.Rest;
+            bool flip = enemy && (speciesId == "glowglade-warden" || usesActionFrame && speciesId == "wild-03")
+                || usesActionFrame && pose == BattleSpritePose.Roll && reactionRollDirection < 0f;
             var uv = new Rect(flip ? u + uSpan : u, source.y / sprite.texture.height,
                 flip ? -uSpan : uSpan, source.height / sprite.texture.height);
             GUI.DrawTextureWithTexCoords(new Rect(topLeft, size), sprite.texture, uv, true);

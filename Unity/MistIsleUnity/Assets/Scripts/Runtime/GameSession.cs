@@ -406,7 +406,7 @@ namespace MistIsle.Runtime
         }
 
         public void Act(BattleAction action, string item = null, bool timed = false,
-            IReadOnlyList<BattleReactionResponse> reactionResponses = null)
+            IReadOnlyList<BattleReactionResponse> reactionResponses = null, int followUpHits = 0)
         {
             if (Battle == null || Panel != GamePanel.Battle) return;
             var actor = Battle.CurrentActor;
@@ -415,7 +415,7 @@ namespace MistIsle.Runtime
             ElementType element = speciesId != null && Catalog.TryGetValue(speciesId, out var species)
                 ? species.primaryElement : ElementType.Radiant;
             var before = BattleVisualSnapshot.Capture(Battle, Party, Catalog);
-            var result = Battle.TryAct(action, item, timed, reactionResponses: reactionResponses);
+            var result = Battle.TryAct(action, item, timed, reactionResponses: reactionResponses, followUpHits: followUpHits);
             if (!result.Success) Notify(result.Message);
             else BattleActionPresented?.Invoke(new BattleActionPresentation(Battle, action,
                 actor ?? Battle.AwakenedStarter, speciesId ?? Battle.AwakenedStarter?.speciesId, element, false, skillName, before));

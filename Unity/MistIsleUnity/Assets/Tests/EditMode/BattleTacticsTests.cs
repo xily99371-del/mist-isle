@@ -497,6 +497,78 @@ namespace MistIsle.Tests
             Assert.That(mixed.TideIsOpen, Is.False);
         }
 
+        [Test]
+        public void AMissedFollowUpRemainsAnAttackAndTwoGoodInputsIncreaseItsRealDamage()
+        {
+            int[] damage = new int[4];
+            for (int variant = 0; variant < damage.Length; variant++)
+            {
+                var battle = CreateRuinsTrial(CreateParty(3), "crystal-warden");
+                BreakGuardThroughAttacks(battle);
+                Assert.That(battle.CanFollowUp, Is.True);
+                var actor = battle.CurrentActor;
+                int health = battle.Wild.currentHp;
+                int sequence = battle.ActionSequence;
+                var result = variant == 0 ? battle.TryAct(BattleAction.Attack)
+                    : battle.TryAct(BattleAction.FollowUp, followUpHits: variant - 1);
+                Assert.That(result.Success, Is.True);
+                damage[variant] = health - battle.Wild.currentHp;
+                Assert.That(battle.LastEffects.Single(effect => effect.Kind == BattleEffectKind.Damage
+                    && effect.SourceInstanceId == actor.instanceId && effect.TargetInstanceId == battle.Wild.instanceId).Amount,
+                    Is.EqualTo(damage[variant]));
+                Assert.That(battle.ActionSequence, Is.EqualTo(sequence + 1));
+                Assert.That(battle.Outcome, Is.EqualTo(BattleOutcome.Ongoing));
+                if (variant > 0) Assert.That(result.Message, Does.Contain("破防追击（" + (variant - 1) + "/2）"));
+            }
+            Assert.That(damage[1], Is.EqualTo(damage[0]), "Missing both QTE inputs removed the ordinary attack.");
+            Assert.That(damage[2], Is.GreaterThan(damage[1]));
+            Assert.That(damage[3], Is.GreaterThan(damage[2]));
+        }
+
+        [Test]
+        public void AFollowUpIsSharedOncePerBreakAndInvalidResultsCannotSpendItsOpportunity()
+        {
+            var battle = CreateRuinsTrial(CreateParty(3), "crystal-warden");
+            Assert.That(battle.CanFollowUp, Is.False);
+            Assert.That(battle.TryAct(BattleAction.FollowUp, followUpHits: 2).Success, Is.False);
+            Assert.That(battle.ActionSequence, Is.Zero);
+            BreakGuardThroughAttacks(battle);
+            var actor = battle.CurrentActor;
+            int health = battle.Wild.currentHp;
+            int sequence = battle.ActionSequence;
+            Assert.That(battle.TryAct(BattleAction.FollowUp, followUpHits: -1).Success, Is.False);
+            Assert.That(battle.TryAct(BattleAction.FollowUp, followUpHits: 3).Success, Is.False);
+            Assert.That(battle.TryAct(BattleAction.Attack, followUpHits: 2).Success, Is.False);
+            Assert.That(battle.CurrentActor, Is.SameAs(actor));
+            Assert.That(battle.ActionSequence, Is.EqualTo(sequence));
+            Assert.That(battle.Wild.currentHp, Is.EqualTo(health));
+            Assert.That(battle.CanFollowUp, Is.True);
+
+            Assert.That(battle.TryAct(BattleAction.FollowUp, followUpHits: 0).Success, Is.True);
+            Assert.That(battle.BossGuardBroken, Is.True, "The test must attempt reuse during the same active break.");
+            Assert.That(battle.CurrentActor, Is.Not.SameAs(actor), "The follow-up failed to consume the normal action.");
+            Assert.That(battle.CanFollowUp, Is.False);
+            sequence = battle.ActionSequence;
+            health = battle.Wild.currentHp;
+            Assert.That(battle.TryAct(BattleAction.FollowUp, followUpHits: 2).Success, Is.False);
+            Assert.That(battle.ActionSequence, Is.EqualTo(sequence));
+            Assert.That(battle.Wild.currentHp, Is.EqualTo(health));
+            for (int action = 0; action < 9 && battle.BossGuardBroken; action++)
+                Assert.That(battle.TryAct(BattleAction.Defend).Success, Is.True);
+            Assert.That(battle.BossGuardBroken, Is.False);
+            Assert.That(battle.CanFollowUp, Is.False);
+            BreakGuardThroughAttacks(battle);
+            Assert.That(battle.CanFollowUp, Is.True, "A later genuine guard break did not open a new opportunity.");
+            Assert.That(battle.TryAct(BattleAction.FollowUp, followUpHits: 2).Success, Is.True);
+        }
+
+        private static void BreakGuardThroughAttacks(BattleSession battle)
+        {
+            for (int action = 0; action < 12 && !battle.BossGuardBroken; action++)
+                Assert.That(battle.TryAct(BattleAction.Attack).Success, Is.True);
+            Assert.That(battle.BossGuardBroken, Is.True, "Normal attacks failed to create the fixture's guard break.");
+        }
+
         private BattleSession BeginTidalCombo(PartyRoster party)
         {
             var battle = CreateRuinsTrial(party, "tidal-warden");

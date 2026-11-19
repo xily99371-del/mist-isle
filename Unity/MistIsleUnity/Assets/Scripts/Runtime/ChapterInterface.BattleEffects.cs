@@ -170,6 +170,7 @@ namespace MistIsle.Runtime
                 || battlePresentation != null && battlePresentation.Battle != Session.Battle)
             { battlePresentation = null; battleActorAnchors.Clear(); return; }
             UpdateBattleReactionControls();
+            UpdateBattleFollowUp();
             if (!BattleEffectsBusy) return;
             if (!battleWindupSoundPlayed && BattleEffectAge >= .20f)
             { battleWindupSoundPlayed = true; PlayBattleEffectAudio("dash", .15f); }
@@ -236,17 +237,22 @@ namespace MistIsle.Runtime
             float age = BattleEffectAge;
             float direction = enemy ? -1f : 1f;
             float lunge = 0f, recoil = 0f, evade = 0f, impactFlash = 0f, windup = 0f;
-            Vector2 displacement = ReactionPreviewMotion(creature, area, enemy);
+            Vector2 displacement = ReactionPreviewMotion(creature, area, enemy) + FollowUpPreviewMotion(creature, area, enemy);
+            BattleSpritePose pose = ReadReactionSpritePose(creature, enemy);
+            if (FollowUpActive && followUpActor == creature)
+                pose = secondFollowUpHit ? BattleSpritePose.Strike : BattleSpritePose.Windup;
             if (BattleEffectsBusy)
             {
                 bool outgoing = !battlePresentation.IsSwap && battlePresentation.ActorId == creature.instanceId
                     && (battlePresentation.Action == BattleAction.Attack || battlePresentation.Action == BattleAction.Skill
-                        || battlePresentation.Action == BattleAction.Resonance);
+                        || battlePresentation.Action == BattleAction.Resonance || battlePresentation.Action == BattleAction.FollowUp);
                 if (outgoing)
                 {
+                    if (age < .24f) pose = BattleSpritePose.Windup;
+                    else if (age < .83f) pose = BattleSpritePose.Strike;
                     lunge = BattleDashProgress(age, .24f, .61f, .73f, 1.02f);
                     windup = MotionEnvelope(age, 0f, .24f);
-                    bool closeAttack = battlePresentation.Action == BattleAction.Attack;
+                    bool closeAttack = battlePresentation.Action is BattleAction.Attack or BattleAction.FollowUp;
                     float distance = closeAttack && battleOpponentAnchor.width > 0f
                         ? Mathf.Max(54f, battleOpponentAnchor.center.x - battleOpponentAnchor.width * .25f
                             - area.width * .30f - area.center.x) : 38f;
@@ -261,8 +267,13 @@ namespace MistIsle.Runtime
                     bool sweep = hits.Length > 1 || creature.speciesId == "tidal-warden" || creature.speciesId == "crystal-warden";
                     if (hits.Length > 0)
                     {
-                        lunge = BattleDashProgress(age, 1.25f, 1.52f, 1.64f, 1.98f);
-                        windup = MotionEnvelope(age, 1.02f, .23f);
+                        int responseHit = Mathf.Clamp(Mathf.FloorToInt((age - 1.35f) /
+                            BattleActionPresentation.ResponseHitInterval), 0, battlePresentation.LastResponseHit);
+                        float beat = age - responseHit * BattleActionPresentation.ResponseHitInterval;
+                        lunge = BattleDashProgress(beat, responseHit == 0 ? 1.25f : 1.35f, 1.52f, 1.64f, 1.98f);
+                        windup = MotionEnvelope(beat, 1.02f, .23f);
+                        if (beat >= 1.02f && beat < 1.25f) pose = BattleSpritePose.Windup;
+                        else if (beat >= 1.25f && beat < 1.70f) pose = BattleSpritePose.Strike;
                         float distance = 44f;
                         if (!sweep && TryBattleAnchor(hits[0].TargetInstanceId, out var victim))
                             distance = Mathf.Max(45f, area.center.x - victim.center.x - victim.width * .30f - area.width * .25f);
@@ -285,6 +296,7 @@ namespace MistIsle.Runtime
                         float kick = sinceHit < .10f ? 1f : Mathf.Pow(1f - (sinceHit - .10f) / .24f, 2f);
                         recoil = Mathf.Max(recoil, kick);
                         impactFlash = Mathf.Max(impactFlash, 1f - sinceHit / .34f);
+                        if (sinceHit < .19f) pose = BattleSpritePose.Hurt;
                     }
                 }
             }
@@ -304,11 +316,11 @@ namespace MistIsle.Runtime
             if (impactFlash > 0f)
                 GUI.color = new Color(before.r, before.g * (1f - .38f * impactFlash), before.b * (1f - .44f * impactFlash), before.a);
             else GUI.color = before;
-            DrawBattleCreatureImage(creature, area, awakened, enemy);
+            DrawBattleCreatureImage(creature, area, awakened, enemy, pose);
             GUI.color = before;
         }
 
-        private void DrawBattleCreatureImage(CreatureInstance creature, Rect area, bool awakened, bool enemy)
+        private void DrawBattleCreatureImage(CreatureInstance creature, Rect area, bool awakened, bool enemy, BattleSpritePose pose)
         {
             bool awakeningHasLanded = !BattleEffectsBusy || battlePresentation.Action != BattleAction.Continue
                 || BattleEffectAge >= BattleActionPresentation.PlayerImpact;
@@ -318,7 +330,7 @@ namespace MistIsle.Runtime
                 return;
             }
 
-            DrawBattleSprite(DisplayedBattleSpeciesId(creature), area, enemy);
+            DrawBattleSprite(DisplayedBattleSpeciesId(creature), area, enemy, pose);
         }
 
         private void DrawBattleActionEffects()
@@ -457,7 +469,7 @@ namespace MistIsle.Runtime
                 float launch = response ? impact - (effect.ReactionHitIndex > 0 ? .18f : .27f) : .24f;
                 if (age < launch || age >= impact) continue;
                 float t = (age - launch) / (impact - launch);
-                bool physical = !response && battlePresentation.Action == BattleAction.Attack
+                bool physical = !response && (battlePresentation.Action is BattleAction.Attack or BattleAction.FollowUp)
                     || response && battlePresentation.Effects.Count(value => value.Kind == BattleEffectKind.Dodge || value.Kind == BattleEffectKind.Damage
                         && value.SourceInstanceId == battlePresentation.Battle.Wild.instanceId) == 1
                         && battlePresentation.Battle.Wild.speciesId != "tidal-warden"

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace MistIsle.Creatures
 {
-    public enum BattleAction { Attack, Defend, Capture, Feed, Flee, Continue, Skill, Resonance, HarborWard, Dodge, Parry }
+    public enum BattleAction { Attack, Defend, Capture, Feed, Flee, Continue, Skill, Resonance, HarborWard, Dodge, Parry, FollowUp }
     public enum BattleOutcome { Ongoing, Victory, Defeat, Captured, Escaped }
     public enum BattleKind { Wild, Guardian, FinalBoss }
     public enum FinalBossStage { None, Charging, Silence, Awakened }
@@ -96,6 +96,7 @@ namespace MistIsle.Creatures
         private CreatureInstance counterReadyCompanion;
         private int counterReadyRound;
         private int guardRecoversOnRound;
+        private bool followUpSpent;
         private BattleReactionPlan roundReactionPlan;
         private int responseParryGuardRemaining;
         private const int ResponseParryGuardBudget = 48;
@@ -117,6 +118,8 @@ namespace MistIsle.Creatures
         public int BossGuard { get; private set; }
         public int BossGuardMax => Kind == BattleKind.Wild ? 0 : 100;
         public bool BossGuardBroken => BossGuardMax > 0 && BossGuard == 0;
+        public bool CanFollowUp => BossGuardBroken && !followUpSpent && CurrentActor != null
+            && Outcome == BattleOutcome.Ongoing && FinalStage != FinalBossStage.Charging && FinalStage != FinalBossStage.Silence;
         private bool IsTidalTrial => Kind == BattleKind.Guardian && Wild.speciesId == "tidal-warden";
         public bool IsCrystalTrial => Kind == BattleKind.Guardian && Wild.speciesId == "crystal-warden";
         public bool IsObserverTrial => Kind == BattleKind.Guardian && Wild.speciesId == "lighthouse-warden";
@@ -171,10 +174,13 @@ namespace MistIsle.Creatures
         }
 
         public BattleActionResult TryAct(BattleAction action, string itemId = null, bool timed = false,
-            IReadOnlyList<bool> reactionHits = null, IReadOnlyList<BattleReactionResponse> reactionResponses = null)
+            IReadOnlyList<bool> reactionHits = null, IReadOnlyList<BattleReactionResponse> reactionResponses = null,
+            int followUpHits = 0)
         {
             lastEffects.Clear();
             if (Outcome != BattleOutcome.Ongoing) return Result(false, "这场遭遇已经结束。");
+            if (followUpHits < 0 || followUpHits > 2 || action != BattleAction.FollowUp && followUpHits != 0)
+                return Result(false, "破防追击只接受本次两段回应的 0–2 次成功结果。");
             if (reactionHits != null && reactionResponses != null)
                 return Result(false, "请只提交一套逐段反应结果。");
             if ((reactionHits != null || reactionResponses != null) && action != BattleAction.Dodge && action != BattleAction.Parry)
@@ -193,6 +199,12 @@ namespace MistIsle.Creatures
             {
                 case BattleAction.Attack:
                     DamageWild(actor, actorSpecies, 1f, "攻击");
+                    break;
+                case BattleAction.FollowUp:
+                    if (!CanFollowUp) return Result(false, "当前没有尚未使用的破防追击机会。");
+                    followUpSpent = true;
+                    float followUpPower = followUpHits == 2 ? 1.5f : followUpHits == 1 ? 1.2f : 1f;
+                    DamageWild(actor, actorSpecies, followUpPower, "破防追击（" + followUpHits + "/2）", guardDamage: 0);
                     break;
                 case BattleAction.Skill:
                     if (CurrentSkillCooldown > 0)
@@ -470,6 +482,7 @@ namespace MistIsle.Creatures
             int chipped = Mathf.Min(BossGuard, amount);
             BossGuard -= chipped;
             if (BossGuard > 0) return;
+            followUpSpent = false;
             guardRecoversOnRound = round + 2;
             RecordEffect(BattleEffectKind.GuardBreak, actor, Wild, chipped, hitIndex, hitCount);
             log.Add(WildSpecies.displayName + "防势崩解！到下轮结束前，攻击会造成更多伤害。");

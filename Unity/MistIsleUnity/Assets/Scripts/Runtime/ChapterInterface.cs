@@ -375,6 +375,7 @@ namespace MistIsle.Runtime
             var battle = Session.Battle;
             if (battle == null) return;
             DrawBattleBackdrop();
+            PrepareBattleActorArt(battle);
             var shownOutcome = DisplayedBattleOutcome;
             var shownStage = DisplayedBattleFinalStage;
             if (shownStage == FinalBossStage.Awakened && DrawAwakeningReveal(battle)) return;
@@ -392,7 +393,7 @@ namespace MistIsle.Runtime
             string encounterTitle = battle.Kind == BattleKind.FinalBoss
                 ? battle.WildSpecies.displayName : trialName + " · " + battle.WildSpecies.displayName;
             GUI.Label(new Rect(40, 23, 760, 50), encounterTitle, battleUiTitle);
-            if (shownOutcome == BattleOutcome.Ongoing && shownStage != FinalBossStage.Silence && !ReactionActive
+            if (shownOutcome == BattleOutcome.Ongoing && shownStage != FinalBossStage.Silence && !ReactionActive && !FollowUpActive
                 && !BattleSkillCutInActive) DrawRuinsTrialHint(battle, trialColor);
             DrawReactionGround();
 
@@ -481,6 +482,7 @@ namespace MistIsle.Runtime
                 return;
             }
             if (DrawTimedReaction(battle)) return;
+            if (DrawFollowUpHud()) return;
 
             var actor = battle.CurrentActor;
             string current = BattleEffectsBusy ? "行动演出中" : actor == null ? "等待伙伴回应" : Session.Catalog[actor.speciesId].displayName + "的行动";
@@ -504,6 +506,7 @@ namespace MistIsle.Runtime
                 BattleButton(818, "共鸣捕获\n胶囊 ×" + Session.Inventory.GetCount("resonance-capsule"), BattleAction.Capture, "resonance-capsule");
             }
             DrawReactionButtons(battle);
+            DrawFollowUpButton(battle);
             if (!trial) BattleButton(995, "撤离\n返回探索", BattleAction.Flee);
             DrawBattlePartyButton(battle);
             if (battle.CanUseFinalResonance)

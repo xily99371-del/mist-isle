@@ -156,6 +156,25 @@ namespace MistIsle.Runtime
 
         private bool IsReactionCompanion(CreatureInstance creature) => ReactionActive && creature == reactingCompanion;
 
+        private BattleSpritePose ReadReactionSpritePose(CreatureInstance creature, bool enemy)
+        {
+            if (!ReactionActive) return BattleSpritePose.Rest;
+            float elapsed = ReactionElapsed;
+            var hit = CurrentReactionHit(elapsed);
+            if (enemy)
+            {
+                float release = hit.ImpactTime - Mathf.Min(.15f, hit.WindupSeconds * .43f);
+                if (elapsed < release) return BattleSpritePose.Windup;
+                return elapsed < hit.ImpactTime + .14f ? BattleSpritePose.Strike : BattleSpritePose.Rest;
+            }
+            if (!IsReactionCompanion(creature)) return BattleSpritePose.Rest;
+            if (elapsed - reactionRollAt < ReactionRollLength) return BattleSpritePose.Roll;
+            if (elapsed - reactionParryAt < .14f) return BattleSpritePose.Windup;
+            if (reactionHitIndex > 0 && reactionResponses[reactionHitIndex - 1] == BattleReactionResponse.Miss
+                && elapsed - reactionPlan.Hits[reactionHitIndex - 1].ImpactTime < .19f) return BattleSpritePose.Hurt;
+            return BattleSpritePose.Rest;
+        }
+
         private Vector2 ReactionPreviewMotion(CreatureInstance creature, Rect area, bool enemy)
         {
             if (!ReactionActive) return Vector2.zero;
