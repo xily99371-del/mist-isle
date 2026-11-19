@@ -411,8 +411,9 @@ namespace MistIsle.World
                     Interaction(layers["Triggers"], layout, node.Kind, DesignPackRuinsGeometry.EastLanding, "漂浮平台 · 东岸", DesignPackRuinsGeometry.EastPier, .75f, onInteract);
                     continue;
                 }
+                bool fixedEncounter = node.Kind == "encounter" && node.EncounterSpeciesIds.Length == 1;
                 bool actor = node.Kind == "npc" || node.Kind == "starter" || node.Kind == "guardian" || node.Kind == "boss" ||
-                    (node.Kind == "encounter" && node.EncounterSpeciesIds.Length == 1);
+                    (fixedEncounter && node.Id == "tutorial-coast-crab");
                 if (actor)
                 {
                     var adoptedArt = node.Id == "shiguang" ? CharacterSpritePack.Load("Shiguang") : null;
@@ -434,7 +435,12 @@ namespace MistIsle.World
                     visual = Prop(layers["Objects"], node.Id + "_Pickup", node.SpriteKey != "" ? art.Get(node.SpriteKey) : art.Resource(node.ItemId),
                         local, node.ItemId == "shell" ? .55f : node.ItemId == "crystal" ? 1f : .8f, art.Material);
                 else if (node.Kind == "encounter")
-                    visual = Prop(layers["Objects"], node.Id + "_EncounterGrass", art.Get("Environment/BushWhite"), local, 1.8f, art.Material);
+                {
+                    var sighting = fixedEncounter ? CreatureWorldPixels.Idle(node.EncounterSpeciesIds[0])
+                        ?? art.Get(node.SpriteKey != "" ? node.SpriteKey : DefaultCreature(map.Id)) : art.Get("Environment/BushWhite");
+                    string visualName = node.Id + (fixedEncounter ? "_Encounter" : "_EncounterGrass");
+                    visual = Prop(layers["Objects"], visualName, sighting, local, fixedEncounter ? 1f : 1.8f, art.Material);
+                }
                 else if (node.Kind == "chest")
                     visual = Prop(layers["Objects"], node.Id + "_Chest", art.Get(node.SpriteKey == "" ? "Environment/Crate" : node.SpriteKey), local, 1.2f, art.Material);
                 else if (node.Kind == "campfire")
@@ -447,7 +453,8 @@ namespace MistIsle.World
                     var foot = Box(layers["Collision"], node.Id + "_Foot", local + Vector2.up * .22f, new Vector2(.7f, .45f));
                     interaction.RegisterInteractionBody(foot);
                 }
-                if ((node.Kind == "resource" || node.Kind == "chest") && wasCollected != null && wasCollected(node.Id)) interaction.Collect();
+                if ((node.Kind == "resource" || node.Kind == "chest" || node.Kind == "encounter")
+                    && wasCollected != null && wasCollected(node.Id)) interaction.Collect();
             }
         }
 

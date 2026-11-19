@@ -52,6 +52,21 @@ namespace MistIsle.Tests
         }
 
         [Test]
+        public void TheThreeHabitatMapsExposeAllTwelveWildSpeciesThroughActiveEncounterNodes()
+        {
+            var encounters = DesignPackCatalog.Maps.SelectMany(map => map.Nodes)
+                .Where(node => node.Kind == "encounter" && node.Id != "tutorial-coast-crab").ToArray();
+            Assert.That(encounters.SelectMany(node => node.EncounterSpeciesIds).Distinct(),
+                Is.EquivalentTo(Enumerable.Range(1, 12).Select(index => "wild-" + index.ToString("00"))));
+            Assert.That(encounters.Any(node => node.Id == "M03_TIDE_ENCOUNTER"), Is.True);
+            Assert.That(encounters.Any(node => node.Id == "M03_CRYSTAL_ENCOUNTER"), Is.True);
+            var snail = encounters.Single(node => node.Id == "M03_CRYSTAL_SNAIL_SIGHTING");
+            Assert.That(snail.EncounterSpeciesIds, Is.EqualTo(new[] { "wild-09" }));
+            Assert.That(snail.MinLevel, Is.EqualTo(4));
+            Assert.That(snail.MaxLevel, Is.EqualTo(5));
+        }
+
+        [Test]
         public void FourGuardianIdentitiesAndTheCrabUseApprovedStableIds()
         {
             var guardians = DesignPackCatalog.Maps.SelectMany(map => map.Nodes).Where(node => node.Kind == "guardian").ToArray();

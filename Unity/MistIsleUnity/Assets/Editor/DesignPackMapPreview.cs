@@ -104,6 +104,9 @@ namespace MistIsle.Editor
                 camera.transform.position = new Vector3(origin.x + point.x, origin.y + point.y, -10f);
                 Save(camera, 1280, 720, Path.Combine(directory, "M01-" + name + "-world-only.png"));
             }
+            Shot("west-entry", new Vector2(10.5f, 28.3f));
+            Shot("west-path", new Vector2(23.5f, 32.5f));
+            Shot("west-bridgehead", new Vector2(31.2f, 31.6f));
             Shot("crossing", new Vector2(37, 31.2f));
             Shot("east-bank", new Vector2(48.7f, 32f));
             Shot("leeward-supply-trail", new Vector2(61.8f, 20.35f));
@@ -192,6 +195,7 @@ namespace MistIsle.Editor
             Shot("temple", new Vector2(29.2f, 58.75f));
             Shot("archive", new Vector2(91, 40.65f));
             camera.orthographicSize = 8.2f;
+            Shot("western-snail-habitat", new Vector2(21.9f, 42.9f));
             Shot("sluice-before", new Vector2(38, 54f));
             Shot("crystal-court-before", new Vector2(91, 52));
             camera.orthographicSize = 9.2f;

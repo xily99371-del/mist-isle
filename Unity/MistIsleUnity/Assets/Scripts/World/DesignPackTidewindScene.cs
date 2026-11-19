@@ -69,6 +69,7 @@ namespace MistIsle.World
             BuildLookout();
             BuildGates();
             BuildVegetation();
+            DesignPackTidewindEntry.Build(root, map, spriteLit);
         }
 
         private Texture2D BuildMask()
@@ -95,6 +96,7 @@ namespace MistIsle.World
                     float trail = Mathf.Lerp(
                         Mathf.Lerp(TrailAt(firstX, firstY), TrailAt(firstX + 1, firstY), t),
                         Mathf.Lerp(TrailAt(firstX, firstY + 1), TrailAt(firstX + 1, firstY + 1), t), straddleY - firstY);
+                    trail = DesignPackTidewindEntry.VisibleTrail(point, trail);
                     data[y * width + x] = new Color32((byte)(depth * 255), (byte)(trail * 255), (byte)(edge * 255), 255);
                 }
             }

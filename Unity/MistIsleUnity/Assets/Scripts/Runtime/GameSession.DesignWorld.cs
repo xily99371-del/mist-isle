@@ -306,14 +306,19 @@ namespace MistIsle.Runtime
                 switch (node.Id)
                 {
                     case DesignPackTidewindGeometry.VineShortcut:
-                        hint = "还能行动的苔藓系伙伴可以引开这些藤条。沿栅坡向西找缺口，也能走到草甸。";
+                        hint = "还能行动的苔藓系伙伴可以引开这些藤条。北路指引东北的高草里能遇到露栗团鼠。沿栅坡向西找缺口，也能走到草甸。";
                         break;
                     case DesignPackTidewindGeometry.RockShortcut:
                         hint = "还能行动的晶能系伙伴可以震松这些碎石。从石坡东西两头都能绕去补给箱。";
                         break;
                     default:
-                        hint = "这里需要一位还能行动的" + (required == "verdant" ? "苔藓系伙伴恢复根桥" : required == "tide" ? "潮汐系伙伴接回水路" : "晶能系伙伴疏通导能")
-                            + "。潮风小径与遗迹浅湾都有可以结识的新伙伴；可以先探索另一条路。 ";
+                        hint = required switch
+                        {
+                            "verdant" => "根桥需要随身队伍里一位还能行动的苔藓系伙伴。潮风小径北路指引东北的高草能遇到露栗团鼠，林地南入口往西的萤火草甸也有藤角鹿。",
+                            "tide" => "控水台需要随身队伍里一位还能行动的潮汐系伙伴。拾光带你结识的潮壳蟹就能帮忙。若它受伤或留在伙伴中心，可以先回营照料并接它同行。",
+                            "crystal" => "导能机关需要随身队伍里一位还能行动的晶能系伙伴。回到遗迹西入口的罗盘前庭，往东北找‘晶角蜗牛踪迹’路牌。晶角蜗牛喜欢莓果团。",
+                            _ => "这里需要随身队伍里一位还能行动的伙伴配合。"
+                        };
                         break;
                 }
                 Say("与伙伴合作", hint);

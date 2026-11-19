@@ -298,7 +298,8 @@ namespace MistIsle.Runtime
                 GUI.Box(new Rect(x, y, 466, 114), GUIContent.none, card);
                 DrawCreature(c.speciesId, new Rect(x + 7, y + 4, 92, 100));
                 GUI.Label(new Rect(x + 105, y + 6, 350, 32), species.displayName + "  Lv." + c.level + (c.isStarter ? " · 初始伙伴" : ""), body);
-                GUI.Label(new Rect(x + 105, y + 41, 350, 30), "HP " + c.currentHp + "/" + CreatureInstance.MaxHp(species, c.level) + "   亲密 " + c.bond, small);
+                GUI.Label(new Rect(x + 105, y + 41, 350, 30), "HP " + c.currentHp + "/" + CreatureInstance.MaxHp(species, c.level)
+                    + "   亲密 " + c.bond + "   " + ElementName(species.primaryElement) + "系" + (c.currentHp == 0 ? " · 需休息" : ""), small);
                 if (GUI.Button(new Rect(x + 105, y + 77, 107, 32), Session.Party.DeployedIds.Contains(c.instanceId) ? "取消出战" : "加入出战", button)) Session.ToggleDeployment(c);
                 bool following = Session.FollowingCompanion == c;
                 bool enabledBefore = GUI.enabled;

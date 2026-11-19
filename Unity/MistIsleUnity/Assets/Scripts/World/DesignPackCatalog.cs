@@ -155,7 +155,7 @@ namespace MistIsle.World
             switch (type) {
                 case "save_craft": case "save_craft_heal": return "campfire";
                 case "gather": case "gather_zone": return "resource";
-                case "encounter_zone": case "encounter_gather": return "encounter";
+                case "encounter": case "encounter_zone": case "encounter_gather": return "encounter";
                 case "guardian_arena": return "guardian";
                 case "boss": return "boss";
                 case "field_ability_gate": case "water_level_puzzle": case "energy_puzzle": return "field";

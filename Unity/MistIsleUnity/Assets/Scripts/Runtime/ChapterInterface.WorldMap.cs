@@ -15,7 +15,8 @@ namespace MistIsle.Runtime
         private int mapCacheRevision = -1;
         private readonly Dictionary<string, RenderTexture> mapTextures = new Dictionary<string, RenderTexture>();
         private Camera chartCamera;
-        private GUIStyle lighthouseMapLabel;
+        private GUIStyle mapPinLabel;
+        private static readonly Color HabitatPinColor = new Color(.83f, .66f, 1f);
         private static readonly Color ReturnTrailColor = new Color(.77f, .58f, 1f);
         private static readonly Color WaypointPinColor = new Color(1f, .56f, .44f);
         private const string WaypointLegend = "橙色菱形：已登记的巡路锚点";
@@ -55,17 +56,22 @@ namespace MistIsle.Runtime
             else shownChamber = null;
             var waypoints = revealed && !showCenterMap && shownChamber == null
                 ? DesignPackWaypoints.ForRoom(selectedRegion.RoomId) : null;
+            var (habitat, species, habitatHint) = revealed && !showCenterMap && shownChamber == null
+                ? RecordedHabitat(selectedRegion.Id) : (null, null, null);
             if (lighthouseChart) DrawLighthouseChartNotes(revealed, returnOpen);
             else
             {
                 string subtitle = selectedRegion.Id == "M03" ? "潮汐神殿与晶簇档案馆\n北侧阶道通往灯塔庭院" : "营地 ↔ 潮风小径\n小径向北接林地，向东接遗迹";
                 GUI.Label(new Rect(163, 263, 388, 75), shownChamber?.Name ?? (showCenterMap ? "海岸伙伴中心\n储物棚前往院馆" : subtitle), body);
-                GUI.Label(new Rect(163, 351, 388, 106), shownChamber?.Description ?? (showCenterMap ? "西侧栖息庭，东侧苗圃。\n石阶上设有照护、训练和收藏服务。" : Session.HasThreeSeals
+                string regionNote = habitat != null ? habitatHint : Session.HasThreeSeals
                     ? "三处守护已经回应，遗迹北口通往灯塔。"
-                    : "林地与遗迹可以自由选择先后。\n森印、潮印与晶印齐全后，灯塔通路开启。"), body);
+                    : "林地与遗迹可以自由选择先后。\n森印、潮印与晶印齐全后，灯塔通路开启。";
+                GUI.Label(new Rect(163, 351, 388, 106), shownChamber?.Description ?? (showCenterMap
+                    ? "西侧栖息庭，东侧苗圃。\n石阶上设有照护、训练和收藏服务。" : regionNote), body);
                 string mapLegend = waypoints != null && waypoints.Count > 0
                     ? WaypointLegend : "地图会随抵达区域展开。";
-                GUI.Label(new Rect(163, 478, 388, 91), "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n" + mapLegend, small);
+                if (habitat != null) mapLegend += "\n淡紫色：已记录的伙伴栖地";
+                GUI.Label(new Rect(163, 465, 388, 109), "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n" + mapLegend, small);
             }
             var area = new Rect(588, 266, 508, 317);
             GUI.Box(area, GUIContent.none, card);
@@ -108,6 +114,8 @@ namespace MistIsle.Runtime
                         && DesignPackCatalog.TryGetInteraction(DesignPackCompanionCenter.DoorIn, out var entrance))
                         MapDot(mapRect, bounds, entrance.ApproachPosition, new Color(.54f, 1f, .63f), 6);
                 }
+                if (habitat != null && Event.current.type == EventType.Repaint)
+                    DrawNamedPin(mapRect, bounds, habitat.ApproachPosition, species, HabitatPinColor);
                 if (waypoints != null && Event.current.type == EventType.Repaint)
                     foreach (var waypoint in waypoints)
                         if (Session.IsWaypointUnlocked(waypoint.Id))
@@ -125,6 +133,22 @@ namespace MistIsle.Runtime
             }
             if (waypoints != null) DrawWaypointTravel(waypoints);
             CloseButton();
+        }
+
+        private (DesignPackNode node, string species, string hint) RecordedHabitat(string mapId)
+        {
+            // The real field record unlocks the chart pin, as opposed to merely entering the region.
+            (string sign, string encounter, string species, string hint) = mapId switch
+            {
+                "M01" => ("M01_FOREST_SCOUT_SIGN", "M01_ENCOUNTER_GRASS", "露栗团鼠",
+                    "露栗团鼠 · 苔藓系\n它在北路指引东北的高草活动。\n结伴后可帮忙接根桥。"),
+                "M03" => ("M03_CRYSTAL_SNAIL_SIGN", "M03_CRYSTAL_SNAIL_SIGHTING", "晶角蜗牛",
+                    "晶角蜗牛 · 晶能系\n罗盘前庭东北，喜欢莓果团。"),
+                _ => (null, null, null, null)
+            };
+            if (sign == null || !Session.Progress.storyFlags.Contains(sign)
+                || !DesignPackCatalog.TryGetInteraction(encounter, out var node)) return (null, null, null);
+            return (node, species, hint);
         }
 
         private void DrawWaypointTravel(IReadOnlyList<WorldWaypoint> waypoints)
@@ -189,11 +213,6 @@ namespace MistIsle.Runtime
         private void DrawLighthouseLandmarks(Rect mapRect, Rect bounds)
         {
             if (Event.current.type != EventType.Repaint) return;
-            if (lighthouseMapLabel == null)
-                lighthouseMapLabel = new GUIStyle(small) {
-                    fontSize = 14, wordWrap = false, alignment = TextAnchor.MiddleLeft,
-                    normal = { textColor = new Color(.99f, .95f, .85f) }
-                };
             Color surveyed = new Color(.95f, .90f, .75f);
             DrawLighthousePin(mapRect, bounds, "M04_CAMP", new Color(.54f, 1f, .63f));
             DrawLighthousePin(mapRect, bounds, "M04_RESONANCE_PLAZA", surveyed);
@@ -207,14 +226,24 @@ namespace MistIsle.Runtime
         private void DrawLighthousePin(Rect mapRect, Rect bounds, string id, Color color)
         {
             if (!DesignPackCatalog.TryGetInteraction(id, out var landmark)) return;
-            Vector2 pixel = MapPoint(mapRect, bounds, landmark.Position);
-            var label = new GUIContent(landmark.DisplayName);
-            float width = lighthouseMapLabel.CalcSize(label).x + 10f;
+            DrawNamedPin(mapRect, bounds, landmark.Position, landmark.DisplayName, color);
+        }
+
+        private void DrawNamedPin(Rect mapRect, Rect bounds, Vector2 point, string name, Color color)
+        {
+            if (mapPinLabel == null)
+                mapPinLabel = new GUIStyle(small) {
+                    fontSize = 14, wordWrap = false, alignment = TextAnchor.MiddleLeft,
+                    normal = { textColor = new Color(.99f, .95f, .85f) }
+                };
+            Vector2 pixel = MapPoint(mapRect, bounds, point);
+            var label = new GUIContent(name);
+            float width = mapPinLabel.CalcSize(label).x + 10f;
             var backing = new Rect(Mathf.Clamp(pixel.x + 8f, mapRect.xMin, mapRect.xMax - width),
                 Mathf.Clamp(pixel.y - 10f, mapRect.yMin, mapRect.yMax - 20f), width, 20f);
             DrawRule(backing, new Color(.095f, .12f, .17f, .91f));
-            GUI.Label(new Rect(backing.x + 5f, backing.y, backing.width - 5f, backing.height), label, lighthouseMapLabel);
-            MapDot(mapRect, bounds, landmark.Position, color, 6f);
+            GUI.Label(new Rect(backing.x + 5f, backing.y, backing.width - 5f, backing.height), label, mapPinLabel);
+            MapDot(mapRect, bounds, point, color, 6f);
         }
 
         private static void DrawLighthouseReturnTrail(Rect mapRect, Rect bounds, DesignPackMap region)
