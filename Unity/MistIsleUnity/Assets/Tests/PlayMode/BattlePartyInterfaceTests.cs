@@ -145,5 +145,55 @@ namespace MistIsle.Tests
             Assert.That(battle.Outcome, Is.EqualTo(BattleOutcome.Escaped));
             yield return null;
         }
+
+        [UnityTest]
+        public IEnumerator ASessionSkillShowsDamageAtImpactAndThenTheOpponentsResponse()
+        {
+            var actor = session.Party.Members[0];
+            actor.speciesId = "moatail";
+            actor.currentHp = CreatureInstance.MaxHp(session.Catalog[actor.speciesId], actor.level) - 20;
+            Assert.That(session.Party.TrySetDeployment(new[] { actor.instanceId }, out _), Is.True);
+            InstallBattle();
+            yield return null;
+
+            var opponent = battle.Wild;
+            int actorHpBefore = actor.currentHp;
+            int opponentHpBefore = opponent.currentHp;
+            BattleActionPresentation played = null;
+            void OnPresented(BattleActionPresentation presentation) => played = presentation;
+            session.BattleActionPresented += OnPresented;
+            session.Act(BattleAction.Skill);
+            session.BattleActionPresented -= OnPresented;
+
+            Assert.That(played, Is.Not.Null);
+            Assert.That(played.Action, Is.EqualTo(BattleAction.Skill));
+            Assert.That(played.SkillName, Is.EqualTo("潮汐"));
+            Assert.That(played.Sequence, Is.EqualTo(battle.ActionSequence));
+            var healing = played.Effects.Single(effect => effect.Kind == BattleEffectKind.Heal && effect.TargetInstanceId == actor.instanceId);
+            var skillHit = played.Effects.Single(effect => effect.Kind == BattleEffectKind.Damage && effect.TargetInstanceId == opponent.instanceId);
+            var response = played.Effects.Single(effect => effect.Kind == BattleEffectKind.Damage && effect.TargetInstanceId == actor.instanceId);
+            Assert.That(skillHit.SourceInstanceId, Is.EqualTo(actor.instanceId));
+            Assert.That(response.SourceInstanceId, Is.EqualTo(opponent.instanceId));
+            Assert.That(opponent.currentHp, Is.EqualTo(opponentHpBefore - skillHit.Amount));
+            Assert.That(actor.currentHp, Is.EqualTo(actorHpBefore + healing.Amount - response.Amount));
+            Assert.That(ui.BattleEffectsBusy, Is.True);
+            Assert.That(ui.PresentationPhase, Is.EqualTo(BattlePresentationPhase.Windup));
+            Assert.That(ui.DisplayedBattleHp(opponent), Is.EqualTo(opponentHpBefore));
+            Assert.That(ui.DisplayedBattleHp(actor), Is.EqualTo(actorHpBefore));
+
+            bool sawSkillBeforeResponse = false;
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while (ui.BattleEffectsBusy && Time.realtimeSinceStartup < deadline)
+            {
+                if (ui.DisplayedBattleHp(opponent) == opponent.currentHp && ui.DisplayedBattleHp(actor) == actorHpBefore + healing.Amount)
+                    sawSkillBeforeResponse = true;
+                yield return null;
+            }
+            Assert.That(sawSkillBeforeResponse, Is.True, "The opponent's response appeared before the skill impact could be read.");
+            Assert.That(ui.BattleEffectsBusy, Is.False);
+            Assert.That(ui.PresentationPhase, Is.EqualTo(BattlePresentationPhase.Idle));
+            Assert.That(ui.DisplayedBattleHp(opponent), Is.EqualTo(opponent.currentHp));
+            Assert.That(ui.DisplayedBattleHp(actor), Is.EqualTo(actor.currentHp));
+        }
     }
 }

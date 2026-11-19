@@ -2,7 +2,7 @@
 
 目标：第一章完整版，18–24 个可收集形态、四枚封印、观测者终局与初始伙伴超进化；60–90 分钟为尚待实际游玩验证的目标。
 
-当前分支为 **unity/design-pack-world**。本地 **0.4.22** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.22/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.22-20261119.zip`。完整地图包和第一章仍待逐区制作及验收。
+当前分支为 **unity/design-pack-world**。本地 **0.4.23** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.23/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.23-20261119.zip`。完整地图包和第一章仍待逐区制作及验收。
 
 ## 已接入的内容
 
@@ -43,6 +43,12 @@
 Unity 独立产品名与 persistentDataPath，**本轮仍为schema 4 / mapContentVersion 1**，原美术与既有迁移档保留。支持schema1/2/3迁移，保留队伍、寄存、封印、背包和开场进度；旧18房绝对坐标切到相应新图安全入口。迁移前原文件另存内容寻址 `.before-map-v1.*.history`，不被后续自动存档备份轮换抹去。当前格式保存采集刷新时刻、故事交接、到访图和一次性宝箱；中断的成功剧情可重播而不重复奖励。超额伙伴转寄存、坏档备份回退、未来版本拒读及新旅程归档继续保留。
 
 原 C/raylib v3.0.1 源码、发行文件与二进制旧档保持隔离。所有新内容均在 Unity/MistIsleUnity；当前工作分支unity/design-pack-world继承开场返工分支，未经用户另行授权不合并main。
+
+## 0.4.23 全屏战场与逐段战斗演出
+
+潮风小径、辉光林地、潮汐遗迹和灯塔庭院各有一幅专用像素战场背景。进入遭遇时隐藏探索界面，战况贴在边缘，队伍与守卫站在同一片地面。伙伴战斗用原有高分辨率像素图，四个守卫按正式造型制作独立的锐边战斗变体，原资源保留。战场精灵对齐屏幕像素。冲刺、受击后撤、属性弹道、命中与敌方回应分别演出，之后才显示成长或捕获反馈。
+
+Unity 6.3 EditMode 69/69、PlayMode 21/21，Windows x64 构建 0 错误。Windows 实机逐帧检查晶能和潮汐技能、守卫还击与灯塔终局战场。实机画面位于 `Builds/Verification/20261119-design-0423/Windows-Crisp`。
 
 ## 0.4.22 战斗演出、守卫架势与觉醒 CG
 

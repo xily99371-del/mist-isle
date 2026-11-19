@@ -88,6 +88,110 @@
       }
     ]
   },
+  "battlefield_backdrops": [
+    {
+      "asset": "Assets/Resources/Art/Battlefields/TidewindV1.png",
+      "size": [
+        1672,
+        941
+      ],
+      "sha256": "a1cb3d345a6f21bcb81c381e9c0cd627800ed8f2780d4186d2123f12f6f51960",
+      "source_image": "exec-a27f3ea1-c8fd-4185-a1a6-aec4f6aeccb1.png",
+      "method": "Built-in ImageGen, original full-screen arena based on the design-pack region identity",
+      "import": "Opaque full-frame Texture2D, Point, uncompressed, 2048 max",
+      "prompt": "Create an original environment background for Mist Isle, a Chinese indie 2D pet-collection RPG. Exact 16:9 full-bleed frame, richly authored traditional pixel art with coherent clusters, crisp staircase contour edges and deliberate limited color ramps; no simulated screen filters. Mid-level three-quarter view across a horizontal battle arena, the horizon and scenery in the upper half fading into atmospheric depth. The walkable arena is a wide, physically grounded terrace, filling the foreground from about 52% image height downwards. At 58% of the image height, the arena must read as one connected flat surface behind the actor feet, evenly spaced foreground rocks only at extreme sides, no tall object near center or actor positions. Favor restrained visual detail and gentle contrast in the actor area, separated strata, shadows grounded in scene, broad unified value gradients. High craft like an original premium handcrafted pixel RPG screenshot background. This is the actual game art, no borders, no dialog, no HUD, no UI, no text, no creatures, no people, no foreground illustration pasted onto ground. Keep landscape readable when bottom third is covered by controls. Tidewind Trail: grassland coastal footpath, sunlit pale sand and pale sage coastal grasses, dark mossy slate outcrops and blue estuary winding between dunes in the distance, wild white flowers in sheltered corners, soft distant sea cliffs. The battle floor is a large irregular patch of short grass blending into soft sandy footpath over dune terraces. Color story subdued turquoise sea and pale olive green, warm off-white morning shafts with cool slate silhouettes."
+    },
+    {
+      "asset": "Assets/Resources/Art/Battlefields/ForestCourtV1.png",
+      "size": [
+        1672,
+        941
+      ],
+      "sha256": "398f881ff5ee73c252f94504ec23ca46cbbe7351c2785ac1098dbfb43f6e9a33",
+      "source_image": "exec-e93749a8-b801-467f-bf30-251bc902e253.png",
+      "method": "Built-in ImageGen, original full-screen arena based on the design-pack region identity",
+      "import": "Opaque full-frame Texture2D, Point, uncompressed, 2048 max",
+      "prompt": "Create an original environment background for Mist Isle, a Chinese indie 2D pet-collection RPG. Exact 16:9 full-bleed frame, richly authored traditional pixel art with coherent clusters, crisp staircase contour edges and deliberate limited color ramps; no simulated screen filters. Mid-level three-quarter view across a horizontal battle arena, the horizon and scenery in the upper half fading into atmospheric depth. The walkable arena is a wide, physically grounded terrace, filling the foreground from about 52% image height downwards. At 58% of the image height, the arena must read as one connected flat surface behind the actor feet, evenly spaced foreground rocks only at extreme sides, no tall object near center or actor positions. Favor restrained visual detail and gentle contrast in the actor area, separated strata, shadows grounded in scene, broad unified value gradients. High craft like an original premium handcrafted pixel RPG screenshot background. This is the actual game art, no borders, no dialog, no HUD, no UI, no text, no creatures, no people, no foreground illustration pasted onto ground. Keep landscape readable when bottom third is covered by controls. Ancient forest court: immense old roots and mottled spruce trunks forming a vaulted woodland, ferns along edges, two tiny luminous streams distant, jade and amber shafts caught in canopy mist. One cracked slate shrine threshold half consumed by roots in the distance. Battle floor is a coherent low moss and slate terrace in the foreground, green color separation from the forest curtain. Color story deep emerald-jade with cool slate, muted gold and soft almost violet distant shade."
+    },
+    {
+      "asset": "Assets/Resources/Art/Battlefields/TidalCourtV1.png",
+      "size": [
+        1672,
+        941
+      ],
+      "sha256": "68a79f17bb2098525e8eff6b6fe7bdfbb063de96c59701371fa2f43d1d58807e",
+      "source_image": "exec-b5d1b374-c8d6-4429-ac78-ce01129f1f34.png",
+      "method": "Built-in ImageGen, original full-screen arena based on the design-pack region identity",
+      "import": "Opaque full-frame Texture2D, Point, uncompressed, 2048 max",
+      "prompt": "Create an original environment background for Mist Isle, a Chinese indie 2D pet-collection RPG. Exact 16:9 full-bleed frame, richly authored traditional pixel art with coherent clusters, crisp staircase contour edges and deliberate limited color ramps; no simulated screen filters. Mid-level three-quarter view across a horizontal battle arena, the horizon and scenery in the upper half fading into atmospheric depth. The walkable arena is a wide, physically grounded terrace, filling the foreground from about 52% image height downwards. At 58% of the image height, the arena must read as one connected flat surface behind the actor feet, evenly spaced foreground rocks only at extreme sides, no tall object near center or actor positions. Favor restrained visual detail and gentle contrast in the actor area, separated strata, shadows grounded in scene, broad unified value gradients. High craft like an original premium handcrafted pixel RPG screenshot background. This is the actual game art, no borders, no dialog, no HUD, no UI, no text, no creatures, no people, no foreground illustration pasted onto ground. Keep landscape readable when bottom third is covered by controls. Tidal Ruins: huge monumental half-flooded maritime stone architecture, broken arches and sturdy moss-covered stone columns at extreme sides rising from built-in plinths, layered in the midground. A long far causeway and canal between them, deep blue-green sea, faint horizon haze. Foreground is a physically grounded continuous hewn grey-blue stone arena, aged slabs and salt weathering, grounded stone lip and pools only at far edges, avoid circular glyphs, small stones and architectural depth where they do not cross the actor feet. Color story cool marine teal, slate violet, weak ochre glints. Make ancient civic architecture several times the height of a human."
+    },
+    {
+      "asset": "Assets/Resources/Art/Battlefields/BeaconV1.png",
+      "size": [
+        1672,
+        941
+      ],
+      "sha256": "52f0dfa47ec7a9adaf733e987f821ca887e00142f730a9071113d8f0aa7b1b52",
+      "source_image": "exec-2c627787-4194-42cd-8b24-fce244d2a732.png",
+      "method": "Built-in ImageGen, original full-screen arena based on the design-pack region identity",
+      "import": "Opaque full-frame Texture2D, Point, uncompressed, 2048 max",
+      "prompt": "Create an original environment background for Mist Isle, a Chinese indie 2D pet-collection RPG. Exact 16:9 full-bleed frame, richly authored traditional pixel art with coherent clusters, crisp staircase contour edges and deliberate limited color ramps; no simulated screen filters. Mid-level three-quarter view across a horizontal battle arena, the horizon and scenery in the upper half fading into atmospheric depth. The walkable arena is a wide, physically grounded terrace, filling the foreground from about 52% image height downwards. At 58% of the image height, the arena must read as one connected flat surface behind the actor feet, evenly spaced foreground rocks only at extreme sides, no tall object near center or actor positions. Favor restrained visual detail and gentle contrast in the actor area, separated strata, shadows grounded in scene, broad unified value gradients. High craft like an original premium handcrafted pixel RPG screenshot background. This is the actual game art, no borders, no dialog, no HUD, no UI, no text, no creatures, no people, no foreground illustration pasted onto ground. Keep landscape readable when bottom third is covered by controls. Lighthouse summit civic observatory above the ocean, grand ivory stone bastions and deep violet maritime sky, monumental tall arches with low luminous copper or gold joints in midground and stable bases. Open middle axis overlooking stratified distant waves and fog between high terraces. On one far side a noble tall lighthouse rises above distant roof arches. Battle floor a broad quiet worn lavender-grey limestone balcony, layers of pale engraved slabs, deep blue and mauve maritime night separated by faint warm reflected light. Few gigantic architectural masses over small decoration. Epic but solemn. No observatory characters, no glowing motifs on floor."
+    }
+  ],
+  "battle_guardian_sprites": [
+    {
+      "asset": "Assets/Resources/Art/Battlefields/Actors/tidal-warden.png",
+      "source": "Assets/Resources/Art/Creatures/tidal-warden.png",
+      "size": [
+        1358,
+        1158
+      ],
+      "source_image": "exec-7f17f0a2-600a-4ea9-aebd-fbcd89e5c002.png",
+      "sha256": "dce73c69560bc162dca3ad10b417033fbc0efb505eb19edfc737892dfe198e29",
+      "method": "Built-in ImageGen, battle-only edge cleanup from the approved pixel design",
+      "import": "Single sprite, alpha transparency, Point, uncompressed",
+      "prompt": "Direct cleanup of the SINGLE supplied original pixel sprite for Mist Isle. Match the reference character as closely as possible: preserve exactly its pose, original silhouette and proportions, element count and placement, colors, features, expression, costume and accessories. Trace the pixel clusters and reconstruct applied hard-edge pixel art with clean discrete blocks, uniformly centered solid-color pixels, coherent ramps, clear stepped contours, sharply readable details, symmetric details where in the original, no gradients, no motion blur, no dimensional or color redesign. Remove every fuzzy double outline and edging color. This sprite will be rendered at 275 pixels tall; keep clear geometry at that size. Use true transparent background and fully transparent holes, single isolated character with generous transparent margins, no shadow, no floor, no background, no text, no extra designs, no sheet, no border. The original enormous front facing crab has the same blue and gold ceremonial carapace, coral branches, moss and the three arches on the shell, the eyes and the position of both pale claws. Preserve each."
+    },
+    {
+      "asset": "Assets/Resources/Art/Battlefields/Actors/lighthouse-warden.png",
+      "source": "Assets/Resources/Art/Creatures/final-boss.png",
+      "size": [
+        1179,
+        1334
+      ],
+      "source_image": "exec-c92aff21-263c-465c-ab78-7b54cad38e84.png",
+      "sha256": "fb4dff3f761cc9afe21dc7fd3811fe380310343fc7ede77210b0c102e789d2de",
+      "method": "Built-in ImageGen, battle-only edge cleanup from the approved pixel design",
+      "import": "Single sprite, alpha transparency, Point, uncompressed",
+      "prompt": "Direct cleanup of the SINGLE supplied original pixel sprite for Mist Isle. Match the reference character as closely as possible: preserve exactly its pose, original silhouette and proportions, element count and placement, colors, features, expression, costume and accessories. Trace the pixel clusters and reconstruct applied hard-edge pixel art with clean discrete blocks, uniformly centered solid-color pixels, coherent ramps, clear stepped contours, sharply readable details, symmetric details where in the original, no gradients, no motion blur, no dimensional or color redesign. Remove every fuzzy double outline and edging color. This sprite will be rendered at 275 pixels tall; keep clear geometry at that size. Use true transparent background and fully transparent holes, single isolated character with generous transparent margins, no shadow, no floor, no background, no text, no extra designs, no sheet, no border. This is a front-facing levitating hooded lighthouse watcher. Preserve its violet squared tower housing, black-and-violet face, gold glass and the same orbital rings, cream cloak and violet ribbons. The rings and open holes must match the reference."
+    },
+    {
+      "asset": "Assets/Resources/Art/Battlefields/Actors/glowglade-warden.png",
+      "source": "Assets/Resources/Art/Creatures/glowglade-warden.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "source_image": "exec-c8732c87-8d9a-4366-84b9-7540bbcb2bdc.png",
+      "sha256": "d7a00170d67156096c23cee2af5f6b670f9bc385424554b5e3e542bf0d0ff3cf",
+      "method": "Built-in ImageGen, battle-only edge cleanup from the approved pixel design",
+      "import": "Single sprite, alpha transparency, Point, uncompressed",
+      "prompt": "Direct cleanup of the SINGLE supplied original pixel sprite for Mist Isle. Match the reference character as closely as possible: preserve exactly its pose, original silhouette and proportions, element count and placement, colors, features, expression, costume and accessories. Trace the pixel clusters and reconstruct applied hard-edge pixel art with clean discrete blocks, uniformly centered solid-color pixels, coherent ramps, clear stepped contours, sharply readable details, symmetric details where in the original, no gradients, no motion blur, no dimensional or color redesign. Remove every fuzzy double outline and edging color. This sprite will be rendered at 275 pixels tall; keep clear geometry at that size. Use true transparent background and fully transparent holes, single isolated character with generous transparent margins, no shadow, no floor, no background, no text, no extra designs, no sheet, no border. Preserve this elegant white deer in profile, same golden branched antlers with white blossoms and forest leaves, foliage cape and thin gold ornaments. Precisely follow its silhouette, similarly expressive closed eyes, delicate deer legs and proportions. Reference art controls."
+    },
+    {
+      "asset": "Assets/Resources/Art/Battlefields/Actors/crystal-warden.png",
+      "source": "Assets/Resources/Art/Creatures/crystal-warden.png",
+      "size": [
+        1531,
+        1027
+      ],
+      "source_image": "exec-d2007289-81b4-4f98-8610-bbba782b1fc3.png",
+      "sha256": "23956a2fe3aa645250135e744b35bea0368d4205a86781d99e47f6be99e298b1",
+      "method": "Built-in ImageGen, battle-only edge cleanup from the approved pixel design",
+      "import": "Single sprite, alpha transparency, Point, uncompressed",
+      "prompt": "Direct cleanup of the SINGLE supplied original pixel sprite for Mist Isle. Match the reference character as closely as possible: preserve exactly its pose, original silhouette and proportions, element count and placement, colors, features, expression, costume and accessories. Trace the pixel clusters and reconstruct applied hard-edge pixel art with clean discrete blocks, uniformly centered solid-color pixels, coherent ramps, clear stepped contours, sharply readable details, symmetric details where in the original, no gradients, no motion blur, no dimensional or color redesign. Remove every fuzzy double outline and edging color. This sprite will be rendered at 275 pixels tall; keep clear geometry at that size. Use true transparent background and fully transparent holes, single isolated character with generous transparent margins, no shadow, no floor, no background, no text, no extra designs, no sheet, no border. Preserve this quadruped crystal dragon in its original angled left-facing lunge, cream muzzle and violet scales, every large purple crystal cluster, gold bands, diamond crest and original claws. Remove all empty purple halo behind sprite. Preserve the yellow eye and stance. Reference art controls."
+    }
+  ],
   "production_limitations": [
     "Creature and guardian artwork currently consists of one static image each; directional, idle, attack, capture and evolution animations are incomplete.",
     "Imagegen extraction is not pixel-identical lossless extraction; do not describe the resulting candidate cutouts as final approved production pixels.",

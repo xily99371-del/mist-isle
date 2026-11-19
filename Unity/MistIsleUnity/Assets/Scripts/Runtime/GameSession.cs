@@ -29,6 +29,7 @@ namespace MistIsle.Runtime
         public string DialogueText { get; private set; }
         public string Toast { get; private set; }
         public float ToastUntil { get; private set; }
+        public GamePanel ToastPanel { get; private set; }
         public string RoomName => World == null ? "海岸营地" : World.GetRoomName(Progress.roomId);
         public string Objective => opening != null && opening.Objective != null ? opening.Objective
             : Progress.roomId == "lighthouse-0" && World != null ? LighthouseObjective()
@@ -255,6 +256,7 @@ namespace MistIsle.Runtime
         public void Notify(string text)
         {
             Toast = text;
+            ToastPanel = Panel;
             ToastUntil = Time.unscaledTime + 5f;
         }
 
@@ -411,10 +413,11 @@ namespace MistIsle.Runtime
             string skillName = Battle.CurrentSkillName;
             ElementType element = speciesId != null && Catalog.TryGetValue(speciesId, out var species)
                 ? species.primaryElement : ElementType.Radiant;
+            var before = BattleVisualSnapshot.Capture(Battle, Party, Catalog);
             var result = Battle.TryAct(action, item, timed);
             if (!result.Success) Notify(result.Message);
             else BattleActionPresented?.Invoke(new BattleActionPresentation(Battle, action,
-                actor ?? Battle.AwakenedStarter, speciesId ?? Battle.AwakenedStarter?.speciesId, element, false, skillName));
+                actor ?? Battle.AwakenedStarter, speciesId ?? Battle.AwakenedStarter?.speciesId, element, false, skillName, before));
         }
 
         public void SwapBattle(string outgoing, string incoming)
@@ -424,10 +427,11 @@ namespace MistIsle.Runtime
             string speciesId = actor?.speciesId;
             ElementType element = speciesId != null && Catalog.TryGetValue(speciesId, out var species)
                 ? species.primaryElement : ElementType.Neutral;
+            var before = BattleVisualSnapshot.Capture(Battle, Party, Catalog);
             var result = Battle.TrySwap(outgoing, incoming);
             if (!result.Success) Notify(result.Message);
             else BattleActionPresented?.Invoke(new BattleActionPresentation(Battle, BattleAction.Defend,
-                actor, speciesId, element, true));
+                actor, speciesId, element, true, before: before));
         }
 
         public void LeaveBattle()
