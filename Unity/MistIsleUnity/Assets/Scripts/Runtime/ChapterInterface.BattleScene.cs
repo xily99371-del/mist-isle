@@ -12,7 +12,6 @@ namespace MistIsle.Runtime
         private Texture2D battleBackdrop;
         private readonly Dictionary<string, Sprite> battleActors = new Dictionary<string, Sprite>();
         private BattleSession battleArtPreparedFor;
-        private enum BattleSpritePose { Rest, Windup, Strike, Recover, Hurt, Roll, Parry, Stagger }
         private static readonly BattleSpritePose[] allBattlePoses = (BattleSpritePose[])System.Enum.GetValues(typeof(BattleSpritePose));
 
         private void DrawBattleBackdrop()
@@ -47,7 +46,11 @@ namespace MistIsle.Runtime
             battleArtPreparedFor = battle;
             PrepareSpeciesFrames(battle.Wild.speciesId);
             foreach (var pet in Session.Party.Deployed)
+            {
                 PrepareSpeciesFrames(pet.speciesId);
+                if (battle.Kind == BattleKind.FinalBoss && BattleSpriteClips.AwakenedId(pet.speciesId) is string awakenedId)
+                    BattleSpriteClips.GetFrames(awakenedId, BattleSpritePose.Rest);
+            }
         }
 
         private void PrepareSpeciesFrames(string speciesId)
@@ -55,14 +58,21 @@ namespace MistIsle.Runtime
             // First-use texture uploads and alpha bounds measurements happen before the combat clock starts.
             foreach (var pose in allBattlePoses)
             {
+                if (BattleSpriteClips.GetFrames(speciesId, pose).Length > 0) continue;
                 var frame = LoadBattleSprite(speciesId, pose);
                 if (frame != null) ActorVisualSizing.GetVisibleLocalBounds(frame);
             }
         }
 
-        private Sprite LoadBattleSprite(string speciesId, BattleSpritePose pose)
+        private int BattleFrameCount(string speciesId, BattleSpritePose pose)
+            => Mathf.Max(1, BattleSpriteClips.GetFrames(speciesId, pose).Length);
+
+        private Sprite LoadBattleSprite(string speciesId, BattleSpritePose pose, int frame = 0)
         {
-            string assetId = speciesId == "final-boss" ? "lighthouse-warden" : speciesId;
+            var cels = BattleSpriteClips.GetFrames(speciesId, pose);
+            if (cels.Length > 0) return cels[Mathf.Clamp(frame, 0, cels.Length - 1)];
+
+            string assetId = BattleSpriteClips.AssetId(speciesId);
             string suffix = pose switch
             {
                 BattleSpritePose.Windup => "-windup",
@@ -72,6 +82,7 @@ namespace MistIsle.Runtime
                 BattleSpritePose.Roll => "-roll",
                 BattleSpritePose.Parry => "-parry",
                 BattleSpritePose.Stagger => "-stagger",
+                BattleSpritePose.Step => "-step",
                 _ => ""
             };
             string key = assetId + suffix;
@@ -84,25 +95,35 @@ namespace MistIsle.Runtime
             return sprite;
         }
 
-        private void DrawBattleSprite(string speciesId, Rect area, bool enemy, BattleSpritePose pose)
+        private void DrawBattleSprite(string speciesId, Rect area, bool enemy, BattleSpritePose pose,
+            int frame = 0, bool reversed = false)
         {
-            var frame = LoadBattleSprite(speciesId, pose);
-            if (frame == null && pose == BattleSpritePose.Parry)
+            var sprite = LoadBattleSprite(speciesId, pose, frame);
+            if (sprite == null && pose == BattleSpritePose.Parry)
             {
                 pose = BattleSpritePose.Windup;
-                frame = LoadBattleSprite(speciesId, pose);
+                sprite = LoadBattleSprite(speciesId, pose);
             }
-            var sprite = frame ?? LoadBattleSprite(speciesId, BattleSpritePose.Rest);
+            if (sprite == null)
+            {
+                pose = BattleSpritePose.Rest;
+                sprite = LoadBattleSprite(speciesId, pose);
+            }
             if (sprite == null) return;
 
             Rect source = sprite.textureRect;
-            Rect visible = ActorVisualSizing.GetVisibleLocalBounds(sprite);
-            if (visible.size.x > 0f && visible.size.y > 0f)
-                source = new Rect(source.position + sprite.pivot + visible.position * sprite.pixelsPerUnit,
-                    visible.size * sprite.pixelsPerUnit);
-
             float height = area.height * (enemy ? 1f : .76f);
-            if (frame != null)
+            float width = area.width * (enemy ? 1f : .88f);
+            bool usesActionFrame = pose != BattleSpritePose.Rest;
+            bool registered = BattleSpriteClips.GetFrames(speciesId, pose).Length > 0;
+            Vector2 framing = BattleSpriteClips.Framing(speciesId);
+            float feet = sprite.pivot.y;
+            if (!registered)
+            {
+                Rect visible = ActorVisualSizing.GetVisibleLocalBounds(sprite);
+                if (visible.size.x > 0f && visible.size.y > 0f)
+                    source = new Rect(source.position + sprite.pivot + visible.position * sprite.pixelsPerUnit,
+                        visible.size * sprite.pixelsPerUnit);
                 height *= pose switch
                 {
                     BattleSpritePose.Windup => .86f,
@@ -112,20 +133,23 @@ namespace MistIsle.Runtime
                     BattleSpritePose.Stagger => .80f,
                     _ => 1f
                 };
-            float width = area.width * (enemy ? 1f : .88f);
-            float fit = Mathf.Min(width / source.width, height / source.height);
+                framing = source.size;
+                feet = 0f;
+            }
+
+            float fit = Mathf.Min(width / framing.x, height / framing.y);
             var size = new Vector2(Mathf.Round(source.width * fit * viewportScale),
                 Mathf.Round(source.height * fit * viewportScale)) / viewportScale;
-            var topLeft = new Vector2(area.center.x - size.x * .5f, area.yMax - size.y);
+            var topLeft = new Vector2(area.center.x - size.x * .5f,
+                area.yMax - size.y * (1f - feet / source.height));
             Vector2 pixelPosition = topLeft * viewportScale + viewportOffset;
             pixelPosition = new Vector2(Mathf.Round(pixelPosition.x), Mathf.Round(pixelPosition.y));
             topLeft = (pixelPosition - viewportOffset) / viewportScale;
 
             float u = source.x / sprite.texture.width;
             float uSpan = source.width / sprite.texture.width;
-            bool usesActionFrame = frame != null && pose != BattleSpritePose.Rest;
             bool flip = enemy && (speciesId == "glowglade-warden" || usesActionFrame && speciesId == "wild-03")
-                || usesActionFrame && pose == BattleSpritePose.Roll && reactionRollDirection < 0f;
+                || reversed && !enemy;
             var uv = new Rect(flip ? u + uSpan : u, source.y / sprite.texture.height,
                 flip ? -uSpan : uSpan, source.height / sprite.texture.height);
             GUI.DrawTextureWithTexCoords(new Rect(topLeft, size), sprite.texture, uv, true);

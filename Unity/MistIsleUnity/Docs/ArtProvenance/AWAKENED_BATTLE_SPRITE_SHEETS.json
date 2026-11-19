@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-20",
+  "generator": "built-in image_gen.imagegen with canonical awakening portraits and separate pixel technique references, transparent RGBA output",
+  "generationRunId": "01a1f47e-e42e-75a3-88d1-7c4f1f7a5c35",
+  "registration": "Full body cels cut at their separate outlines, nearest-neighbor sample, placed into 448 × 448 cells to match the same 28 px footing depth. Point filter, no compression, no mipmaps. Story portraits and CGs stay independent.",
+  "sourceInReadingOrder": [
+    "rest_0",
+    "windup_0",
+    "strike_0",
+    "recover_0",
+    "roll_1",
+    "hurt_0"
+  ],
+  "repeatedCels": {
+    "roll_0": "windup_0",
+    "roll_2": "recover_0",
+    "step_0": "recover_0",
+    "step_1": "rest_0, raised four pixels for the passing step"
+  },
+  "assets": [
+    {
+      "path": "Assets/Resources/Art/Battlefields/Actions/SpriteSheets/moatail-awakened.png",
+      "generatedFilename": "exec-7c99f402-b699-4c07-8195-9b501e56b7e8.png",
+      "sourceSHA256": "e113334cf98ab6ecffa1d63a5bb831d9c8ba083b06c9495750f64c4266807be9",
+      "atlasSHA256": "0eb8149113fd4300ff7801a69d94f22a1cf904d6972f0b45591407723b2e517d",
+      "references": [
+        "Assets/Resources/Art/Portraits/AwakeningTideV1.png",
+        "Assets/Resources/Art/Battlefields/Actions/moatail-evolved-strike.png"
+      ],
+      "prompt": "Make one production pixel-art game sprite sheet for an existing 2D monster RPG, with 3 equal columns and 2 equal rows on clear genuine RGBA transparency. Keep each pose entirely in its own cell with wide transparent gutters, no clipping at edges, same scale and perspective, same nominal ground line. SIX FULL BODY cels only. Reference 1 is the canonical AWAKENED stage to depict; keep its anatomy, palette, silhouette hallmarks and decorative details strongly recognizable in every pose. Reference 2 demonstrates only the desired sharp pixel clusters and outline technique, NOT the creature's anatomy or earlier-stage proportions. Use crisp stair-step pixel outlines, limited stable shades, coherent highlights, visible discrete clusters at 220px, no blur, grain or vector gradients. All cels face SCREEN RIGHT in a clear 3/4 battle view and must show distinct movement of original limbs and attached parts. Exact content order upper row left-to-right: settled ready stance, bent windup, strong forward strike. Lower row left-to-right: footing recovery, compact dodge, knocked back hurt. No duplicates. No text, UI, glow beyond existing anatomical light, speed lines, particles, shadows, ground, scene or checkerboard; only isolated creature silhouettes. Avoid new elements, colors, armor, caps or ears. No sprite touching or crossing the transparent gutters. Character: Mist Isle Tide companion's lighthouse awakening, same elegant long-eared white sea fox. Lock on its blue and purple wave fringe, peach inner ears, amber eyes, cobalt and seaglass curved surf mane, two enormous distinct crest lobes making one blue double-crested tail with ivory surf tips, and one thin warm gold ribbon with visible cobalt rhombus clasp (light reflection lines may stay drawn within its body). Exactly four paws, visible slender ivory legs and a real neck below the muzzle. Windup front claws spread and the double-crest tail lifts diagonally, strike neck and shoulders thrust forward from planted back paws and long near foreleg strongly extends while far foreleg folds, two crests trail to left. Recovery touches down and follows through with flared tail. Dodge has head pressed low, four limbs underneath and right-facing eye still visible, double crests coiling closer to body. Hurt is visibly startled and recoils backwards, near front paw lifts and ears tip without changing anatomy. No separate water effects or loose ribbon pieces, do not simplify away the split crests and don't revert to the earlier single-tail precursor."
+    },
+    {
+      "path": "Assets/Resources/Art/Battlefields/Actions/SpriteSheets/moss-lumi-awakened.png",
+      "generatedFilename": "exec-e8fea0ff-3ce6-4d57-8ad7-d190db7fcf76.png",
+      "sourceSHA256": "85a1dade690fe1206a9ba16049f1adab1abd3d6fc51307ccffd01152978dfb5f",
+      "atlasSHA256": "3f4a2564829e8eca92df83b97b416c32ce9804a4ba25b2ea9b634c3092c7db86",
+      "references": [
+        "Assets/Resources/Art/Portraits/AwakeningMossV1.png",
+        "Assets/Resources/Art/Battlefields/Actions/moss-lumi-evolved-strike.png"
+      ],
+      "prompt": "Make one production pixel-art game sprite sheet for an existing 2D monster RPG, with 3 equal columns and 2 equal rows on clear genuine RGBA transparency. Keep each pose entirely in its own cell with wide transparent gutters, no clipping at edges, same scale and perspective, same nominal ground line. SIX FULL BODY cels only. Reference 1 is the canonical AWAKENED stage to depict; keep its anatomy, palette, silhouette hallmarks and decorative details strongly recognizable in every pose. Reference 2 demonstrates only the desired sharp pixel clusters and outline technique, NOT the creature's anatomy or earlier-stage proportions. Use crisp stair-step pixel outlines, limited stable shades, coherent highlights, visible discrete clusters at 220px, no blur, grain or vector gradients. All cels face SCREEN RIGHT in a clear 3/4 battle view and must show distinct movement of original limbs and attached parts. Exact content order upper row left-to-right: settled ready stance, bent windup, strong forward strike. Lower row left-to-right: footing recovery, compact dodge, knocked back hurt. No duplicates. No text, UI, glow beyond existing anatomical light, speed lines, particles, shadows, ground, scene or checkerboard; only isolated creature silhouettes. Avoid new elements, colors, armor, caps or ears. No sprite touching or crossing the transparent gutters. Character: canonical Mist Isle Moss companion's lighthouse awakening, an upright hovering woodland seed spirit with softly pointed small cream seed-face, tiny blush and closed eyes, one round gold clasp, two curled ivory shoots forming a near crescent with a single warm tiny seed suspended between them, small five-petaled daisies, layered long ivory hanging petals and three broad olive-sage leafy mantle fronds with slender gold veins. NO animal limbs, paws, tails, wings, humanoid face, or changed flowers. Spirit hovers upright when ready. The mantle fronds curl together and draw back around the face in windup, then near frond reaches to screen RIGHT and outer fronds fan backward toward left, slender central ivory petals form a sharply angled mantle pointing down with the same clear shoots in the strike. When recovering petal mantle begins to hang down and one near leaf still extends out; dodge closes all mantle leaves over its front and lowers; hurt tips heavily back, fronds folding unevenly and flower clusters retain their attachment. Central cream face clear wherever pose permits. Retain the tall rather than horizontal seed-shaped proportions across every sprite. A single attached tiny golden seed is allowed exactly between the crescent tips, no added effect art."
+    },
+    {
+      "path": "Assets/Resources/Art/Battlefields/Actions/SpriteSheets/crystal-gecko-awakened.png",
+      "generatedFilename": "exec-2add462b-c75f-46e4-949b-112a0afa4e25.png",
+      "sourceSHA256": "37c8f33c4f57e9616c509d3ceff1bd71a26df7efc8c121299515150abaa1a2c3",
+      "atlasSHA256": "123fd83911395f7023222ec78c82464f3e1e61743a9420a35820a00e5543460e",
+      "references": [
+        "Assets/Resources/Art/Portraits/AwakeningCrystalV1.png",
+        "Assets/Resources/Art/Battlefields/Actions/crystal-gecko-evolved-strike.png"
+      ],
+      "prompt": "Make one production pixel-art game sprite sheet for an existing 2D monster RPG, with 3 equal columns and 2 equal rows on clear genuine RGBA transparency. Keep each pose entirely in its own cell with wide transparent gutters, no clipping at edges, same scale and perspective, same nominal ground line. SIX FULL BODY cels only. Reference 1 is the canonical AWAKENED stage to depict; keep its anatomy, palette, silhouette hallmarks and decorative details strongly recognizable in every pose. Reference 2 demonstrates only the desired sharp pixel clusters and outline technique, NOT the creature's anatomy or earlier-stage proportions. Use crisp stair-step pixel outlines, limited stable shades, coherent highlights, visible discrete clusters at 220px, no blur, grain or vector gradients. All cels face SCREEN RIGHT in a clear 3/4 battle view and must show distinct movement of original limbs and attached parts. Exact content order upper row left-to-right: settled ready stance, bent windup, strong forward strike. Lower row left-to-right: footing recovery, compact dodge, knocked back hurt. No duplicates. No text, UI, glow beyond existing anatomical light, speed lines, particles, shadows, ground, scene or checkerboard; only isolated creature silhouettes. Avoid new elements, colors, armor, caps or ears. No sprite touching or crossing the transparent gutters. Character: Mist Isle Crystal companion's lighthouse awakening, quadruped ivory and purple amethyst gecko dragon, long reptilian head and amber eye, exactly four low lying clawed feet, fine brown-gold harness and one pendant, already awakened with multiple faceted strong lavender crest ridges and broad fork-edged recurved prism tail with internal thin warm-gold vein/refraction. No wings, humanoid hands, new horns beyond the exact established silhouette, or added accessories. In windup near foreleg bends and shoulders pull back while tail coils close. In strike near forelegs drive far forward to RIGHT and one claws the ground, head extends with determined raised crest, tail whips back and extends; do not hide the forked prism edges. In recovery front foot plants, chest and crest begin to rise. In dodge the front paws tuck low, tail folds over the flank without hiding the face, hind legs remain visibly tucked. When struck, head and crest snap backward-left, jaw and nearer shoulder angle up and paws brace unevenly, tail follows through its arc. Show purple crystal body clusters with squared pixel ramps and maintain the outfit and jewelry. External sparks, area effects or additional crystals are prohibited."
+    }
+  ]
+}

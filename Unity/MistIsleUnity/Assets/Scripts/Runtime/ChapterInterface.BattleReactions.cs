@@ -20,7 +20,7 @@ namespace MistIsle.Runtime
         private int reactionHitIndex;
         private int reactionLocksDone;
         private float reactionStart, reactionPosition, reactionFacing, reactionRollDirection;
-        private float reactionRollAt, reactionParryAt, reactionLastTick;
+        private float reactionRollAt, reactionParryAt, reactionLastTick, reactionWalkDelta, reactionWalkDistance;
         private GUIStyle battleReactionBeatStyle;
 
         private bool ReactionActive => reactingBattle != null && Session?.Battle == reactingBattle
@@ -51,6 +51,7 @@ namespace MistIsle.Runtime
             reactionTargets = new float[plan.Hits.Count];
             reactionHitIndex = reactionLocksDone = 0;
             reactionLastTick = 0f;
+            reactionWalkDelta = reactionWalkDistance = 0f;
         }
 
         private void UpdateBattleReactionControls()
@@ -70,8 +71,11 @@ namespace MistIsle.Runtime
             float rollSeconds = Mathf.Max(0f, Mathf.Min(elapsed, reactionRollAt + ReactionRollLength)
                 - Mathf.Max(reactionLastTick, reactionRollAt));
             float walkSeconds = Mathf.Max(0f, delta - rollSeconds);
-            reactionPosition = Mathf.Clamp(reactionPosition + reactionRollDirection * rollSeconds * 650f
-                + direction * walkSeconds * 265f, -ReactionLaneRadius, ReactionLaneRadius);
+            float rollPosition = Mathf.Clamp(reactionPosition + reactionRollDirection * rollSeconds * 650f,
+                -ReactionLaneRadius, ReactionLaneRadius);
+            reactionPosition = Mathf.Clamp(rollPosition + direction * walkSeconds * 265f, -ReactionLaneRadius, ReactionLaneRadius);
+            reactionWalkDelta = reactionPosition - rollPosition;
+            reactionWalkDistance += Mathf.Abs(reactionWalkDelta);
 
             while (reactionLocksDone < reactionPlan.Hits.Count)
             {
@@ -156,8 +160,10 @@ namespace MistIsle.Runtime
 
         private bool IsReactionCompanion(CreatureInstance creature) => ReactionActive && creature == reactingCompanion;
 
-        private BattleSpritePose ReadReactionSpritePose(CreatureInstance creature, bool enemy)
+        private BattleSpritePose ReadReactionSpritePose(CreatureInstance creature, bool enemy, out float progress, out bool reversed)
         {
+            progress = 0f;
+            reversed = false;
             if (!ReactionActive) return BattleSpritePose.Rest;
             float elapsed = ReactionElapsed;
             var hit = CurrentReactionHit(elapsed);
@@ -165,17 +171,54 @@ namespace MistIsle.Runtime
             var lastResponse = reactionHitIndex > 0 ? reactionResponses[reactionHitIndex - 1] : BattleReactionResponse.Miss;
             if (enemy)
             {
-                if (lastResponse == BattleReactionResponse.Parry && sinceContact < .19f) return BattleSpritePose.Hurt;
+                if (lastResponse == BattleReactionResponse.Parry && sinceContact < .19f)
+                {
+                    progress = sinceContact / .19f;
+                    return BattleSpritePose.Hurt;
+                }
                 float release = hit.ImpactTime - Mathf.Min(.15f, hit.WindupSeconds * .43f);
-                if (elapsed < release) return BattleSpritePose.Windup;
-                return elapsed < hit.ImpactTime + .14f ? BattleSpritePose.Strike : BattleSpritePose.Rest;
+                if (elapsed < release)
+                {
+                    progress = Mathf.InverseLerp(hit.StartTime, release, elapsed);
+                    return BattleSpritePose.Windup;
+                }
+                if (elapsed < hit.ImpactTime + .14f)
+                {
+                    progress = Mathf.InverseLerp(release, hit.ImpactTime + .14f, elapsed);
+                    return BattleSpritePose.Strike;
+                }
+                progress = Mathf.InverseLerp(hit.ImpactTime + .14f, hit.ImpactTime + .31f, elapsed);
+                return BattleSpritePose.Recover;
             }
             if (!IsReactionCompanion(creature)) return BattleSpritePose.Rest;
-            if (elapsed - reactionRollAt < ReactionRollLength) return BattleSpritePose.Roll;
-            if (elapsed - reactionParryAt < .14f) return BattleSpritePose.Parry;
+            float rollAge = elapsed - reactionRollAt;
+            if (rollAge < ReactionRollLength)
+            {
+                progress = rollAge / ReactionRollLength;
+                reversed = reactionRollDirection < 0f;
+                return BattleSpritePose.Roll;
+            }
+            if (elapsed - reactionParryAt < .14f)
+            {
+                progress = (elapsed - reactionParryAt) / .14f;
+                return BattleSpritePose.Parry;
+            }
             if (lastResponse == BattleReactionResponse.Parry && sinceContact < .34f)
+            {
+                progress = sinceContact / .19f;
                 return sinceContact < .19f ? BattleSpritePose.Parry : BattleSpritePose.Recover;
-            if (lastResponse == BattleReactionResponse.Miss && sinceContact < .19f) return BattleSpritePose.Hurt;
+            }
+            if (lastResponse == BattleReactionResponse.Miss && sinceContact < .19f)
+            {
+                progress = sinceContact / .19f;
+                return BattleSpritePose.Hurt;
+            }
+            if (Mathf.Abs(reactionWalkDelta) > .01f)
+            {
+                progress = Mathf.Repeat(reactionWalkDistance / 48f, 1f);
+                reversed = reactionWalkDelta < 0f;
+                return BattleSpritePose.Step;
+            }
             return BattleSpritePose.Rest;
         }
 

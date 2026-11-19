@@ -194,7 +194,9 @@
   ],
   "battle_action_frame_batches": [
     "Docs/ArtProvenance/TIDAL_WARDEN_BATTLE_ACTIONS.json",
-    "Docs/ArtProvenance/MOATAIL_BATTLE_ACTIONS.json"
+    "Docs/ArtProvenance/MOATAIL_BATTLE_ACTIONS.json",
+    "Docs/ArtProvenance/REGISTERED_BATTLE_SPRITE_SHEETS.json",
+    "Docs/ArtProvenance/AWAKENED_BATTLE_SPRITE_SHEETS.json"
   ],
   "battle_action_frames": [
     {

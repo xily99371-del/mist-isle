@@ -430,7 +430,9 @@ namespace MistIsle.Runtime
                 if (shownHp <= 0) GUI.color = new Color(.62f, .65f, .75f, .52f);
                 else if (ReactionActive && !IsReactionCompanion(c)) GUI.color = new Color(.75f, .78f, .83f, .45f);
                 float actorHeight = i == 1 ? 228f : i == 0 ? 202f : 196f;
-                DrawAnimatedBattleCompanion(c, new Rect(x, 426 - actorHeight, 220, actorHeight), awakened);
+                var actorArea = new Rect(x, 426 - actorHeight, 220, actorHeight);
+                if (FollowUpActive && c == followUpActor) battleActorAnchors[c.instanceId] = actorArea;
+                else DrawAnimatedBattleCompanion(c, actorArea, awakened);
                 GUI.color = previous;
                 GUI.Label(new Rect(x + 8, 429, 151, 27), species.displayName + "  Lv." + shownLevel, battleUiText);
                 int maximum = DisplayedBattleMaxHp(c);
@@ -461,8 +463,11 @@ namespace MistIsle.Runtime
                 else GUI.Label(new Rect(858, 88, 366, 25), BattleEffectsBusy ? "正在回应…" : "状态 · " + battle.WildStatus, battleUiSmall);
             }
 
+            if (FollowUpActive && battleActorAnchors.TryGetValue(followUpActor.instanceId, out var pursuerArea))
+                DrawAnimatedBattleCompanion(followUpActor, pursuerArea, followUpActor == battle.AwakenedStarter);
             DrawBattleActionEffects();
             DrawReactionPreview(battle);
+            DrawFollowUpWorldCue();
             if (shownOutcome == BattleOutcome.Victory || shownOutcome == BattleOutcome.Captured)
             {
                 DrawBattleGrowth(battle, true);

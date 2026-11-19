@@ -1,0 +1,120 @@
+{
+  "date": "2026-11-20",
+  "generator": "built-in image_gen",
+  "generationRunId": "01a1f00a-30d2-7600-bbee-bfd2ceb2b153",
+  "import": "Each generated pose is identified by its visible alpha boundary, cropped with a 2px safety margin, then packed by nearest-neighbor into a 448×448 transparent cel. Four columns with a 28px bottom pivot, full-rect sprites, point filtering, no mipmaps or compression.",
+  "sourcePoseOrder": [
+    "step_0",
+    "step_1",
+    "step_2",
+    "roll_0",
+    "roll_1",
+    "roll_2"
+  ],
+  "packingNote": "The original portrait, windup, and strike PNGs provide rest_0, windup_0, and strike_0. The dodge landing also serves as recover_0. Moving cels retain a small lift relative to the registered ground point.",
+  "sharedPrompt": "Draw a production sprite sheet for Mist Isle, one original pixel-art RPG battle actor. Three columns by TWO rows, SIX isolated transparent full body cels of the SAME character, fixed every cell's anatomy/proportions and equal character size, 1536x1024 (about 512x512 per cell). Render hard stepped outlines, broad simple pixel clusters, matched reference palette, no blur or gradients. The three attached PNGs are the approved identity, right-facing combat windup and right-facing strike. Use their immutable character design and camera angle, but redraft the requested physical action poses. Every cell faces screen RIGHT in the same front-three-quarter viewing angle, including the dodge tumble where facial features may tuck under. All six cels have stable body-center registration and the same foot baseline within their own cell. Every cel is surrounded by substantial transparent clearance and no cel ever touches another cel or a cell boundary. No labels, outlines around cells, grid drawn, floor/base, contact shadow, aura, outside motion streaks, scattered decoration, text, icon, enemy, or VFX. TRUE transparent background for every pixel outside the actual creature body.\nTop row from left to right is WALK, WALK, WALK: first leading NEAR foot stretches clearly forward to screen-right with the far foot trailing; second body passing over planted leg with raised heel and a forward leaning body, arm and secondary features lagging; third the FAR foot visibly reaches screen-right while the near foot trails, with reversed arm/leg overlap. Individual limbs and torso angles change physically; no same-pose translation. Lower row from left to right is GROUND DODGE: low forward bend with forelimbs tucking, then compact somersault with limbs fully tucked and back facing up, then recovery low landing opening both feet to regain balance, with direction still right. Ground dodge is athletic, retains character symbols and uses no bubbles, shields, or particle effects.\n",
+  "assets": [
+    {
+      "id": "moss-lumi",
+      "generatedFilename": "exec-4a229d41-0564-4715-866a-6c2ab84e0b1e.png",
+      "sourceSHA256": "4bc4b94183e1ca2add095b01cdda06bf33352acdec05457f35bb68da140bec6b",
+      "runtimeSHA256": "b4414b0ada40dc10369704cc0baa7ee6fd3f5a50a61297f423be93a4ff72deb5",
+      "sourceBounds": [
+        [
+          83,
+          30,
+          438,
+          469
+        ],
+        [
+          589,
+          51,
+          946,
+          473
+        ],
+        [
+          1092,
+          31,
+          1441,
+          468
+        ],
+        [
+          72,
+          608,
+          460,
+          966
+        ],
+        [
+          596,
+          631,
+          929,
+          958
+        ],
+        [
+          1081,
+          592,
+          1465,
+          966
+        ]
+      ],
+      "references": [
+        "Assets/Resources/Art/Creatures/moss-lumi.png",
+        "Assets/Resources/Art/Battlefields/Actions/moss-lumi-windup.png",
+        "Assets/Resources/Art/Battlefields/Actions/moss-lumi-strike.png"
+      ],
+      "runtime": "Assets/Resources/Art/Battlefields/Actions/SpriteSheets/moss-lumi.png",
+      "prompt": "Moss Lumi is a SMALL young round plant spirit, two short cream yellow-tipped feet and small round arms, cream/peach body, closed brown eyes and tiny mouth, olive-gold layered leaves, TWO large upward sprout leaves, pale yellow ribbon leaves with cream spirals, white daisies with orange-gold centres on head/mane, tiny gold circular neck charm with yellow-green leaf-shaped collar. Preserve full sprout and brown contour. On passing and rolling the sprout tilts, follows momentum and compresses without changing number or species. Read clear separation of the front/rear cream feet on the two wide step silhouettes, really change the asymmetry of the right/left paws."
+    },
+    {
+      "id": "crystal-gecko",
+      "generatedFilename": "exec-82752507-c8c6-44e8-8a12-c3146e0ba3ff.png",
+      "sourceSHA256": "1e4eb44518bb838e168da2aff26a91e8617a2cc68312cb2943e519fd69074650",
+      "runtimeSHA256": "bca3dddab60a1389dc632f0b6495a16c6d2315d56c6772f567e384ca6ed03ecc",
+      "sourceBounds": [
+        [
+          58,
+          112,
+          458,
+          412
+        ],
+        [
+          562,
+          109,
+          952,
+          412
+        ],
+        [
+          1064,
+          112,
+          1462,
+          412
+        ],
+        [
+          66,
+          631,
+          469,
+          918
+        ],
+        [
+          614,
+          629,
+          925,
+          919
+        ],
+        [
+          1063,
+          650,
+          1476,
+          918
+        ]
+      ],
+      "references": [
+        "Assets/Resources/Art/Creatures/crystal-gecko.png",
+        "Assets/Resources/Art/Battlefields/Actions/crystal-gecko-windup.png",
+        "Assets/Resources/Art/Battlefields/Actions/crystal-gecko-strike.png"
+      ],
+      "runtime": "Assets/Resources/Art/Battlefields/Actions/SpriteSheets/crystal-gecko.png",
+      "prompt": "Crystal Gecko is a SMALL juvenile lavender and cream four-legged reptile, rounded cute large head with amber eyes, THREE violet-pink crystalline head spikes with pale angled facets, two crystal back spikes, short curved tail with ONE matching crystal tip, gold-brown collar and purple diamond pendant, tiny cream paws and dark cocoa-violet outline. No elongated adult dragon proportions or gold claws. Use distinct foreleg and hindleg diagonals on the two steps, open space between the exact four limbs, moving pink crystal tail in the step silhouette, compact tucked paws on the somersault. Preserve large eyes, attached crystal spikes and original palette exactly."
+    }
+  ]
+}

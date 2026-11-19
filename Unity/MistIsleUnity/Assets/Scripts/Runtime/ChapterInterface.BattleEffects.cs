@@ -228,16 +228,15 @@ namespace MistIsle.Runtime
         {
             if (Event.current.type != EventType.Repaint) return;
             Color before = GUI.color;
-            float clock = Time.unscaledTime;
             float age = BattleEffectAge;
             float direction = enemy ? -1f : 1f;
             float lunge = 0f, recoil = 0f, evade = 0f, impactFlash = 0f, windup = 0f;
             Vector2 displacement = ReactionPreviewMotion(creature, area, enemy) + FollowUpPreviewMotion(creature, area, enemy);
-            BattleSpritePose pose = ReadReactionSpritePose(creature, enemy);
+            BattleSpritePose pose = FollowUpActive
+                ? ReadFollowUpSpritePose(creature, enemy, out float poseProgress, out bool reversed)
+                : ReadReactionSpritePose(creature, enemy, out poseProgress, out reversed);
             bool parryContact = false;
             bool parryRecovery = false;
-            if (FollowUpActive && followUpActor == creature)
-                pose = secondFollowUpHit ? BattleSpritePose.Strike : BattleSpritePose.Windup;
             if (BattleEffectsBusy)
             {
                 bool outgoing = !battlePresentation.IsSwap && battlePresentation.ActorId == creature.instanceId
@@ -245,9 +244,21 @@ namespace MistIsle.Runtime
                         || battlePresentation.Action == BattleAction.Resonance || battlePresentation.Action == BattleAction.FollowUp);
                 if (outgoing)
                 {
-                    if (age < .24f) pose = BattleSpritePose.Windup;
-                    else if (age < .83f) pose = BattleSpritePose.Strike;
-                    else if (age < 1.02f) pose = BattleSpritePose.Recover;
+                    if (age < .24f)
+                    {
+                        pose = BattleSpritePose.Windup;
+                        poseProgress = age / .24f;
+                    }
+                    else if (age < .83f)
+                    {
+                        pose = BattleSpritePose.Strike;
+                        poseProgress = Mathf.InverseLerp(.24f, .77f, age);
+                    }
+                    else if (age < 1.02f)
+                    {
+                        pose = BattleSpritePose.Recover;
+                        poseProgress = Mathf.InverseLerp(.83f, 1.02f, age);
+                    }
                     lunge = BattleDashProgress(age, .24f, .61f, .73f, 1.02f);
                     windup = MotionEnvelope(age, 0f, .24f);
                     bool closeAttack = battlePresentation.Action is BattleAction.Attack or BattleAction.FollowUp;
@@ -270,8 +281,21 @@ namespace MistIsle.Runtime
                         float beat = age - responseHit * BattleActionPresentation.ResponseHitInterval;
                         lunge = BattleDashProgress(beat, responseHit == 0 ? 1.25f : 1.35f, 1.52f, 1.64f, 1.98f);
                         windup = MotionEnvelope(beat, 1.02f, .23f);
-                        if (beat >= 1.02f && beat < 1.25f) pose = BattleSpritePose.Windup;
-                        else if (beat >= 1.25f && beat < 1.70f) pose = BattleSpritePose.Strike;
+                        if (beat >= 1.02f && beat < 1.25f)
+                        {
+                            pose = BattleSpritePose.Windup;
+                            poseProgress = Mathf.InverseLerp(1.02f, 1.25f, beat);
+                        }
+                        else if (beat >= 1.25f && beat < 1.70f)
+                        {
+                            pose = BattleSpritePose.Strike;
+                            poseProgress = Mathf.InverseLerp(1.25f, 1.70f, beat);
+                        }
+                        else if (beat >= 1.70f && beat < 1.98f)
+                        {
+                            pose = BattleSpritePose.Recover;
+                            poseProgress = Mathf.InverseLerp(1.70f, 1.98f, beat);
+                        }
                         float distance = 44f;
                         if (!sweep && TryBattleAnchor(hits[0].TargetInstanceId, out var victim))
                             distance = Mathf.Max(45f, area.center.x - victim.center.x - victim.width * .30f - area.width * .25f);
@@ -293,7 +317,12 @@ namespace MistIsle.Runtime
                     if (effect.Kind == BattleEffectKind.Dodge)
                     {
                         evade = Mathf.Max(evade, MotionEnvelope(sinceHit + .12f, 0f, .55f));
-                        if (sinceHit >= 0f && sinceHit < .19f) pose = BattleSpritePose.Roll;
+                        if (sinceHit >= 0f && sinceHit < .19f)
+                        {
+                            pose = BattleSpritePose.Roll;
+                            poseProgress = sinceHit / .19f;
+                            reversed = reactionRollDirection < 0f;
+                        }
                     }
                     if (effect.Kind == BattleEffectKind.Parry)
                         displacement.x += MotionEnvelope(sinceHit, 0f, .34f) * 29f;
@@ -303,51 +332,74 @@ namespace MistIsle.Runtime
                         float kick = sinceHit < .10f ? 1f : Mathf.Pow(1f - (sinceHit - .10f) / .24f, 2f);
                         recoil = Mathf.Max(recoil, kick);
                         impactFlash = Mathf.Max(impactFlash, 1f - sinceHit / .34f);
-                        if (sinceHit < .19f) pose = BattleSpritePose.Hurt;
+                        if (sinceHit < .19f)
+                        {
+                            pose = BattleSpritePose.Hurt;
+                            poseProgress = sinceHit / .19f;
+                        }
                     }
                 }
             }
             if (parryContact)
             {
                 pose = enemy ? BattleSpritePose.Hurt : BattleSpritePose.Parry;
+                poseProgress = 1f;
                 if (!enemy) impactFlash *= .35f;
             }
             else if (parryRecovery && pose == BattleSpritePose.Rest) pose = BattleSpritePose.Recover;
-            if (enemy && (pose == BattleSpritePose.Rest || pose == BattleSpritePose.Hurt)
+            if (enemy && !FollowUpActive && (pose == BattleSpritePose.Rest || pose == BattleSpritePose.Hurt)
                 && Session.Battle.BossGuardMax > 0 && DisplayedBattleGuard == 0
                 && LoadBattleSprite(DisplayedBattleSpeciesId(creature), BattleSpritePose.Stagger) != null)
+            {
                 pose = BattleSpritePose.Stagger;
-            float idle = DisplayedBattleHp(creature) > 0 ? Mathf.Sin(clock * 2.25f + (enemy ? 1.1f : area.x * .012f)) : 0f;
+                poseProgress = 0f;
+            }
+            if (pose == BattleSpritePose.Rest && DisplayedBattleHp(creature) > 0)
+                poseProgress = Mathf.Repeat(Time.unscaledTime * 1.75f, 1f);
             area.x += displacement.x + direction * (-recoil * 29f - evade * 98f);
             EnsureBattleEffectTextures();
             GUI.color = new Color(.025f, .045f, .052f, before.a * (enemy ? .48f : .40f));
             float span = area.width * (enemy ? .73f : .54f);
-            GUI.DrawTexture(new Rect(area.center.x - span * .5f, area.yMax - 15f, span, 30f), battleGlow);
+            float floor = area.yMax + (FollowUpActive && creature == followUpActor ? displacement.y : 0f);
+            GUI.DrawTexture(new Rect(area.center.x - span * .5f, floor - 15f, span, 30f), battleGlow);
             GUI.color = before;
-            if (pose != BattleSpritePose.Stagger) area.y += idle * (enemy ? 2f : 1.35f);
             area.y += displacement.y - evade * 32f;
-            // Keep the feet fixed when a creature braces or recoils. No angled resampling or duplicate contour trails.
-            float height = area.height * (1f - windup * .075f - recoil * .055f);
-            area.y += area.height - height;
-            area.height = height;
             if (impactFlash > 0f)
                 GUI.color = new Color(before.r, before.g * (1f - .38f * impactFlash), before.b * (1f - .44f * impactFlash), before.a);
             else GUI.color = before;
-            DrawBattleCreatureImage(creature, area, awakened, enemy, pose);
+            DrawBattleCreatureImage(creature, area, awakened, enemy, pose, poseProgress, reversed);
             GUI.color = before;
         }
 
-        private void DrawBattleCreatureImage(CreatureInstance creature, Rect area, bool awakened, bool enemy, BattleSpritePose pose)
+        private int SampleBattleFrame(string speciesId, BattleSpritePose pose, float progress)
         {
+            int count = BattleFrameCount(speciesId, pose);
+            return Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp01(progress) * count), 0, Mathf.Max(0, count - 1));
+        }
+
+        private void DrawBattleCreatureImage(CreatureInstance creature, Rect area, bool awakened, bool enemy,
+            BattleSpritePose pose, float progress, bool reversed)
+        {
+            string speciesId = DisplayedBattleSpeciesId(creature);
             bool awakeningHasLanded = !BattleEffectsBusy || battlePresentation.Action != BattleAction.Continue
                 || BattleEffectAge >= BattleActionPresentation.PlayerImpact;
             if (awakened && awakeningHasLanded)
             {
-                DrawAwakeningPortrait(creature, area);
-                return;
+                string awakenedId = BattleSpriteClips.AwakenedId(speciesId);
+                if (awakenedId != null && BattleSpriteClips.GetFrames(awakenedId, BattleSpritePose.Rest).Length > 0)
+                {
+                    speciesId = awakenedId;
+                    float height = area.height * 1.16f;
+                    area = new Rect(area.x, area.yMax - height, area.width, height);
+                }
+                else
+                {
+                    DrawAwakeningPortrait(creature, area);
+                    return;
+                }
             }
 
-            DrawBattleSprite(DisplayedBattleSpeciesId(creature), area, enemy, pose);
+            DrawBattleSprite(speciesId, area, enemy, pose, SampleBattleFrame(speciesId, pose, progress), reversed);
         }
 
         private void DrawBattleActionEffects()

@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-20",
+  "generator": "built-in image_gen.imagegen with source references and transparent RGBA output",
+  "generationRunId": "01a1f47e-e42e-75a3-88d1-7c4f1f7a5c35",
+  "registration": "The distinct poses were sliced from transparent gutters, fitted by nearest-neighbor, and placed into 448 × 448 cells with horizontal registration of the body and the nominal footing 28 px from the bottom. Airborne walk and roll frames intentionally move above that line. Point filter, no compression, no mipmaps.",
+  "assets": [
+    {
+      "path": "Assets/Resources/Art/Battlefields/Actions/SpriteSheets/tidal-warden.png",
+      "generatedFilename": "exec-e44a1639-822f-4f30-a9e5-e38c7d427665.png",
+      "sourceSHA256": "5237a78aaabcf50d4f104450a4dfcec311cf53eb3d0703b08ff2026a8144fadc",
+      "atlasSHA256": "a5661ea7b4bfcabd0ed7ebf5638357ce47e5d620dff00c0c8a10833c45cb710d",
+      "references": [
+        "Assets/Resources/Art/Battlefields/Actors/tidal-warden.png",
+        "Assets/Resources/Art/Battlefields/Actions/tidal-warden-windup.png",
+        "Assets/Resources/Art/Battlefields/Actions/tidal-warden-strike.png",
+        "Assets/Resources/Art/Battlefields/Actions/tidal-warden-stagger.png"
+      ],
+      "generatedCels": [
+        "windup_0",
+        "windup_1",
+        "strike_0",
+        "recover_0",
+        "windup_2",
+        "strike_2"
+      ],
+      "existingCels": {
+        "rest_0": "Assets/Resources/Art/Battlefields/Actors/tidal-warden.png",
+        "strike_1": "Assets/Resources/Art/Battlefields/Actions/tidal-warden-strike.png",
+        "hurt_0": "Assets/Resources/Art/Battlefields/Actions/tidal-warden-hurt.png",
+        "stagger_0": "Assets/Resources/Art/Battlefields/Actions/tidal-warden-stagger.png"
+      },
+      "prompt": "Create a game-ready sprite strip sheet with 3 equally spaced columns and 2 equal rows, order left-to-right then top-to-bottom. Six full individually ARTICULATED character drawings only, every one inside its own cell and separated by clear transparent gutters, same body scale and facing, aligned floor baseline within each row. Transparent RGBA canvas, no floor, ground shadow, background, gradient, text, frame, particles, speed lines, effects or checkerboard. Chunky deliberate sharp pixel clusters, dark crisp stepped contour, keep all limb tips intact with transparent margin. One reference character only, same identity in every pose. Use the exact silhouette vocabulary, palette, lighting and outfit of the uploaded approved game art, for a cool coastal fantasy 2D creature RPG. This is the approved Mist Isle Tidal Crab Warden. Image 1 stable idle, 2 typical windup, 3 existing left strike, 4 collapsed stagger. Match the blue and gold armored shell, two huge cream spiral-claws with blue wrist armor, short navy-tipped crab legs, profile slightly toward screen LEFT, no additional limbs. Keep ONE tall ruined stone arch and TWO smaller stone arches attached to the back, exactly TWO red coral clusters and moss. Six body poses: TOP LEFT (1) low coil windup with near screen-left claw OPEN and pulled in beside its cheek, other grounded and right, legs actually compress. TOP MIDDLE (2) clear late windup, one large open claw raised in front and toward screen LEFT high enough to threaten, other down and outward; legs planted asymmetrically, shell tipped rear-right. TOP RIGHT (3) release key pose, near claw now far extended and low to screen LEFT in a strong broad arc, other claw pulls to body, short legs reach as shell goes left, no detached claws. BOTTOM LEFT (4) recover, near claw opens down and comes back under shoulder, body low but far claw still braces, shell sags slightly. BOTTOM MIDDLE (5) second quick follow-on windup variant, near claw stays forward but secondary far claw rotates infront of carapace; asymmetric important. BOTTOM RIGHT (6) second quick follow-on strike variant, far claw comes across the front toward screen LEFT and the other bends low and out; shell pivots slightly but all arches remain. Preserve visual mass scale in each frame. Exact dark navy joints, moss green, gold inlays, V armor, yellow eyes. Both claw interiors visible. Keep size consistent across all six cells, crisp irregular pixel-art color clusters, no dithering grain. No slash art, stone debris, glow or external effects."
+    },
+    {
+      "path": "Assets/Resources/Art/Battlefields/Actions/SpriteSheets/lighthouse-warden.png",
+      "generatedFilename": "exec-30c44248-370e-419d-8c40-9df53fa15da6.png",
+      "sourceSHA256": "9ab41e89710c144117e00dfd8039a57f35cc002eead12b6a01a63f9521b58c1d",
+      "atlasSHA256": "d94098d9fb059d23b8fe0e99aa79b2fa8faeb4620b794776f5090996c490ed2d",
+      "references": [
+        "Assets/Resources/Art/Battlefields/Actors/lighthouse-warden.png",
+        "Assets/Resources/Art/Battlefields/Actions/lighthouse-warden-strike.png"
+      ],
+      "generatedCels": [
+        "windup_0",
+        "windup_1",
+        "strike_1",
+        "recover_0",
+        "hurt_0",
+        "stagger_0"
+      ],
+      "existingCels": {
+        "rest_0": "Assets/Resources/Art/Battlefields/Actors/lighthouse-warden.png",
+        "strike_0": "Assets/Resources/Art/Battlefields/Actions/lighthouse-warden-strike.png"
+      },
+      "prompt": "Create a game-ready sprite strip sheet with 3 equally spaced columns and 2 equal rows, order left-to-right then top-to-bottom. Six full individually ARTICULATED character drawings only, every one inside its own cell and separated by clear transparent gutters, same body scale and facing, aligned floor baseline within each row. Transparent RGBA canvas, no floor, ground shadow, background, gradient, text, frame, particles, speed lines, effects or checkerboard. Chunky deliberate sharp pixel clusters, dark crisp stepped contour, keep all limb tips intact with transparent margin. One reference character only, same identity in every pose. Use the exact silhouette vocabulary, palette, lighting and outfit of the uploaded approved game art, for a cool coastal fantasy 2D creature RPG. Image 1 is the existing idle identity of Mist Isle's Lighthouse Warden; Image 2 is its existing combat strike. Preserve the one floating purple four-panel coat with white and gold trim and diamond filigree, the dark faceless hood and pointed V around it, the single square lit lighthouse lantern head with a purple pointed cap and tiny gold finial, and the same two thin gold orbital tracks with their original small orbs. Never add a humanoid face or feet. 3/4 almost frontal view, motion oriented to SCREEN LEFT, keep the central coat figure exactly the same scale across all six cells; the orbits and lower coat may spread or close as needed. Six frames: TOP LEFT (1) gathers coat into a slightly closed stance while reorienting the rings with two bent sleeves, lantern lifted slightly. TOP MIDDLE (2) unmistakable strong late windup, both fabric arms raise and coil inward, one ring rises into a steep diagonal, lantern aimed toward the opponent on the left. TOP RIGHT (3) hard attack extension with the nearer white-gold sleeve thrown strongly toward screen left, far purple coat sweeps rearward right, ring slash angle follows arm, only the original ring, change shape by drawing each limb. BOTTOM LEFT (4) recovery with extended sleeve dropping down as the far sleeve spreads for balance and the rings settling into uneven diagonals. BOTTOM MIDDLE (5) a hit arrives from the left; lantern ducks right, gold panels overlap, sleeves bend inward and hem pulls tight. BOTTOM RIGHT (6) dramatic readable guard-broken held pose, coat sinks, hem widely splayed and arms droop, one gold ring droops diagonally to the side below its normal orbit, lantern orange panes dim halfway but maintain a visible internal glow inside the panes only. Palette and scale match reference. No emitted light outside existing rings and lantern panes, no hit graphics. Show different sleeve, coat and ring shapes, do not copy a static silhouette or repeat the provided pose unchanged."
+    },
+    {
+      "path": "Assets/Resources/Art/Battlefields/Actions/SpriteSheets/moatail.png",
+      "generatedFilename": "exec-3a88c578-6ff5-4f0c-bb83-5ea9a6471aab.png",
+      "sourceSHA256": "78bcdf54417de52a23a7e6cdb7f407069bbd4ecd73007bd766651b95fc82ac0c",
+      "atlasSHA256": "d8127083010c50c4b733f1423a3e32df0baa077bbfbcd0d2d794ef3288f5a646",
+      "references": [
+        "Assets/Resources/Art/Creatures/moatail.png",
+        "Assets/Resources/Art/Battlefields/Actions/moatail-recover.png",
+        "Assets/Resources/Art/Battlefields/Actions/moatail-roll.png"
+      ],
+      "generatedCels": [
+        "step_0",
+        "step_1",
+        "step_2",
+        "roll_0",
+        "roll_1",
+        "roll_2"
+      ],
+      "existingCels": {
+        "rest_0": "Assets/Resources/Art/Battlefields/Actions/moatail-recover.png",
+        "windup_0": "Assets/Resources/Art/Battlefields/Actions/moatail-windup.png",
+        "strike_0": "Assets/Resources/Art/Battlefields/Actions/moatail-strike.png",
+        "recover_0": "Assets/Resources/Art/Battlefields/Actions/moatail-recover.png",
+        "hurt_0": "Assets/Resources/Art/Battlefields/Actions/moatail-hurt.png",
+        "parry_0": "Assets/Resources/Art/Battlefields/Actions/moatail-parry.png"
+      },
+      "prompt": "Create a game-ready sprite strip sheet with 3 equally spaced columns and 2 equal rows, order left-to-right then top-to-bottom. Six full individually ARTICULATED character drawings only, every one inside its own cell and separated by clear transparent gutters, same body scale and facing, aligned floor baseline within each row. Transparent RGBA canvas, no floor, ground shadow, background, gradient, text, frame, particles, speed lines, effects or checkerboard. Chunky deliberate sharp pixel clusters, dark crisp stepped contour, keep all limb tips intact with transparent margin. One reference character only, same identity in every pose. Use the exact silhouette vocabulary, palette, lighting and outfit of the uploaded approved game art, for a cool coastal fantasy 2D creature RPG. Image 1 is the approved Moatail identity, Image 2 is approved screen-RIGHT combat three-quarter viewpoint, Image 3 is its rolled combat pose. Moatail is a small four-pawed blue otter kitten, midnight outline, sky-blue coat, white wave on forehead, cream muzzle/bib/paw tips, pale coral inner big ears, blue irises, gold round collar clasp, visible blue foam-lobed compact curled tail attached at rear. Side 3/4 facing SCREEN RIGHT in each. Keep exact original size proportions, same compact tail, and visible expression. Top row is actual four-legged run: frame 1 pushes off with near forepaw back and far forepaw reaching forward while near hind paw plants; frame 2 passing/floating midpoint with both near limbs pulling under belly and ears slightly back; frame 3 near forepaw fully forward and far forepaw trails, opposite hind-paw cycle, ears raised and tail balancing. Make between front and back paws distinct outline gaps and darker shades on far limbs for clarity, keep anatomy. Bottom row is actual dodge roll: frame 4 compresses and tucks chin between front legs, head down with tail lifting, paws bending. Frame 5 tightly curled mid-ROLL body with tail wrapping high over back, front paws tucked and new silhouette. Frame 6 unrolls and stretches front paws forward toward ground with head lifting, back paws still tucked, tail uncurling behind. Individual running leg positions and rolling silhouettes must be obviously different independently drawn shapes. No joints added, no extra foam droplets, no shields or other art. Visible on a dark or light background."
+    }
+  ]
+}
