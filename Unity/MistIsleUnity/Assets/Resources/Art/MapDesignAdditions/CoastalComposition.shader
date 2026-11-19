@@ -5,6 +5,7 @@ Shader "MistIsle/Coastal Camp Composition"
         _GrassTex("Approved grass",2D)="white" {} _SandTex("Approved sand",2D)="white" {}
         _GrassDetailTex("Alternate grass artwork",2D)="white" {}
         _SandDetailTex("Approved sparse beach stones",2D)="white" {}
+        _CampPavingTex("Approved camp paving",2D)="white" {}
         _ShallowTex("Approved tidal water",2D)="white" {} _DeepTex("Approved offshore water",2D)="white" {}
         _RockTex("Approved cliff",2D)="white" {} _SurfaceData("Authored footprint data",2D)="black" {}
         _MapSize("Map size",Vector)=(64,48,0,0) _SurfaceMode("Coastal surface",Float)=0
@@ -29,6 +30,7 @@ Shader "MistIsle/Coastal Camp Composition"
             TEXTURE2D(_GrassDetailTex); SAMPLER(sampler_GrassDetailTex);
             TEXTURE2D(_SandTex); SAMPLER(sampler_SandTex);
             TEXTURE2D(_SandDetailTex); SAMPLER(sampler_SandDetailTex);
+            TEXTURE2D(_CampPavingTex); SAMPLER(sampler_CampPavingTex);
             TEXTURE2D(_ShallowTex); SAMPLER(sampler_ShallowTex);
             TEXTURE2D(_DeepTex); SAMPLER(sampler_DeepTex);
             TEXTURE2D(_RockTex); SAMPLER(sampler_RockTex);
@@ -137,7 +139,16 @@ Shader "MistIsle/Coastal Camp Composition"
                         half3 paving=lerp(half3(.52,.51,.46),SAMPLE_TEXTURE2D(_SandTex,sampler_SandTex,frac(terrainPosition*.62+warp)).rgb,.72);
                         albedo=lerp(grass,paving,route);
                     }
-                    else albedo=lerp(grass,sand,max(beach,max(route,plaza)));
+                    else
+                    {
+                        float2 court=terrainPosition-float2(32,24);
+                        float wear=1-smoothstep(.63,1.02,length(court/float2(5.15,3.85))+edgeNoise);
+                        float exposed=smoothstep(.43,.76,Noise(terrainPosition*.77));
+                        half3 cobbles=SAMPLE_TEXTURE2D(_CampPavingTex,sampler_CampPavingTex,frac(terrainPosition*.96)).rgb;
+                        half3 pressedSand=sand*half3(.92,.91,.88);
+                        half3 courtSand=lerp(pressedSand,lerp(cobbles,pressedSand,.46),exposed*.66);
+                        albedo=lerp(grass,lerp(sand,courtSand,wear*.83),max(beach,max(route,plaza)));
+                    }
                     alpha=data.a;
                 }
                 else if (_SurfaceMode<1.5)

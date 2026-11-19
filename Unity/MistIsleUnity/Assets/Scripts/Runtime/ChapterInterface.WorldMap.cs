@@ -118,6 +118,9 @@ namespace MistIsle.Runtime
                         foreach (var chamber in DesignPackRuinsInterior.Chambers)
                             if (Session.Progress.visitedMapIds.Contains(chamber.Id))
                                 MapDot(mapRect, bounds, selectedRegion.Origin + chamber.Entrance, new Color(.4f, .83f, 1f), 7);
+                    if (selectedRegion.Id == "M00" && Event.current.type == EventType.Repaint
+                        && DesignPackCatalog.TryGetInteraction(GameSession.CampNoticeId, out var notice))
+                        DrawNamedPin(mapRect, bounds, notice.Position, "任务告示板", new Color(.54f, 1f, .63f));
                     if (selectedMap == 0 && Session.Progress.visitedMapIds.Contains(DesignPackCompanionCenter.RoomId)
                         && DesignPackCatalog.TryGetInteraction(DesignPackCompanionCenter.DoorIn, out var entrance))
                         MapDot(mapRect, bounds, entrance.ApproachPosition, new Color(.54f, 1f, .63f), 6);

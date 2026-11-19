@@ -48,6 +48,7 @@ namespace MistIsle.World
             if (shader == null) throw new InvalidOperationException("Missing coastal composition shader.");
             var data = CreateSurfaceData();
             groundMaterial = Material(shader, data, 0f);
+            groundMaterial.SetTexture("_CampPavingTex", RequiredSprite("DesignPack/Tiles/Coastal/Tile_027").texture);
             rockMaterial = Material(shader, data, 1f);
             rimMaterial = Material(shader, data, 2f);
             washMaterial = Material(shader, data, 3f);

@@ -233,6 +233,7 @@ namespace MistIsle.Runtime
                     Save(false); return true;
                 case "field": return OpenDesignField(node);
                 case "sign": case "story":
+                    if (node.Id == CampNoticeId) { OpenCampNotice(); return true; }
                     if (node.SourceId == DesignPackForestGeometry.SealGate && !World.IsFieldOpen(node.SourceId))
                     {
                         Say("森林封印门", "门下的细根干枯了。顺着它们回到古树环庭，让一位苔藓系伙伴把谷上的根重新接起来。");

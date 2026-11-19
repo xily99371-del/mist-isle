@@ -213,12 +213,19 @@ namespace MistIsle.World
                     case "M00_TRAVELER_HUT": sprite = art.Get("Environment/House"); height = 9f; placement = new Vector2(29f, 35f); break;
                     case "M00_STORAGE": sprite = art.Get("MapDesignAdditions/StorageShedV1"); height = 6.5f; placement = new Vector2(51f, 35f); break;
                     case "M00_SHIGUANG_STATION": sprite = art.Get("MapDesignAdditions/GuideStationV1"); height = 4.6f; placement = new Vector2(45f, 31.5f); break;
-                    case "M00_NOTICE": sprite = art.Get("Environment/Signpost"); height = 1.7f; break;
+                    case "M00_NOTICE": sprite = art.Get("MapDesignAdditions/CoastalQuestBoardV1"); height = 1.92f; break;
                     case "M02_ANCIENT_GROVE": sprite = art.Get("MapDesignAdditions/AncientGroveTreeV1"); height = 14f; placement = new Vector2(47f, 43f); break;
                 }
                 if (sprite != null)
                 {
                     var visual = Prop(layers["PropsBack"], node.SourceId + "_Art", sprite, placement, height, art.Material);
+                    if (node.SourceId == "M00_NOTICE")
+                    {
+                        Rect visible = ActorVisualSizing.GetVisibleLocalBounds(sprite);
+                        float scale = height / Mathf.Max(.01f, visible.height);
+                        visual.transform.localScale = Vector3.one * scale;
+                        visual.transform.position = node.Position + new Vector2(-visible.center.x, -visible.yMin) * scale;
+                    }
                     var foundation = layers["Collision"].Find("Foundation-" + node.SourceId)?.GetComponent<PolygonCollider2D>();
                     if (foundation != null)
                         // A sprite's decorative apron can extend south of its solid walls.
@@ -274,8 +281,13 @@ namespace MistIsle.World
                     Prop(layers["PropsBack"], "CompanionGardenFence", art.Get("Environment/FenceTimber"), point, 1.5f, art.Material);
                     Box(layers["Collision"], "CompanionGardenFenceFootprint", point + Vector2.up * .12f, new Vector2(3.2f, .25f));
                 }
-                foreach (var point in new[] { new Vector2(29f, 22f), new Vector2(35f, 23f) })
-                    Prop(layers["PropsBack"], "CampfireSeat", art.Get("Environment/FireSeat"), point, 1.2f, art.Material);
+                Vector2 westSeat = new Vector2(28.6f, 25.6f);
+                Vector2 eastSeat = new Vector2(35.65f, 21.8f);
+                Prop(layers["PropsBack"], "Campfire west stump seat", art.Get("Environment/FireSeat"), westSeat, .92f, art.Material);
+                Prop(layers["PropsBack"], "Campfire east timber bench", art.Get("Environment/Log"), eastSeat, .82f, art.Material);
+                Box(layers["Collision"], "Foundation-Wooden stump seat", westSeat + Vector2.up * .15f, new Vector2(.6f, .30f));
+                Box(layers["Collision"], "Foundation-East timber bench", eastSeat + Vector2.up * .16f, new Vector2(1.02f, .30f));
+                Prop(layers["PropsBack"], "Firewood behind the shelter", art.Get("Environment/Log"), new Vector2(34.65f, 27.4f), .70f, art.Material);
                 var reef = new Vector2(4.65f, 10.6f);
                 Prop(layers["PropsBack"], "Shelter for the reef cache", art.Get("Environment/RockLarge"), reef, 1.38f, art.Material);
                 Box(layers["Collision"], "Foundation-Southwest reef rock", reef + Vector2.up * .21f, new Vector2(.86f, .42f));
@@ -448,10 +460,21 @@ namespace MistIsle.World
                 else if (node.Kind == "chest")
                     visual = Prop(layers["Objects"], node.Id + "_Chest", art.Get(node.SpriteKey == "" ? "Environment/Crate" : node.SpriteKey), local, 1.2f, art.Material);
                 else if (node.Kind == "campfire")
-                    visual = Prop(layers["Objects"], node.Id + "_Campfire", art.Get("Environment/CampfireRing") ?? art.Get("Environment/Campfire"), local, 2.3f, art.Material);
+                {
+                    if (node.Id == "M00_CAMPFIRE")
+                        visual = DesignPackCampfireFlame.TryCreate(layers["Objects"], node.Id + "_Campfire", local, art.Material);
+                    if (visual == null)
+                        visual = Prop(layers["Objects"], node.Id + "_Campfire", art.Get("Environment/CampfireRing") ?? art.Get("Environment/Campfire"), local, 2.3f, art.Material);
+                }
                 string prompt = node.Id == DesignPackCompanionCenter.DoorIn ? "储物棚 · 伙伴中心入口" : node.DisplayName;
                 var interaction = Interaction(layers["Triggers"], layout, node.Kind, node.Id, prompt, local, .6f, onInteract, visual);
                 DesignPackWorldConsequences.DecorateRecord(interaction.transform, node);
+                if (node.Id == "M00_NOTICE")
+                {
+                    var foot = Box(layers["Collision"], "Foundation-Notice board posts", local + Vector2.up * .12f,
+                        new Vector2(1.26f, .24f));
+                    interaction.RegisterInteractionBody(foot);
+                }
                 if (node.Kind == "campfire")
                 {
                     var foot = Box(layers["Collision"], node.Id + "_Foot", local + Vector2.up * .22f, new Vector2(.7f, .45f));

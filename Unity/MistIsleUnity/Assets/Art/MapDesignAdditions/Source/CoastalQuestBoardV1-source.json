@@ -1,0 +1,58 @@
+{
+  "asset": "CoastalQuestBoardV1",
+  "kind": "New generated environment addition; not a lossless cutout of the supplied pack",
+  "tool": "built-in image_gen",
+  "prompt": "Use case: stylized-concept. Asset type: ONE independent transparent pixel RPG environment sprite: a coastal camp COMMUNITY QUEST NOTICE BOARD for Mist Isle. Reference image 1 is the approved M00 Coastal Camp blueprint; use the small wooden bulletin board standing south of its central campfire as the design/composition reference. Reference image 2 is the existing independent signpost sprite; match its warm amber/walnut wood, clean stepped outline and cozy hand-worked pixel-art material language, but make a NOTICE BOARD with visible posted PAPER, not an arrow sign. Build one compact freestanding rectangular board held by two short sturdy wooden posts/legs, with a modest shallow wooden rain cap, a few subtle green moss/leaf tufts along the cap only, and two or three visibly pinned ivory parchment notices of different sizes, slightly overlapping. The paper is blank/unlettered: only natural folds, small neutral wax pins and turned corners; absolutely no writing, fake glyphs, icons, words, numbers or scribbles. Orthographic front three-quarter view with a slight top-down view matching 2D RPG environment sprites. The board should read at about 80–110 screen pixels tall; simple strong wood-and-ivory silhouette, practical compact proportions about 1.2 times as wide as tall, short legs, plausible height about 1.7–1.9 world units next to a 1.62-unit human. Crisp deliberate fine pixel clusters, warm wood bevels, restrained palette and clear paper edges. No blurry upscaling, smooth illustration, watercolor or photoreal texture. ONE complete object centered in a roughly square canvas, all wood/legs fully visible with modest transparent margins. Genuinely transparent alpha background, no ground/soil/grass patch, cast shadow, scenery, extra props, lamps, characters, UI, border or painted checkerboard. Do not reproduce the whole blueprint or atlas. Deliver just this independently usable notice-board sprite.",
+  "references": [
+    {
+      "path": "E:/Projects/地图设计包2/01_Maps/M00_CoastalCamp/Blueprint.png",
+      "role": "approved M00 notice-board silhouette and location design"
+    },
+    {
+      "path": "Assets/Resources/Art/Environment/Signpost.png",
+      "role": "existing timber palette and pixel finish reference"
+    }
+  ],
+  "reviewedOriginalAtlasesWithoutNoticeBoard": [
+    "E:/Projects/地图设计包2/03_Objects/Common/Objects_Environment_Atlas_Source.png",
+    "E:/Projects/地图设计包2/03_Objects/Common/Objects_Environment_Atlas.png",
+    "E:/Projects/地图设计包2/03_Objects/Coastal/Objects_Coastal_Props.png"
+  ],
+  "generatedSource": "C:/Users/24017/.codex/generated_images/01a1e558-23a2-7f70-86ba-cdeecfb35d5e/exec-3467792f-3f59-49e5-adc9-4a04a0e45b9a.png",
+  "sourceCopy": "Assets/Art/MapDesignAdditions/Source/CoastalQuestBoardV1-source.png",
+  "resource": "Assets/Resources/Art/MapDesignAdditions/CoastalQuestBoardV1.png",
+  "sha256": "32d40fd0efc4eb9621ab40017a839a0fbcee47f373f4ab12c5bec8560199ee39",
+  "canvas": [
+    1374,
+    1145
+  ],
+  "alpha128BoundsTopLeftInclusive": [
+    267,
+    166,
+    1105,
+    980
+  ],
+  "alpha128VisibleSize": [
+    839,
+    815
+  ],
+  "alphaReview": {
+    "edgePixelsAtAlpha16OrMore": 0,
+    "fullyTransparentPixels": 1108500,
+    "maxAlpha": 255
+  },
+  "visualReview": "One complete wooden bulletin board, three pinned blank paper notices, two short intact legs, small roof foliage; no glyphs, characters, ground or cast shadow. Actual generated image reviewed.",
+  "import": {
+    "spriteMode": "Single",
+    "filter": "Point",
+    "mipmaps": false,
+    "defaultCompression": "Uncompressed",
+    "standaloneCompression": "Uncompressed",
+    "pivot": [
+      0.5,
+      0
+    ],
+    "ppu": 64
+  },
+  "integrationNote": "Suggested actual visible height 1.85 world units. With original padded texture and a full-rect Prop helper, use full canvas height 2.59908 and lower the sprite canvas foot by 0.37227 world units so the actual post feet meet the supplied ground anchor. Runtime has not been edited or tested here."
+}

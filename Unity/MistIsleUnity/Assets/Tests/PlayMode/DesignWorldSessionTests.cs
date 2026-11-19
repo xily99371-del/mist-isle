@@ -84,10 +84,11 @@ namespace MistIsle.Tests
         }
 
         // Start from a real saved post-tutorial checkpoint; these tests exercise the new world loop.
-        private void ResumeExploration(string starterId = "moss-lumi", string roomId = "camp-0", bool finalReady = false)
+        private void ResumeExploration(string starterId = "moss-lumi", string roomId = "camp-0", bool finalReady = false,
+            OpeningStage openingStage = OpeningStage.Complete)
         {
             var data = new WorldSaveData {
-                selectedStarterSpeciesId = starterId, openingStage = (int)OpeningStage.Complete,
+                selectedStarterSpeciesId = starterId, openingStage = (int)openingStage,
                 captureTutorialCompleted = true, roomId = roomId, hasPosition = false
             };
             var starter = new CreatureInstance(session.Catalog[starterId], 3, true);
@@ -101,7 +102,7 @@ namespace MistIsle.Tests
             Assert.That(session.Saves.Save(data, out var error), Is.True, error);
             session.ContinueJourney();
             Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
-            Assert.That(session.OpeningPhase, Is.EqualTo(OpeningStage.Complete));
+            Assert.That(session.OpeningPhase, Is.EqualTo(openingStage));
         }
 
         private WorldInteraction Target(string id) => session.World.Interactions.Single(value => value.Id == id);
@@ -487,6 +488,16 @@ namespace MistIsle.Tests
             const string dewSite = "M01_LEEWARD_DEW";
             ResumeExploration(roomId: "coast-0");
             Assert.That(session.Progress.storyFlags, Does.Not.Contain(supplyPost));
+            yield return Interact(Target("M01_LOOKOUT"));
+            yield return ReadDialogue();
+            Assert.That(session.ChangeRoom("camp-0", false, "coast-0"), Is.True);
+            yield return Interact(Target("M00_NOTICE"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.NoticeBoard));
+            Assert.That(session.CampNoticeSupply, Does.Contain("补给牌").And.Not.Contain("可交"));
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain(supplyPost));
+            session.ClosePanel();
+
+            Assert.That(session.ChangeRoom("coast-0", false, "camp-0"), Is.True);
             yield return Interact(Target(supplyPost));
             Assert.That(session.DialogueText, Does.Contain("向南"));
             yield return ReadDialogue();
@@ -494,6 +505,9 @@ namespace MistIsle.Tests
             yield return Interact(Target("dew-coast-0-1"));
             Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(2));
             Assert.That(session.ChangeRoom("camp-0", false, "coast-0"), Is.True);
+            yield return Interact(Target("M00_NOTICE"));
+            Assert.That(session.CampNoticeSupply, Does.Contain("露草").And.Not.Contain("可交"));
+            session.ClosePanel();
             yield return Interact(Target("M00_SUPPLY_SHOP"));
             session.DeliverTidewindSupply();
             Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(24),
@@ -507,6 +521,11 @@ namespace MistIsle.Tests
             Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(4));
             yield return RestartFromDisk();
             Assert.That(session.ChangeRoom("camp-0", false, "coast-0"), Is.True);
+            yield return Interact(Target("M00_NOTICE"));
+            Assert.That(session.CampNoticeSupply, Does.Contain("可交").And.Contain("补给商店"));
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(24));
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(4));
+            session.ClosePanel();
             yield return Interact(Target("M00_SUPPLY_SHOP"));
             session.DeliverTidewindSupply();
             session.DeliverTidewindSupply();
@@ -520,6 +539,9 @@ namespace MistIsle.Tests
             yield return Interact(Target("M00_SUPPLY_SHOP"));
             session.DeliverTidewindSupply();
             Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(24));
+            session.ClosePanel();
+            yield return Interact(Target("M00_NOTICE"));
+            Assert.That(session.CampNoticeSupply, Does.Not.Contain("可交"));
             session.ClosePanel();
 
             Assert.That(session.ChangeRoom("coast-0", false, "camp-0"), Is.True);
@@ -627,18 +649,66 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheCampNoticeKeepsItsOriginalReadingDuringTheOpening()
+        {
+            session.NewJourney();
+            yield return ReadDialogue();
+            Assert.That(session.OpeningPhase, Is.EqualTo(OpeningStage.MeetWatcher));
+            session.ReadCampNoticeNotes();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            yield return Interact(Target("M00_NOTICE"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.DialogueText, Does.Contain("采药便笺"));
+            yield return ReadDialogue();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            Assert.That(session.OpeningPhase, Is.EqualTo(OpeningStage.MeetWatcher));
+        }
+
+        [UnityTest]
+        public IEnumerator ACompatibleSaveWithoutAnOpeningStageCanUseTheCampNotice()
+        {
+            ResumeExploration(openingStage: OpeningStage.None);
+            yield return Interact(Target("M00_NOTICE"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.NoticeBoard));
+            Assert.That(session.CampNoticeRoute, Does.Contain("林地").And.Contain("遗迹"));
+            session.ReadCampNoticeNotes();
+            Assert.That(session.Progress.pendingStoryId, Is.EqualTo("M00_NOTICE"));
+            string firstPage = session.DialogueText;
+            session.Save(false);
+            yield return RestartFromDisk();
+            Assert.That(session.OpeningPhase, Is.EqualTo(OpeningStage.None));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.DialogueText, Is.EqualTo(firstPage));
+            yield return ReadDialogue();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            Assert.That(session.Progress.pendingStoryId, Is.Null);
+            Assert.That(session.Progress.storyFlags, Does.Contain("M00_NOTICE"));
+        }
+
+        [UnityTest]
         public IEnumerator UnreadCluesCanBeReadAfterReloadAndAnOpenedChestNeverAwardsTwice()
         {
             ResumeExploration();
             yield return Interact(Target("M00_NOTICE"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.NoticeBoard));
+            Assert.That(session.CampNoticeRoute, Does.Contain("林地").And.Contain("遗迹"));
+            Assert.That(session.CampNoticeSupply, Is.Empty);
+            Assert.That(session.CampNoticeNursery, Is.Empty);
+            Assert.That(session.Progress.pendingStoryId, Is.Null.Or.Empty);
+            session.ReadCampNoticeNotes();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.DialoguePageCount, Is.EqualTo(4));
             string firstPage = session.DialogueText;
             Assert.That(session.Progress.storyFlags, Does.Not.Contain("M00_NOTICE"));
+            Assert.That(session.Progress.pendingStoryId, Is.EqualTo("M00_NOTICE"));
             session.Save(false);
             yield return RestartFromDisk();
             Assert.That(session.Progress.storyFlags, Does.Not.Contain("M00_NOTICE"));
             Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue), "An unfinished saved clue must resume automatically.");
             Assert.That(session.DialogueText, Is.EqualTo(firstPage));
             yield return ReadDialogue();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            Assert.That(session.Progress.pendingStoryId, Is.Null);
             Assert.That(session.Progress.storyFlags, Does.Contain("M00_NOTICE"));
 
             Assert.That(session.ChangeRoom("coast-0", false), Is.True);

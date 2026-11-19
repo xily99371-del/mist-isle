@@ -7,6 +7,7 @@ using MistIsle.Runtime;
 using MistIsle.World;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -182,6 +183,119 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator CampfirePlazaKeepsItsActualTravelerRoutesAndNoticeReadingApproachOpen()
+        {
+            var sensor = body.gameObject.AddComponent<PlayerInteractionSensor>();
+            int mask = LayerMask.GetMask("Interactable");
+            Assert.That(mask, Is.Not.Zero);
+            sensor.Configure(mask, 1.8f);
+            // One continuous journey through the arrival side, fire, east anchor, northern
+            // stairs and the notice board's south reading position; no teleport between legs.
+            var path = new[] {
+                new Vector2(24f,18f), new Vector2(31f,23f), new Vector2(32f,22.3f),
+                new Vector2(34.5f,25f), new Vector2(31f,27.5f), new Vector2(28.15f,29.2f),
+                new Vector2(28.15f,34.4f), new Vector2(28.15f,29.2f), new Vector2(31f,27.5f),
+                new Vector2(34.5f,25f), new Vector2(37.5f,21f), new Vector2(38.1f,18.7f),
+                new Vector2(38.1f,16.85f), new Vector2(36f,16.85f)
+            };
+            Place(path[0]);
+            yield return new WaitForFixedUpdate();
+            for (int index = 1; index < path.Length; index++)
+            {
+                yield return MoveToward(path[index]);
+                Assert.That(Vector2.Distance(body.position, path[index]), Is.LessThan(.15f),
+                    "New plaza furniture blocked real traveler feet on " + path[index - 1] + " -> " + path[index] + "; stopped at " + body.position);
+                if (index == 2)
+                {
+                    yield return null;
+                    Assert.That(sensor.Current, Is.SameAs(layout.Interactions.Single(target => target.Id == "M00_CAMPFIRE")),
+                        "The authored fire approach is visually open but cannot select its real interaction.");
+                    Assert.That(sensor.TryInteractCurrent(), Is.True);
+                }
+                if (index == 3)
+                {
+                    yield return null;
+                    Assert.That(sensor.Current, Is.Not.Null, "The east anchor arrival has no usable interaction.");
+                    Assert.That(((WorldInteraction)sensor.Current).Kind, Is.EqualTo("waypoint"));
+                }
+            }
+            yield return null;
+            Assert.That(sensor.Current, Is.SameAs(layout.Interactions.Single(target => target.Id == "M00_NOTICE")),
+                "The board's south reading position lost line of sight through its own footprint.");
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+
+            var fireFoot = root.GetComponentsInChildren<BoxCollider2D>().Single(value => value.name == "M00_CAMPFIRE_Foot");
+            yield return SolidLeg(new Vector2(32f,22.3f), new Vector2(32f,24.22f), fireFoot);
+        }
+
+        [UnityTest]
+        public IEnumerator CampfireFlamesReallyChangeSilhouetteWithoutMovingTheirAlphaBaseOrDuplicatingLight()
+        {
+            var camp = root.transform.Find("DesignPackWorld").GetChild(0);
+            var fire = camp.GetComponentsInChildren<DesignPackCampfireFlame>().Single();
+            Assert.That(fire.transform.position, Is.EqualTo(new Vector3(32f,24f,0f)));
+            Assert.That(fire.Frames.Count, Is.EqualTo(3));
+            Assert.That(fire.Frames.Distinct().Count(), Is.EqualTo(3), "The flame loop reused one still image.");
+            Assert.That(fire.GetComponentsInChildren<Collider2D>(), Is.Empty, "The animation added a second physical hearth.");
+            Assert.That(fire.GetComponentsInChildren<Light2D>(), Is.Empty, "The existing atmosphere already owns the fire light.");
+            Assert.That(fire.HearthRenderer.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/CampfireHearthV1")));
+
+            var alpha = new Dictionary<Sprite, Rect>();
+            foreach (var sprite in fire.Frames.Concat(new[] { fire.HearthRenderer.sprite }))
+            {
+                Assert.That(sprite.texture.isReadable, Is.True, "A real alpha measurement must not silently fall back to canvas bounds.");
+                Assert.That(sprite.texture.filterMode, Is.EqualTo(FilterMode.Point));
+                Assert.That(sprite.texture.GetPixel(0,0).a, Is.Zero);
+                alpha.Add(sprite, VisibleAlphaBounds(sprite));
+            }
+            Vector3 hearthBase = fire.HearthRenderer.transform.TransformPoint(new Vector3(
+                alpha[fire.HearthRenderer.sprite].center.x, alpha[fire.HearthRenderer.sprite].yMin, 0f));
+            Assert.That(hearthBase.x, Is.EqualTo(32f).Within(.001f));
+            Assert.That(hearthBase.y, Is.EqualTo(24f).Within(.001f));
+            Assert.That(alpha[fire.HearthRenderer.sprite].width * fire.HearthRenderer.transform.lossyScale.x,
+                Is.EqualTo(2.65f).Within(.001f));
+
+            var fireFoot = camp.GetComponentsInChildren<BoxCollider2D>().Single(value => value.name == "M00_CAMPFIRE_Foot");
+            Assert.That(fireFoot.size, Is.EqualTo(new Vector2(.7f,.45f)));
+            Assert.That(Vector2.Distance(fireFoot.transform.position, new Vector2(32f,24.22f)), Is.LessThan(.001f));
+            Assert.That(layout.Interactions.Single(target => target.Id == "M00_CAMPFIRE").OwnsCollider(fireFoot), Is.True);
+
+            var atmosphere = camp.GetComponentInChildren<DesignPackAtmosphere>();
+            int lampCount = camp.GetComponentsInChildren<Light2D>().Length;
+            Assert.That(DesignPackAtmosphere.Attach(camp, "M00", DesignPackCatalog.GetMap("M00").Bounds), Is.SameAs(atmosphere));
+            Assert.That(camp.GetComponentsInChildren<Light2D>().Length, Is.EqualTo(lampCount));
+            var warm = camp.GetComponentsInChildren<Light2D>().Where(light => light.lightType != Light2D.LightType.Global
+                && Vector2.Distance(light.transform.position, new Vector2(32f,24.85f)) < 1f).ToArray();
+            Assert.That(warm.Length, Is.EqualTo(1), "Two light sources now illuminate the same flame.");
+            Assert.That(warm[0].name, Is.EqualTo("Campfire warmth — M00_CAMPFIRE"));
+            Assert.That(warm[0].pointLightOuterRadius, Is.EqualTo(5.8f).Within(.001f));
+            Assert.That(atmosphere.DynamicParticleCount, Is.GreaterThanOrEqualTo(18), "The original rising embers disappeared.");
+
+            var visited = new HashSet<Sprite>();
+            var fixedScale = fire.FlameRenderer.transform.localScale;
+            float shortest = float.MaxValue, tallest = 0f;
+            float deadline = Time.realtimeSinceStartup + 1.2f;
+            while (Time.realtimeSinceStartup < deadline && visited.Count < 3)
+            {
+                yield return null;
+                var renderer = fire.FlameRenderer;
+                Assert.That(fire.FrameIndex, Is.InRange(0,2));
+                Assert.That(renderer.sprite, Is.SameAs(fire.Frames[fire.FrameIndex]));
+                Assert.That(renderer.transform.localScale, Is.EqualTo(fixedScale), "Frame changes stretched the entire fire instead of changing its authored shape.");
+                Rect visible = alpha[renderer.sprite];
+                Vector3 flameBase = renderer.transform.TransformPoint(new Vector3(visible.center.x,visible.yMin,0f));
+                Assert.That(flameBase.x, Is.EqualTo(32f).Within(.001f));
+                Assert.That(flameBase.y, Is.EqualTo(24.48f).Within(.001f), "The flame jumps on its log bed when its canvas changes.");
+                float height = visible.height * renderer.transform.lossyScale.y;
+                shortest = Mathf.Min(shortest,height); tallest = Mathf.Max(tallest,height);
+                visited.Add(renderer.sprite);
+            }
+            Assert.That(visited.Count, Is.EqualTo(3), "Runtime Update never displayed all three genuine fire silhouettes.");
+            Assert.That(tallest-shortest, Is.GreaterThan(.2f), "The intended tall/squat flame rhythm was normalized away.");
+            Assert.That(camp.GetComponentsInChildren<Light2D>().Length, Is.EqualTo(lampCount));
+        }
+
+        [UnityTest]
         public IEnumerator TidewindBridgeCrossesItsStreamAndWaterOnBothSidesRemainsSolid()
         {
             Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;
@@ -296,6 +410,25 @@ namespace MistIsle.Tests
             var lookout = root.GetComponentsInChildren<SpriteRenderer>().Single(value => value.name == "Round stone waterfall overlook");
             Assert.That(lookout.sortingOrder, Is.LessThan(traveler.sortingOrder), "The new stone lookout is in front of the traveler.");
             Assert.That(lookout.bounds.size.x, Is.InRange(7.3f,8f), "The supplied eight-tile lookout lost its walking surface.");
+        }
+
+        private static Rect VisibleAlphaBounds(Sprite sprite)
+        {
+            var texture = sprite.texture;
+            var pixels = texture.GetPixels32();
+            Rect region = sprite.rect;
+            int minX = texture.width, minY = texture.height, maxX = -1, maxY = -1;
+            for (int y = Mathf.FloorToInt(region.yMin); y < Mathf.CeilToInt(region.yMax); y++)
+                for (int x = Mathf.FloorToInt(region.xMin); x < Mathf.CeilToInt(region.xMax); x++)
+                {
+                    if (pixels[y * texture.width + x].a < 32) continue;
+                    minX = Mathf.Min(minX,x); minY = Mathf.Min(minY,y);
+                    maxX = Mathf.Max(maxX,x); maxY = Mathf.Max(maxY,y);
+                }
+            Assert.That(maxX, Is.GreaterThanOrEqualTo(minX), sprite.name + " has no visible subject.");
+            return new Rect((minX-region.x-sprite.pivot.x)/sprite.pixelsPerUnit,
+                (minY-region.y-sprite.pivot.y)/sprite.pixelsPerUnit,
+                (maxX-minX+1)/sprite.pixelsPerUnit,(maxY-minY+1)/sprite.pixelsPerUnit);
         }
 
         private PolygonCollider2D Foundation(string id)

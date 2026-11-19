@@ -10,7 +10,7 @@ using UnityEngine;
 namespace MistIsle.Runtime
 {
     public enum GamePanel { Title, Starter, Explore, Dialogue, Campfire, Watcher, Party, Storage, Journal, Battle, Ending, Shop, WorldMap,
-        CenterReveal, CenterNursery, CenterTraining, CenterCollection }
+        CenterReveal, CenterNursery, CenterTraining, CenterCollection, NoticeBoard }
 
     public sealed partial class GameSession : MonoBehaviour
     {
@@ -207,7 +207,9 @@ namespace MistIsle.Runtime
             follow.Snap();
             SetPanel(GamePanel.Explore);
             opening.Restore();
-            if (OpeningPhase == OpeningStage.Complete && !string.IsNullOrEmpty(Progress.pendingStoryId)) ObserveDesignStory(Progress.pendingStoryId);
+            if (!string.IsNullOrEmpty(Progress.pendingStoryId) && (OpeningPhase == OpeningStage.Complete
+                || (CompanionCenterUnlocked && Progress.pendingStoryId == CampNoticeId)))
+                ObserveDesignStory(Progress.pendingStoryId);
             if (Panel == GamePanel.Explore) TryBeginCenterReveal();
             Notify(message);
         }

@@ -542,6 +542,40 @@
       "sha256": "77ce109b4332809494b415e360646cef6ce1a79b3cafcb45e5335d40f264f301"
     }
   ],
+  "coastal_camp_plaza_art": [
+    {
+      "source_record": "Assets/Art/MapDesignAdditions/Source/CoastalQuestBoardV1-source.json",
+      "method": "Built-in ImageGen, independent transparent world art",
+      "runtime_sprites": [
+        {
+          "asset": "Assets/Resources/Art/MapDesignAdditions/CoastalQuestBoardV1.png",
+          "sha256": "32d40fd0efc4eb9621ab40017a839a0fbcee47f373f4ab12c5bec8560199ee39"
+        }
+      ]
+    },
+    {
+      "source_record": "Assets/Art/MapDesignAdditions/Source/CampfireAnimatedV1-source.json",
+      "method": "Built-in ImageGen, independent transparent world art",
+      "runtime_sprites": [
+        {
+          "asset": "Assets/Resources/Art/MapDesignAdditions/CampfireHearthV1.png",
+          "sha256": "d974dd5332a373c84b1b5f56f422ff893c63b4da73a4e731beea8c3b88ede52c"
+        },
+        {
+          "asset": "Assets/Resources/Art/MapDesignAdditions/CampfireFlameV1_00.png",
+          "sha256": "f3a83bafd1c6d3509331c36b734f5f1c641f55ba856c9a210c1448b467452d3f"
+        },
+        {
+          "asset": "Assets/Resources/Art/MapDesignAdditions/CampfireFlameV1_01.png",
+          "sha256": "18799f702c5fdd7e81cede74f0855f6efdc08c7adf30e2cfbddeb5ac0fe6a90d"
+        },
+        {
+          "asset": "Assets/Resources/Art/MapDesignAdditions/CampfireFlameV1_02.png",
+          "sha256": "afff0e11c4c35d30976aa6510a10a854418ebdbde11985bdb8d5fbf02db0754e"
+        }
+      ]
+    }
+  ],
   "production_limitations": [
     "Creature and guardian artwork currently consists of one static image each; directional, idle, attack, capture and evolution animations are incomplete.",
     "Imagegen extraction is not pixel-identical lossless extraction; do not describe the resulting candidate cutouts as final approved production pixels.",

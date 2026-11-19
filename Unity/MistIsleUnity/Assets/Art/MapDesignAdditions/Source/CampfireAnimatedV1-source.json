@@ -1,0 +1,63 @@
+{
+  "asset": "M00 animated hearth V1",
+  "tool": "builtin image_gen.imagegen",
+  "date": "2026-11-19",
+  "sourceReference": "Assets/Resources/Art/Environment/CampfireRing.png",
+  "originalUnchanged": true,
+  "prompts": [
+    "Use case: precise-object-edit.\nAsset type: single transparent pixel-art 2D RPG campfire base, runtime overlay replacement.\nInput image: edit target, the existing approved Mist Isle CampfireRing.png.\nChange only this: remove all flames, orange/yellow radiating glow, floating sparks and smoke from the center and surrounding transparent background. Leave an unlit warm charcoal/log pile enclosed by the same oval gray stone ring. Remove the two extra background tree stump seats, leaving just the ring and logs as one isolated prop.\nPreserve the source's chunky crisp pixel-art texture, top-down three-quarter camera, stone shapes, palette and proportions. No redraw into realistic or smooth illustration. It must read as the same stone-ring hearth, without any flame anywhere, and with a clear inner cavity for separately animated fire.\nReal transparent background, no floor tile, no checkerboard pattern, no shadow plane, no scenery, no text, no border. Generous transparent margin. Standalone centered object, visible bottom stones flat baseline. Do not include characters or lighting sources.",
+    "Use case: stylized-concept.\nAsset type: ONE isolated animation frame of a transparent pixel-art flame overlay for a 2D top-down RPG campfire.\nFrame 0 of a four-frame loop: a small broad-rooted orange flame with two distinct tongues, highest tongue bending LEFT, second tongue shorter on right. Bright pale butter-yellow heart at bottom center, burnt-orange outside, red-orange base. Clearly stepped square pixel edges like a native 48-by-64 pixel game effect magnified by nearest-neighbor; limited warm color palette, chunky pixel clusters, no smooth painting, no blur.\nOnly the FIRE shape. No stone ring, NO logs, no ground, no smoke cloud, no particles away from flame, no glow halo, no cast shadow, no light circle, no scene, no labels, no border. Genuine transparent background. Tall flame silhouette centered on the canvas with ample empty margin and its base on a clear horizontal line. Slight three-quarter front view suitable atop oval campfire. Entire flame contained in image, camera fixed, no text.",
+    "Use case: precise-object-edit. Input image is animation frame 0, edit target. Produce ONLY the next transparent fire animation frame (frame 1), same exact warm pixel-art palette and chunky stepped pixels. Preserve the bottom third and broad base silhouette in place, pale yellow heart centered. Change the upper fire contour substantially: the tall left tongue folds inward and becomes shorter, a taller new central flame tongue rises upright, the right tongue curls outward. The whole fire becomes slightly squatter and wider. This is one coherent dancing campfire, not a mirror or recolor. Keep the same canvas and scale, bottom baseline and center. NO logs, stone ring, glowing aura, smoke, sparks, background, text or border. Genuine transparent background. Preserve alpha, do not add black.",
+    "Use case: precise-object-edit. Input image is animation frame 0, edit target. Produce ONLY another distinct transparent fire animation frame (frame 2), same exact warm pixel-art palette and chunky stepped pixels. Preserve the bottom third and broad base silhouette in place, pale yellow heart centered. Change the upper fire contour substantially: the tall left tongue recedes into a short fork, the dominant new tongue sweeps to the RIGHT, and a small rising middle tongue opens a gap on the left. The whole fire has a slightly taller narrow rhythm. This is one coherent dancing campfire, not a mirror or recolor. Keep the same canvas and scale, bottom baseline and center. NO logs, stone ring, glowing aura, smoke, sparks, background, text or border. Genuine transparent background. Preserve alpha, do not add black."
+  ],
+  "outputs": [
+    {
+      "resource": "Art/MapDesignAdditions/CampfireHearthV1",
+      "source": "C:/Users/24017/.codex/generated_images/01a1e557-fdf8-7b22-aa72-55975e6a55e4/exec-ae617c9c-e40a-41bd-9aad-638b8343530e.png",
+      "purpose": "Unlit stone ring with logs; flame and extra stump seats removed"
+    },
+    {
+      "resource": "Art/MapDesignAdditions/CampfireFlameV1_00",
+      "source": "C:/Users/24017/.codex/generated_images/01a1e557-fdf8-7b22-aa72-55975e6a55e4/exec-64fd4563-370a-40a3-8537-edc0031fecb2.png",
+      "purpose": "Independent transparent flame animation frame 0"
+    },
+    {
+      "resource": "Art/MapDesignAdditions/CampfireFlameV1_01",
+      "source": "C:/Users/24017/.codex/generated_images/01a1e557-fdf8-7b22-aa72-55975e6a55e4/exec-7245b8a9-8517-4ffa-9628-f46aad5d55b0.png",
+      "purpose": "Independent transparent flame animation frame 1"
+    },
+    {
+      "resource": "Art/MapDesignAdditions/CampfireFlameV1_02",
+      "source": "C:/Users/24017/.codex/generated_images/01a1e557-fdf8-7b22-aa72-55975e6a55e4/exec-fc97e8fe-ddfa-45bd-9d93-7296e0b0fbdf.png",
+      "purpose": "Independent transparent flame animation frame 2"
+    }
+  ],
+  "review": {
+    "imagesViewed": true,
+    "transparentCorners": true,
+    "frameAlphaBoundsAt32": [
+      [
+        114,
+        148,
+        957,
+        1356
+      ],
+      [
+        112,
+        324,
+        960,
+        1357
+      ],
+      [
+        112,
+        143,
+        960,
+        1357
+      ]
+    ],
+    "visibleShapeChange": "left-high, center-squat, right-high; sequence 0-1-2-1 at 7.5 fps",
+    "noNewLightOrCollider": true,
+    "onlyMap": "M00_CAMPFIRE; all other hearths keep original",
+    "unityValidation": "Pending root coordinated QA; no Unity process started by this agent"
+  }
+}

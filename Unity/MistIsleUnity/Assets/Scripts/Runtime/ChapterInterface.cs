@@ -136,6 +136,7 @@ namespace MistIsle.Runtime
                     case GamePanel.Watcher: DrawWatcher(); break;
                     case GamePanel.Shop: DrawShop(); break;
                     case GamePanel.WorldMap: DrawWorldMap(); break;
+                    case GamePanel.NoticeBoard: DrawCampNotice(); break;
                     case GamePanel.CenterNursery: DrawCenterNursery(); break;
                     case GamePanel.CenterTraining: DrawCenterTraining(); break;
                     case GamePanel.CenterCollection: DrawCenterCollection(); break;
