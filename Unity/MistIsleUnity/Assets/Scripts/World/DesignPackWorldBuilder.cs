@@ -451,6 +451,8 @@ namespace MistIsle.World
                         local, node.ItemId == "shell" ? .55f : node.ItemId == "crystal" ? 1f : .8f, art.Material);
                     if (node.Id == DesignPackForestSporeCluster.ResourceId)
                         DesignPackForestSporeCluster.Attach(visual, node.ApproachPosition);
+                    else if (node.Id == DesignPackForestComposition.PollenId)
+                        DesignPackForestComposition.AttachPollenLight(visual, node.ApproachPosition);
                     else if (node.Id == DesignPackRuinsGeometry.CrystalResource)
                         DesignPackRuinsComposition.AttachCrystalGlow(visual, node.ApproachPosition, .15f);
                 }
@@ -458,12 +460,14 @@ namespace MistIsle.World
                 {
                     bool crystalHabitat = node.Id == DesignPackRuinsGeometry.CrystalHabitat;
                     bool tideHabitat = node.Id == DesignPackRuinsGeometry.TideHabitat;
+                    bool fireflyHabitat = node.Id == DesignPackForestComposition.MeadowId;
                     var sighting = crystalHabitat ? art.Get("MapDesignAdditions/CrystalClusterV1")
                         : tideHabitat ? art.Get("MapDesignAdditions/ShellBankV1")
+                        : fireflyHabitat ? art.Get(DesignPackForestComposition.FlowerBank)
                         : fixedEncounter ? CreatureWorldPixels.Idle(node.EncounterSpeciesIds[0])
                         ?? art.Get(node.SpriteKey != "" ? node.SpriteKey : DefaultCreature(map.Id)) : art.Get("Environment/BushWhite");
                     string visualName = node.Id + (fixedEncounter ? "_Encounter" : "_EncounterGrass");
-                    float height = crystalHabitat ? .62f : tideHabitat ? .52f : fixedEncounter ? 1f : 1.8f;
+                    float height = crystalHabitat ? .62f : tideHabitat ? .52f : fireflyHabitat ? 1.24f : fixedEncounter ? 1f : 1.8f;
                     visual = Prop(layers["Objects"], visualName, sighting, local, height, art.Material);
                     if (crystalHabitat) DesignPackRuinsComposition.AttachCrystalGlow(visual, node.ApproachPosition, .13f);
                 }

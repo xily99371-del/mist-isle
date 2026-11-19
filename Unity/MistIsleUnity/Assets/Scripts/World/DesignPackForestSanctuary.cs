@@ -39,24 +39,14 @@ namespace MistIsle.World
             if (shader == null) throw new InvalidOperationException("Missing forest court masonry shader.");
             var stone = Resources.Load<Texture2D>("Art/DesignPack/Tiles/Forest/Tile_026");
             ward = Material(shader, stone, 11, "Living forest seal");
-            BuildEntry();
             BuildGlades();
             BuildCourt();
             BuildSealGate(layout);
             BuildReturn(layout);
         }
 
-        private void BuildEntry()
-        {
-            Place("Southern stone approach", "IslandStoneSteps", new Rect(44.25f, 2.25f, 5.5f, 2.55f), FloorOrder);
-            Arch("South entrance arch", "LighthouseCloisterArchV1", new Vector2(47f, 4.75f), 7.5f);
-            PointLight(transform, "Moss stair light", new Vector2(47f, 5.5f), ForestGold, 4.1f, .17f);
-        }
-
         private void BuildGlades()
         {
-            AddFlowerPatch("Firefly meadow flowers", new Vector2(21f, 20.2f), 7.5f, 4.2f, 23);
-            PointLight(transform, "Golden light over the firefly meadow", new Vector2(22f, 20.4f), ForestGold, 8.1f, .15f);
             AddFlowerPatch("Hidden clearing nursery", new Vector2(15.6f, 44.5f), 3.4f, 2.9f, 17);
             Prop(transform, "Old nursery stump", ArtRoot + "ForestStump", new Vector2(12.5f, 46.5f), 1.3f);
             Prop(transform, "Hidden clearing rose canopy", ArtRoot + "ForestRoseOak", new Vector2(11.1f, 47.4f), 5.1f);

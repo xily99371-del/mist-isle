@@ -198,7 +198,8 @@
     "Docs/ArtProvenance/REGISTERED_BATTLE_SPRITE_SHEETS.json",
     "Docs/ArtProvenance/AWAKENED_BATTLE_SPRITE_SHEETS.json",
     "Docs/ArtProvenance/FOREST_AND_CRYSTAL_WARDEN_BATTLE_SPRITES.json",
-    "Docs/ArtProvenance/CRAB_AND_FIELD_MOUSE_BATTLE_SPRITES.json"
+    "Docs/ArtProvenance/CRAB_AND_FIELD_MOUSE_BATTLE_SPRITES.json",
+    "Docs/ArtProvenance/FIREFLY_MEADOW_BATTLE_SPRITES.json"
   ],
   "battle_action_frames": [
     {
@@ -590,6 +591,14 @@
     "runtime_sprites": [
       "Assets/Resources/Art/MapDesignAdditions/LighthouseEastScopeV1.png",
       "Assets/Resources/Art/MapDesignAdditions/LighthouseEastParapetV1.png"
+    ]
+  },
+  "firefly_meadow_world_art": {
+    "source_record": "Docs/ArtProvenance/FIREFLY_MEADOW_WORLD_PROPS.json",
+    "method": "Built-in ImageGen and two reviewed Unity sprite crops",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/ForestSouthLanternPierV1.png",
+      "Assets/Resources/Art/MapDesignAdditions/ForestMeadowFlowerBankV1.png"
     ]
   },
   "production_limitations": [

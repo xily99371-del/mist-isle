@@ -169,6 +169,8 @@ namespace MistIsle.Editor
                 Save(camera, 1280, 720, Path.Combine(directory, "M02-" + name + "-world-only.png"));
             }
             Shot("ancient-court", new Vector2(47, 44.3f));
+            Shot("south-lantern-stairs", new Vector2(47, 7.1f));
+            Shot("firefly-meadow", new Vector2(22.1f, 21.62f));
             Shot("ancient-approach", new Vector2(46.1f, 39.4f));
             Shot("hidden-glade", new Vector2(16, 44.6f));
             Shot("waterfall-approach", new Vector2(22.5f, 55.2f));

@@ -7,7 +7,7 @@ namespace MistIsle.World
 {
     /// <summary>M02 presentation on the authored floor: worn paths, grove court, layered cliffs and a flowing waterfall.</summary>
     [DisallowMultipleComponent]
-    public sealed class DesignPackForestComposition : MonoBehaviour
+    public sealed partial class DesignPackForestComposition : MonoBehaviour
     {
         private const string HostName = "Glowglade forest composition";
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
@@ -78,6 +78,8 @@ namespace MistIsle.World
             BuildAncientGroveCourt();
             BuildLookout();
             BuildStairs();
+            BuildSouthPass();
+            BuildFireflyMeadow();
             AddWoodlandBorders();
         }
 
@@ -105,7 +107,7 @@ namespace MistIsle.World
                     worn += paths[sx,sy]*weight; total += weight;
                 }
                 pixels[y*width+x] = new Color(worn/total, Walkable(new Vector2(x+.5f,y+.5f)) ? 1f : 0f,
-                    water.HasTile(new Vector3Int(x,y,0)) ? 1f : 0f, 1);
+                    water.HasTile(new Vector3Int(x,y,0)) ? 1f : 0f, MeadowCoverage(new Vector2(x+.5f,y+.5f)));
             }
             texture.SetPixels(pixels); texture.Apply(false,true); owned.Add(texture); return texture;
         }

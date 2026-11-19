@@ -32,6 +32,9 @@ namespace MistIsle.Runtime
         private static readonly Vector2[] RuinsCacheTrail = {
             new Vector2(42f, 30f), new Vector2(44f, 25.5f), new Vector2(44f, 23f)
         };
+        private static readonly Vector2[] FireflyMeadowTrail = {
+            new Vector2(39f, 19f), new Vector2(32f, 22f), new Vector2(24f, 23f)
+        };
 
         private void DrawWorldMap()
         {
@@ -48,6 +51,11 @@ namespace MistIsle.Runtime
             var selectedRegion = maps[selectedMap];
             bool revealed = Session.Progress.visitedMapIds.Contains(selectedRegion.RoomId);
             bool surveyedTidewind = selectedRegion.Id == "M01" && revealed && Session.TidewindLookoutSurveyed;
+            bool forestChart = selectedRegion.Id == "M02";
+            bool surveyedForest = forestChart && revealed && Session.Progress.storyFlags.Contains(DesignPackNarrative.ForestSouthEntry);
+            bool forestBridgeOpen = surveyedForest && Session.World.IsFieldOpen(DesignPackForestGeometry.RootBridge);
+            bool forestGateOpen = surveyedForest && Session.World.IsFieldOpen(DesignPackForestGeometry.SealGate);
+            bool forestReturnOpen = surveyedForest && Session.World.IsFieldOpen(DesignPackForestGeometry.ReturnGate);
             bool lighthouseChart = selectedRegion.Id == "M04";
             bool returnOpen = lighthouseChart && revealed && Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Shortcut);
             if (selectedMap == 0 && Session.Progress.visitedMapIds.Contains(DesignPackCompanionCenter.RoomId))
@@ -85,6 +93,7 @@ namespace MistIsle.Runtime
             {
                 string subtitle = surveyedRuins ? "罗盘前庭 · 分路记录\n北侧阶道通往灯塔庭院"
                     : selectedRegion.Id == "M03" ? "潮汐神殿与晶簇档案馆\n北侧阶道通往灯塔庭院"
+                    : forestChart ? surveyedForest ? "辉光林地 · 南门巡路记\n西岔去萤火草甸，北路到古树" : "辉光林地\n从南入口进入林地"
                     : surveyedTidewind ? "瞭望高台 · 巡路勘记\n向北进林地，向东进遗迹"
                     : "营地 ↔ 潮风小径\n小径向北接林地，向东接遗迹";
                 GUI.Label(new Rect(163, 263, 388, 75), shownChamber?.Name ?? (showCenterMap ? "海岸伙伴中心\n储物棚前往院馆" : subtitle), body);
@@ -97,13 +106,19 @@ namespace MistIsle.Runtime
                     ? "三处守护已经回应，遗迹北口通往灯塔。"
                     : "林地与遗迹可以自由选择先后。\n森印、潮印与晶印齐全后，灯塔通路开启。";
                 if (readCrystalHabitat) regionNote += "\n馆外晶簇栖地 · Lv.6–9";
+                if (surveyedForest)
+                    regionNote = forestReturnOpen ? forestBridgeOpen ? "森印已回应。从圆台南阶下行，经谷地回到古树。"
+                        : "森印已回应。南阶已开放，谷地的树根桥仍可修复。"
+                        : forestGateOpen ? "根桥已接好。沿北崖石阶，从森林封印门进入圆台。"
+                        : "在草甸东缘采花粉，往深处找藤角鹿。\n有懂根系的伙伴，可直接去古树接根桥。";
                 GUI.Label(new Rect(163, 351, 388, 106), shownChamber?.Description ?? (showCenterMap
                     ? "西侧栖息庭，东侧苗圃。\n石阶上设有照护、训练和收藏服务。" : regionNote), body);
                 string mapLegend = waypoints != null && waypoints.Count > 0
                     ? WaypointLegend : "地图会随抵达区域展开。";
-                if (habitat != null || readCrystalHabitat || readTideHabitat) mapLegend += "\n淡紫色：已记录的伙伴栖地";
+                if (habitat != null || surveyedForest || readCrystalHabitat || readTideHabitat) mapLegend += "\n淡紫色：已记录的伙伴栖地";
                 if (surveyedTidewind) mapLegend += "\n浅青虚线标出望台和补给小径";
                 if (surveyedRuins) mapLegend += "\n浅青虚线：双翼路线";
+                if (forestReturnOpen) mapLegend += "\n紫色虚线：南阶回路";
                 GUI.Label(new Rect(163, 465, 388, 109), "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n" + mapLegend, small);
             }
             var area = new Rect(588, 266, 508, 317);
@@ -121,6 +136,7 @@ namespace MistIsle.Runtime
                 else GUI.Label(new Rect(618, 383, 450, 60), "正在绘制这一带的海岸和山路…", body);
                 if (returnOpen) DrawLighthouseReturnTrail(mapRect, bounds, selectedRegion);
                 if (surveyedTidewind) DrawTidewindSurvey(mapRect, bounds, selectedRegion);
+                if (surveyedForest) DrawForestSurvey(mapRect, bounds, selectedRegion, forestBridgeOpen, forestGateOpen, forestReturnOpen);
                 if (surveyedRuins) DrawRuinsSurvey(mapRect, bounds, selectedRegion, ruinsCacheTaken);
 
                 var exits = shownChamber != null ? DesignPackCatalog.TravelExits(shownChamber.Id)
@@ -244,9 +260,54 @@ namespace MistIsle.Runtime
             }
         }
 
-        private static void DrawChartPath(Rect mapRect, Rect bounds, Vector2 origin, IReadOnlyList<Vector2> path, Color color)
+        private void DrawForestSurvey(Rect mapRect, Rect bounds, DesignPackMap region, bool bridgeOpen, bool gateOpen, bool returnOpen)
         {
-            for (int i = 1; i < path.Count; i++)
+            if (Event.current.type != EventType.Repaint) return;
+
+            const int groveIndex = 5;
+            var mainPath = region.Routes[0];
+            DrawChartPath(mapRect, bounds, region.Origin, mainPath, SurveyTrailColor, groveIndex + 1);
+            DrawChartPath(mapRect, bounds, region.Origin, FireflyMeadowTrail, SurveyTrailColor);
+            if (DesignPackCatalog.TryGetInteraction(DesignPackNarrative.ForestSouthEntry, out var entry))
+                DrawNamedPin(mapRect, bounds, entry.ApproachPosition, "南门巡路牌", SurveyTrailColor);
+            DrawChartLandmark(mapRect, bounds, "M02_ANCIENT_GROVE", SurveyTrailColor);
+            if (DesignPackCatalog.TryGetInteraction("M02_FIREFLY_MEADOW", out var meadow))
+                DrawNamedPin(mapRect, bounds, meadow.Position, "萤火草甸 · 藤角鹿", HabitatPinColor, 12f);
+            if (DesignPackCatalog.TryGetInteraction("M02_POLLEN", out var pollen))
+                DrawNamedPin(mapRect, bounds, pollen.Position, "萤火花粉", new Color(.54f, 1f, .63f), -13f);
+
+            Vector2 Plot(Vector2 localPoint) => MapPoint(mapRect, bounds, region.Origin + localPoint);
+            Vector2 grove = mainPath[groveIndex];
+            if (DesignPackCatalog.TryGetInteraction(DesignPackForestGeometry.RootBridge, out var bridge))
+                DrawNamedPin(mapRect, bounds, bridge.Position, bridgeOpen ? "树根桥 · 已接" : "树根桥 · 待修", SurveyTrailColor);
+            if (gateOpen)
+            {
+                var north = DesignPackForestGeometry.NorthApproach;
+                DrawChartDashes(Plot(grove), Plot(north[0]), SurveyTrailColor);
+                DrawChartPath(mapRect, bounds, region.Origin, north, SurveyTrailColor);
+                DrawChartLandmark(mapRect, bounds, DesignPackForestGeometry.SealGate, SurveyTrailColor);
+            }
+            if (returnOpen)
+            {
+                var east = DesignPackForestGeometry.EastReturn;
+                DrawChartPath(mapRect, bounds, region.Origin, east, ReturnTrailColor);
+                DrawNamedPin(mapRect, bounds, region.Origin + DesignPackForestGeometry.SouthThreshold.center,
+                    "南阶回路", ReturnTrailColor);
+                if (bridgeOpen)
+                {
+                    var crossing = DesignPackForestGeometry.BridgeApproach;
+                    DrawChartDashes(Plot(grove), Plot(crossing[0]), ReturnTrailColor);
+                    DrawChartPath(mapRect, bounds, region.Origin, crossing, ReturnTrailColor);
+                    DrawChartDashes(Plot(crossing[crossing.Length - 1]), Plot(east[0]), ReturnTrailColor);
+                }
+            }
+        }
+
+        private static void DrawChartPath(Rect mapRect, Rect bounds, Vector2 origin, IReadOnlyList<Vector2> path, Color color,
+            int pointCount = int.MaxValue)
+        {
+            int count = Mathf.Min(path.Count, pointCount);
+            for (int i = 1; i < count; i++)
                 DrawChartDashes(MapPoint(mapRect, bounds, origin + path[i - 1]), MapPoint(mapRect, bounds, origin + path[i]), color);
         }
 
@@ -329,13 +390,13 @@ namespace MistIsle.Runtime
         {
             if (Event.current.type != EventType.Repaint) return;
             Color surveyed = new Color(.95f, .90f, .75f);
-            DrawLighthousePin(mapRect, bounds, "M04_CAMP", new Color(.54f, 1f, .63f));
-            DrawLighthousePin(mapRect, bounds, "M04_RESONANCE_PLAZA", surveyed);
-            DrawLighthousePin(mapRect, bounds, DesignPackLighthouseGeometry.Gate, surveyed);
+            DrawChartLandmark(mapRect, bounds, "M04_CAMP", new Color(.54f, 1f, .63f));
+            DrawChartLandmark(mapRect, bounds, "M04_RESONANCE_PLAZA", surveyed);
+            DrawChartLandmark(mapRect, bounds, DesignPackLighthouseGeometry.Gate, surveyed);
             if (Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Gate))
-                DrawLighthousePin(mapRect, bounds, "M04_LIGHTHOUSE_FORECOURT", surveyed);
+                DrawChartLandmark(mapRect, bounds, "M04_LIGHTHOUSE_FORECOURT", surveyed);
             if (Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Threshold))
-                DrawLighthousePin(mapRect, bounds, "M04_FINAL_ARENA", surveyed);
+                DrawChartLandmark(mapRect, bounds, "M04_FINAL_ARENA", surveyed);
             if (Session.Progress.storyFlags.Contains(DesignPackNarrative.LighthouseEastLookout)
                 && DesignPackCatalog.TryGetInteraction("M04_EAST_LOOKOUT_CACHE", out var cache))
             {
@@ -345,7 +406,7 @@ namespace MistIsle.Runtime
             }
         }
 
-        private void DrawLighthousePin(Rect mapRect, Rect bounds, string id, Color color)
+        private void DrawChartLandmark(Rect mapRect, Rect bounds, string id, Color color)
         {
             if (!DesignPackCatalog.TryGetInteraction(id, out var landmark)) return;
             DrawNamedPin(mapRect, bounds, landmark.Position, landmark.DisplayName, color);

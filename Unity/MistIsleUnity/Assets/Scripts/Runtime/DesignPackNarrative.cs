@@ -10,6 +10,7 @@ namespace MistIsle.Runtime
         internal const string HomecomingReply = "chapter:reply-sent";
         internal const string LighthouseEastLookout = DesignPackLighthouseGeometry.EastLookout;
         internal const string CampShellSign = "M00_SHELL_PATH_SIGN";
+        internal const string ForestSouthEntry = "M02_SOUTH_ENTRY";
 
         public static OpeningStory CreateOpeningStory()
         {
@@ -189,8 +190,9 @@ namespace MistIsle.Runtime
                     L("narrator", "路牌的叶纹指向辉光林地。背面补着一句：‘找花冠鹿灵之前，请看一眼古树脚下的幼苗。’"));
                 case "M01_EAST_EXIT": return Lines(
                     L("narrator", "东行石牌刻着两道纹路，一道随潮，一道折光。潮汐神殿与晶簇档案馆，都能从遗迹前庭抵达。"));
-                case "M02_SOUTH_ENTRY": return Lines(
-                    L("narrator", "南入口仍能听见潮风小径的水声。森林里的路绕过古树，再向几处支路分开；随时可以循原路回到营地。"));
+                case ForestSouthEntry: return Lines(
+                    L("narrator", "南入口仍能听见潮风小径的水声。门边的巡路牌写着：上了石阶，在岔口往西去萤火草甸，东缘的花粉熟了就可以采。沿石路继续往北则到古树环庭。"),
+                    L("traveler", "藤角鹿常在草甸深处活动。若它愿意同行，就能帮忙接根桥。身边已经有懂根系的伙伴，也可以直接走古树这条路。我把岔口记进航图。"));
                 case "M02_FIREFLY_MEADOW": return Lines(
                     L("narrator", "萤火落在草尖，不时聚向开花的地方。采集者留下的空篮边，还有野生伙伴踩出的小道。"),
                     L("traveler", "这里也有人和伙伴一起走过。先别碰那些没有成熟的花。"));

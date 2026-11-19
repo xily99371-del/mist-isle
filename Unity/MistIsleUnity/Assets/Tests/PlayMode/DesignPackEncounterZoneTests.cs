@@ -209,6 +209,72 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheForestArrivalKeepsThePollenSafeAndTheMeadowEncounterOptional()
+        {
+            yield return PlaceAt(Point(40f, 51.8f), false);
+            for (int step = 0; step < 55 && session.Progress.roomId == "coast-0"; step++)
+            {
+                player.linearVelocity = Vector2.up * 4.2f;
+                yield return new WaitForFixedUpdate();
+            }
+            player.linearVelocity = Vector2.zero;
+            Assert.That(session.Progress.roomId, Is.EqualTo("glowglade-0"), "The real north path did not enter the forest.");
+            BindEncounterSession("M02_FIREFLY_MEADOW");
+            Assert.That(Vector2.Distance(player.position, Point(47f, 3f)), Is.LessThan(.3f));
+            Assert.That(session.Progress.visitedMapIds, Does.Contain("glowglade-0"));
+
+            int rolls = 0;
+            zone.Configure(session, node, new EncounterZoneSettings(3f, .5f, 0f, 0f), () => { rolls++; return 0f; });
+            Assert.That(zone.WorldBounds, Is.EqualTo(new Rect(512f + 14.5f, 16.5f, 7.5f, 6f)));
+
+            yield return WalkTo(Point(47f, 6.45f));
+            yield return WalkTo(Point(44.85f, 6.45f));
+            yield return TapNearby("M02_SOUTH_ENTRY");
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain("M02_SOUTH_ENTRY"));
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Progress.storyFlags, Does.Contain("M02_SOUTH_ENTRY"), "The completed arrival note did not update the chart condition.");
+
+            yield return WalkTo(Point(47f, 6.45f));
+            yield return WalkTo(Point(47f, 12f));
+            yield return WalkTo(Point(39f, 19f));
+            yield return WalkTo(Point(33f, 21.2f));
+            yield return WalkTo(Point(26.4f, 23.2f));
+            yield return WalkTo(Point(24f, 23.8f));
+            int pollen = session.Inventory.GetCount("pollen");
+            var glow = GameObject.Find("M02_POLLEN_Pickup")?.transform.Find("Gatherable firefly pollen light");
+            Assert.That(glow, Is.Not.Null, "The harvested pollen needs a visible local light.");
+            yield return TapNearby("M02_POLLEN");
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(pollen + 2));
+            Assert.That(glow.gameObject.activeInHierarchy, Is.False, "The harvested light stayed visible during cooldown.");
+            Assert.That(session.Progress.nodeRefreshStates.Any(value => value.id == "M02_POLLEN"), Is.True);
+            Assert.That(rolls, Is.Zero, "The main path or visible public flower patch rolled a wild encounter.");
+            Assert.That(session.Battle, Is.Null);
+
+            yield return WalkTo(Point(25.1f, 25f));
+            yield return WalkTo(Point(19f, 25f));
+            yield return WalkTo(Point(19f, 23.1f));
+            Assert.That(rolls, Is.Zero);
+            yield return WalkTo(Point(19f, 18.2f), stopAtBattle: true);
+            Assert.That(rolls, Is.EqualTo(1));
+            Assert.That(zone.WorldBounds.Contains(player.position), Is.True);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Battle));
+            Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.Wild));
+            CollectionAssert.Contains(new[] { "wild-04", "wild-05", "wild-06" }, session.Battle.Wild.speciesId);
+            Assert.That(session.Battle.Wild.level, Is.InRange(3, 6));
+            Assert.That(session.Battle.IsCaptureLesson, Is.False);
+        }
+
+        private IEnumerator TapNearby(string id)
+        {
+            yield return new WaitForSecondsRealtime(.24f);
+            var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+            var target = session.World.Interactions.Single(value => value.Id == id);
+            Assert.That(sensor.Current, Is.SameAs(target), "The real traveler could not use " + id + " from the walked route.");
+            Assert.That(sensor.TryInteractCurrent(), Is.True, id);
+        }
+
+        [UnityTest]
         public IEnumerator CrystalHabitatKeepsTheNorthernMainRoadOptionalAndBothSideEntrancesReallyWalkable()
         {
             yield return UseRuinsHabitat(new Vector2(93.8f,34f));
@@ -376,12 +442,12 @@ namespace MistIsle.Tests
             data.playerX=foot.x; data.playerY=foot.y;
             Assert.That(session.Saves.Save(data,out reason),Is.True,reason);
             session.ContinueJourney();
-            BindRuinsSession(encounterId);
+            BindEncounterSession(encounterId);
             yield return new WaitForFixedUpdate();
             Assert.That(Vector2.Distance(player.position,foot),Is.LessThan(.05f),"The habitat's intended dry approach was unsafe.");
         }
 
-        private void BindRuinsSession(string encounterId="M03_CRYSTAL_ENCOUNTER")
+        private void BindEncounterSession(string encounterId="M03_CRYSTAL_ENCOUNTER")
         {
             session.GetComponent<OpeningDirector>().enabled=false;
             player=session.PlayerTransform.GetComponent<Rigidbody2D>();
@@ -403,7 +469,7 @@ namespace MistIsle.Tests
             session=root.AddComponent<GameSession>();session.SaveDirectoryOverride=saveDirectory;
             yield return null;
             session.ContinueJourney();
-            BindRuinsSession();
+            BindEncounterSession();
             yield return new WaitForFixedUpdate();
         }
 

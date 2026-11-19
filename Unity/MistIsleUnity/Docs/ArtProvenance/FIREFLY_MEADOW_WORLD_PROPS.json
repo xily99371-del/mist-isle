@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-20",
+  "generator": "built-in image_gen.imagegen with transparent RGBA",
+  "generatedFilename": "exec-69794e7b-e655-4a1c-ac84-93ff70f76e4f.png",
+  "source": {
+    "path": "Assets/Art/MapDesignAdditions/Source/ForestMeadowEntranceV1-source.png",
+    "sha256": "7106367313244ddecdee970e5ccedeb45cccc2370ee915a6d7818aa68aeeec0d"
+  },
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M01_TidewindPath/Blueprint.png (drawing title M02 Glowglade)",
+    "Docs/MapDesignSource/v01/03_Objects/Forest/Objects_Forest_Nature.png"
+  ],
+  "assets": [
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/ForestSouthLanternPierV1.png",
+      "originalTopLeftCrop": [
+        0,
+        0,
+        700,
+        821
+      ],
+      "sha256": "957ab3d7664e718d845179641e2ef30e8c0ebeb078322515de8525de32d372c9",
+      "use": "South entrance piers with separate stone foundations and URP lights."
+    },
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/ForestMeadowFlowerBankV1.png",
+      "originalTopLeftCrop": [
+        700,
+        0,
+        1215,
+        821
+      ],
+      "sha256": "1b02d72dd50d708996bf432f108c916c2e96e15d001b3af593c93182d84e439f",
+      "use": "Deep meadow vegetation, low border flowers and the visible harvested pollen bank."
+    }
+  ],
+  "import": "DesignPackArtAdditionsImporter creates two independent sprites with real alpha, one clear pixel margin, custom bottom pivot, 16 PPU, point sampling, no mipmaps or compression.",
+  "prompt": "Generate a two-column transparent sprite source sheet with exactly TWO standalone cutout game objects for an original top-down pixel RPG. References are the full submitted M02 Glowglade map blueprint and the submitted approved Forest Nature prop source atlas. Treat both as visual design references for this game. On the LEFT draw ONE monumental ancient woodland gate lantern pillar, lit pale gold at its top, straight upright weathered cool blue-gray ashlar tiers and a strong broad square ground footing; like a single pillar flanking 南入口 on the M02 concept. Front three-quarter view with some top faces visible. Keep ornament leafy and restrained, narrow upper lip and heavy base that can share a terrace with a stone stair. Clinging dark olive creeping ivy, a few small pale lilac flowers only at the base, luminous yellow in the narrow glass lantern, no glow outside the silhouette. On the RIGHT draw ONE low wide cohesive flora clump for the firefly meadow. Distinct purple and pale white taller wildflower spikes, a few buttercream and pale cyan pollen flowers, grouped narrow green reeds and low dense moss. Dense layered silhouettes with irregular tapered base made only of attached leaves, some edge blades at different heights. It must be garden-scale ground foliage, roughly 2.4 times wider than tall, with no roots or soil outside the silhouette, readable when repeated in front of shorter flowers. Mixed tufts, no distant landscape, no outer haze or magic particles. Preserved pixel aesthetic throughout, structural stepped edges and clean uniform pixel clusters similar to the reference trees and stair tiles, crisp at ~110 pixels for each object. Isolated orthographic top-down RPG ground-aligned prop with clear outline and varied shadow. Single sheet true RGBA transparent background and large transparent gap; NO scene, no shadow below objects, no characters, no lettering, no UI, no extra variants. Both fully in view and each occupies its own wide cell with margin."
+}

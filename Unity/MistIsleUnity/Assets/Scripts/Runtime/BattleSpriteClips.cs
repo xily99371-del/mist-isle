@@ -44,6 +44,8 @@ namespace MistIsle.Runtime
             "moss-lumi-awakened" => new Vector2(335, 335),
             "wild-01" => new Vector2(340, 315),
             "wild-03" => new Vector2(360, 318),
+            "wild-04" => new Vector2(372, 313),
+            "wild-05" or "wild-06" => new Vector2(352, 326),
             "glowglade-warden" => new Vector2(414, 338),
             "tidal-warden" => new Vector2(410, 296),
             "crystal-warden" => new Vector2(414, 270),

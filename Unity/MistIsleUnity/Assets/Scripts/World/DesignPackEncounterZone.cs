@@ -76,15 +76,21 @@ namespace MistIsle.World
         {
             bounds = Rect.zero;
             if (candidate == null || candidate.Kind != "encounter" || candidate.Id == "tutorial-coast-crab"
-                || candidate.EncounterSpeciesIds == null || candidate.EncounterSpeciesIds.Length == 0
-                || candidate.Raw == null || !candidate.Raw.TryGetValue("rect", out object source)
-                || !(source is IList<object> rect) || rect.Count != 4) return false;
-            float x = Convert.ToSingle(rect[0], CultureInfo.InvariantCulture);
-            float y = Convert.ToSingle(rect[1], CultureInfo.InvariantCulture);
-            float width = Convert.ToSingle(rect[2], CultureInfo.InvariantCulture);
-            float height = Convert.ToSingle(rect[3], CultureInfo.InvariantCulture);
-            if (!Finite(x) || !Finite(y) || !Finite(width) || !Finite(height) || width <= 0f || height <= 0f) return false;
-            bounds = new Rect(DesignPackCatalog.GetMap(candidate.MapId).Origin + new Vector2(x, y), new Vector2(width, height));
+                || candidate.EncounterSpeciesIds == null || candidate.EncounterSpeciesIds.Length == 0) return false;
+            Rect local;
+            if (candidate.WalkEncounterRect.HasValue) local = candidate.WalkEncounterRect.Value;
+            else
+            {
+                if (candidate.Raw == null || !candidate.Raw.TryGetValue("rect", out object source)
+                    || !(source is IList<object> rect) || rect.Count != 4) return false;
+                local = new Rect(Convert.ToSingle(rect[0], CultureInfo.InvariantCulture),
+                    Convert.ToSingle(rect[1], CultureInfo.InvariantCulture),
+                    Convert.ToSingle(rect[2], CultureInfo.InvariantCulture),
+                    Convert.ToSingle(rect[3], CultureInfo.InvariantCulture));
+            }
+            if (!Finite(local.x) || !Finite(local.y) || !Finite(local.width) || !Finite(local.height)
+                || local.width <= 0f || local.height <= 0f) return false;
+            bounds = new Rect(DesignPackCatalog.GetMap(candidate.MapId).Origin + local.position, local.size);
             return true;
         }
 

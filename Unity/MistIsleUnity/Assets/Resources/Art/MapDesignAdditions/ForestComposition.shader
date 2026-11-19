@@ -61,6 +61,9 @@ Shader "MistIsle/Forest Composition"
                     half3 grass=SAMPLE_TEXTURE2D(_GrassTex,sampler_GrassTex,frac(p+warp)).rgb;
                     grass=lerp(half3(.17,.34,.28),half3(.44,.55,.28),macro)*(.90+grain*.16);
                     grass=lerp(grass,SAMPLE_TEXTURE2D(_GrassTex,sampler_GrassTex,frac(p*1.41+warp)).rgb,.21);
+                    half meadow=smoothstep(.16,.75,data.a+(macro-.5)*.20);
+                    half3 litLeaves=lerp(half3(.30,.48,.29),half3(.57,.63,.31),macro)*(.95+grain*.11);
+                    grass=lerp(grass,litLeaves,meadow*.83);
                     half3 earth=SAMPLE_TEXTURE2D(_PathTex,sampler_PathTex,frac(p*.85+warp)).rgb;
                     earth=lerp(half3(.57,.48,.32),earth,.24)*(.97+grain*.055);
                     float court=1-smoothstep(4.5,6.4,length((p-float2(47,42))*float2(1,.89))+(macro-.5)*1.15);

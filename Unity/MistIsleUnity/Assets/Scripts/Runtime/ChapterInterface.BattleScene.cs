@@ -148,7 +148,7 @@ namespace MistIsle.Runtime
 
             float u = source.x / sprite.texture.width;
             float uSpan = source.width / sprite.texture.width;
-            bool flip = enemy && (speciesId is "glowglade-warden" or "wild-01" or "wild-03")
+            bool flip = enemy && (speciesId is "glowglade-warden" or "wild-01" or "wild-03" or "wild-04" or "wild-05" or "wild-06")
                 || reversed && !enemy;
             var uv = new Rect(flip ? u + uSpan : u, source.y / sprite.texture.height,
                 flip ? -uSpan : uSpan, source.height / sprite.texture.height);

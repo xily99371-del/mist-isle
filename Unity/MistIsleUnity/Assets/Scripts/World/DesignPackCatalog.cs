@@ -141,6 +141,8 @@ namespace MistIsle.World
                 Requires = Strings(source, "requires"), ItemId = Text(extra, "item_id"),
                 Amount = Number(extra, "amount", 1), RespawnSeconds = Number(extra, "respawn_seconds", Number(source, "respawn_seconds", kind == "encounter" ? 120 : 0)),
                 EncounterSpeciesIds = Strings(extra, "encounter_species_ids"), MinLevel = Number(extra, "min_level", 1),
+                WalkEncounterRect = extra.TryGetValue("walk_encounter_rect", out var walkRect)
+                    && walkRect is List<object> walkValues && walkValues.Count == 4 ? Rect(walkValues) : null,
                 MaxLevel = Number(extra, "max_level", 3), FieldAbility = Text(extra, "field_ability"),
                 RequiredGuardianId = Text(extra, "requires_guardian"),
                 RequiredFieldId = Text(extra, "requires_field"),
@@ -224,6 +226,7 @@ namespace MistIsle.World
         public int Amount { get; internal set; }
         public int RespawnSeconds { get; internal set; }
         public string[] EncounterSpeciesIds { get; internal set; }
+        public Rect? WalkEncounterRect { get; internal set; }
         public int MinLevel { get; internal set; }
         public int MaxLevel { get; internal set; }
         public string FieldAbility { get; internal set; }
