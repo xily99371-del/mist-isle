@@ -56,6 +56,41 @@ namespace MistIsle.Tests
             }
         }
 
+        [Test]
+        public void ShellExchangeIsRepeatableAndPollenResaleDoesNotExceedTheInputValue()
+        {
+            var inventory = new Inventory();
+            inventory.Add("shell", 4);
+            inventory.Add(ShopCatalog.CurrencyItemId, 2);
+            Assert.That(ShopService.TryExchangePollen(inventory, out var reason), Is.True, reason);
+            Assert.That(ShopService.TryExchangePollen(inventory, out reason), Is.True, reason);
+            Assert.That(inventory.GetCount("shell"), Is.Zero);
+            Assert.That(inventory.GetCount(ShopCatalog.CurrencyItemId), Is.Zero);
+            Assert.That(inventory.GetCount("pollen"), Is.EqualTo(4));
+
+            var saleOnly = new Inventory();
+            saleOnly.Add("shell", 4);
+            saleOnly.Add(ShopCatalog.CurrencyItemId, 2);
+            Assert.That(ShopService.TrySell(inventory, "pollen", 4, 0, out reason), Is.True, reason);
+            Assert.That(ShopService.TrySell(saleOnly, "shell", 4, 0, out reason), Is.True, reason);
+            Assert.That(inventory.GetCount(ShopCatalog.CurrencyItemId), Is.LessThan(saleOnly.GetCount(ShopCatalog.CurrencyItemId)));
+        }
+
+        [TestCase(1, 1, 0, "贝壳")]
+        [TestCase(2, 0, 0, "共鸣贝")]
+        [TestCase(2, 1, int.MaxValue - 1, "上限")]
+        public void ARejectedShellExchangeLeavesAllThreeStacksUnchanged(int shells, int coins, int pollen, string error)
+        {
+            var inventory = new Inventory();
+            inventory.Add("shell", shells);
+            if (coins > 0) inventory.Add(ShopCatalog.CurrencyItemId, coins);
+            if (pollen > 0) inventory.Add("pollen", pollen);
+            string before = Snapshot(inventory);
+            Assert.That(ShopService.TryExchangePollen(inventory, out var reason), Is.False);
+            Assert.That(reason, Does.Contain(error));
+            Assert.That(Snapshot(inventory), Is.EqualTo(before));
+        }
+
         [TestCase("pollen")]
         [TestCase("crystal")]
         [TestCase("shell")]

@@ -155,6 +155,34 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheCampShopExchangesAGatheredShellForNurseryPollenAndSavesItForALegacyJourney()
+        {
+            ResumeExploration(openingStage: OpeningStage.None);
+            session.Inventory.Add("shell");
+            yield return Interact(Target("M00_GATHER_SHELL"), Vector2.up * .8f);
+            Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(2));
+            int balance = session.Inventory.GetCount(ShopCatalog.CurrencyItemId);
+
+            session.ExchangePollenSupplies();
+            Assert.That(session.Inventory.GetCount("pollen"), Is.Zero, "Exchange must be used from the actual shop.");
+            yield return Interact(Target("M00_SUPPLY_SHOP"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Shop));
+            session.ExchangePollenSupplies();
+            Assert.That(session.Inventory.GetCount("shell"), Is.Zero);
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(balance - 1));
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2));
+            session.ExchangePollenSupplies();
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(balance - 1));
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2));
+
+            yield return RestartFromDisk();
+            Assert.That(session.Progress.roomId, Is.EqualTo("camp-0"));
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(balance - 1));
+            Assert.That(session.Inventory.GetCount("shell"), Is.Zero);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2));
+        }
+
+        [UnityTest]
         public IEnumerator RealShopNodePurchasesSurviveDestructionAndContinuationWithTheSameBalanceAndPosition()
         {
             ResumeExploration();

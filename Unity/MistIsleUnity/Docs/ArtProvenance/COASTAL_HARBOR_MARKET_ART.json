@@ -1,0 +1,72 @@
+{
+    "date":  "2026-11-21",
+    "generator":  "built-in image_gen.imagegen transparent RGBA",
+    "sources":  [
+                    {
+                        "path":  "Assets/Art/MapDesignAdditions/Source/HarborMarketV2-source.png",
+                        "generatedFilename":  "exec-b1aa9586-be15-47aa-9196-3c90263b745b.png",
+                        "sha256":  "a1e0401d55754889d03f3059fb7a3de9890f02ef17d55690449b171cf88871a1",
+                        "references":  [
+                                           "Docs/MapDesignSource/v01/01_Maps/M00_CoastalCamp/Blueprint.png",
+                                           "Docs/MapDesignSource/v01/03_Objects/Coastal/Objects_Coastal_Props.png"
+                                       ],
+                        "prompt":  "Three separated alpha-transparent standalone 2D pixel-art building modules, on one wide 3:1 transparent sheet, freely unequal width modules from left to right with at least 80 px clear alpha between each. Original game Mist Isle, warm atmospheric 3/4 overhead view. Attached #1 is actual M00 Coastal Camp blueprint: follow its west pink cream supply stall and smaller southern blue quay awning; #2 is the original approved Coastal object atlas for wood, colors, and pixel scale. LEFT widest: a substantial old coastal market stall matching pink/salmon and warm ivory alternating cloth awning, on timber framework, cloth shading shows cloth stretched over an A-frame beam and slightly flared side drape. Tall timber posts with visible joinery and small stone weights, canopy sits over a dark shaded interior, counter under canopy with a few back-of-counter jars, sacks and crate stock, clearly legible perspective, open shelf sides. No person; lower structure fully contained, no big platform underneath as an independent deck will mount it. MIDDLE: smaller blue-indigo and ivory fabric freight awning carrying one weathered crate and one rolled cloth behind an open front, support posts with upright connected beams and tiny stone-buried feet, fabric canopy and side shown. A small blue market banner may hang from one post if integrally attached. NO ground plane. RIGHT: detached broad walkable plank deck with genuine plank direction, clipped trapezoid angle, 3 low wooden entry steps on southwest of front; thin staggered weathered slate and log retaining face, square back attachment edge, few weathering lines. Entire open platform, no bench or crates, rails limited to load-bearing side so near center and both routes clear. Use distinct tight native pixel clusters and restrained pixel highlights, not soft painting, design appropriate traveler\u0027s height ~1.62 game units and main awning ~6.5 tall. Small warm textures with readable silhouette; no sky, clouds, water, grass pads, scenery, text, labels, characters, background cast shadows, checkerboard or image frame. Genuinely transparent margins and around each object. Exact order pink stall, blue dispatch awning, low deck. This is a production atlas source to cut into three independent sprites.",
+                        "outputs":  [
+                                        {
+                                            "path":  "Assets/Resources/Art/MapDesignAdditions/HarborMarketHallV2.png",
+                                            "crop":  [
+                                                         0,
+                                                         0,
+                                                         930,
+                                                         724
+                                                     ],
+                                            "sha256":  "36c6586869d2b4a7c4d2eba3e1ed3a593dab90887f3b32715702cfb01bf7cecc"
+                                        },
+                                        {
+                                            "path":  "Assets/Resources/Art/MapDesignAdditions/HarborExchangeAwningV1.png",
+                                            "crop":  [
+                                                         930,
+                                                         0,
+                                                         530,
+                                                         724
+                                                     ],
+                                            "sha256":  "e24653e6a60086401eee8816b20dc3cd6a06a62e231f17450fb9f0aaab542327"
+                                        },
+                                        {
+                                            "path":  "Assets/Resources/Art/MapDesignAdditions/HarborMarketDeckV1.png",
+                                            "crop":  [
+                                                         1460,
+                                                         0,
+                                                         712,
+                                                         724
+                                                     ],
+                                            "sha256":  "0f260ba15cd6c318ae7636a28d9fc5c79db14d3d8a7f515f2326312e9c4bcd2e"
+                                        }
+                                    ]
+                    },
+                    {
+                        "path":  "Assets/Art/MapDesignAdditions/Source/CampEastTrailGateV1-source.png",
+                        "generatedFilename":  "exec-f24cdab8-10d0-429c-a72f-5a764b6e1657.png",
+                        "sha256":  "345017b8080c9e813720d9fd31e03da15c98e67d4c30593477b7ffee450899b0",
+                        "references":  [
+                                           "Docs/MapDesignSource/v01/01_Maps/M00_CoastalCamp/Blueprint.png",
+                                           "Builds/Verification/20261121-design-0443/M00-before-harbor-market.png"
+                                       ],
+                        "prompt":  "Create ONE standalone transparent true RGBA pixel RPG environment prop for original game Mist Isle. Ref #1 is approved M00 Coastal Camp blueprint. Select only the little timber trail gateway with a soft blue banner near the far right camp exit below Shiguang\u0027s blue tent. Ref #2 is an actual Unity game view with golden camp dirt and blue props: match pixel sharpness and warm old wood. A robust walk-through trail gateway seen orthographically from a mild 3/4 overhead game viewpoint, wide, simple, approachable, no roof, two sturdy weathered warm light wood upright posts with little ribbed joinery and pale blue rope fastening, broad lintel with a cobalt/sky-blue cloth swag and small faded ivory compass flower woven at center. Main open passage is truly transparent (no floor platform or panels within), clean ground feet with narrow stone footing bases and two little lavender flower tufts planted mostly externally. Approximately 4.8 tiles projected width by 4.0 tiles projected height. Design around 16px terrain tile, distinct crisp pixel clusters and a few restrained shading tones, not a vector shape or photorealistic. Keep solid texture and dimension in timber and visible tops of both feet. Single unit, centered full cutout, solid wood and painted cloth, no exterior glow, no detached rocks, no environment or terrain background, no cast shadow, no text or icon overlays, no other objects, no checkerboard; real alpha zero outside and within the opening.",
+                        "outputs":  [
+                                        {
+                                            "path":  "Assets/Resources/Art/MapDesignAdditions/CampEastTrailGateV1.png",
+                                            "crop":  [
+                                                         0,
+                                                         0,
+                                                         1374,
+                                                         1145
+                                                     ],
+                                            "sha256":  "9252de60f4850841dfbc61df472321db015c1bdbc4d57665d04adfaf59614055"
+                                        }
+                                    ]
+                    }
+                ],
+    "import":  "DesignPackArtAdditionsImporter.ImportHarborCamp uses reviewed independent alpha crops, 16 PPU, point sampling, bottom-center pivots, no resampling or mipmaps. Original source images and approved atlas are retained.",
+    "use":  "The western market uses three component sprites, retaining an open central approach. Two separate collision bodies sit under the timber feet of the eastern trail banner."
+}

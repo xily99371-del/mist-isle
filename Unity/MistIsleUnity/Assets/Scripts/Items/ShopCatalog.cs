@@ -26,6 +26,9 @@ namespace MistIsle.Items
     {
         public const string CurrencyItemId = "camp-token";
         public const string CurrencyDisplayName = "共鸣贝";
+        internal const int PollenExchangeShells = 2;
+        internal const int PollenExchangeCoins = 1;
+        internal const int PollenExchangeYield = 2;
 
         // A zero buy price means the camp only purchases this material from the traveler.
         // Stable existing item ids also keep shop transactions compatible with inventory saves.

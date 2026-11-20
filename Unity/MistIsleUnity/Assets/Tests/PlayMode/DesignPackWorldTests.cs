@@ -100,7 +100,7 @@ namespace MistIsle.Tests
         public IEnumerator GuideStraightSegmentsCannotPassThroughWaterBuildingsOrFurniture()
         {
             string[][] paths = {
-                new[] { "campfire-approach", "guide-camp-waypoint", "guide-exit-wait" },
+                new[] { "campfire-approach", "guide-camp-waypoint", "guide-exit-wait", "coast-exit" },
                 new[] { "coast-arrival", "coast-waypoint-1", "coast-waypoint-2", "coast-waypoint-3", "tutorial-viewpoint" }
             };
             foreach (var path in paths)
@@ -112,6 +112,20 @@ namespace MistIsle.Tests
                         .Where(hit => hit.collider != null && !hit.collider.isTrigger && hit.collider.transform.IsChildOf(root.transform)).ToArray();
                     Assert.That(hits, Is.Empty, path[i - 1] + " -> " + path[i] + " crosses solid geometry.");
                 }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator CampEastWaygateHasSolidPostFeetAndAnOpenTrail()
+        {
+            var gates = root.GetComponentsInChildren<BoxCollider2D>()
+                .Where(body => body.name.StartsWith("East trail waygate")).ToArray();
+            Assert.That(gates.Length, Is.EqualTo(2));
+            foreach (var post in gates)
+                Assert.That(SolidsAt(post.bounds.center, .06f), Does.Contain(post));
+            Vector2 gateOpening = (gates[0].bounds.center + gates[1].bounds.center) * .5f;
+            Assert.That(SolidsAt(gateOpening, .26f), Is.Empty);
+            Assert.That(SolidsAt(new Vector2(59f, 24f), .26f), Is.Empty);
             yield return null;
         }
 

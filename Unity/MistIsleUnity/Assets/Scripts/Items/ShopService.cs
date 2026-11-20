@@ -41,6 +41,30 @@ namespace MistIsle.Items
             return true;
         }
 
+        internal static bool CanExchangePollen(Inventory inventory, out string reason)
+        {
+            if (inventory == null) { reason = "背包尚未就绪。"; return false; }
+            if (inventory.GetCount("shell") < ShopCatalog.PollenExchangeShells)
+            { reason = "需要贝壳 ×" + ShopCatalog.PollenExchangeShells + "。"; return false; }
+            if (inventory.GetCount(ShopCatalog.CurrencyItemId) < ShopCatalog.PollenExchangeCoins)
+            { reason = "共鸣贝不足。"; return false; }
+            if (inventory.GetCount("pollen") > int.MaxValue - ShopCatalog.PollenExchangeYield)
+            { reason = "花粉数量已达上限。"; return false; }
+
+            reason = null;
+            return true;
+        }
+
+        public static bool TryExchangePollen(Inventory inventory, out string reason)
+        {
+            if (!CanExchangePollen(inventory, out reason)) return false;
+            inventory.TryConsume("shell", ShopCatalog.PollenExchangeShells);
+            inventory.TryConsume(ShopCatalog.CurrencyItemId, ShopCatalog.PollenExchangeCoins);
+            inventory.Add("pollen", ShopCatalog.PollenExchangeYield);
+            reason = "换得花粉 ×" + ShopCatalog.PollenExchangeYield + "。";
+            return true;
+        }
+
         private static bool Validate(Inventory inventory, string offerId, int amount, int sealCount,
             out ShopOffer offer, out string reason)
         {

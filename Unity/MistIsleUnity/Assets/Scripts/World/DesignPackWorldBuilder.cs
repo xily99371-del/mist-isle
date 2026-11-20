@@ -62,12 +62,14 @@ namespace MistIsle.World
                 }
                 if (map.Id == "M04") DesignPackLighthouseScene.Attach(mapRoot, layout, onInteract);
                 if (map.Id == "M00") DesignPackCampLanding.Attach(mapRoot, art.Material);
+                if (map.Id == "M00") DesignPackHarborMarket.Attach(mapRoot, art.Material);
                 DesignPackAtmosphere.Attach(mapRoot, map.Id, map.Bounds);
                 if (map.Id == "M00") {
                     DesignPackCoastalComposition.Attach(mapRoot);
                     DesignPackCampTerraces.Attach(mapRoot);
                     DesignPackCampOverlook.Attach(mapRoot, art.Material);
                     DesignPackCampBoundaryCliffs.Attach(mapRoot);
+                    DesignPackCampEastTrail.Attach(mapRoot, art.Material);
                 }
                 if (map.Id == "M03")
                 {
@@ -210,7 +212,6 @@ namespace MistIsle.World
                 Sprite sprite = null; float height = 1f; Vector2 placement = node.Position - map.Origin;
                 switch (node.SourceId)
                 {
-                    case "M00_SUPPLY_SHOP": sprite = art.Get("MapDesignAdditions/SupplyShopV1") ?? art.Get("Environment/CampSupply"); height = 6f; placement = new Vector2(16.5f, 27f); break;
                     case "M00_TRAVELER_HUT": sprite = art.Get("Environment/House"); height = 9f; placement = new Vector2(29f, 35f); break;
                     case "M00_STORAGE": sprite = art.Get("MapDesignAdditions/StorageShedV1"); height = 6.5f; placement = new Vector2(51f, 35f); break;
                     case "M00_SHIGUANG_STATION": sprite = art.Get("MapDesignAdditions/GuideStationV1"); height = 4.6f; placement = new Vector2(45f, 31.5f); break;
@@ -352,7 +353,7 @@ namespace MistIsle.World
                 (new Vector2(60.2f,37.5f), "ForestFir", 5.5f), (new Vector2(56.75f,33.6f), "ForestOak", 5.1f),
                 (new Vector2(61.3f,31.9f), "ForestAmberOak", 4.5f), (new Vector2(6.2f,29.35f), "ForestFir", 5.1f),
                 (new Vector2(4.95f,24.3f), "ForestOak", 5.45f), (new Vector2(8.45f,22f), "Tree", 5.2f),
-                (new Vector2(6.4f,18f), "ForestAmberOak", 5.15f), (new Vector2(10.2f,17.25f), "ForestOak", 4.55f),
+                (new Vector2(6.4f,18f), "ForestAmberOak", 5.15f), (new Vector2(8.5f,19.3f), "ForestOak", 4.55f),
                 (new Vector2(38.45f,12.4f), "ForestFir", 4.1f), (new Vector2(46.4f,14.05f), "ForestOak", 5.15f),
                 (new Vector2(51.7f,14.8f), "Tree", 5.35f), (new Vector2(58.1f,14.95f), "ForestAmberOak", 4.7f)
             };
@@ -370,7 +371,7 @@ namespace MistIsle.World
                     understory + new Vector2(.52f, -.44f), .72f, art.Material);
             }
 
-            foreach (var foot in new[] { new Vector2(14.2f,23.2f), new Vector2(19.6f,20.95f), new Vector2(23.2f,23.65f),
+            foreach (var foot in new[] { new Vector2(19.6f,20.95f), new Vector2(23.2f,23.65f),
                 new Vector2(29.3f,15.25f), new Vector2(37.4f,16.7f), new Vector2(43.5f,20.15f), new Vector2(54.9f,29.5f),
                 new Vector2(53.3f,18.65f), new Vector2(59.7f,18.05f), new Vector2(17.85f,12.55f) })
             {
@@ -384,11 +385,6 @@ namespace MistIsle.World
         private static void BuildCampShoreGarden(Dictionary<string, Transform> layers, Art art)
         {
             Transform plants = layers["PropsFront"], solids = layers["Collision"];
-            var shelter = new Vector2(11.6f, 17.45f);
-            Prop(plants, "Harbour rest shelter", art.Get("Environment/Tent"), shelter, 3.35f, art.Material);
-            Prop(plants, "Shelter barrel", art.Get("Environment/Barrel"), shelter + new Vector2(1.9f, -.36f), 1.05f, art.Material);
-            Prop(plants, "Harbour lantern", art.Get("Environment/Lantern"), shelter + new Vector2(-1.1f, -.45f), 1.5f, art.Material);
-            Box(solids, "Foundation-Harbour shelter canvas", shelter + new Vector2(0, .43f), new Vector2(2.05f, .63f));
 
             foreach (var point in new[] { new Vector2(46.75f, 17.45f), new Vector2(49.6f, 17.2f), new Vector2(58.35f, 13.1f) })
             {
@@ -702,7 +698,11 @@ namespace MistIsle.World
                         }
                     corridors.Add(new[] { nearest, target });
                 }
-                if (map.Id == "M00") corridors.Add(new[] { new Vector2(32f, 22.3f), new Vector2(50f, 25f), new Vector2(59f, 25.8f) });
+                if (map.Id == "M00")
+                {
+                    corridors.Add(new[] { new Vector2(32f, 22.3f), new Vector2(50f, 25f), new Vector2(59f, 25.8f) });
+                    corridors.Add(DesignPackHarborMarket.ApproachTrail);
+                }
                 if (map.Id == "M01")
                 {
                     corridors.Add(new[] { new Vector2(3f, 28f), new Vector2(12f, 28f), new Vector2(19f, 32f), new Vector2(28f, 34f), new Vector2(31f, 35f) });

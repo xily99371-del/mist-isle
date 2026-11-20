@@ -38,6 +38,7 @@ namespace MistIsle.Editor
         public static void ImportAdditions()
         {
             Import(Source + "SupplyShopV1-source.png", null, "SupplyShopV1");
+            ImportHarborCamp();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -77,6 +78,24 @@ namespace MistIsle.Editor
             Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(646, 164, 109, 99), "IslandStoneSteps");
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             Debug.Log("MIST_ISLE_DESIGN_ADDITIONS: independent props imported with real alpha, 16PPU and bottom pivots.");
+        }
+
+        public static void ImportHarborCamp()
+        {
+            const string market = Source + "HarborMarketV2-source.png";
+            Import(market, new RectInt(0, 0, 930, 724), "HarborMarketHallV2");
+            Import(market, new RectInt(930, 0, 530, 724), "HarborExchangeAwningV1");
+            Import(market, new RectInt(1460, 0, 712, 724), "HarborMarketDeckV1");
+            Import(Source + "CampEastTrailGateV1-source.png", null, "CampEastTrailGateV1");
+            ValidateHarborCamp();
+        }
+
+        private static void ValidateHarborCamp()
+        {
+            Validate("HarborMarketHallV2");
+            Validate("HarborExchangeAwningV1");
+            Validate("HarborMarketDeckV1");
+            Validate("CampEastTrailGateV1");
         }
 
         public static void ImportLighthouseEastLookout()
@@ -265,6 +284,7 @@ namespace MistIsle.Editor
                 Validate(name);
             foreach (var prop in ForestProps) Validate(prop.Name);
             foreach (string art in SceneArtwork) Validate(art);
+            ValidateHarborCamp();
             Validate("IslandSealPlatform");
             Validate("IslandStoneSteps");
             Validate("LighthouseEastScopeV1");

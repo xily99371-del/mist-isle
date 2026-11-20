@@ -119,6 +119,12 @@ namespace MistIsle.Tests
         {
             var polygon = Foundation("M00_SUPPLY_SHOP");
             Assert.That(polygon.points.Length, Is.GreaterThan(4), "The coarse map zone was reused as an exact footprint.");
+            var canopy = root.GetComponentsInChildren<SpriteRenderer>().Single(item => item.name == "M00_SUPPLY_SHOP_Art");
+            Assert.That(canopy.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/HarborMarketHallV2")));
+            Assert.That(canopy.bounds.size.y, Is.GreaterThan(7.4f));
+            var deck = root.GetComponentsInChildren<SpriteRenderer>().Single(item => item.name == "Walkable timber market deck and south ramp");
+            Assert.That(deck.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/HarborMarketDeckV1")));
+            Assert.That(deck.sortingOrder, Is.LessThan(canopy.sortingOrder));
             yield return ClearLeg(new Vector2(12.5f,26.35f),new Vector2(20.5f,26.35f));
             yield return ClearLeg(new Vector2(12.5f,26.35f),new Vector2(12.5f,29.7f));
             yield return ClearLeg(new Vector2(20.5f,26.35f),new Vector2(20.5f,29.7f));
@@ -126,6 +132,24 @@ namespace MistIsle.Tests
             foreach (var point in new[] {new Vector2(14f,27.5f),new Vector2(16.5f,28.2f),new Vector2(19.3f,28.2f)})
                 yield return SolidLeg(new Vector2(point.x,25.8f),point,polygon);
             Assert.That(polygon.OverlapPoint(new Vector2(16.5f,34f)), Is.False, "Transparent space above the shop is still a solid wall.");
+
+            var oldSaveFoot = new Vector2(15.15f, 25.18f);
+            var approach = new[] { new Vector2(10.45f, 9.65f), new Vector2(12.3f, 11.15f), new Vector2(14.9f, 13.6f),
+                new Vector2(15.5f, 16.4f), new Vector2(15.9f, 20f), oldSaveFoot };
+            Rect camp = layout.GetBounds("camp-0");
+            for (int i = 1; i < approach.Length; i++)
+                for (int sample = 0; sample <= 10; sample++)
+                {
+                    Vector2 point = Vector2.Lerp(approach[i - 1], approach[i], sample / 10f);
+                    Assert.That(PlayerFootprintSafety.IsClear(feet, point, camp), Is.True,
+                        "A new market structure blocked the dry approach at " + point);
+                }
+            yield return ClearLeg(new Vector2(15.9f, 20f), oldSaveFoot);
+            var sensor = body.gameObject.AddComponent<PlayerInteractionSensor>();
+            sensor.Configure(LayerMask.GetMask("Interactable"), 1.8f);
+            yield return null;
+            Assert.That(sensor.Current, Is.SameAs(layout.Interactions.Single(target => target.Id == "M00_SUPPLY_SHOP")));
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
         }
 
         [UnityTest]
@@ -361,7 +385,9 @@ namespace MistIsle.Tests
             var stage = root.GetComponentInChildren<DesignPackLighthouseScene>();
             var wall = stage.transform.Find("Collapsed eastern return flight").GetComponent<Collider2D>();
             yield return ClearLeg(origin + new Vector2(22.05f, 27.1f), origin + new Vector2(22.05f, 32.2f));
-            yield return ClearLeg(origin + new Vector2(20.23f, 38.2f), origin + new Vector2(20.23f, 41.85f));
+            yield return ClearLeg(origin + new Vector2(18.30f, 38.2f), origin + new Vector2(18.30f, 43.54f));
+            yield return ClearLeg(origin + new Vector2(18.30f, 43.54f), origin + new Vector2(17.12f, 43.54f));
+            yield return ClearLeg(origin + new Vector2(17.12f, 43.54f), origin + new Vector2(17.12f, 44f));
             yield return SolidLeg(origin + new Vector2(58.5f, 51.45f), origin + new Vector2(58.5f, 46f), wall);
 
             Assert.That(layout.SetFieldOpen("M04_FINAL_THRESHOLD", true), Is.True);

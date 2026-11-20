@@ -402,5 +402,15 @@ namespace MistIsle.Runtime
             Notify(reason);
             if (changed) Save(false);
         }
+
+        internal bool CanUsePollenExchange => Panel == GamePanel.Shop && Progress.roomId == "camp-0" && CompanionCenterUnlocked;
+
+        public void ExchangePollenSupplies()
+        {
+            if (!CanUsePollenExchange) return;
+            bool changed = ShopService.TryExchangePollen(Inventory, out var reason);
+            Notify(reason);
+            if (changed) Save(false);
+        }
     }
 }
