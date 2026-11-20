@@ -269,9 +269,8 @@ namespace MistIsle.Runtime
                 case "M04_ASCENT": return Lines(
                     L("narrator", "阶道边刻着灯塔最早的值守记录：‘记下风浪，照见归路。靠岸之后，继续听见岸上的人。’"),
                     L("traveler", "这本来就是它答应做的事。我们把那些一直没回音的话，带到它面前。"));
-                case "M04_FORECOURT": return Lines(
-                    L("narrator", "前庭回廊陈列着旧航路铭文。最初的保护协议要求持续收集岛上各处的回报；后来，‘暂缓出入’的批注越来越密，回报却越来越少。"),
-                    L("traveler", "路一关，送消息的人也回不来了。它就越发以为外面只剩危险。铭文边留着观测灯号的标记，从共鸣广场往东就能到瞭望台。"));
+                case "M04_FORECOURT": return LighthouseWestInscription(false);
+                case DesignPackLighthouseGeometry.WestRelay: return WestRelayNotes(false, false);
                 case LighthouseEastLookout: return Lines(
                     L("narrator", "海雾漫过外礁，塔灯还没有回应。东崖上段的石阶断开，守灯人从前在这里等船借灯光辨认浅湾。"),
                     L("traveler", "守灯人在台西的栏脚边留过补给。我把位置记进航图，等灯塔点亮后，再回来看看归航的路。"));
@@ -295,18 +294,24 @@ namespace MistIsle.Runtime
             }
         }
 
-        public static StoryLine[] Observe(string stablePoiId, SealProgression seals, bool completed, bool replySent = false)
+        public static StoryLine[] Observe(string stablePoiId, SealProgression seals, bool completed, bool replySent = false,
+            bool westRelayRestored = false)
         {
             if (stablePoiId == "M00_NOTICE") return Notice(seals, completed, replySent);
+            if (stablePoiId == "M04_FORECOURT" && westRelayRestored) return LighthouseWestInscription(true);
+            if (stablePoiId == DesignPackLighthouseGeometry.WestRelay) return WestRelayNotes(completed, replySent);
             if (stablePoiId == HomecomingReply) return Lines(
                 L("narrator", "你摊开从外海带来的求援航单。纸上还有盐渍，回执一栏空着。你记下从受伤的潮壳蟹到四位守护者的回应，也写下同行伙伴的名字。"),
-                L("traveler", "致外海驿站：灯塔恢复了航路预警，浅湾可以靠岸。若还有大浪，请在外礁等候灯号。雾屿的人和伙伴在这里等你们。"),
+                L("traveler", "致外海驿站：灯塔恢复了航路预警，浅湾可以靠岸。若还有大浪，请在外礁等候灯号。"
+                    + (westRelayRestored ? "西廊找回了你们三次呼叫的记录。谢谢你们一直等着答复。" : "雾屿的人和伙伴在这里等你们。")),
                 L("narrator", "你对照窗边航图上的联络刻度，让灯塔把回执转成灯号。过了一会儿，外海驿站回信：‘收讫。下一班补给船会循浅湾信标入港。’"));
             if (stablePoiId == "M00_HUT_JOURNAL")
             {
                 if (completed && replySent) return Lines(
                     L("narrator", "回执旁添了一行外海驿站的回信：‘收讫。下一班补给船会循浅湾信标入港。’同行伙伴和守护者的名字仍留在纸上。"),
-                    L("traveler", "来时我带着一张没有答复的航单。现在，岛外的人知道该往哪儿回来了。"));
+                    L("traveler", westRelayRestored
+                        ? "我把西廊找回的三次呼叫抄进了航单的纸本副页。等待答复的人，也该在岛上留有姓名。"
+                        : "来时我带着一张没有答复的航单。现在，岛外的人知道该往哪儿回来了。"));
                 if (seals != null && seals.Count > 0)
                 {
                     var notes = new List<StoryLine> {
@@ -318,6 +323,8 @@ namespace MistIsle.Runtime
                         notes.Add(L("traveler", "潮渠把急水引走了。浮台经过浅湾时，先等小生灵游过去。"));
                     if (seals.HasSeal("crystal-warden"))
                         notes.Add(L("traveler", "档案馆能向外传信了。我把联络刻度抄进回执，免得下一班巡路人靠猜。"));
+                    if (westRelayRestored)
+                        notes.Add(L("traveler", "西廊补记，外礁船队连叫三次，仍有人留在浮标外等答复。等灯塔回应，一定让他们知道。"));
                     return notes.ToArray();
                 }
             }
@@ -333,6 +340,18 @@ namespace MistIsle.Runtime
                     : "东阶的接合处被锁住了。值守记录说，只有灯火回应岛上的请求，回程阶梯才会重新靠合。"));
             return Observe(stablePoiId);
         }
+
+        private static StoryLine[] LighthouseWestInscription(bool relayRestored) => Lines(
+            L("narrator", "前庭回廊陈列着旧航路铭文。保护协议最初要求不断听取各地回报。后来，‘暂缓出入’的批注越来越密，回报却越来越少。旁边的灯号指向共鸣广场以东的瞭望台。"),
+            L("traveler", relayRestored
+                ? "路一关，送消息的人也回不来了。现在西廊的灯又亮了，那三次呼叫终于能从铜槽里读出来。"
+                : "路一关，送消息的人也回不来了。东面几步的西廊回讯标缺了一份晶尘。照这个刻度接回讯标，也许还能读到当年留在里面的话。靠海那一跨拱廊有旧补给箱。"));
+
+        private static StoryLine[] WestRelayNotes(bool completed, bool replySent) => Lines(
+            L("narrator", "西廊的灯亮着。铜槽里留下三次来自外礁的呼叫，每次都被灯塔答以‘暂缓通行’。第三封末尾写着，船仍在浮标外，等岸上的人答话。"),
+            L("traveler", replySent ? "回执已经寄出了。回小屋时，我会把这三次呼叫补进留下的纸本副页。"
+                : completed ? "灯塔恢复了。写回执时，把这三次呼叫也告诉外海驿站，让等过的人知道岛上记得。"
+                : "原来船没有离开。我先把三次呼叫抄在航单上，等灯塔重新点亮，再给外海驿站答复。"));
 
         /// <summary>The board reports changes the player has actually earned, in either branch order.</summary>
         public static StoryLine[] Notice(SealProgression seals, bool completed, bool replySent = false)

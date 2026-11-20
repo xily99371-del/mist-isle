@@ -146,8 +146,15 @@ namespace MistIsle.Editor
             }
             Shot("halfway-camp", new Vector2(20.6f, 29.15f));
             Shot("west-cloister", new Vector2(20.3f, 41.2f));
-            Shot("east-headland", new Vector2(65.4f, 48.55f));
             var lighthouse = root.GetComponentInChildren<DesignPackLighthouseScene>();
+            camera.orthographicSize = 5.6f;
+            Shot("west-cloister-ascent", new Vector2(25f, 39.10f));
+            Shot("west-cloister-cache", new Vector2(16.7f, 41.30f));
+            lighthouse.SetWestRelayRestored(true);
+            Shot("west-cloister-relit", new Vector2(23.3f, 39.15f));
+            lighthouse.SetWestRelayRestored(false);
+            camera.orthographicSize = 8f;
+            Shot("east-headland", new Vector2(65.4f, 48.55f));
             Shot("east-lookout", new Vector2(62.65f, 42.48f));
             Shot("resonance-plaza", new Vector2(40, 37.1f));
             lighthouse.SetInsertedSeals(1);

@@ -60,7 +60,7 @@ namespace MistIsle.World
                     DesignPackForestSanctuary.Attach(mapRoot, layout);
                     DesignPackForestWesternGlade.Attach(mapRoot, art.Material);
                 }
-                if (map.Id == "M04") DesignPackLighthouseScene.Attach(mapRoot, layout);
+                if (map.Id == "M04") DesignPackLighthouseScene.Attach(mapRoot, layout, onInteract);
                 if (map.Id == "M00") DesignPackCampLanding.Attach(mapRoot, art.Material);
                 DesignPackAtmosphere.Attach(mapRoot, map.Id, map.Bounds);
                 if (map.Id == "M00") {
@@ -726,6 +726,7 @@ namespace MistIsle.World
                 if (map.Id == "M04")
                 {
                     corridors.Add(DesignPackLighthouseGeometry.GateAscent);
+                    corridors.Add(DesignPackLighthouseGeometry.WestCloisterTrail);
                     corridors.Add(DesignPackLighthouseGeometry.ReturnTrail);
                 }
             }
@@ -770,7 +771,11 @@ namespace MistIsle.World
                         !DesignPackTidewindGeometry.BridgeDeck.Contains(point) && !DesignPackTidewindGeometry.Ford(point));
                 if (map.Id == "M03" && DesignPackRuinsGeometry.TideShallows.Contains(point)) return false;
                 if (RootBridgeGap(point)) return true;
-                if (map.Id == "M04" && DesignPackLighthouseGeometry.IsTierWall(point)) return true;
+                if (map.Id == "M04")
+                {
+                    if (DesignPackLighthouseGeometry.IsTierWall(point)) return true;
+                    if (DesignPackLighthouseGeometry.WestCloisterWatchShelf.Contains(point)) return Water(point);
+                }
                 if (map.Id == "M02" && (DesignPackForestGeometry.OnFixedWall(point) ||
                     DesignPackForestGeometry.RockFaceAt(point) && !OnRoute(point, 1.4f) && !NearNode(point, 1.6f))) return true;
                 foreach (var exit in map.Exits) {

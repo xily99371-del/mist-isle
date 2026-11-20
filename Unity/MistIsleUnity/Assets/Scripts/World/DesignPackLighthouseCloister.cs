@@ -5,18 +5,23 @@ namespace MistIsle.World
     /// <summary>The inhabited western shelf and the columned route above it on M04.</summary>
     internal static class DesignPackLighthouseCloister
     {
-        private const string Arch = "MapDesignAdditions/LighthouseCloisterArchV1";
-        private const string StoneSteps = "MapDesignAdditions/CampHutStoneStairV1";
-        private const string Parapet = "MapDesignAdditions/LighthouseEastParapetV1";
+        private const string Art = "MapDesignAdditions/";
+        private const string StoneSteps = Art + "CampHutStoneStairV1";
+        private const string Parapet = Art + "LighthouseEastParapetV1";
+        private const string Arcade = Art + "LighthouseWestArcadeV1";
+        private const string ProcessionStair = Art + "LighthouseWestProcessionStairV1";
+        private const string KeeperLectern = Art + "LighthouseWestKeeperLecternV1";
+        private const string RelayCrystal = Art + "CrystalClusterV1";
         private static readonly Color Limestone = new Color(.89f, .85f, .79f);
         private static readonly Color VeinedStone = new Color(.75f, .77f, .88f);
         private static readonly Color MossedSlate = new Color(.60f, .67f, .78f);
         private static readonly Color Lavender = new Color(.95f, .89f, 1f);
 
-        internal static void Build(DesignPackLighthouseScene scene)
+        internal static GameObject Build(DesignPackLighthouseScene scene)
         {
             BuildRestShelf(scene);
             BuildWesternColonnade(scene);
+            return BuildWesternRelay(scene);
         }
 
         private static void BuildRestShelf(DesignPackLighthouseScene scene)
@@ -80,56 +85,153 @@ namespace MistIsle.World
 
         private static void BuildWesternColonnade(DesignPackLighthouseScene scene)
         {
-            // Joined floor bays lead from the cliff cache through the big central span onto the old north-west route.
-            var paving = new DesignPackSurfaceMesh();
-            paving.Quad(new Vector2(10.86f, 36.77f), new Vector2(16.4f, 36.02f),
-                new Vector2(16.7f, 42.35f), new Vector2(10.07f, 42.00f), VeinedStone);
-            paving.Quad(new Vector2(16.4f, 36.02f), new Vector2(23.2f, 35.92f),
-                new Vector2(23.78f, 43.23f), new Vector2(16.7f, 42.35f), Limestone);
-            paving.Quad(new Vector2(23.2f, 35.92f), new Vector2(29.45f, 37.4f),
-                new Vector2(29.95f, 42.75f), new Vector2(23.78f, 43.23f), VeinedStone);
-            scene.Draw(scene.StageRoot, "Joined stone bays of the western forecourt", paving, 2, -31031);
+            var material = Resources.Load<Material>("Settings/MistIsleSpriteLit");
+            BuildProcessionPaving(scene);
+            BuildUpperArcade(scene, material);
 
-            var stringcourse = new DesignPackSurfaceMesh();
-            stringcourse.Quad(new Vector2(10.22f, 39.68f), new Vector2(16.56f, 39.73f),
-                new Vector2(16.58f, 40.31f), new Vector2(10.12f, 40.25f), VeinedStone);
-            stringcourse.Quad(new Vector2(23.86f, 40.35f), new Vector2(29.87f, 40.34f),
-                new Vector2(29.89f, 41.04f), new Vector2(23.80f, 41.04f), VeinedStone);
-            scene.Draw(scene.StageRoot, "Retaining stone beneath the outer arch bays", stringcourse, 6, -31030);
+            var lectern = new Vector2(20.40f, 38.98f);
+            scene.SpriteProp("Keeper's carved forecourt lectern", KeeperLectern, lectern, 2.18f);
+            scene.Foundation("Keeper's lecture stand foot", lectern + Vector2.up * .37f, new Vector2(1.00f, .55f));
+            var previousRecord = scene.StageRoot.parent.Find("Triggers/story-M04_FORECOURT/Readable world record");
+            if (previousRecord != null) previousRecord.gameObject.SetActive(false);
 
-            PlaceArch(scene, "Western gallery seaward arch", new Vector2(12.92f, 40.98f), 4.65f, VeinedStone);
-            PlaceArch(scene, "Western forecourt processional arch", new Vector2(20.23f, 40.76f), 6.17f, Lavender);
-            PlaceArch(scene, "Western gallery landward arch", new Vector2(27.03f, 41.32f), 5.11f, Limestone);
-
-            var portico = new DesignPackSurfaceMesh();
-            portico.Quad(new Vector2(17.55f, 38.55f), new Vector2(22.96f, 38.55f),
-                new Vector2(23.27f, 40.85f), new Vector2(17.23f, 40.85f), new Color(.94f, .90f, .86f));
-            scene.Draw(scene.StageRoot, "Pale limestone through the central cloister", portico, 2, -31030);
-
-            var recordLight = new Vector2(21.69f, 39.02f);
-            scene.SpriteProp("Forecourt record lamp", "Environment/Lantern", recordLight, 1.46f);
-            DesignPackLighthouseScene.PointLight(scene.StageRoot, "Lamplight across the record and arches",
-                recordLight + Vector2.up * .77f, new Color(1f, .79f, .54f), 5.3f, .36f);
-            DesignPackLighthouseScene.PointLight(scene.StageRoot, "Reflected sea light behind the cloister",
-                new Vector2(13.82f, 41.88f), new Color(.45f, .78f, 1f), 6.4f, .26f);
+            var cacheBase = DesignPackWorldBuilder.PlaceArt(scene.StageRoot, "Dressed stone shelf beneath the west cache",
+                Art + "CoastalSlateFaceV1", new Rect(13.22f, 37.65f, 2.36f, .66f), material, -30975);
+            cacheBase.color = new Color(.79f, .83f, .92f);
+            scene.SpriteProp("West cache's lamplit alcove", "Environment/Lantern", new Vector2(12.96f, 38.20f), 1.45f);
+            DesignPackLighthouseScene.PointLight(scene.StageRoot, "Lamplight across the carved forecourt record",
+                lectern + new Vector2(-.22f, 1.02f), new Color(1f, .80f, .54f), 5.15f, .31f);
+            DesignPackLighthouseScene.PointLight(scene.StageRoot, "Reflected sea light inside the western arcade",
+                new Vector2(13.70f, 43.58f), new Color(.48f, .79f, 1f), 5.90f, .28f);
 
             foreach (Vector2 point in new[] {
-                new Vector2(10.45f, 38.26f), new Vector2(12.14f, 37.02f), new Vector2(16.58f, 36.74f),
-                new Vector2(15.31f, 41.75f), new Vector2(25.34f, 37.18f), new Vector2(28.79f, 39.6f),
-                new Vector2(24.38f, 42.3f), new Vector2(29.93f, 42.1f)
+                new Vector2(10.85f, 38.30f), new Vector2(11.69f, 36.89f), new Vector2(13.11f, 36.65f),
+                new Vector2(16.72f, 39.23f), new Vector2(11.25f, 42.17f), new Vector2(21.64f, 42.28f),
+                new Vector2(22.14f, 39.52f), new Vector2(25.60f, 38.83f), new Vector2(29.32f, 36.84f),
+                new Vector2(31.92f, 33.19f)
             })
-                Plant(scene, point, .8f + .24f * Mathf.Abs(Mathf.Sin(point.x)));
+                Plant(scene, point, .78f + .23f * Mathf.Abs(Mathf.Sin(point.x)));
         }
 
-        private static void PlaceArch(DesignPackLighthouseScene scene, string name, Vector2 foot, float height, Color tint)
+        private static void BuildProcessionPaving(DesignPackLighthouseScene scene)
         {
-            var arch = scene.SpriteProp(name, Arch, foot, height);
-            arch.color = tint;
-            float width = arch.bounds.size.x;
-            scene.Foundation(name + " west plinth", foot + new Vector2(-width * .35f, .44f),
-                new Vector2(width * .20f, .70f));
-            scene.Foundation(name + " east plinth", foot + new Vector2(width * .35f, .44f),
-                new Vector2(width * .20f, .70f));
+            // Both terraces have a dressed cap over a textured load-bearing face and meet the old plaza ramp.
+            var stage = scene.StageRoot;
+            var fromPlaza = new Vector2(37.82f, 32.12f);
+            var plazaCrest = new Vector2(38.59f, 34.84f);
+            var eastBend = new Vector2(32.61f, 33.03f);
+            var eastCrest = new Vector2(33.74f, 36.13f);
+            var lane = new Vector2(27.40f, 34.25f);
+            var laneCrest = new Vector2(28.52f, 37.75f);
+            var frontTurn = new Vector2(23.02f, 35.30f);
+            var turnCrest = new Vector2(24.96f, 39.25f);
+            var frontCache = new Vector2(13.43f, 36.37f);
+            var westCrest = new Vector2(13.08f, 39.37f);
+
+            var paving = new DesignPackSurfaceMesh();
+            paving.Quad(eastBend, fromPlaza, plazaCrest, eastCrest, Limestone);
+            paving.Quad(lane, eastBend, eastCrest, laneCrest, Limestone);
+            paving.Quad(frontTurn, lane, laneCrest, turnCrest, Limestone);
+            paving.Quad(frontCache, frontTurn, turnCrest, westCrest, Limestone);
+            paving.Quad(new Vector2(11.38f, 36.92f), frontCache, westCrest, new Vector2(10.98f, 38.64f), Limestone);
+            paving.Quad(westCrest, turnCrest, new Vector2(21.37f, 41.27f), new Vector2(13.59f, 41.15f), Limestone);
+            scene.Draw(stage, "Connected ashlar of the western processional walk", paving, 2, -31015);
+
+            Retain(scene, "West promenade retaining courses", .87f,
+                new Vector2(11.38f, 36.92f), frontCache, new Vector2(18.06f, 35.83f), frontTurn, lane, eastBend, fromPlaza);
+            Retain(scene, "Outcrop carrying the raised western arcade", 1.42f,
+                new Vector2(10.58f, 42.28f), new Vector2(13.09f, 42.11f), new Vector2(16.81f, 42.22f));
+            Retain(scene, "The arcade's inner buttress retaining course", 1.17f,
+                new Vector2(19.10f, 42.24f), new Vector2(21.04f, 42.34f), new Vector2(22.04f, 42.69f));
+        }
+
+        private static void Retain(DesignPackLighthouseScene scene, string name, float depth, params Vector2[] crest)
+        {
+            var foundation = new DesignPackSurfaceMesh();
+            var cap = new DesignPackSurfaceMesh();
+            for (int i = 1; i < crest.Length; i++)
+            {
+                Vector2 left = crest[i - 1];
+                Vector2 right = crest[i];
+                foundation.Quad(left - Vector2.up * (depth * .96f), right - Vector2.up * depth,
+                    right, left, i % 2 == 0 ? MossedSlate : VeinedStone);
+                cap.Quad(left - Vector2.up * .13f, right - Vector2.up * .13f, right + Vector2.up * .13f,
+                    left + Vector2.up * .13f, Limestone);
+            }
+            scene.Draw(scene.StageRoot, name, foundation, 6, -31016);
+            scene.Draw(scene.StageRoot, name + " weathered coping", cap, 2, -31014);
+        }
+
+        private static void BuildUpperArcade(DesignPackLighthouseScene scene, Material material)
+        {
+            var stage = scene.StageRoot;
+            var landing = new DesignPackSurfaceMesh();
+            landing.Quad(new Vector2(10.60f, 42.28f), new Vector2(16.40f, 42.12f),
+                new Vector2(16.61f, 44.81f), new Vector2(12.37f, 44.49f), Limestone);
+            landing.Quad(new Vector2(16.40f, 42.12f), new Vector2(21.98f, 42.36f),
+                new Vector2(21.09f, 44.74f), new Vector2(16.61f, 44.81f), Limestone);
+            scene.Draw(stage, "Raised stone landing through both western bays", landing, 2, -31011);
+
+            var contact = new DesignPackSurfaceMesh();
+            var slateShadow = new Color(.24f, .22f, .34f, .47f);
+            contact.Disc(new Vector2(16.07f, 42.57f), new Vector2(6.0f, .73f), slateShadow);
+            contact.Disc(new Vector2(18.36f, 39.43f), new Vector2(2.2f, .86f), slateShadow);
+            scene.Draw(stage, "Soft contact shadows of the western arcade and stair", contact, 13, -30993);
+
+            var stair = DesignPackWorldBuilder.PlaceArt(stage, "Walkable western processional stair", ProcessionStair,
+                new Rect(16.42f, 39.22f, 4.10f, 3.62f), material, -30962);
+            stair.flipX = true;
+            stair.color = new Color(.97f, .95f, .99f);
+            StairCheek(scene, "Seaward stair buttress", new Vector2(17.56f, 39.24f), new Vector2(17.96f, 39.29f),
+                new Vector2(17.15f, 42.77f), new Vector2(16.72f, 42.63f));
+            StairCheek(scene, "Landward stair buttress", new Vector2(19.95f, 39.26f), new Vector2(20.37f, 39.30f),
+                new Vector2(19.14f, 42.65f), new Vector2(18.72f, 42.74f));
+
+            var arcadeFoot = new Vector2(16.05f, 42.57f);
+            var arcade = scene.SpriteProp("Two-bay western lighthouse arcade", Arcade, arcadeFoot, 5.92f);
+            arcade.color = new Color(.97f, .96f, 1f);
+            float width = arcade.bounds.size.x;
+            foreach (float pier in new[] { -.288f, .018f, .326f })
+                scene.Foundation("Western arcade solid pier", arcadeFoot + new Vector2(width * pier, .29f),
+                    new Vector2(width * .111f, .59f));
+            scene.Foundation("Arcade low seaward return", new Vector2(10.92f, 42.86f), new Vector2(1.17f, .48f));
+            scene.Foundation("Arcade low inner return", new Vector2(21.20f, 42.86f), new Vector2(.91f, .48f));
+
+            var guard = new Vector2(14.66f, 44.50f);
+            scene.SpriteProp("Seaward railing on the upper lookout shelf", Parapet, guard, 2.05f).color = new Color(.94f, .93f, .99f);
+            scene.Foundation("Upper lookout's low seaward parapet", guard + new Vector2(0f, .30f), new Vector2(3.62f, .49f));
+            Plant(scene, new Vector2(12.38f, 44.11f), .75f);
+            Plant(scene, new Vector2(20.95f, 44.31f), .85f);
+        }
+
+        private static void StairCheek(DesignPackLighthouseScene scene, string name, params Vector2[] outline)
+        {
+            var host = new GameObject("Foundation-" + name, typeof(PolygonCollider2D));
+            host.transform.SetParent(scene.StageRoot.parent.Find("Collision"), false);
+            host.GetComponent<PolygonCollider2D>().SetPath(0, outline);
+        }
+
+        private static GameObject BuildWesternRelay(DesignPackLighthouseScene scene)
+        {
+            Vector2 marker = DesignPackLighthouseGeometry.WestRelayMarker;
+            var towerFoot = marker + Vector2.up * .15f;
+            var relay = scene.SpriteProp("Keeper's fixed west relay stone", Art + "IslandStoneColumnV1", towerFoot, 2.24f);
+            relay.color = new Color(.87f, .84f, .94f);
+            scene.Foundation("West relay tower foot", marker + Vector2.up * .42f, new Vector2(.88f, .45f));
+            var crystalFoot = towerFoot + Vector2.up * 2.11f;
+            var sleeping = scene.SpriteProp("West relay dormant crystal", RelayCrystal, crystalFoot, .78f);
+            sleeping.color = new Color(.49f, .47f, .58f);
+
+            var active = new GameObject("Restored west cloister relay");
+            active.transform.SetParent(scene.StageRoot, false);
+            var charged = DesignPackWorldBuilder.Prop(active.transform, "West relay restored bright crystal", sleeping.sprite, crystalFoot,
+                .78f, sleeping.sharedMaterial).GetComponent<SpriteRenderer>();
+            charged.sortingOrder = sleeping.sortingOrder + 1;
+            charged.color = new Color(.91f, .78f, 1f);
+            DesignPackLighthouseScene.PointLight(active.transform, "Light from the restored west relay",
+                crystalFoot + Vector2.up * .37f, new Color(.76f, .60f, 1f), 5.1f, .52f);
+            active.SetActive(false);
+            return active;
         }
 
         private static void Plant(DesignPackLighthouseScene scene, Vector2 foot, float height)

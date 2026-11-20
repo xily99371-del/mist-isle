@@ -1,0 +1,48 @@
+{
+    "date":  "2026-11-20",
+    "generator":  "built-in image_gen.imagegen with transparent RGBA",
+    "source":  {
+                   "path":  "Assets/Art/MapDesignAdditions/Source/LighthouseWestCloisterV1-source.png",
+                   "generatedFilename":  "exec-8e94f6c8-425e-418e-b26a-720a498cb514.png",
+                   "sha256":  "4484688e2f897d92d9f8f0a8bee321d7de2142bb55dcd72621dac165ae8170d4"
+               },
+    "references":  [
+                       "Docs/MapDesignSource/v01/01_Maps/M04_LighthouseCourtyard/Blueprint.png",
+                       "Builds/Verification/20261120-design-0442/M04-west-cloister-before.png"
+                   ],
+    "outputs":  [
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/LighthouseWestArcadeV1.png",
+                        "crop":  [
+                                     0,
+                                     0,
+                                     1008,
+                                     724
+                                 ],
+                        "sha256":  "2607b966632cb584f4de45179fdd9d36d89304e1e0cae5fad4d2dc1cffdadde8"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/LighthouseWestProcessionStairV1.png",
+                        "crop":  [
+                                     1008,
+                                     0,
+                                     544,
+                                     724
+                                 ],
+                        "sha256":  "f7933292278a4ac1d0bb6d1cd1c07c1d0b1fb1ebee3031ec8df59a82277b0130"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/LighthouseWestKeeperLecternV1.png",
+                        "crop":  [
+                                     1552,
+                                     0,
+                                     620,
+                                     724
+                                 ],
+                        "sha256":  "6d308478e814f2762b3a504f0dbb408d68b839b16341d724bd1fca3b996c461f"
+                    }
+                ],
+    "import":  "DesignPackArtAdditionsImporter.ImportLighthouseWestCloister trims three reviewed top-left rectangles with one clear pixel of margin. Runtime uses individual bottom-centered 16 PPU point-sampled sprites, uncompressed with no mipmaps.",
+    "use":  "Two connected archways with actual open floor passages, diagonal slate stair cheeks and a weathered keeper\u0027s lectern placed at the original inscription. Tile-based ground, visible footings and collision are authored separately.",
+    "prompt":  "One true-alpha 3:1 wide production sprite sheet with exactly THREE separate freestanding pixel RPG architectural parts for original Mist Isle Lighthouse Courtyard. Attached image #1 is the user\u0027s approved M04 map blueprint. Specifically match the WESTERN cliff staircase and colonnade between the tent and the west treasure shelf: ivory limestone vs dark lavender slate structural depth, vines, rare violet flowers, and narrow stairs with genuine visible treads. Image #2 is recent runtime screenshot as color/scale reference only; its separated repeated same arches on a flat rectangular mowing lawn are to be replaced by connected raised bays. THREE nonoverlapping equal cells with generous clear RGBA gutters. Left cell: one continuous joined asymmetrical white limestone colonnade section, TWO ACTUAL pass-through open rounded archways supported by three carved shared piers, small raised masonry behind feet and visibly weight-bearing multi-step toe courses, some top slab, low side wall continuing horizontally to left and right as short terminating wings, moss and purple flowers chiefly along the seaward left stone edges. 3/4 top-down camera with visible ashlar top faces and feet, openings genuinely alpha transparent, central path clear with no wall crossing that opening. Middle cell: standalone broad pale stone flight of steps between slim low sloping chiseled limestone sidewalls whose visible slate masonry cheek faces support the higher rise, top landing, near bottom toe; restrained violet undertone, faint moss at side near top, stairs going away upwards. Right cell: a sturdy small stone keeper\u0027s reading stand awaiting hand signal inscriptions; steep pale inclined bronze-edged carved open ledger plaque held in a weathered ivory limestone chamfered pillar base with a low narrow capped sidewall continuing left and right, weatherproof, with immediately readable stepped silhouette as one single prop; no actual legible letters or text. Transparent individual cutouts, no floor around architecture, no cast shadow or floating effects; crisp multi-tone pixel clusters, avoid photorealism, checkerboard, detached rubble or extra elements. Each component occupies only its own third with generous gutters."
+}

@@ -12,6 +12,7 @@ namespace MistIsle.Runtime
         private const string UnlitWickRecovered = "lighthouse:unlit-wick-recovered";
         private const string LighthouseCampPreparedFlag = "lighthouse-camp:rested";
         private const string LighthouseMealServedFlag = "lighthouse-camp:supper";
+        private const string LighthouseWestRelayRestoredFlag = "lighthouse:west-relay-restored";
         internal const int LighthouseMealExperience = 24;
         internal const int LighthouseMealBond = 6;
         private static readonly string[] LighthouseSeals = { "glowglade-warden", "tidal-warden", "crystal-warden" };
@@ -27,6 +28,8 @@ namespace MistIsle.Runtime
         public bool IsWorldInputPaused => IsFerryRiding || (lighthouse != null && lighthouse.IsGateOpening);
         public bool LighthouseCampPrepared => Progress.storyFlags.Contains(LighthouseCampPreparedFlag);
         public bool LighthouseMealServed => Progress.storyFlags.Contains(LighthouseMealServedFlag);
+        internal bool LighthouseWestRelayRestored => Progress.storyFlags.Contains(LighthouseWestRelayRestoredFlag);
+        internal bool LighthouseWestRelayInscriptionRead => Progress.storyFlags.Contains("M04_FORECOURT");
         internal bool AtLighthouseCampfire => Panel == GamePanel.Campfire && Progress.roomId == "lighthouse-0"
             && Vector2.Distance(motor.transform.position, World.GetLandmarkPosition(DesignPackLighthouseGeometry.HalfwayCamp)) <= 2.1f;
 
@@ -74,6 +77,35 @@ namespace MistIsle.Runtime
             return true;
         }
 
+        private void UseLighthouseWestRelay()
+        {
+            if (lighthouse == null || Progress.roomId != "lighthouse-0" || !HasThreeSeals) return;
+            Vector2 relay = World.GetLandmarkPosition(DesignPackLighthouseGeometry.WestRelay);
+            if (Vector2.Distance(PlayerTransform.position, relay) > 2.1f) return;
+            if (LighthouseWestRelayRestored)
+            {
+                ObserveDesignStory(DesignPackLighthouseGeometry.WestRelay);
+                return;
+            }
+            if (!LighthouseWestRelayInscriptionRead)
+            {
+                Say("西廊回讯标", "铜槽旁的刻度已经磨平。先读几步外的前庭回廊铭文，就能辨出原来的刻度。");
+                return;
+            }
+            if (!Inventory.TryConsume("crystal"))
+            {
+                Say("西廊回讯标", "回讯标缺一份晶尘。靠海那一跨拱廊的箱子里原本留有晶尘，也可以带自己的来。");
+                return;
+            }
+
+            Progress.storyFlags.Add(LighthouseWestRelayRestoredFlag);
+            lighthouse.SetWestRelayRestored(true);
+            PlaySound("pickup");
+            ObserveDesignStory(DesignPackLighthouseGeometry.WestRelay);
+            FocusStory(relay + Vector2.up * .85f);
+            Save(false);
+        }
+
         private string LighthouseObjective()
         {
             if (Progress.chapterCompleted) return HomecomingObjective();
@@ -103,6 +135,7 @@ namespace MistIsle.Runtime
             bool completed = Progress.chapterCompleted;
             lighthouse.SetInsertedSeals(InsertedSealCount());
             lighthouse.SetRecovered(completed);
+            lighthouse.SetWestRelayRestored(LighthouseWestRelayRestored);
             World.SetFieldOpen(DesignPackLighthouseGeometry.Threshold, finalTrial || completed);
             World.SetFieldOpen(DesignPackLighthouseGeometry.Shortcut, completed);
             World.SetActorVisible("lighthouse-warden", World.IsFieldOpen(DesignPackLighthouseGeometry.Gate) && !finalTrial && !completed);

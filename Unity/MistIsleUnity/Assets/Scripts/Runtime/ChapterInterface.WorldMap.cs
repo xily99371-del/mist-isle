@@ -487,15 +487,22 @@ namespace MistIsle.Runtime
             else
                 route = Session.Progress.roomId == "lighthouse-0"
                     ? Session.Objective : "到共鸣广场放入三印，再沿中央石阶走到门前。";
-            GUI.Label(new Rect(163, 351, 388, 88), route, body);
+            bool knowWesternGallery = revealed && Session.LighthouseWestRelayInscriptionRead;
+            GUI.Label(new Rect(163, 351, 388, 78), route, body);
             if (revealed && !returnOpen)
-                GUI.Label(new Rect(163, 444, 388, 30), Session.LighthouseCampPrepared
+                GUI.Label(new Rect(163, 429, 388, 27), Session.LighthouseCampPrepared
                     ? "灯塔试炼回返点已登记" : "半山营地可恢复伙伴并登记回返点", small);
 
+            if (knowWesternGallery)
+            {
+                string relay = Session.LighthouseWestRelayRestored ? "西廊回讯已接通" : "西廊回讯标待校准";
+                bool collected = Session.Progress.openedChestIds.Contains("M04_WEST_CLOISTER_CACHE");
+                GUI.Label(new Rect(163, 453, 388, 29), relay + (collected ? "　西廊补给已取" : "　西廊补给未取"), small);
+            }
             if (revealed)
-                GUI.Label(new Rect(163, 478, 388, 91), returnOpen
-                    ? "金色：你的位置　蓝色：南入口\n绿色：半山营地　紫色虚线：东阶回程\n" + WaypointLegend
-                    : "金色：你的位置　蓝色：南入口\n绿色：半山营地\n" + WaypointLegend, small);
+                GUI.Label(new Rect(163, 486, 388, 109), "金色：你的位置　蓝色：南入口\n绿色：半山营地"
+                    + (returnOpen ? "　紫色虚线：东阶回程" : "") + (knowWesternGallery ? "\n橙色虚线：西廊旧阶" : "")
+                    + "\n" + WaypointLegend, small);
         }
 
         private void DrawLighthouseLandmarks(Rect mapRect, Rect bounds)
@@ -505,6 +512,16 @@ namespace MistIsle.Runtime
             Color camp = new Color(.54f, 1f, .63f);
             if (!Session.Progress.chapterCompleted)
                 DrawChartPath(mapRect, bounds, bounds.min, DesignPackLighthouseGeometry.HalfwayCampTrail, camp);
+            if (Session.LighthouseWestRelayInscriptionRead)
+            {
+                var galleryColor = new Color(.98f, .71f, .43f);
+                DrawChartPath(mapRect, bounds, bounds.min, DesignPackLighthouseGeometry.WestCloisterTrail, galleryColor);
+                DrawNamedPin(mapRect, bounds, bounds.min + DesignPackLighthouseGeometry.WestRelayMarker,
+                    Session.LighthouseWestRelayRestored ? "西廊 · 已接通" : "西廊回讯标", galleryColor, -24f);
+                if (DesignPackCatalog.TryGetInteraction("M04_WEST_CLOISTER_CACHE", out var westCache))
+                    MapDot(mapRect, bounds, westCache.Position,
+                        Session.Progress.openedChestIds.Contains(westCache.Id) ? new Color(.72f, .68f, .62f) : galleryColor, 6f);
+            }
             if (DesignPackCatalog.TryGetInteraction(DesignPackLighthouseGeometry.HalfwayCamp, out var halfway))
                 DrawNamedPin(mapRect, bounds, halfway.Position, Session.LighthouseCampPrepared && !Session.Progress.chapterCompleted
                     ? "半山营地 · 回返点" : "半山营地", camp);

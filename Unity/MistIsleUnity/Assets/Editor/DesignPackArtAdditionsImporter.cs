@@ -50,6 +50,7 @@ namespace MistIsle.Editor
             Import(Source + "LighthouseTowerUnlitV2-source.png", null, "LighthouseTowerUnlitV2");
             Import(Source + "LighthouseCloisterArchV1-source.png", null, "LighthouseCloisterArchV1");
             ImportLighthouseEastLookout();
+            ImportLighthouseWestCloister();
             ImportForestMeadow();
             ImportForestEastSpring();
             ImportWestForestGlade();
@@ -85,6 +86,22 @@ namespace MistIsle.Editor
             Import(art, new RectInt(650, 0, 1333, 793), "LighthouseEastParapetV1");
             Validate("LighthouseEastScopeV1");
             Validate("LighthouseEastParapetV1");
+        }
+
+        public static void ImportLighthouseWestCloister()
+        {
+            const string art = Source + "LighthouseWestCloisterV1-source.png";
+            Import(art, new RectInt(0, 0, 1008, 724), "LighthouseWestArcadeV1");
+            Import(art, new RectInt(1008, 0, 544, 724), "LighthouseWestProcessionStairV1");
+            Import(art, new RectInt(1552, 0, 620, 724), "LighthouseWestKeeperLecternV1");
+            ValidateLighthouseWestCloister();
+        }
+
+        private static void ValidateLighthouseWestCloister()
+        {
+            Validate("LighthouseWestArcadeV1");
+            Validate("LighthouseWestProcessionStairV1");
+            Validate("LighthouseWestKeeperLecternV1");
         }
 
         public static void ImportForestMeadow()
@@ -252,6 +269,7 @@ namespace MistIsle.Editor
             Validate("IslandStoneSteps");
             Validate("LighthouseEastScopeV1");
             Validate("LighthouseEastParapetV1");
+            ValidateLighthouseWestCloister();
             Validate("ForestSouthLanternPierV1");
             Validate("ForestMeadowFlowerBankV1");
             Validate("ForestEastSpringHeadV1");

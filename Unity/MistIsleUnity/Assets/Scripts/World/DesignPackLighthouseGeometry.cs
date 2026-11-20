@@ -10,6 +10,9 @@ namespace MistIsle.World
         internal const string Threshold = "M04_FINAL_THRESHOLD";
         internal const string Shortcut = "M04_RETURN_STAIRS";
         internal const string EastLookout = "M04_EAST_LOOKOUT";
+        internal const string WestRelay = "M04_WEST_RELAY";
+        internal const string WestRelayKind = "lighthouse-west-relay";
+        internal static readonly Vector2 WestRelayMarker = new Vector2(23.45f, 38.1f);
         internal static readonly Rect GateOpening = new Rect(33, 48, 14, 2);
         internal static readonly Rect ShortcutOpening = new Rect(56, 48, 5, 2);
         internal static readonly Rect FinalOpening = new Rect(36, 57, 8, 1);
@@ -21,6 +24,11 @@ namespace MistIsle.World
         internal static readonly Vector2[] GateAscent = {
             new Vector2(39, 33), new Vector2(40, 38), new Vector2(40, 47), new Vector2(40, 51), new Vector2(40, 55)
         };
+        internal static readonly Vector2[] WestCloisterTrail = {
+            new Vector2(39, 33), new Vector2(33, 34.5f), new Vector2(28.2f, 35.53f), new Vector2(24, 37),
+            new Vector2(18.3f, 38.15f), new Vector2(18.3f, 43.54f), new Vector2(17.12f, 43.54f), new Vector2(17.12f, 44)
+        };
+        internal static readonly Rect WestCloisterWatchShelf = Rect.MinMaxRect(12.3f, 42f, 19.74f, 45.1f);
         internal static readonly Vector2[] ReturnTrail = {
             new Vector2(45, 55), new Vector2(53, 53.65f), new Vector2(58.5f, 51), new Vector2(58.5f, 46),
             new Vector2(57, 39), new Vector2(52, 34), new Vector2(52, 29), new Vector2(48, 23),

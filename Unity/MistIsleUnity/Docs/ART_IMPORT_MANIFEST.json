@@ -658,6 +658,15 @@
       "Assets/Resources/Art/UI/Items/sprout-compost.png"
     ]
   },
+  "lighthouse_west_cloister_art": {
+    "source_record": "Docs/ArtProvenance/LIGHTHOUSE_WEST_CLOISTER_ART.json",
+    "method": "Three independently cropped pixel architecture sprites with transparent openings and point filtering",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/LighthouseWestArcadeV1.png",
+      "Assets/Resources/Art/MapDesignAdditions/LighthouseWestProcessionStairV1.png",
+      "Assets/Resources/Art/MapDesignAdditions/LighthouseWestKeeperLecternV1.png"
+    ]
+  },
   "production_limitations": [
     "The four seal guardians and the three starter families have registered battle action frames. Complete battle motion and evolution animations for the remaining wild species are pending.",
     "Imagegen extraction is not pixel-identical lossless extraction; do not describe the resulting candidate cutouts as final approved production pixels.",

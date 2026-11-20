@@ -32,6 +32,8 @@ namespace MistIsle.World
         private GameObject relitWindows;
         private GameObject returnGuides;
         private Light2D lookoutLamp;
+        private GameObject westRelaySignal;
+        private WorldInteraction westRelayInteraction;
         private Transform beam;
         private float openTime;
         private Action completeOpening;
@@ -39,16 +41,16 @@ namespace MistIsle.World
         public bool IsGateOpening => completeOpening != null;
         public bool BeaconRelit => lampRoom != null && lampRoom.enabled;
 
-        internal static void Attach(Transform map, CoastalWorldLayout layout)
+        internal static void Attach(Transform map, CoastalWorldLayout layout, Action<string, string> onInteract)
         {
             var root = Child(map, "Lighthouse cliffs, stairs and lamphouse");
             var stage = root.gameObject.AddComponent<DesignPackLighthouseScene>();
             stage.water = map.Find("Water").GetComponent<Tilemap>();
             stage.solids = map.Find("Collision");
-            stage.Build(layout);
+            stage.Build(layout, onInteract);
         }
 
-        private void Build(CoastalWorldLayout layout)
+        private void Build(CoastalWorldLayout layout, Action<string, string> onInteract)
         {
             spriteLit = Resources.Load<Material>("Settings/MistIsleSpriteLit");
             var shader = Resources.Load<Shader>("Art/MapDesignAdditions/RuinsMasonry");
@@ -83,7 +85,11 @@ namespace MistIsle.World
             BuildCliffs();
             DesignPackLighthouseHeadlands.Build(this);
             BuildWalkableFeatures(layout);
-            DesignPackLighthouseCloister.Build(this);
+            westRelaySignal = DesignPackLighthouseCloister.Build(this);
+            westRelayInteraction = DesignPackWorldBuilder.Interaction(transform.parent.Find("Triggers"), layout,
+                DesignPackLighthouseGeometry.WestRelayKind, DesignPackLighthouseGeometry.WestRelay, "查看西廊回讯标",
+                DesignPackLighthouseGeometry.WestRelayMarker, .6f, onInteract);
+            SetWestRelayRestored(false);
             lookoutLamp = DesignPackLighthouseEastLookout.Build(this, layout);
             BuildGate();
             BuildTower();
@@ -123,6 +129,13 @@ namespace MistIsle.World
         }
 
         internal bool Wet(int x, int y) => x < 0 || x >= 80 || y < 0 || y >= 64 || water.HasTile(new Vector3Int(x, y, 0));
+
+        public void SetWestRelayRestored(bool restored)
+        {
+            if (westRelaySignal != null) westRelaySignal.SetActive(restored);
+            if (westRelayInteraction != null)
+                westRelayInteraction.SetPrompt(restored ? "读取西廊回讯" : "校准西廊回讯标 · 晶尘 ×1");
+        }
 
         private void BuildCliffs()
         {
@@ -276,8 +289,8 @@ namespace MistIsle.World
         private void BuildFoliage()
         {
             foreach (Vector2 p in new[] { new Vector2(29, 10.5f), new Vector2(45, 7.65f), new Vector2(19, 19.1f),
-                new Vector2(29, 23), new Vector2(49, 21.2f), new Vector2(61, 25.85f), new Vector2(14, 34.6f),
-                new Vector2(25, 37.2f), new Vector2(50, 37.5f), new Vector2(61, 34.5f), new Vector2(68, 46.1f),
+                new Vector2(29, 23), new Vector2(49, 21.2f), new Vector2(61, 25.85f), new Vector2(10.7f, 35.4f),
+                new Vector2(27.6f, 40.3f), new Vector2(50, 37.5f), new Vector2(61, 34.5f), new Vector2(68, 46.1f),
                 new Vector2(25, 47.05f), new Vector2(21, 52.45f), new Vector2(53, 55), new Vector2(27, 60.4f),
                 new Vector2(51, 61.3f) })
             {

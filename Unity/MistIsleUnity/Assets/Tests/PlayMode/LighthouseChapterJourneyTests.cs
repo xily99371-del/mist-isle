@@ -23,6 +23,8 @@ namespace MistIsle.Tests
         private const string HalfwayCamp = "M04_CAMP";
         private const string EastLookout = "M04_EAST_LOOKOUT";
         private const string EastCache = "M04_EAST_LOOKOUT_CACHE";
+        private const string WestRelay = "M04_WEST_RELAY";
+        private const string WestRelayFlag = "lighthouse:west-relay-restored";
         private GameObject root;
         private GameSession session;
         private DesignPackLighthouseScene stage;
@@ -386,6 +388,67 @@ namespace MistIsle.Tests
             Assert.That(session.World.Interactions.Single(interaction => interaction.Id == EastCache).CanInteract, Is.False);
             yield return WalkLocal(new Vector2(58.5f, 51.6f), new Vector2(58.5f, 44.3f));
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(previousPollen + 3));
+        }
+
+        [UnityTest]
+        public IEnumerator TheWestRelayAcceptsOneCrystalWithoutOpeningTheGateAndItsMessageReachesTheReply()
+        {
+            const string inscription = "M04_FORECOURT";
+            const string cache = "M04_WEST_CLOISTER_CACHE";
+            var relayFoot = new Vector2(23.45f, 37.3f);
+            var recordFoot = new Vector2(20f, 38.15f);
+            Assert.That(stage.transform.Find("Restored west cloister relay").gameObject.activeSelf, Is.False);
+            MoveTo(LighthousePoint(new Vector2(19.1f, 27.72f)));
+            yield return WalkLocal(new Vector2(21.5f, 28.3f), new Vector2(22.1f, 32.15f),
+                new Vector2(22.9f, 35.1f), relayFoot);
+            yield return TapNearby(WestRelay);
+            Assert.That(session.DialogueText, Does.Contain("铭文"));
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain(WestRelayFlag));
+            yield return OpeningTestDriver.FinishDialogue(session);
+
+            yield return WalkLocal(recordFoot);
+            yield return TapNearby(inscription);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Progress.storyFlags, Does.Contain(inscription));
+            yield return WalkLocal(relayFoot);
+            yield return TapNearby(WestRelay);
+            Assert.That(session.DialogueText, Does.Contain("晶尘"));
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain(WestRelayFlag));
+            yield return OpeningTestDriver.FinishDialogue(session);
+
+            yield return WalkLocal(new Vector2(18.5f, 37.3f), new Vector2(14.4f, 37.3f));
+            yield return TapNearby(cache);
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(3));
+            yield return OpeningTestDriver.FinishDialogue(session);
+            yield return WalkLocal(new Vector2(18.5f, 37.3f), relayFoot);
+            yield return TapNearby(WestRelay);
+            Assert.That(session.DialogueText, Does.Contain("三次").And.Contain("暂缓通行"));
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(2));
+            Assert.That(session.Progress.storyFlags.Count(id => id == WestRelayFlag), Is.EqualTo(1));
+            Assert.That(stage.transform.Find("Restored west cloister relay").gameObject.activeSelf, Is.True);
+            Assert.That(stage.BeaconRelit || session.World.IsFieldOpen(Gate) || session.World.IsFieldOpen(Return), Is.False);
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.Zero);
+            yield return OpeningTestDriver.FinishDialogue(session);
+
+            yield return Restart();
+            Assert.That(stage.transform.Find("Restored west cloister relay").gameObject.activeSelf, Is.True);
+            Assert.That(session.Progress.openedChestIds, Does.Contain(cache));
+            yield return TapNearby(WestRelay);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(2));
+            Assert.That(session.Progress.storyFlags.Count(id => id == WestRelayFlag), Is.EqualTo(1));
+
+            // Stage the completed chapter to exercise the companion journal in the actual hut.
+            session.Progress.seals.RecordGuardianVictory("lighthouse-warden");
+            session.Progress.chapterCompleted = true;
+            Assert.That(session.ChangeRoom("camp-0", false), Is.True);
+            yield return TapWorld("M00_TRAVELER_HUT");
+            yield return TapWorld("M00_HUT_JOURNAL");
+            yield return new WaitForSecondsRealtime(.18f);
+            session.AdvanceDialogue();
+            Assert.That(session.DialogueText, Does.Contain("西廊").And.Contain("三次呼叫"));
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Progress.storyFlags, Does.Contain("chapter:reply-sent"));
         }
 
         private IEnumerator TryClosedEastStair()

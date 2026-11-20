@@ -106,6 +106,11 @@ namespace MistIsle.Runtime
 
         private bool HandleDesignAction(string kind, string id)
         {
+            if (kind == DesignPackLighthouseGeometry.WestRelayKind)
+            {
+                if (id == DesignPackLighthouseGeometry.WestRelay) UseLighthouseWestRelay();
+                return true;
+            }
             if (kind == DesignPackTidewindSupplies.Kind)
             {
                 if (id == DesignPackTidewindSupplies.Station) ReadTidewindSupplyPost();
@@ -360,7 +365,7 @@ namespace MistIsle.Runtime
                 return;
             }
             var pages = id.StartsWith("after:", StringComparison.Ordinal) ? DesignPackNarrative.AfterGuardian(id.Substring(6))
-                : DesignPackNarrative.Observe(id, Progress.seals, Progress.chapterCompleted, HomecomingReplySent);
+                : DesignPackNarrative.Observe(id, Progress.seals, Progress.chapterCompleted, HomecomingReplySent, LighthouseWestRelayRestored);
             // Mark after the final page: quitting during a clue must not permanently swallow that clue.
             Progress.pendingStoryId = id;
             bool survey = id == DesignPackTidewindGeometry.Lookout && Progress.roomId == "coast-0";
