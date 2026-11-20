@@ -461,6 +461,49 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator SproutCompostUsesOnePollenAndPersistsAShorterForestNurseryDeadline()
+        {
+            const string compost = "sprout-compost";
+            ResumeExploration();
+            session.Inventory.Add("pollen");
+            session.Inventory.Add("dew");
+            session.Inventory.Add(compost);
+            yield return Interact(Target("M00_STORAGE"));
+            session.FinishCenterReveal();
+            yield return Interact(Target("M00_CENTER_PLOT_A"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.CenterNursery));
+            Assert.That(session.ForestNurseryUnlocked, Is.False);
+            session.PlantForestNurseryWithCompost();
+            Assert.That(session.GetNurseryPlot(0), Is.Null);
+            Assert.That(session.Inventory.GetCount(compost), Is.EqualTo(1));
+
+            session.Progress.seals.RecordGuardianVictory("glowglade-warden");
+            session.Progress.storyFlags.Add("M02_RESTORED_CLEARING");
+            Assert.That(session.ForestNurseryUnlocked, Is.True);
+            session.PlantForestNurseryPlot();
+            Assert.That(session.GetNurseryPlot(0), Is.Null, "The usual recipe still needs two pollen.");
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(1));
+
+            session.PlantForestNurseryWithCompost();
+            var plot = session.GetNurseryPlot(0);
+            Assert.That(plot, Is.Not.Null);
+            Assert.That(plot.forestHerbs, Is.True);
+            Assert.That(session.NurseryRemaining(plot), Is.InRange(117L, 120L));
+            Assert.That(session.Inventory.GetCount("pollen"), Is.Zero);
+            Assert.That(session.Inventory.GetCount("dew"), Is.Zero);
+            Assert.That(session.Inventory.GetCount(compost), Is.Zero);
+            long deadline = plot.readyAtUtc;
+            session.PlantForestNurseryWithCompost();
+            Assert.That(session.GetNurseryPlot(0).readyAtUtc, Is.EqualTo(deadline));
+
+            yield return RestartFromDisk();
+            Assert.That(session.GetNurseryPlot(0).readyAtUtc, Is.EqualTo(deadline));
+            Assert.That(session.GetNurseryPlot(0).forestHerbs, Is.True);
+            Assert.That(session.Inventory.GetCount(compost), Is.Zero);
+        }
+
+        [UnityTest]
         public IEnumerator TheShellShoreLessonPersistsAndChangesAnActualWildCapture()
         {
             ResumeExploration(starterId: "crystal-gecko");

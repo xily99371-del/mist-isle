@@ -1,5 +1,6 @@
 using System.Linq;
 using MistIsle.Creatures;
+using MistIsle.Items;
 using UnityEngine;
 
 namespace MistIsle.Runtime
@@ -26,6 +27,8 @@ namespace MistIsle.Runtime
             var plot = Session.GetNurseryPlot(Session.NurseryPlotIndex);
             long remaining = Session.NurseryRemaining(plot);
             bool forestHerbs = plot != null && plot.forestHerbs;
+            bool canGrowForestHerbs = Session.ForestNurseryUnlocked;
+            int compost = Session.Inventory.GetCount(CampfireExperiments.SproutCompost);
             if (forestHerbs && remaining == 0)
             {
                 DrawForestNurseryCare();
@@ -40,8 +43,9 @@ namespace MistIsle.Runtime
             {
                 plotTitle = "空苗槽";
                 instruction = "消耗野莓 ×1、露水 ×1，种下伙伴的野莓。";
-                if (Session.ForestNurseryUnlocked)
-                    instruction += "\n森息药草消耗花粉 ×2、露水 ×1，约 " + GameSession.ForestNurserySeconds / 60 + " 分钟成熟，照料后可留种。";
+                if (canGrowForestHerbs)
+                    instruction += "\n森息药草消耗花粉 ×2、露水 ×1，约 " + GameSession.ForestNurserySeconds / 60 + " 分钟成熟。"
+                        + "\n拌入森芽培土 ×1，只需花粉 ×1、露水 ×1，约 " + GameSession.ForestNurseryCompostSeconds / 60 + " 分钟成熟。";
             }
             else if (remaining > 0)
             {
@@ -54,19 +58,23 @@ namespace MistIsle.Runtime
                 instruction = "可采收野莓 ×3、花粉 ×2。花粉可在训练台换取招式指导。";
             }
             GUI.Label(new Rect(188, 233, 850, 44), plotTitle, heading);
-            GUI.Label(new Rect(188, 296, 885, 69), instruction, body);
+            GUI.Label(new Rect(188, 296, 885, 83), instruction, body);
             GUI.Label(new Rect(188, 385, 885, 35), "背包  野莓 ×" + Session.Inventory.GetCount("berry") + "    露水 ×"
-                + Session.Inventory.GetCount("dew") + "    花粉 ×" + Session.Inventory.GetCount("pollen"), small);
+                + Session.Inventory.GetCount("dew") + "    花粉 ×" + Session.Inventory.GetCount("pollen")
+                + (canGrowForestHerbs ? "    森芽培土 ×" + compost : ""), small);
             if (plot == null)
             {
                 bool enabledBefore = GUI.enabled;
                 bool hasDew = Session.Inventory.GetCount("dew") > 0;
+                int pollen = Session.Inventory.GetCount("pollen");
                 GUI.enabled = enabledBefore && hasDew && Session.Inventory.GetCount("berry") > 0;
                 if (GUI.Button(new Rect(161, 482, 248, 51), "播种并浇灌", button)) Session.PlantNurseryPlot();
-                if (Session.ForestNurseryUnlocked)
+                if (canGrowForestHerbs)
                 {
-                    GUI.enabled = enabledBefore && hasDew && Session.Inventory.GetCount("pollen") >= 2;
+                    GUI.enabled = enabledBefore && hasDew && pollen >= 2;
                     if (GUI.Button(new Rect(430, 482, 258, 51), "种植森息药草", button)) Session.PlantForestNurseryPlot();
+                    GUI.enabled = enabledBefore && hasDew && pollen > 0 && compost > 0;
+                    if (GUI.Button(new Rect(709, 482, 294, 51), "拌入森芽培土种植", button)) Session.PlantForestNurseryWithCompost();
                 }
                 GUI.enabled = enabledBefore;
             }

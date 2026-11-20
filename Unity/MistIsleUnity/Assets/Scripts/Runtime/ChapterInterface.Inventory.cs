@@ -154,7 +154,7 @@ namespace MistIsle.Runtime
             "observer-core" => "回响观测者留下的核心，见证灯塔的重新点亮。",
             "resonance-crystal" => "灯塔终局留下的共鸣结晶。",
             "lighthouse-relic" => "重新点亮灯塔后带回的遗物。",
-            _ => "这件物品已收进随身背包。"
+            _ => CampfireExperiments.Use(itemId) ?? "这件物品已收进随身背包。"
         };
 
         private void DrawCampfire()
@@ -163,11 +163,17 @@ namespace MistIsle.Runtime
             bool halfway = Session.AtLighthouseCampfire;
             BeginWindow(halfway ? "半山营地 · 灯塔整备" : "篝火 · 烹饪与共鸣合成");
             DrawRule(new Rect(156, 192, 966, 1), InventoryLineColor);
-            DrawRule(new Rect(156, 222, 966, 34), InventoryDetailPaper);
-            GUI.Label(new Rect(172, 226, 238, 26), "产出", small);
-            GUI.Label(new Rect(416, 226, 420, 26), "材料　持有 / 所需", small);
-            DrawCampfireRecipes(halfway);
-            if (halfway) DrawLighthouseMeal();
+            if (Session.CampfireExperimentsUnlocked) DrawCampfireTabs();
+            if (campfireView == CampfireView.Experiment) DrawCampfireExperiment();
+            else
+            {
+                bool notebook = campfireView == CampfireView.Notebook;
+                DrawRule(new Rect(156, 227, 966, 28), InventoryDetailPaper);
+                GUI.Label(new Rect(172, 228, 238, 26), notebook ? "试制手记 · 已记录配方" : "产出", small);
+                GUI.Label(new Rect(416, 228, 420, 26), "材料　持有 / 所需", small);
+                DrawCampfireRecipes(halfway && !notebook, notebook ? Session.CampfireNotebook : Session.Recipes);
+                if (halfway && !notebook) DrawLighthouseMeal();
+            }
             DrawRule(new Rect(156, 588, 966, 1), InventoryLineColor);
             if (GUI.Button(new Rect(160, 594, 250, 40), "休息并恢复伙伴", button)) Session.Recover();
             if (halfway) GUI.Label(new Rect(430, 597, 460, 34), Session.LighthouseCampPrepared
@@ -175,9 +181,9 @@ namespace MistIsle.Runtime
             CloseButton();
         }
 
-        private void DrawCampfireRecipes(bool halfway)
+        private void DrawCampfireRecipes(bool halfway, IEnumerable<CampfireRecipe> recipes)
         {
-            var rows = Session.Recipes.Select(recipe => (Recipe: recipe, Materials: RecipeMaterials(recipe))).ToArray();
+            var rows = recipes.Select(recipe => (Recipe: recipe, Materials: RecipeMaterials(recipe))).ToArray();
             float areaHeight = halfway ? 178f : 310f;
             float contentHeight = rows.Sum(row => RecipeRowHeight(row.Materials.Length) + 14f);
             bool scrolling = contentHeight - 14f > areaHeight;
@@ -193,7 +199,7 @@ namespace MistIsle.Runtime
                 y += height + 14f;
             }
             if (scrolling) GUI.EndScrollView();
-            if (rows.Length == 0) GUI.Label(new Rect(171, 271, 300, 30), "暂时没有配方。", body);
+            if (rows.Length == 0) GUI.Label(new Rect(171, 271, 600, 35), "手记还空着，试出一份新材料就能记下配方。", body);
         }
 
         private static float RecipeRowHeight(int count) => Mathf.Max(82f, Mathf.Ceil(count / (float)RecipeMaterialColumns) * RecipeMaterialHeight + 22f);
@@ -210,7 +216,9 @@ namespace MistIsle.Runtime
             DrawItemIcon(recipe?.outputItemId, new Rect(row.x + 23, row.y + 19, 42, 42));
             string outputName = string.IsNullOrEmpty(recipe?.displayName) ? GameCatalog.ItemName(recipe?.outputItemId) : recipe.displayName;
             GUI.Label(new Rect(row.x + 82, row.y + 10, 159, 31), outputName, body);
-            GUI.Label(new Rect(row.x + 82, row.y + 43, 159, 25), "持有 ×" + Session.Inventory.GetCount(recipe?.outputItemId), small);
+            string stock = "持有 ×" + Session.Inventory.GetCount(recipe?.outputItemId);
+            if (recipe != null && recipe.outputAmount > 1) stock += $" · 产出 ×{recipe.outputAmount}";
+            GUI.Label(new Rect(row.x + 82, row.y + 43, 159, 25), stock, small);
             DrawRule(new Rect(row.x + 245, row.y + 12, 1, row.height - 24), InventoryLineColor);
             for (int i = 0; i < materials.Length; i++)
             {

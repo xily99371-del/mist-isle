@@ -499,6 +499,8 @@ namespace MistIsle.Runtime
 
         public void Craft(CampfireRecipe recipe)
         {
+            if (CampfireExperiments.IsNotebookRecipe(recipe) && !CanCraftNotebookRecipe(recipe))
+            { Notify("这份配方需要在篝火手记里解锁。"); return; }
             bool crafted = CraftingService.TryCraft(Inventory, recipe, out var reason);
             Notify(reason);
             if (crafted) { opening.OnCrafted(recipe.recipeId); Save(false); }

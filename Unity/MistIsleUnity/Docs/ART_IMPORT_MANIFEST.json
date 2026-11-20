@@ -649,6 +649,15 @@
     "method": "Built-in ImageGen and nine individually imported transparent point-sampled item icons",
     "runtime_sprite_directory": "Assets/Resources/Art/UI/Items/"
   },
+  "campfire_experiment_icons_art": {
+    "source_record": "Docs/ArtProvenance/CAMPFIRE_EXPERIMENT_ICONS_ART.json",
+    "method": "Three independent transparent point-sampled icons, with the existing berry sprite as the palette reference",
+    "runtime_sprites": [
+      "Assets/Resources/Art/UI/Items/berry-glaze.png",
+      "Assets/Resources/Art/UI/Items/tide-salt.png",
+      "Assets/Resources/Art/UI/Items/sprout-compost.png"
+    ]
+  },
   "production_limitations": [
     "The four seal guardians and the three starter families have registered battle action frames. Complete battle motion and evolution animations for the remaining wild species are pending.",
     "Imagegen extraction is not pixel-identical lossless extraction; do not describe the resulting candidate cutouts as final approved production pixels.",

@@ -16,6 +16,7 @@ namespace MistIsle.Editor
             "berry", "dew", "berry-treat", "resonance-capsule", "camp-token", "unlit-wick",
             "observer-core", "lighthouse-relic", "lighthouse-stew"
         };
+        private static readonly string[] ExperimentIcons = { "berry-glaze", "tide-salt", "sprout-compost" };
         private static readonly string[] SceneArtwork = {
             "TravelerHutBackWallV1", "TravelerHutFloorV1", "TravelerHutCompassRugV1",
             "TidewindLookoutDeckV1", "ForestGuardianDaisV1", "IslandStoneColumnV1",
@@ -54,6 +55,7 @@ namespace MistIsle.Editor
             ImportWestForestGlade();
             ImportWayfinderArchitecture();
             ImportArchiveAndInventory();
+            ImportExperimentIcons();
             ImportTideCanal();
             Import(Source + "TidewindFootbridgeV1-source.png", null, "TidewindFootbridgeV1");
             Import(Source + "TidewindLookoutScopeV1-source.png", null, "TidewindLookoutScopeV1");
@@ -135,6 +137,20 @@ namespace MistIsle.Editor
             Validate("ArchiveUpperRecessV1");
             Validate("ArchiveLowerLendingV1");
             foreach (string icon in InventoryIcons) Validate(icon, ItemOutput);
+        }
+
+        public static void ImportExperimentIcons()
+        {
+            const string icons = Source + "CampfireExperimentIconsV1-source.png";
+            const int cell = 724;
+            for (int i = 0; i < ExperimentIcons.Length; i++)
+                Import(icons, new RectInt(i * cell, 0, cell, cell), ExperimentIcons[i], outputFolder: ItemOutput);
+            ValidateExperimentIcons();
+        }
+
+        private static void ValidateExperimentIcons()
+        {
+            foreach (string icon in ExperimentIcons) Validate(icon, ItemOutput);
         }
 
         public static void ImportTideCanal()
@@ -244,6 +260,7 @@ namespace MistIsle.Editor
             Validate("WayfinderMonumentV1");
             Validate("WayfinderPlinthV1");
             ValidateArchiveAndInventory();
+            ValidateExperimentIcons();
             ValidateTideCanal();
             Debug.Log("MIST_ISLE_DESIGN_ADDITIONS_VALIDATED: independent sprites with actual clear alpha and point imports.");
         }

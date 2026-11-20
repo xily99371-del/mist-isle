@@ -59,6 +59,9 @@ namespace MistIsle.Tests
         [TestCase("pollen")]
         [TestCase("crystal")]
         [TestCase("shell")]
+        [TestCase("berry-glaze")]
+        [TestCase("tide-salt")]
+        [TestCase("sprout-compost")]
         public void PurchaseOfSellOnlyMaterialsFailsWithoutSpendingCurrency(string id)
         {
             var inventory = new Inventory();
@@ -67,6 +70,18 @@ namespace MistIsle.Tests
             string before = Snapshot(inventory);
             Assert.That(ShopService.TryBuy(inventory, id, 1, 4, out _), Is.False);
             Assert.That(Snapshot(inventory), Is.EqualTo(before));
+        }
+
+        [TestCase("berry-glaze")]
+        [TestCase("tide-salt")]
+        [TestCase("sprout-compost")]
+        public void SellingAnExperimentMaterialPaysTwoCoinsPerItem(string id)
+        {
+            var inventory = new Inventory();
+            inventory.Add(id, 2);
+            Assert.That(ShopService.TrySell(inventory, id, 1, 0, out var reason), Is.True, reason);
+            Assert.That(inventory.GetCount(id), Is.EqualTo(1));
+            Assert.That(inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(2));
         }
 
         [TestCase(null)]

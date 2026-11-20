@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using MistIsle.Creatures;
+using MistIsle.Items;
 using MistIsle.World;
 using UnityEngine;
 
@@ -105,6 +106,7 @@ namespace MistIsle.Runtime
             data.completedFieldIds = data.completedFieldIds ?? new List<string>();
             data.inventoryItemIds = data.inventoryItemIds ?? new List<string>();
             data.inventoryCounts = data.inventoryCounts ?? new List<int>();
+            data.campfireDiscoveries = CampfireExperiments.Normalize(data.campfireDiscoveries);
             data.storyFlags = data.storyFlags ?? new List<string>();
             data.visitedMapIds = data.visitedMapIds ?? new List<string>();
             data.openedChestIds = data.openedChestIds ?? new List<string>();

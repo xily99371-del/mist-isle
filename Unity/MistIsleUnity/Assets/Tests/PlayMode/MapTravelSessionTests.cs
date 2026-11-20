@@ -86,6 +86,60 @@ namespace MistIsle.Tests
         private void AssertAt(Vector2 point)
             => Assert.That(Vector2.Distance(session.PlayerTransform.position, point), Is.LessThan(.01f));
 
+        [UnityTest]
+        public IEnumerator ExplorationKeepsTheTravelersScaleNearLandmarksAndInLargerMaps()
+        {
+            var follow = Object.FindObjectsByType<CoastalCamera>(FindObjectsSortMode.None)
+                .Single(value => value.Target == session.PlayerTransform);
+            var view = follow.GetComponent<Camera>();
+            const float normalSize = 5.6f;
+            float travelerHeight = ActorVisualSizing.HumanVisibleHeight / (2f * normalSize);
+
+            void Check(Vector2 position, bool sceneryInView)
+            {
+                MovePlayer(position);
+                follow.Snap();
+                Assert.That(view.orthographicSize, Is.EqualTo(normalSize).Within(.001f), session.Progress.roomId + " " + position);
+                Vector3 feet = view.WorldToViewportPoint(position);
+                Vector3 head = view.WorldToViewportPoint(position + Vector2.up * ActorVisualSizing.HumanVisibleHeight);
+                Assert.That(head.y - feet.y, Is.EqualTo(travelerHeight).Within(.001f));
+                Assert.That(view.transform.position.x, Is.EqualTo(position.x).Within(.001f));
+                float lead = view.transform.position.y - position.y;
+                if (sceneryInView) Assert.That(lead, Is.InRange(.1f, 1.46f));
+                else Assert.That(lead, Is.EqualTo(0f).Within(.001f));
+            }
+
+            Check(Local("camp-0", 21.5f, 19f), false);
+            Check(Local("camp-0", 34.5f, 25f), true);
+            Assert.That(session.ChangeRoom("tidal-0", false), Is.True);
+            Check(Local("tidal-0", 65f, 29f), false);
+            Check(Local("tidal-0", 91f, 36.25f), true);
+            Vector2 warden = session.World.GetActor("tidal-warden").position;
+            Check(warden + Vector2.down * 2.4f, true);
+            Check(Local("tidal-0", 56f, 75.2f), true);
+
+            foreach (string guardian in new[] { "glowglade-warden", "tidal-warden", "crystal-warden" })
+                session.Progress.seals.RecordGuardianVictory(guardian);
+            Assert.That(session.ChangeRoom("lighthouse-0", false), Is.True);
+            Check(Local("lighthouse-0", 24.5f, 32.12f), true);
+            Vector2 summit = Local("lighthouse-0", 40f, 63.5f);
+            Check(summit, true);
+
+            // Deliberately authored panoramas can still pan and zoom independently of ordinary exploration.
+            Vector2 panorama = Local("lighthouse-0", 40f, 65.90f);
+            follow.FocusPoint = panorama;
+            follow.FocusSize = 10.65f;
+            follow.Snap();
+            Assert.That(view.orthographicSize, Is.EqualTo(10.65f).Within(.001f));
+            Assert.That(Vector2.Distance(view.transform.position, panorama), Is.LessThan(.001f));
+            follow.FocusSize = null;
+            follow.Snap();
+            Assert.That(view.orthographicSize, Is.EqualTo(normalSize).Within(.001f));
+            follow.ClearFocus();
+            yield return null;
+            Check(summit, true);
+        }
+
         [UnityTearDown]
         public IEnumerator TearDown()
         {

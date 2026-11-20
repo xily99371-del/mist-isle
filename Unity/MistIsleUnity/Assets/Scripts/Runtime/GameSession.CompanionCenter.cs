@@ -12,6 +12,7 @@ namespace MistIsle.Runtime
         internal const string CenterArrivalFlag = "center-arrival";
         public const int NurserySeconds = 120;
         public const int ForestNurserySeconds = 180;
+        public const int ForestNurseryCompostSeconds = 120;
         public const int ForestNurseryExperience = 24;
         public const int ForestNurseryBond = 6;
         public const int ForestNurserySeedReturn = 1;
@@ -87,21 +88,33 @@ namespace MistIsle.Runtime
             if (ForestNurseryUnlocked) PlantNurseryPlot(true);
         }
 
-        private void PlantNurseryPlot(bool forestHerbs)
+        public void PlantForestNurseryWithCompost()
+        {
+            if (ForestNurseryUnlocked) PlantNurseryPlot(true, withCompost: true);
+        }
+
+        private void PlantNurseryPlot(bool forestHerbs, bool withCompost = false)
         {
             if (!CanUseCenterPanel(GamePanel.CenterNursery) || GetNurseryPlot(nurseryPlotIndex) != null) return;
             string seed = forestHerbs ? "pollen" : "berry";
-            int seeds = forestHerbs ? 2 : 1;
-            if (Inventory.GetCount(seed) < seeds || Inventory.GetCount("dew") < 1)
-            { Notify("需要" + GameCatalog.ItemName(seed) + " ×" + seeds + " 作种，露水 ×1 浇灌。"); return; }
+            int seeds = forestHerbs && !withCompost ? 2 : 1;
+            if (Inventory.GetCount(seed) < seeds || Inventory.GetCount("dew") < 1
+                || withCompost && Inventory.GetCount(CampfireExperiments.SproutCompost) < 1)
+            {
+                Notify(withCompost ? "需要花粉 ×1、露水 ×1、森芽培土 ×1。"
+                    : "需要" + GameCatalog.ItemName(seed) + " ×" + seeds + " 作种，露水 ×1 浇灌。");
+                return;
+            }
             Inventory.TryConsume(seed, seeds);
             Inventory.TryConsume("dew");
-            int duration = forestHerbs ? ForestNurserySeconds : NurserySeconds;
+            if (withCompost) Inventory.TryConsume(CampfireExperiments.SproutCompost);
+            int duration = withCompost ? ForestNurseryCompostSeconds : forestHerbs ? ForestNurserySeconds : NurserySeconds;
             Progress.nurseryPlots.Add(new CompanionNurseryPlot {
                 index = nurseryPlotIndex, readyAtUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + duration,
                 forestHerbs = forestHerbs
             });
-            FinishCenterAction(forestHerbs ? "已种下森息药草。成熟后可选一位伙伴一起照料。"
+            FinishCenterAction(withCompost ? "已拌入森芽培土，森息药草约 " + duration + " 秒后成熟。"
+                : forestHerbs ? "已种下森息药草。成熟后可选一位伙伴一起照料。"
                 : "已播种。你可以继续探索，成熟后回苗圃采收。");
         }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MistIsle.Creatures;
+using MistIsle.Items;
 
 namespace MistIsle.World
 {
@@ -40,6 +41,7 @@ namespace MistIsle.World
         public List<string> adoptedSpeciesIds = new List<string>();
         public List<int> claimedCollectionRewards = new List<int>();
         public string followingCompanionId;
+        public List<CampfireDiscovery> campfireDiscoveries = new List<CampfireDiscovery>();
     }
 
     [Serializable]

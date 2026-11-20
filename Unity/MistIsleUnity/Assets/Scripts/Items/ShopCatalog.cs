@@ -37,7 +37,10 @@ namespace MistIsle.Items
             new ShopOffer("resonance-capsule", "共鸣捕获器", 12, 5),
             new ShopOffer("shell", "贝壳", 0, 2),
             new ShopOffer("pollen", "花粉", 0, 2),
-            new ShopOffer("crystal", "晶尘", 0, 3)
+            new ShopOffer("crystal", "晶尘", 0, 3),
+            new ShopOffer(CampfireExperiments.BerryGlaze, "莓露蜜", 0, 2),
+            new ShopOffer(CampfireExperiments.TideSalt, "潮纹盐", 0, 2),
+            new ShopOffer(CampfireExperiments.SproutCompost, "森芽培土", 0, 2)
         });
 
         public static bool TryGetOffer(string id, out ShopOffer offer)

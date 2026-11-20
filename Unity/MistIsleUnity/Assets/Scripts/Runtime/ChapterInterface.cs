@@ -111,6 +111,7 @@ namespace MistIsle.Runtime
                 lastPanel = Session.Panel;
                 panelOpenedAt = Time.unscaledTime;
                 if (Session.Panel == GamePanel.Title) titlePresentation.Open(Session.Saves.Exists);
+                if (Session.Panel == GamePanel.Campfire) ResetCampfireView();
                 if (Session.Panel == GamePanel.Starter)
                     starterSelection = Mathf.Max(0, Array.IndexOf(GameCatalog.StarterIds, Session.HighlightStarterId));
                 if (Session.Panel == GamePanel.WorldMap)

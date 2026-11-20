@@ -117,6 +117,9 @@ namespace MistIsle.Creatures
                 case "observer-core": return "回响观测者之核";
                 case "resonance-crystal": return "共鸣结晶";
                 case "lighthouse-relic": return "灯塔遗物";
+                case CampfireExperiments.BerryGlaze: return "莓露蜜";
+                case CampfireExperiments.TideSalt: return "潮纹盐";
+                case CampfireExperiments.SproutCompost: return "森芽培土";
                 default: return itemId ?? "未知物品";
             }
         }

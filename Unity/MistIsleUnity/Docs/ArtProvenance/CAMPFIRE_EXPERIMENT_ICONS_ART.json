@@ -1,0 +1,47 @@
+{
+    "date":  "2026-11-20",
+    "generator":  "built-in image_gen.imagegen with transparent RGBA",
+    "source":  {
+                   "path":  "Assets/Art/MapDesignAdditions/Source/CampfireExperimentIconsV1-source.png",
+                   "generatedFilename":  "exec-114199e6-31f1-4d62-a0b9-8f40aec48eda.png",
+                   "sha256":  "7f3d58fe32116db957d4fdaa304ecc5c9d5813cb6d7844f9d0490b5e5c35fd8f"
+               },
+    "references":  [
+                       "Assets/Resources/Art/UI/Items/berry.png"
+                   ],
+    "outputs":  [
+                    {
+                        "path":  "Assets/Resources/Art/UI/Items/berry-glaze.png",
+                        "crop":  [
+                                     0,
+                                     0,
+                                     724,
+                                     724
+                                 ],
+                        "sha256":  "d9a2528aefb5cc409c631f76379c692361ea95836e1c5459fb4499a9a8b557f3"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/UI/Items/tide-salt.png",
+                        "crop":  [
+                                     724,
+                                     0,
+                                     724,
+                                     724
+                                 ],
+                        "sha256":  "abefd5456e77af9ca3888fc064a7eb33b5342f6300dfb8c105a422cae5a7a027"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/UI/Items/sprout-compost.png",
+                        "crop":  [
+                                     1448,
+                                     0,
+                                     724,
+                                     724
+                                 ],
+                        "sha256":  "6cf02a41f3edcbfcedba5ba67d827343fb9ac0e08938fd48a485781907f36304"
+                    }
+                ],
+    "import":  "DesignPackArtAdditionsImporter.ImportExperimentIcons uses reviewed top-left cells and trims to a one-pixel clear margin. Independent sprites are point-filtered and uncompressed with no mipmaps.",
+    "use":  "Icon art is used in backpack, free trial results, and repeatable campfire recipes. Original berry art is retained.",
+    "prompt":  "Three separate transparent crisp pixel-game inventory icons in one wide 3:1 transparent RGBA sheet with exactly three equally wide cells and large fully clear gutters. Use the attached original Mist Isle berry icon only for palette and precise stepped pixel shading. Distinct top-down 3/4 view, dark brown and desaturated purple stepped outlines. Art will be displayed 44px wide. LEFT: one low amber glass phial of thick berry nectar with carmine top, square brass stopper and subtle pale highlight through glass, squat wide pear silhouette, no detached contents. CENTER: one tiny braided chipped copper dish of pale cyan sea-salt crystals, bright pearl crystal against grey blue and lilac shadows, free of other objects. RIGHT: one wrapped green mossy clump of rich dark planting substrate in an earthy leaf bundle partly open at top to reveal ocher and dark green soil and two rooted pale green seedlings, small compact tidy silhouette, no flower. No lettering, pictogram, UI box, ground, backdrop, shadow outside each silhouette, checkerboard, glow or sheet frame. True alpha all around each completely separate standalone icon. Sharp clustered pixel detail with limited shades."
+}
