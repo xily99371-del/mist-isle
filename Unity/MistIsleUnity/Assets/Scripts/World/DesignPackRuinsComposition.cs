@@ -392,11 +392,14 @@ namespace MistIsle.World
             var ledges = new SurfaceMesh();
             var shade = new SurfaceMesh();
 
-            // The entrance court flares into two abutments. Its centre stays an open walk from the southern field switch.
-            plaza.Quad(new Vector2(82.5f, 35.45f), new Vector2(99.5f, 35.45f),
-                new Vector2(103.6f, 39.05f), new Vector2(79.2f, 39.05f), Color.Lerp(CrystalStone, Limestone, .84f));
-            shade.Disc(archiveFoot + new Vector2(.72f, -.28f), new Vector2(11.85f,.95f),
-                new Color(.16f,.12f,.24f,.50f));
+            // Continuous upper ashlar joins the facade buttresses to the open landing above the conduit.
+            var terraceStone = Color.Lerp(CrystalStone, Limestone, .74f);
+            plaza.Quad(new Vector2(81.3f, 36.30f), new Vector2(100.55f, 36.43f),
+                new Vector2(103.6f, 39.05f), new Vector2(79.2f, 39.05f), terraceStone);
+            plaza.Quad(new Vector2(86.1f, 33.89f), new Vector2(96.15f, 34.08f),
+                new Vector2(99.25f, 36.48f), new Vector2(82.83f, 36.43f), terraceStone * .96f);
+            shade.Disc(archiveFoot + new Vector2(.36f, -.22f), new Vector2(11.40f, .95f),
+                new Color(.16f, .12f, .24f, .52f));
 
             var front = SpriteProp(transform, "M03_CRYSTAL_ARCHIVE_Art", "MapDesignAdditions/CrystalArchiveFacadeV1", archiveFoot, 8.32f);
             // The central foundation keeps the original circulation; the two enlarged end supports sit away from the door and eastern path.
@@ -404,19 +407,32 @@ namespace MistIsle.World
             BuildArchiveAbutment(new Vector2(80.65f,38.24f), new Vector2(82.0f,40.45f), false, plinths, ledges, shade);
             BuildArchiveAbutment(new Vector2(102.95f,38.24f), new Vector2(104.25f,39.5f), true, plinths, ledges, shade);
 
-            // Two framed rows of laid stone guide the foot from the conduit at (91, 32.6) to the existing door at (91, 37.05).
-            for (int i = 0; i < 4; i++)
-            {
-                float y = 36.39f + .28f * i;
-                float inset = .1f * i;
-                ledges.Rect(new Rect(88.58f + inset, y, 4.84f - 2f * inset, .08f), CrystalStone * .64f);
-                plaza.Rect(new Rect(88.58f + inset, y + .08f, 4.84f - 2f * inset, .20f), Limestone);
-            }
+            BuildArchiveRetainingWing(new Vector2(80.45f, 37.33f), new Vector2(84.19f, 37.02f),
+                new Vector2(88.88f, 36.98f), plinths, ledges);
+            BuildArchiveRetainingWing(new Vector2(93.12f, 36.98f), new Vector2(97.78f, 37.10f),
+                new Vector2(103.05f, 37.44f), plinths, ledges);
+            shade.Disc(new Vector2(91f, 36.18f), new Vector2(2.82f, .60f), new Color(.16f, .13f, .24f, .46f));
+
             Render(transform, "Archive stone approach terrace", plaza, 2, CourtOrder - 8);
-            Render(transform, "Archive structural wings and anchored steps", plinths, 6, CourtOrder - 7);
-            Render(transform, "Archive foundations and entrance stair nosing", ledges, 2, CourtOrder - 6);
+            Render(transform, "Archive structural wings and lower retaining wall", plinths, 6, CourtOrder - 7);
+            Render(transform, "Dressed stone coping above the archive retaining wall", ledges, 2, CourtOrder - 6);
             Render(transform, "Archive natural grounding shadows", shade, contactShade, CourtOrder - 4);
+            var stair = DesignPackWorldBuilder.PlaceArt(transform, "Wide cut-stone steps from the conduit to the archive",
+                "MapDesignAdditions/WayfinderPlinthV1", new Rect(88.25f, 35.90f, 5.50f, 2.43f), spriteLit, CourtOrder - 2);
+            stair.color = new Color(.90f, .88f, .98f);
             Light(transform, "Archive shelf light", archiveFoot + Vector2.up * 2.4f, new Color(.74f,.54f,1f), 8.8f, .27f);
+            Light(transform, "Reflected light across the archive steps", new Vector2(91f, 37.1f), new Color(.77f, .70f, 1f), 5.8f, .18f);
+        }
+
+        private static void BuildArchiveRetainingWing(Vector2 left, Vector2 bend, Vector2 right,
+            SurfaceMesh plinths, SurfaceMesh ledges)
+        {
+            Vector2 crest = Vector2.up * .94f;
+            plinths.Quad(left, bend, bend + crest, left + crest, CrystalStone * .76f);
+            plinths.Quad(bend, right, right + crest, bend + crest, CrystalStone * .79f);
+            Vector2 cap = Vector2.up * .18f;
+            ledges.Quad(left + crest, bend + crest, bend + crest + cap, left + crest + cap, Limestone * .88f);
+            ledges.Quad(bend + crest, right + crest, right + crest + cap, bend + crest + cap, Limestone * .90f);
         }
 
         private void BuildArchiveAbutment(Vector2 pivot, Vector2 canopy, bool east,

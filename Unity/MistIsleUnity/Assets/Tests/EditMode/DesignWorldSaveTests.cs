@@ -130,6 +130,8 @@ namespace MistIsle.Tests
                     captureTutorialCompleted = true, playSeconds = 2345.5f, seals = old.seals,
                     roster = old.roster, storedRoster = old.storedRoster, deployedIds = old.deployedIds
                 };
+                data.roster.Single().knowsPrismRelay = true;
+                data.storedRoster.Single().knowsPrismRelay = true;
                 data.inventoryItemIds.AddRange(new[] { "camp-token", "berry-treat", "resonance-capsule", "shell" });
                 data.inventoryCounts.AddRange(new[] { 37, 2, 4, 3 });
                 data.storyFlags.AddRange(new[] { "M03_CRYSTAL_ARCHIVE", "guardian-after:tidal-warden" });
@@ -158,7 +160,17 @@ namespace MistIsle.Tests
                 CollectionAssert.AreEqual(data.collectedNodeIds, loaded.collectedNodeIds);
                 Assert.That(JsonUtility.ToJson(loaded.roster.Single()), Is.EqualTo(JsonUtility.ToJson(data.roster.Single())));
                 Assert.That(JsonUtility.ToJson(loaded.storedRoster.Single()), Is.EqualTo(JsonUtility.ToJson(data.storedRoster.Single())));
+                Assert.That(loaded.roster.Single().knowsPrismRelay && loaded.storedRoster.Single().knowsPrismRelay, Is.True);
             });
+        }
+
+        [Test]
+        public void LoadingAnExistingCompanionWithoutThePrismRelayFieldLeavesItUntrained()
+        {
+            const string oldCompanion = "{\"instanceId\":\"old-tide\",\"speciesId\":\"moatail\",\"level\":4,\"knowsHarborWard\":true}";
+            var loaded = JsonUtility.FromJson<CreatureInstance>(oldCompanion);
+            Assert.That(loaded.knowsPrismRelay, Is.False);
+            Assert.That(loaded.knowsHarborWard, Is.True);
         }
 
         [Test]

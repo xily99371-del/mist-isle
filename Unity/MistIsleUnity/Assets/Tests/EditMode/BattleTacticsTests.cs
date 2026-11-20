@@ -595,6 +595,105 @@ namespace MistIsle.Tests
             return battle;
         }
 
+        [TestCase(BattleKind.Guardian, "crystal-warden")]
+        [TestCase(BattleKind.FinalBoss, "final-boss")]
+        public void PrismRelayAddsPostureDamageWithoutChangingTheNormalSkillHit(BattleKind kind, string opponent)
+        {
+            var party = CreatePrismParty("moatail", true);
+            var trained = CreateTargetingBattle(party, opponent, kind);
+            var baseline = CreateTargetingBattle(CreatePrismParty("moatail", false), opponent, kind);
+
+            Assert.That(trained.CanTriggerPrismRelay, Is.False);
+            Assert.That(trained.TryAct(BattleAction.Skill).Success, Is.True);
+            Assert.That(baseline.TryAct(BattleAction.Skill).Success, Is.True);
+            Assert.That(trained.BossGuard, Is.EqualTo(baseline.BossGuard));
+            Assert.That(trained.CanTriggerPrismRelay, Is.True);
+            Assert.That(trained.TryAct(BattleAction.Skill).Success, Is.True);
+            Assert.That(baseline.TryAct(BattleAction.Skill).Success, Is.True);
+            Assert.That(trained.Wild.currentHp, Is.EqualTo(baseline.Wild.currentHp));
+            Assert.That(trained.CrystalAttunedElement, Is.EqualTo(baseline.CrystalAttunedElement));
+            Assert.That(trained.BossGuard, Is.EqualTo(baseline.BossGuard - BattleSession.PrismRelayGuardBonus));
+            Assert.That(trained.PrismRelayUsed, Is.True);
+            var effect = trained.LastEffects.Single(value => value.Kind == BattleEffectKind.PrismRelay);
+            Assert.That(effect.Amount, Is.EqualTo(BattleSession.PrismRelayGuardBonus));
+            Assert.That(effect.SourceInstanceId, Is.EqualTo(party.Members[1].instanceId));
+            Assert.That(effect.TargetInstanceId, Is.EqualTo(trained.Wild.instanceId));
+            Assert.That(trained.Log.Any(line => line.Contains("棱镜协练")), Is.True);
+        }
+
+        [TestCase("moss-lumi", BattleAction.Skill, BattleKind.Guardian, true, false)]
+        [TestCase("moatail", BattleAction.Attack, BattleKind.Guardian, true, false)]
+        [TestCase("moatail", BattleAction.Skill, BattleKind.Wild, true, false)]
+        [TestCase("moatail", BattleAction.Skill, BattleKind.Guardian, false, false)]
+        [TestCase("moatail", BattleAction.Skill, BattleKind.Guardian, true, true)]
+        public void PrismRelayNeedsTrainingAndAnOffensiveSkillFromADifferentNonNeutralElement(
+            string learner, BattleAction opening, BattleKind kind, bool trained, bool neutralLeader)
+        {
+            if (neutralLeader) catalog["moss-lumi"].primaryElement = ElementType.Neutral;
+            var battle = CreateTargetingBattle(CreatePrismParty(learner, trained),
+                kind == BattleKind.Wild ? "wild-03" : "crystal-warden", kind);
+            Assert.That(battle.TryAct(opening).Success, Is.True);
+            Assert.That(battle.CanTriggerPrismRelay, Is.False);
+            Assert.That(battle.TryAct(BattleAction.Skill).Success, Is.True);
+            Assert.That(battle.PrismRelayUsed, Is.False);
+            Assert.That(battle.LastEffects.Any(effect => effect.Kind == BattleEffectKind.PrismRelay), Is.False);
+        }
+
+        [Test]
+        public void PrismRelayCanCauseGuardBreakAndStaysSpentWhenTheGuardRecovers()
+        {
+            var battle = CreateRuinsTrial(CreatePrismParty("moatail", true), "crystal-warden");
+            foreach (var action in new[] { BattleAction.Attack, BattleAction.Attack, BattleAction.Defend, BattleAction.Attack, BattleAction.Skill })
+                Assert.That(battle.TryAct(action).Success, Is.True);
+            Assert.That(battle.BossGuard, Is.EqualTo(27));
+            Assert.That(battle.CanTriggerPrismRelay, Is.True);
+            Assert.That(battle.TryAct(BattleAction.Skill).Success, Is.True);
+            Assert.That(battle.LastEffects.Single(effect => effect.Kind == BattleEffectKind.PrismRelay).Amount, Is.EqualTo(6));
+            Assert.That(battle.LastEffects.Any(effect => effect.Kind == BattleEffectKind.GuardBreak), Is.True);
+            Assert.That(battle.BossGuardBroken && battle.CanFollowUp, Is.True);
+
+            Assert.That(battle.TryAct(BattleAction.Defend).Success, Is.True);
+            Assert.That(battle.TryAct(BattleAction.Defend).Success, Is.True);
+            Assert.That(battle.BossGuard, Is.EqualTo(battle.BossGuardMax));
+            Assert.That(battle.TryAct(BattleAction.Skill).Success, Is.True);
+            Assert.That(battle.CanTriggerPrismRelay, Is.False);
+            Assert.That(battle.TryAct(BattleAction.Skill).Success, Is.True);
+            Assert.That(battle.LastEffects.Any(effect => effect.Kind == BattleEffectKind.PrismRelay), Is.False);
+            Assert.That(battle.Log.Count(line => line.Contains("棱镜协练")), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void PrismRelayPreparationEndsWithTheRoundAndCannotChipFinalCharge()
+        {
+            var guardian = CreateRuinsTrial(CreatePrismParty("moatail", true), "crystal-warden");
+            Assert.That(guardian.TryAct(BattleAction.Skill).Success, Is.True);
+            Assert.That(guardian.CanTriggerPrismRelay, Is.True);
+            Assert.That(guardian.TryAct(BattleAction.Defend).Success, Is.True);
+            Assert.That(guardian.TryAct(BattleAction.Attack).Success, Is.True);
+            Assert.That(guardian.CanTriggerPrismRelay, Is.False);
+            Assert.That(guardian.TryAct(BattleAction.Skill).Success, Is.True);
+            Assert.That(guardian.PrismRelayUsed, Is.False);
+
+            var final = CreateTargetingBattle(CreatePrismParty("moatail", true), "final-boss", BattleKind.FinalBoss);
+            final.Wild.currentHp = 301;
+            Assert.That(final.TryAct(BattleAction.Skill).Success, Is.True);
+            Assert.That(final.FinalStage, Is.EqualTo(FinalBossStage.Charging));
+            int guard = final.BossGuard;
+            Assert.That(final.CanTriggerPrismRelay, Is.False);
+            Assert.That(final.TryAct(BattleAction.Skill).Success, Is.True);
+            Assert.That(final.BossGuard, Is.EqualTo(guard));
+            Assert.That(final.PrismRelayUsed, Is.False);
+        }
+
+        private PartyRoster CreatePrismParty(string learnerId, bool trained)
+        {
+            var party = new PartyRoster();
+            Assert.That(party.TryAdd(new CreatureInstance(catalog["moss-lumi"], 1, true)), Is.True);
+            var learner = new CreatureInstance(catalog[learnerId], 1, false) { knowsPrismRelay = trained };
+            Assert.That(party.TryAdd(learner), Is.True);
+            return party;
+        }
+
         private BattleSession CreateTargetingBattle(PartyRoster party, string id = "wild-03", BattleKind kind = BattleKind.Wild)
         {
             var species = catalog[id];

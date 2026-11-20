@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MistIsle.Creatures;
-using MistIsle.Items;
 using MistIsle.Player;
 using MistIsle.World;
 using UnityEngine;
@@ -133,6 +132,7 @@ namespace MistIsle.Runtime
                 {
                     case GamePanel.Dialogue: DrawDialogue(); break;
                     case GamePanel.Campfire: DrawCampfire(); break;
+                    case GamePanel.Backpack: DrawBackpack(); break;
                     case GamePanel.Watcher: DrawWatcher(); break;
                     case GamePanel.Shop: DrawShop(); break;
                     case GamePanel.WorldMap: DrawWorldMap(); break;
@@ -232,8 +232,8 @@ namespace MistIsle.Runtime
             }
             if (Session.Panel == GamePanel.Explore)
             {
-                GUI.DrawTexture(new Rect(274, 679, 732, 32), dark);
-                GUI.Label(new Rect(289, 684, 710, 26), "WASD 移动  E 交互  Tab 伙伴  J 图鉴  M 地图  F5 保存  ·  同行 " + Session.Party.Count + "/6", accent);
+                GUI.DrawTexture(new Rect(233, 679, 814, 32), dark);
+                GUI.Label(new Rect(248, 684, 792, 26), "WASD 移动  E 交互  B 背包  Tab 伙伴  J 图鉴  M 地图  F5 保存  ·  同行 " + Session.Party.Count + "/6", accent);
             }
         }
 
@@ -256,57 +256,6 @@ namespace MistIsle.Runtime
             GUI.Label(new Rect(971, 638, 70, 24), page + " / " + Mathf.Max(1, Session.DialoguePageCount), accent);
             if (GUI.Button(new Rect(1052, 620, 113, 36), page < Session.DialoguePageCount ? "继续  ›" : "回应  ›", button)) Session.AdvanceDialogue();
         }
-
-        private void DrawCampfire()
-        {
-            bool halfway = Session.AtLighthouseCampfire;
-            BeginWindow(halfway ? "半山营地 · 灯塔整备" : "篝火 · 烹饪与共鸣合成");
-            GUI.Label(new Rect(158, 192, 940, 62), halfway ? LighthouseCampfireMaterials() : InventoryLine(), small);
-            for (int i = 0; i < Session.Recipes.Count; i++)
-            {
-                CampfireRecipe recipe = Session.Recipes[i];
-                float y = 265 + i * 96;
-                GUI.Box(new Rect(156, y, 966, 82), GUIContent.none, card);
-                GUI.Label(new Rect(172, y + 7, 670, 32), recipe.displayName, body);
-                GUI.Label(new Rect(172, y + 43, 690, 32), string.Join(" + ", recipe.ingredients.Select(v => GameCatalog.ItemName(v.itemId) + " ×" + v.amount)), small);
-                if (GUI.Button(new Rect(902, y + 17, 200, 46), "制作 ×" + recipe.outputAmount, button)) Session.Craft(recipe);
-            }
-            if (halfway) DrawLighthouseMeal();
-            if (GUI.Button(new Rect(160, 594, 250, 40), "休息并恢复伙伴", button)) Session.Recover();
-            if (halfway) GUI.Label(new Rect(430, 597, 460, 34), Session.LighthouseCampPrepared
-                ? "回返点已登记 · 灯塔败退时回到这里" : "休息时登记半山回返点", small);
-            CloseButton();
-        }
-
-        private string LighthouseCampfireMaterials()
-        {
-            var materials = Session.Recipes.SelectMany(recipe => recipe.ingredients)
-                .Select(ingredient => ingredient.itemId).Concat(new[] { "berry", "dew" }).Distinct();
-            return "身上材料  " + string.Join("    ", materials.Select(id => GameCatalog.ItemName(id) + " ×" + Session.Inventory.GetCount(id)));
-        }
-
-        private void DrawLighthouseMeal()
-        {
-            string requirement = Session.LighthouseMealRequirement();
-            GUI.Label(new Rect(172, 446, 908, 30), "守灯热汤 · 任选一位同行伙伴", body);
-            GUI.Label(new Rect(172, 477, 908, 29),
-                $"野莓 ×1 + 露水 ×1  ·  经验 +{GameSession.LighthouseMealExperience}  亲密 +{GameSession.LighthouseMealBond}  ·  每次旅程一份"
-                + (requirement == null ? "" : "  ·  " + requirement), small);
-            bool enabled = GUI.enabled;
-            for (int i = 0; i < Session.Party.Members.Count; i++)
-            {
-                CreatureInstance member = Session.Party.Members[i];
-                bool canGrow = member.level < GrowthRules.LevelCap || member.bond < 100;
-                GUI.enabled = enabled && requirement == null && canGrow;
-                var slot = new Rect(172 + (i % 3) * 312, 510 + (i / 3) * 40, 292, 35);
-                string status = canGrow ? " · 亲密 " + member.bond : " · 成长已满";
-                if (GUI.Button(slot, member.nickname + "  Lv." + member.level + status, button))
-                    Session.ShareLighthouseMeal(member.instanceId);
-            }
-            GUI.enabled = enabled;
-        }
-
-        private string InventoryLine() => string.Join("    ", Session.Inventory.Entries.Select(s => GameCatalog.ItemName(s.itemId) + " ×" + s.count));
 
         private void DrawWatcher()
         {
@@ -541,7 +490,8 @@ namespace MistIsle.Runtime
                 Session.Catalog[actor.speciesId].primaryElement, battle.WildSpecies.primaryElement);
             BattleButton(110, battle.IsCaptureLesson ? "轻柔牵制\n让它安静下来" : "攻击\n属性倍率 ×" + multiplier.ToString("0.##"), BattleAction.Attack);
             BattleButton(287, (string.IsNullOrEmpty(battle.CurrentSkillName) ? "专属技能" : battle.CurrentSkillName)
-                + (battle.CurrentSkillCooldown > 0 ? "\n冷却 " + battle.CurrentSkillCooldown + " 轮" : "\n施展专属技能"), BattleAction.Skill);
+                + (battle.CurrentSkillCooldown > 0 ? "\n冷却 " + battle.CurrentSkillCooldown + " 轮"
+                    : battle.CanTriggerPrismRelay ? "\n棱镜协练就绪" : "\n施展专属技能"), BattleAction.Skill);
             BattleButton(464, "防御\n减少本轮伤害", BattleAction.Defend);
             if (!trial)
             {

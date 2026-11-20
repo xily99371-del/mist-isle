@@ -28,6 +28,7 @@ namespace MistIsle.Runtime
         public bool ForestNurseryUnlocked => Progress.seals.HasSeal(DesignPackForestGeometry.Guardian)
             && Progress.storyFlags.Contains(ForestNurseryClue);
         public bool ShellCalmTrainingUnlocked => Progress.storyFlags.Contains(DesignPackNarrative.CampShellSign);
+        public bool PrismRelayTrainingUnlocked => Progress.storyFlags.Contains(DesignPackRuinsInterior.SpecimenLabel);
         public int NurseryPlotIndex => nurseryPlotIndex;
         public int CollectedSpeciesCount => Progress.adoptedSpeciesIds.Count;
         internal float CenterRevealTime => Time.unscaledTime - centerRevealStarted;
@@ -198,6 +199,27 @@ namespace MistIsle.Runtime
             Inventory.TryConsume("pollen");
             creature.knowsShellCalm = true;
             FinishCenterAction(creature.nickname + "学会了贝声安抚。");
+        }
+
+        public string PrismRelayRequirement(CreatureInstance creature)
+        {
+            if (creature.knowsPrismRelay) return "已学会";
+            if (!PrismRelayTrainingUnlocked) return "先读晶簇档案馆东廊的晶样标签";
+            if (creature.level < 5 || creature.bond < 6) return "需要五级和六点亲密度";
+            if (Inventory.GetCount("crystal") < 2) return $"需要{GameCatalog.ItemName("crystal")} ×2";
+            return null;
+        }
+
+        public void TeachPrismRelay(string instanceId)
+        {
+            if (!CanUseCenterPanel(GamePanel.CenterTraining)) return;
+            var creature = Party.Members.FirstOrDefault(member => member.instanceId == instanceId);
+            if (creature == null) return;
+            string reason = PrismRelayRequirement(creature);
+            if (reason != null) { Notify(reason); return; }
+            if (!Inventory.TryConsume("crystal", 2)) return;
+            creature.knowsPrismRelay = true;
+            FinishCenterAction(creature.nickname + "学会了棱镜协练。");
         }
 
         private void TrackAdoptedSpecies()

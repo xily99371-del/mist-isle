@@ -6,7 +6,8 @@ namespace MistIsle.Runtime
 {
     public sealed partial class ChapterInterface
     {
-        private bool shellCalmTraining;
+        private enum CenterLesson { HarborWard, ShellCalm, PrismRelay }
+        private CenterLesson centerLesson;
 
         private void DrawCenterReveal()
         {
@@ -89,28 +90,45 @@ namespace MistIsle.Runtime
         private void DrawCenterTraining()
         {
             BeginWindow("伙伴训练");
-            if (GUI.Button(new Rect(158, 193, 219, 42), "潮息护航", button)) shellCalmTraining = false;
-            if (GUI.Button(new Rect(395, 193, 219, 42), "贝声安抚", button)) shellCalmTraining = true;
-            DrawRule(new Rect(shellCalmTraining ? 395 : 158, 238, 219, 3), new Color(.30f, .56f, .46f));
-            if (shellCalmTraining)
-                GUI.Label(new Rect(666, 204, 447, 28), "背包  贝壳 ×" + Session.Inventory.GetCount("shell")
-                    + "    花粉 ×" + Session.Inventory.GetCount("pollen"), small);
+            if (GUI.Button(new Rect(158, 193, 219, 42), "潮息护航", button)) centerLesson = CenterLesson.HarborWard;
+            if (GUI.Button(new Rect(395, 193, 219, 42), "贝声安抚", button)) centerLesson = CenterLesson.ShellCalm;
+            if (GUI.Button(new Rect(632, 193, 219, 42), "棱镜协练", button)) centerLesson = CenterLesson.PrismRelay;
+            DrawRule(new Rect(158 + (int)centerLesson * 237, 238, 219, 3), new Color(.30f, .56f, .46f));
+            string supplies = centerLesson switch
+            {
+                CenterLesson.ShellCalm => $"贝壳 ×{Session.Inventory.GetCount("shell")}  花粉 ×{Session.Inventory.GetCount("pollen")}",
+                CenterLesson.PrismRelay => $"{GameCatalog.ItemName("crystal")} ×{Session.Inventory.GetCount("crystal")}",
+                _ => $"花粉 ×{Session.Inventory.GetCount("pollen")}  露水 ×{Session.Inventory.GetCount("dew")}"
+            };
+            GUI.Label(new Rect(873, 204, 241, 28), supplies, small);
             int calmBonus = Mathf.RoundToInt(BattleSession.ShellCalmCaptureBonus * 100f);
-            string lesson = !shellCalmTraining
-                ? "回复体力最低的出战伙伴最多三成体力，并保护它一轮。每位学会的伙伴每场可施展一次。"
-                : Session.ShellCalmTrainingUnlocked
-                    ? "在普通野生遭遇中占用一次行动。之后本场投喂和捕获机会最多提高 " + calmBonus + " 个百分点，全队限用一次。"
-                    : "拾光把方法记在营地东南的贝滩路牌上。读完后，带一枚空贝壳和一份花粉回来。";
+            string lesson = centerLesson switch
+            {
+                CenterLesson.ShellCalm when Session.ShellCalmTrainingUnlocked =>
+                    "在普通野生遭遇中占用一次行动。之后本场投喂和捕获机会最多提高 " + calmBonus + " 个百分点，全队限用一次。",
+                CenterLesson.ShellCalm => "拾光把方法记在营地东南的贝滩路牌上。读完后，带一枚空贝壳和一份花粉回来。",
+                CenterLesson.PrismRelay when Session.PrismRelayTrainingUnlocked =>
+                    $"同一轮让两位伙伴先后以不同属性的技能命中守卫。\n受训者接力时额外削减最多 {BattleSession.PrismRelayGuardBonus} 点架势，全队每场一次。",
+                CenterLesson.PrismRelay => "先去晶簇档案馆的东廊查看晶样标签，带两份晶尘回到训练台。",
+                _ => "回复体力最低的出战伙伴最多三成体力，并保护它一轮。每位学会的伙伴每场可施展一次。"
+            };
             GUI.Label(new Rect(159, 248, 956, 55), lesson, body);
             for (int i = 0; i < Session.Party.Members.Count; i++)
             {
                 var creature = Session.Party.Members[i];
-                string requirement = shellCalmTraining
-                    ? Session.ShellCalmRequirement(creature) : Session.HarborWardRequirement(creature);
-                string action = shellCalmTraining ? "贝壳 ×1、花粉 ×1 学习" : "花粉 ×2、露水 ×1 学习";
+                (string requirement, string action) = centerLesson switch
+                {
+                    CenterLesson.ShellCalm => (Session.ShellCalmRequirement(creature), "贝壳 ×1、花粉 ×1 学习"),
+                    CenterLesson.PrismRelay => (Session.PrismRelayRequirement(creature), "晶尘 ×2 学习"),
+                    _ => (Session.HarborWardRequirement(creature), "花粉 ×2、露水 ×1 学习")
+                };
                 if (!DrawCenterCompanionAction(creature, 310 + i * 47, 43, requirement, action)) continue;
-                if (shellCalmTraining) Session.TeachShellCalm(creature.instanceId);
-                else Session.TeachHarborWard(creature.instanceId);
+                switch (centerLesson)
+                {
+                    case CenterLesson.ShellCalm: Session.TeachShellCalm(creature.instanceId); break;
+                    case CenterLesson.PrismRelay: Session.TeachPrismRelay(creature.instanceId); break;
+                    default: Session.TeachHarborWard(creature.instanceId); break;
+                }
             }
             CloseButton();
         }

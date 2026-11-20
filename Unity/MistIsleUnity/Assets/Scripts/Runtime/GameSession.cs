@@ -10,7 +10,7 @@ using UnityEngine;
 namespace MistIsle.Runtime
 {
     public enum GamePanel { Title, Starter, Explore, Dialogue, Campfire, Watcher, Party, Storage, Journal, Battle, Ending, Shop, WorldMap,
-        CenterReveal, CenterNursery, CenterTraining, CenterCollection, NoticeBoard }
+        CenterReveal, CenterNursery, CenterTraining, CenterCollection, NoticeBoard, Backpack }
 
     public sealed partial class GameSession : MonoBehaviour
     {
@@ -137,6 +137,7 @@ namespace MistIsle.Runtime
                 return;
             }
             if (Panel == GamePanel.WorldMap && Input.GetKeyDown(KeyCode.M)) { SetPanel(GamePanel.Explore); return; }
+            if (Panel == GamePanel.Backpack && Input.GetKeyDown(KeyCode.B)) { ClosePanel(); return; }
             RefreshDesignNodes();
             if (Panel == GamePanel.Dialogue && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)))
             { AdvanceDialogue(); return; }
@@ -152,6 +153,7 @@ namespace MistIsle.Runtime
                 if (Input.GetKeyDown(KeyCode.Tab)) OpenParty();
                 if (Input.GetKeyDown(KeyCode.J)) SetPanel(GamePanel.Journal);
                 if (Input.GetKeyDown(KeyCode.M)) SetPanel(GamePanel.WorldMap);
+                if (Input.GetKeyDown(KeyCode.B) && Panel == GamePanel.Explore) SetPanel(GamePanel.Backpack);
                 if (Input.GetKeyDown(KeyCode.F5)) Save();
                 if (Time.unscaledTime > autosaveAt)
                 {

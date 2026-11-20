@@ -42,12 +42,25 @@ namespace MistIsle.Items
 
     public static class CraftingService
     {
+        internal static bool CanCraft(Inventory inventory, CampfireRecipe recipe, out string reason)
+            => Validate(inventory, recipe, out _, out reason);
+
         public static bool TryCraft(Inventory inventory, CampfireRecipe recipe, out string reason)
         {
+            if (!Validate(inventory, recipe, out var required, out reason)) return false;
+            foreach (var pair in required) inventory.TryConsume(pair.Key, pair.Value);
+            inventory.Add(recipe.outputItemId, recipe.outputAmount);
+            reason = "制作完成：" + recipe.displayName;
+            return true;
+        }
+
+        private static bool Validate(Inventory inventory, CampfireRecipe recipe, out Dictionary<string, int> required, out string reason)
+        {
+            required = null;
             if (inventory == null || recipe == null || string.IsNullOrWhiteSpace(recipe.outputItemId)
                 || recipe.outputAmount < 1 || recipe.ingredients == null || recipe.ingredients.Count == 0)
             { reason = "配方不可用。"; return false; }
-            var required = new Dictionary<string, int>();
+            required = new Dictionary<string, int>();
             foreach (var ingredient in recipe.ingredients)
             {
                 if (string.IsNullOrWhiteSpace(ingredient.itemId) || ingredient.amount <= 0)
@@ -63,9 +76,7 @@ namespace MistIsle.Items
             int consumedOutput = required.TryGetValue(recipe.outputItemId, out int count) ? count : 0;
             if ((long)inventory.GetCount(recipe.outputItemId) - consumedOutput + recipe.outputAmount > int.MaxValue)
             { reason = "物品数量已达上限。"; return false; }
-            foreach (var pair in required) inventory.TryConsume(pair.Key, pair.Value);
-            inventory.Add(recipe.outputItemId, recipe.outputAmount);
-            reason = "制作完成：" + recipe.displayName;
+            reason = null;
             return true;
         }
     }

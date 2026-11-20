@@ -11,6 +11,11 @@ namespace MistIsle.Editor
     {
         private const string Source = "Assets/Art/MapDesignAdditions/Source/";
         private const string Output = "Assets/Resources/Art/MapDesignAdditions/";
+        private const string ItemOutput = "Assets/Resources/Art/UI/Items/";
+        private static readonly string[] InventoryIcons = {
+            "berry", "dew", "berry-treat", "resonance-capsule", "camp-token", "unlit-wick",
+            "observer-core", "lighthouse-relic", "lighthouse-stew"
+        };
         private static readonly string[] SceneArtwork = {
             "TravelerHutBackWallV1", "TravelerHutFloorV1", "TravelerHutCompassRugV1",
             "TidewindLookoutDeckV1", "ForestGuardianDaisV1", "IslandStoneColumnV1",
@@ -48,6 +53,7 @@ namespace MistIsle.Editor
             ImportForestEastSpring();
             ImportWestForestGlade();
             ImportWayfinderArchitecture();
+            ImportArchiveAndInventory();
             ImportTideCanal();
             Import(Source + "TidewindFootbridgeV1-source.png", null, "TidewindFootbridgeV1");
             Import(Source + "TidewindLookoutScopeV1-source.png", null, "TidewindLookoutScopeV1");
@@ -112,6 +118,25 @@ namespace MistIsle.Editor
             Validate("WayfinderPlinthV1");
         }
 
+        public static void ImportArchiveAndInventory()
+        {
+            const string archive = Source + "CrystalArchiveInteriorBaysV1-source.png";
+            Import(archive, new RectInt(135, 49, 643, 625), "ArchiveUpperRecessV1");
+            Import(archive, new RectInt(1079, 146, 960, 521), "ArchiveLowerLendingV1");
+            const string icons = Source + "InventoryIconsV1-source.png";
+            const int cell = 418;
+            for (int i = 0; i < InventoryIcons.Length; i++)
+                Import(icons, new RectInt(i % 3 * cell, i / 3 * cell, cell, cell), InventoryIcons[i], outputFolder: ItemOutput);
+            ValidateArchiveAndInventory();
+        }
+
+        private static void ValidateArchiveAndInventory()
+        {
+            Validate("ArchiveUpperRecessV1");
+            Validate("ArchiveLowerLendingV1");
+            foreach (string icon in InventoryIcons) Validate(icon, ItemOutput);
+        }
+
         public static void ImportTideCanal()
         {
             const string hardware = Source + "TideCanalHardwareV1-source.png";
@@ -139,7 +164,8 @@ namespace MistIsle.Editor
             finally { backupFolder = null; }
         }
 
-        private static void Import(string sourcePath, RectInt? reviewedRect, string name, bool cleanForestMatte = false)
+        private static void Import(string sourcePath, RectInt? reviewedRect, string name, bool cleanForestMatte = false,
+            string outputFolder = Output)
         {
             if (!File.Exists(sourcePath)) throw new FileNotFoundException("Map art addition source was not copied into the project.", sourcePath);
             var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
@@ -166,8 +192,8 @@ namespace MistIsle.Editor
                     if (pixel.a >= 16 && !(cleanForestMatte && ForestSheetMatte(pixel)))
                         pixels[(y - bottom + 1) * width + x - left + 1] = pixel;
                 }
-                string outputPath = Output + name + ".png";
-                Directory.CreateDirectory(Output);
+                string outputPath = outputFolder + name + ".png";
+                Directory.CreateDirectory(outputFolder);
                 if (File.Exists(outputPath) && backupFolder != null)
                 {
                     Directory.CreateDirectory(backupFolder);
@@ -217,13 +243,14 @@ namespace MistIsle.Editor
             Validate("WestGladeSeedBedV1");
             Validate("WayfinderMonumentV1");
             Validate("WayfinderPlinthV1");
+            ValidateArchiveAndInventory();
             ValidateTideCanal();
             Debug.Log("MIST_ISLE_DESIGN_ADDITIONS_VALIDATED: independent sprites with actual clear alpha and point imports.");
         }
 
-        private static void Validate(string name)
+        private static void Validate(string name, string outputFolder = Output)
         {
-                string path = Output + name + ".png";
+                string path = outputFolder + name + ".png";
                 Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
                 var importer = AssetImporter.GetAtPath(path) as TextureImporter;
                 if (sprite == null || importer == null || importer.spritePixelsPerUnit != 16 || importer.filterMode != FilterMode.Point)

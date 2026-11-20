@@ -9,7 +9,7 @@ namespace MistIsle.Creatures
     public enum BattleOutcome { Ongoing, Victory, Defeat, Captured, Escaped }
     public enum BattleKind { Wild, Guardian, FinalBoss }
     public enum FinalBossStage { None, Charging, Silence, Awakened }
-    public enum BattleEffectKind { Damage, Heal, Guard, Root, Weaken, Awaken, Dodge, Parry, GuardBreak, Calm }
+    public enum BattleEffectKind { Damage, Heal, Guard, Root, Weaken, Awaken, Dodge, Parry, GuardBreak, Calm, PrismRelay }
 
     public readonly struct BattleEffect
     {
@@ -99,8 +99,13 @@ namespace MistIsle.Creatures
         private bool followUpSpent;
         private BattleReactionPlan roundReactionPlan;
         private int responseParryGuardRemaining;
+        private CreatureInstance lastRelaySkillActor;
+        private ElementType lastRelaySkillElement;
         private const int ResponseParryGuardBudget = 48;
+        private const int SkillGuardDamage = 21;
+        private const int AdvantageGuardBonus = 8;
         public const float ShellCalmCaptureBonus = .12f;
+        public const int PrismRelayGuardBonus = 12;
 
         public CreatureInstance Wild { get; }
         public CreatureSpecies WildSpecies { get; }
@@ -119,6 +124,7 @@ namespace MistIsle.Creatures
         public int BossGuard { get; private set; }
         public int BossGuardMax => Kind == BattleKind.Wild ? 0 : 100;
         public bool BossGuardBroken => BossGuardMax > 0 && BossGuard == 0;
+        private bool CanReduceBossGuard => BossGuard > 0 && FinalStage != FinalBossStage.Charging && FinalStage != FinalBossStage.Silence;
         public bool CanFollowUp => BossGuardBroken && !followUpSpent && CurrentActor != null
             && Outcome == BattleOutcome.Ongoing && FinalStage != FinalBossStage.Charging && FinalStage != FinalBossStage.Silence;
         private bool IsTidalTrial => Kind == BattleKind.Guardian && Wild.speciesId == "tidal-warden";
@@ -157,6 +163,17 @@ namespace MistIsle.Creatures
         public bool ShellCalmed { get; private set; }
         public bool CanUseShellCalm => Kind == BattleKind.Wild && !IsCaptureLesson && WildSpecies.capturable
             && !ShellCalmed && CurrentActor is CreatureInstance actor && actor.knowsShellCalm;
+        public bool PrismRelayUsed { get; private set; }
+        public bool CanTriggerPrismRelay
+        {
+            get
+            {
+                if (CurrentActor is not CreatureInstance actor || CurrentSkillCooldown > 0) return false;
+                ElementType element = catalog[actor.speciesId].primaryElement;
+                float matchup = ElementChart.Multiplier(element, WildSpecies.primaryElement);
+                return CanBoostPrismSkill(actor, element, SkillGuardDamage + AdvantageBonus(matchup));
+            }
+        }
 
         public BattleSession(PartyRoster party, IReadOnlyDictionary<string, CreatureSpecies> catalog,
             Inventory inventory, CreatureInstance wild, Func<float> rng = null,
@@ -389,6 +406,7 @@ namespace MistIsle.Creatures
         private void UseSkill(CreatureInstance actor, CreatureSpecies species)
         {
             string skillName = SkillName(species.primaryElement);
+            float power;
             if (species.primaryElement == ElementType.Verdant)
             {
                 int healing = Mathf.Max(5, actor.Attack(species) / 2);
@@ -403,7 +421,7 @@ namespace MistIsle.Creatures
                 }
                 else
                     log.Add(actor.nickname + "施展藤光，共回复出战伙伴 " + healed + " 点体力。对手正在挣脱，暂时不会再次被缠绕。");
-                DamageWild(actor, species, 0.7f, skillName, guardDamage: 21);
+                power = .7f;
             }
             else if (species.primaryElement == ElementType.Tide)
             {
@@ -411,12 +429,11 @@ namespace MistIsle.Creatures
                 weakenedRounds = 2;
                 RecordEffect(BattleEffectKind.Weaken, actor, Wild, weakenedRounds);
                 log.Add(actor.nickname + "施展潮汐，恢复 " + healing + " 点体力，对手攻击降低两轮。");
-                DamageWild(actor, species, 0.9f, skillName, guardDamage: 21);
+                power = .9f;
             }
             else
-            {
-                DamageWild(actor, species, species.primaryElement == ElementType.Crystal ? 1.75f : 1.4f, skillName, guardDamage: 21);
-            }
+                power = species.primaryElement == ElementType.Crystal ? 1.75f : 1.4f;
+            DamageWild(actor, species, power, skillName, SkillGuardDamage, skill: true);
         }
 
         private static string SkillName(ElementType element) => element switch
@@ -459,7 +476,8 @@ namespace MistIsle.Creatures
         private float HealthFraction(CreatureInstance creature)
             => (float)creature.currentHp / CreatureInstance.MaxHp(catalog[creature.speciesId], creature.level);
 
-        private void DamageWild(CreatureInstance actor, CreatureSpecies species, float power, string label, int guardDamage = 12)
+        private void DamageWild(CreatureInstance actor, CreatureSpecies species, float power, string label, int guardDamage = 12,
+            bool skill = false)
         {
             float matchup = ElementChart.Multiplier(species.primaryElement, WildSpecies.primaryElement);
             float opening = TideIsOpen ? 1.36f : IsCrystalTrial ? RefractCrystalAttack(species.primaryElement) : 1f;
@@ -483,7 +501,12 @@ namespace MistIsle.Creatures
                 actor.nickname + "使用" + label + "，造成 " + actualDamage + " 点伤害"
                 + (matchup > 1f ? "（克制）" : matchup < 1f ? "（抵抗）" : "") + "。");
             if (actualDamage > 0 && Wild.currentHp > 0)
-                ChipBossGuard(actor, guardDamage + (matchup > 1f ? 8 : 0));
+            {
+                int posture = guardDamage + AdvantageBonus(matchup);
+                if (skill && CanReduceBossGuard)
+                    posture += ResolvePrismRelay(actor, species.primaryElement, posture);
+                ChipBossGuard(actor, posture);
+            }
             if (Kind == BattleKind.FinalBoss && FinalStage == FinalBossStage.None
                 && Wild.currentHp <= CreatureInstance.MaxHp(WildSpecies, Wild.level) * 0.6f)
             {
@@ -493,10 +516,32 @@ namespace MistIsle.Creatures
             }
         }
 
+        private static int AdvantageBonus(float matchup) => matchup > 1f ? AdvantageGuardBonus : 0;
+
+        private bool CanBoostPrismSkill(CreatureInstance actor, ElementType element, int standardDamage)
+            => CanReduceBossGuard && BossGuard > standardDamage && !PrismRelayUsed && actor.knowsPrismRelay
+                && lastRelaySkillActor != null && lastRelaySkillActor != actor
+                && element != ElementType.Neutral && lastRelaySkillElement != ElementType.Neutral
+                && lastRelaySkillElement != element;
+
+        private int ResolvePrismRelay(CreatureInstance actor, ElementType element, int standardDamage)
+        {
+            var previous = lastRelaySkillActor;
+            bool ready = CanBoostPrismSkill(actor, element, standardDamage);
+            lastRelaySkillActor = actor;
+            lastRelaySkillElement = element;
+            if (!ready) return 0;
+
+            int bonus = Mathf.Min(PrismRelayGuardBonus, BossGuard - standardDamage);
+            PrismRelayUsed = true;
+            RecordEffect(BattleEffectKind.PrismRelay, actor, Wild, bonus);
+            log.Add(actor.nickname + "接续" + previous.nickname + "的技能，发动棱镜协练，额外削减架势 " + bonus + " 点。");
+            return bonus;
+        }
+
         private void ChipBossGuard(CreatureInstance actor, int amount, int hitIndex = -1, int hitCount = 1)
         {
-            if (BossGuard <= 0 || FinalStage == FinalBossStage.Charging || FinalStage == FinalBossStage.Silence)
-                return;
+            if (!CanReduceBossGuard) return;
             int chipped = Mathf.Min(BossGuard, amount);
             BossGuard -= chipped;
             if (BossGuard > 0) return;
@@ -751,6 +796,7 @@ namespace MistIsle.Creatures
         {
             threatenedCompanion = null;
             threatIntercepted = false;
+            lastRelaySkillActor = null;
             dodging.Clear();
             parrying.Clear();
             submittedReactions.Clear();

@@ -464,6 +464,13 @@ namespace MistIsle.Runtime
                     DrawBattleNumber(hit + new Vector2(0f, target.height * .28f - 14f * t), feedback,
                         new Color(reactionColor.r, reactionColor.g, reactionColor.b, 1f - t));
                 }
+                else if (effect.Kind == BattleEffectKind.PrismRelay)
+                {
+                    var prismColor = new Color(.74f, .84f, 1f, 1f - t);
+                    DrawBattleHalo(hit, new Vector2(target.width * .55f, target.height * .42f), t, prismColor, true);
+                    DrawBattleNumber(hit + new Vector2(0f, target.height * .44f + 12f - t * 14f),
+                        "棱镜协练 · 架势 −" + effect.Amount, prismColor);
+                }
                 else if (effect.Kind == BattleEffectKind.Calm)
                 {
                     var tint = new Color(.93f, .80f, .57f, 1f - t);

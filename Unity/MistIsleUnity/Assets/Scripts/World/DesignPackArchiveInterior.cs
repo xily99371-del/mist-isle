@@ -11,58 +11,57 @@ namespace MistIsle.World
         private const string Additions = "MapDesignAdditions/";
         private const string Crystal = Additions + "CrystalClusterV1";
         private const string ArchiveArt = Additions + "CrystalArchiveFacadeV1";
+        private const string UpperRecess = Additions + "ArchiveUpperRecessV1";
+        private const string LowerLending = Additions + "ArchiveLowerLendingV1";
         private const float LowerWallFoot = 10.85f;
         private const float Landing = 14.16f;
         private const float UpperWallFoot = 18.88f;
+        private const float UpperBayWidth = 4.56f;
+        private const float UpperBayHeight = 4.80f;
         private const float WestStair = 8.9f;
         private const float EastStair = 21.25f;
-        private static readonly Color Ashlar = new Color(.66f, .61f, .72f);
-        private static readonly Color WallToe = new Color(.59f, .54f, .67f);
-        private static readonly Color ReturnStone = new Color(.45f, .40f, .54f);
-        private static readonly Color DressedStone = new Color(.92f, .84f, .91f);
+        private static readonly Color Ashlar = new Color(.82f, .75f, .85f);
+        private static readonly Color WallToe = new Color(.69f, .63f, .74f);
+        private static readonly Color ReturnStone = new Color(.54f, .48f, .64f);
+        private static readonly Color DressedStone = new Color(.91f, .86f, .94f);
 
         internal static void Build(DesignPackRuinsInterior room)
         {
             var facade = LoadArchiveArt(ArchiveArt);
             var material = LitArt(room, facade);
-            var shelves = RecessedShelves(room, facade);
-            BuildTerrace(room, facade, material, shelves);
-            BuildLibraryWall(room, material, shelves);
+            var shelfMaterial = Resources.Load<Material>("Settings/MistIsleSpriteLit");
+            BuildTerrace(room, facade, material, shelfMaterial);
+            BuildLibraryWall(room, shelfMaterial);
             FurnishWorkrooms(room);
             BuildIndex(room);
         }
 
-        private static void BuildTerrace(DesignPackRuinsInterior room, Sprite facade, Material material, Mesh[] shelves)
+        private static void BuildTerrace(DesignPackRuinsInterior room, Sprite facade, Material material, Material shelfMaterial)
         {
             const float stairHalfWidth = 1.43f;
-            room.Floor("Archive entry aisle", new Rect(13.25f, 2.37f, 3.5f, 3.67f), 1);
-            room.Floor("Cross aisle connecting the stairs", new Rect(7.47f, 5.12f, 15.21f, 1.58f), 1);
-            room.Floor("Archive west workroom", new Rect(2f, 6.35f, WestStair - 2f, 4.50f), 3);
-            room.Floor("Archive east specimen workroom", new Rect(EastStair, 6.35f, 28f - EastStair, 4.50f), 2);
-            room.Floor("Archive raised index landing", new Rect(1.95f, Landing, 26.1f, UpperWallFoot - Landing), 2);
-
             var west = Rect.MinMaxRect(1.95f, LowerWallFoot, WestStair - stairHalfWidth, Landing);
             var center = Rect.MinMaxRect(WestStair + stairHalfWidth, LowerWallFoot, EastStair - stairHalfWidth, Landing);
             var east = Rect.MinMaxRect(EastStair + stairHalfWidth, LowerWallFoot, 28.05f, Landing);
-            BuildBookWall(room, "West lending wall", west, material, shelves, 3.00f, 3.40f, 5.96f);
-            BuildWall(room, "Central terrace bulkhead", center);
-            BuildBookWall(room, "East specimen wall", east, material, shelves, 3.00f, 24.13f, 26.69f);
+            BuildWall(room, "West lending wall", west);
+            SetBookBay(room, "Archive west lending bay", west, shelfMaterial, LowerLending, 4.71f, 5.37f, 2.95f);
+            BuildWall(room, "East specimen wall", east);
+            SetBookBay(room, "Archive east specimen bay", east, shelfMaterial, LowerLending, 25.38f, 5.27f, 2.95f, true);
 
+            BuildWall(room, "Central terrace bulkhead", center);
             room.Masonry("Terrace relief shadow",
-                new Rect(12.02f, 11.62f, 5.96f, 1.95f), ReturnStone, -30759);
-            room.Masonry("Dressed lintel above the archive seal",
-                new Rect(11.87f, 13.51f, 6.26f, .16f), DressedStone, -30758);
+                new Rect(12.16f, 11.29f, 5.68f, 2.22f), ReturnStone, -30759);
             room.Masonry("Recessed archive seal panel",
-                new Rect(12.19f, 11.78f, 5.62f, 1.63f), WallToe, -30758);
+                new Rect(12.35f, 11.37f, 5.30f, 1.98f), WallToe, -30758);
+            room.Vault("Vault over the central archive seal", new Vector2(15f, 12.36f), 2.40f, .94f, 2);
             room.Masonry("Recessed archive seal sill",
-                new Rect(11.96f, 11.57f, 6.08f, .16f), Ashlar, -30757);
+                new Rect(12.03f, 11.29f, 5.94f, .17f), Ashlar, -30757);
             var badge = Cutout(room, facade, "Engraved archive badge from the original facade", new[]
             {
                 (57f, 880f, 922f), (67f, 853f, 947f), (85f, 853f, 949f),
                 (139f, 856f, 946f), (156f, 901f, 902f)
             });
             room.CutoutProp("Archive seal set into the central bulkhead", badge, material,
-                new Vector2(15f, 12.15f), 1.15f);
+                new Vector2(15f, 11.61f), 1.63f);
 
             var stairArt = LoadArchiveArt(Additions + "CampHutStoneStairV1");
             var stairMaterial = LitArt(room, stairArt);
@@ -79,7 +78,6 @@ namespace MistIsle.World
             {
                 float left = stair - stairHalfWidth;
                 float right = stair + stairHalfWidth;
-                room.Floor("Runner leading to the archive stair", new Rect(left, 6.70f, stairHalfWidth * 2f, stairFoot - 6.70f), 1);
                 room.SurfaceShade("Stair to landing contact",
                     new Vector2(stair, stairFoot + .06f), new Vector2(1.56f, .52f),
                     new Color(.19f, .16f, .25f, .44f), -30762);
@@ -119,42 +117,41 @@ namespace MistIsle.World
                 new Rect(wall.xMin, wall.yMax - .13f, wall.width, .17f), DressedStone, -30761);
         }
 
-        private static void BuildBookWall(DesignPackRuinsInterior room, string name, Rect wall,
-            Material material, Mesh[] shelves, float height, params float[] centers)
+        private static void SetBookBay(DesignPackRuinsInterior room, string name, Rect wall, Material material,
+            string asset, float x, float width, float height, bool mirror = false)
         {
-            BuildWall(room, name, wall);
             float sill = wall.yMin + .05f;
-            room.Masonry(name + " continuous shelf sill",
-                new Rect(wall.xMin + .04f, sill - .08f, wall.width - .08f, .12f), DressedStone, -30760);
-
-            for (int index = 0; index < centers.Length; index++)
-            {
-                float x = centers[index];
-                Mesh shelf = shelves[index % shelves.Length];
-                float halfWidth = shelf.bounds.size.x * height * .5f;
-                room.SurfaceShade(name + " mortar shadow in the shelf recess",
-                    new Vector2(x, sill + height * .46f), new Vector2(halfWidth + .20f, height * .56f),
-                    new Color(.18f, .14f, .24f, .68f), -30759);
-                room.CutoutProp("Archive arched bookcase", shelf, material, new Vector2(x, sill),
-                    height);
-            }
+            var niche = new Rect(x - width * .5f, sill, width, height);
+            room.SurfaceShade(name + " deep mortar shadow behind the fitted masonry",
+                niche.center, niche.size * .55f, new Color(.21f, .17f, .28f, .36f), -30759);
+            var fitted = DesignPackWorldBuilder.PlaceArt(room.Root, name, asset, niche, material, -30754);
+            fitted.flipX = mirror;
+            fitted.color = new Color(.95f, .96f, .98f);
         }
 
-        private static void BuildLibraryWall(DesignPackRuinsInterior room, Material material, Mesh[] shelves)
+        private static void BuildLibraryWall(DesignPackRuinsInterior room, Material material)
         {
             var north = Rect.MinMaxRect(1.95f, UpperWallFoot, 28.05f, 24f);
-            BuildBookWall(room, "North index wall", north, material, shelves, 4.58f,
-                5.12f, 9.88f, 20.12f, 24.88f);
+            BuildWall(room, "North index wall", north);
+            SetBookBay(room, "Archive upper west outer index bay", north, material, UpperRecess, 5.12f, UpperBayWidth, UpperBayHeight);
+            SetBookBay(room, "Archive upper west inner index bay", north, material, UpperRecess, 9.88f, UpperBayWidth, UpperBayHeight, true);
+            SetBookBay(room, "Archive upper east inner index bay", north, material, UpperRecess, 20.12f, UpperBayWidth, UpperBayHeight);
+            SetBookBay(room, "Archive upper east outer index bay", north, material, UpperRecess, 24.88f, UpperBayWidth, UpperBayHeight, true);
+            room.Masonry("Continuous cornice across both index bays", new Rect(north.xMin, 23.73f, north.width, .22f),
+                new Color(1.08f, .99f, 1.06f), -30751);
 
-            foreach (float x in new[] { 2.52f, 7.48f, 12.38f, 17.62f, 22.52f, 27.48f })
+            foreach (float x in new[] { 2.52f, 7.50f, 12.42f, 17.58f, 22.50f, 27.48f })
             {
                 room.Masonry("North shelf wall buttress return",
-                    new Rect(x - .36f, UpperWallFoot, .72f, 4.75f), ReturnStone, -30758);
+                    new Rect(x - .35f, UpperWallFoot, .70f, 4.75f), ReturnStone, -30755);
                 room.Masonry("North shelf wall buttress face",
-                    new Rect(x - .31f, UpperWallFoot + .05f, .48f, 4.67f), Ashlar, -30757);
+                    new Rect(x - .29f, UpperWallFoot + .05f, .48f, 4.67f), Ashlar, -30753);
                 room.Masonry("North shelf wall buttress capital",
-                    new Rect(x - .41f, 23.44f, .82f, .19f), DressedStone, -30756);
+                    new Rect(x - .40f, 23.39f, .80f, .23f), DressedStone, -30752);
             }
+            room.SurfaceShade("Shadow in the relay's central recess", new Vector2(15f, 20.14f), new Vector2(2.38f, 2.64f),
+                new Color(.20f, .15f, .29f, .54f), -30758);
+            room.Vault("Central crystal relay vault", new Vector2(15f, 20.63f), 1.97f, 1.79f, 2);
             room.Lamp("Western index niche reflected light",
                 new Vector2(7.38f, 19.60f), new Color(1f, .88f, .75f), 7.3f, .24f);
             room.Lamp("Eastern index niche reflected light",
@@ -197,24 +194,6 @@ namespace MistIsle.World
             material.SetFloat("_Mode", 14);
             room.Own(material);
             return material;
-        }
-
-        private static Mesh[] RecessedShelves(DesignPackRuinsInterior room, Sprite facade)
-        {
-            // Keep the hand-painted arch, jambs, wood and sill together as a single cutout.
-            return new[]
-            {
-                Cutout(room, facade, "Recessed west shelf and fitted masonry", new[]
-                {
-                    (74f,351f,570f), (106f,307f,586f), (150f,268f,600f), (200f,249f,610f),
-                    (242f,244f,614f), (290f,246f,612f), (487f,246f,612f), (588f,244f,616f)
-                }),
-                Cutout(room, facade, "Recessed east shelf and fitted masonry", new[]
-                {
-                    (74f,1229f,1464f), (108f,1213f,1495f), (148f,1201f,1516f), (203f,1189f,1538f),
-                    (243f,1171f,1548f), (290f,1174f,1546f), (490f,1174f,1549f), (588f,1174f,1552f)
-                })
-            };
         }
 
         private static Mesh Cutout(DesignPackRuinsInterior room, Sprite facade, string label,
@@ -262,7 +241,6 @@ namespace MistIsle.World
             room.Prop("Archive — central relay crystal", Crystal, new Vector2(15f, 18.86f), 3.38f);
             room.Prop("Archive — small western relay", Crystal, new Vector2(12.76f, 18.39f), 1.37f, new Vector2(.92f, .52f));
             room.Prop("Archive — small eastern relay", Crystal, new Vector2(17.24f, 18.39f), 1.37f, new Vector2(.92f, .52f));
-            room.Floor("Southeast specimen sorting bay", new Rect(22.68f, 15.45f, 3.35f, 2.48f), 3);
             room.Gather("M03_INDEX_CRYSTAL", GatherPosition, Crystal);
 
             room.Lamp("Index lectern light", new Vector2(14.6f, 18.5f), new Color(1f, .77f, .44f), 4.8f, .27f);

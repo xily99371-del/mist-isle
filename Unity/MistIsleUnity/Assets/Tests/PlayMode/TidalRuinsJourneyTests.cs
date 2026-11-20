@@ -457,9 +457,11 @@ namespace MistIsle.Tests
                 for (float y = 4.85f; y <= 16.3f; y += .25f)
                     Assert.That(PlayerFootprintSafety.IsClear(feet, index.min + new Vector2(stair, y), index),
                         Is.True, $"Furniture blocks stair at local {stair}, {y}.");
-            var bookcases = root.GetComponentsInChildren<MeshFilter>()
-                .Where(renderer => renderer.name == "Archive arched bookcase").ToArray();
-            Assert.That(bookcases, Has.Length.EqualTo(8));
+            var bookcases = root.GetComponentsInChildren<SpriteRenderer>()
+                .Where(renderer => renderer.sprite != null && (renderer.sprite.texture.name == "ArchiveUpperRecessV1"
+                    || renderer.sprite.texture.name == "ArchiveLowerLendingV1")).ToArray();
+            Assert.That(bookcases.Count(renderer => renderer.sprite.texture.name == "ArchiveUpperRecessV1"), Is.EqualTo(4));
+            Assert.That(bookcases.Count(renderer => renderer.sprite.texture.name == "ArchiveLowerLendingV1"), Is.EqualTo(2));
             var archiveWalls = root.GetComponentsInChildren<BoxCollider2D>()
                 .Where(collider => collider.name == "Foundation-West lending wall"
                     || collider.name == "Foundation-East specimen wall"
@@ -467,11 +469,23 @@ namespace MistIsle.Tests
             Assert.That(archiveWalls, Has.Length.EqualTo(3));
             foreach (var shelf in bookcases)
             {
-                Assert.That(shelf.sharedMesh.vertexCount, Is.GreaterThan(4));
-                var position = (Vector2)shelf.transform.position;
+                var slot = shelf.bounds;
+                var position = new Vector2(slot.center.x, slot.min.y);
                 var wall = archiveWalls.Single(collider => collider.OverlapPoint(position));
                 Assert.That(position.y - wall.bounds.min.y, Is.InRange(0f, .11f),
                     "The shelf should rest on the sill of a continuous masonry wall.");
+                Assert.That(slot.min.x, Is.GreaterThanOrEqualTo(wall.bounds.min.x));
+                Assert.That(slot.max.x, Is.LessThanOrEqualTo(wall.bounds.max.x));
+                Assert.That(slot.max.y, Is.LessThan(wall.bounds.max.y), "The books should sit below the continuous cornice.");
+                Assert.That(slot.size.y, Is.GreaterThan(wall.size.y * .86f));
+            }
+            foreach (var wall in archiveWalls)
+            {
+                var builtInBays = bookcases.Where(shelf => wall.OverlapPoint(new Vector2(shelf.bounds.center.x, shelf.bounds.min.y))).ToArray();
+                bool upperGallery = wall.name == "Foundation-North index wall";
+                Assert.That(builtInBays, Has.Length.EqualTo(upperGallery ? 4 : 1));
+                Assert.That(builtInBays.Sum(shelf => shelf.bounds.size.x) / wall.size.x,
+                    Is.GreaterThan(upperGallery ? .69f : .95f), "Painted masonry bridges the books to the wall.");
             }
             foreach (var point in new[] { new Vector2(15f, 9.9f), new Vector2(5.7f, 9.9f),
                 new Vector2(24.3f, 9.9f), new Vector2(10.65f, 15.4f), new Vector2(19.2f, 15.4f) })
@@ -500,6 +514,15 @@ namespace MistIsle.Tests
             yield return Interact("M03_INDEX_EXIT", Vector2.up * .8f);
             Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
             Assert.That(Vector2.Distance(session.PlayerTransform.position, origin + new Vector2(91f, 36.25f)), Is.LessThan(.2f));
+            var exteriorStair = root.GetComponentsInChildren<SpriteRenderer>()
+                .Single(renderer => renderer.name == "Wide cut-stone steps from the conduit to the archive");
+            Assert.That(exteriorStair.bounds.size.x, Is.GreaterThan(5f));
+            Assert.That(exteriorStair.bounds.size.y, Is.GreaterThan(2f));
+            var ruins = session.World.GetBounds("tidal-0");
+            feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            for (float y = 35.5f; y <= 37.05f; y += .2f)
+                Assert.That(PlayerFootprintSafety.IsClear(feet, origin + new Vector2(91f, y), ruins),
+                    Is.True, $"The monumental exterior steps block the real arch approach at {y}.");
             yield return Interact("M03_CISTERN_DOOR");
             Assert.That(session.Progress.roomId, Is.EqualTo("tidal-cistern"));
             Assert.That(session.Progress.visitedMapIds, Does.Contain("tidal-cistern"));
@@ -511,6 +534,63 @@ namespace MistIsle.Tests
             yield return Interact("M03_CISTERN_EXIT", Vector2.up * .8f);
             Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
             Assert.That(session.World.IsFieldOpen(WaterGate) || session.World.IsFieldOpen(Conduit), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator ArchiveSpecimenWalkUnlocksPrismRelayUsingInteriorCrystalAndPersists()
+        {
+            const string specimen = "M03_INDEX_SPECIMEN_LABEL";
+            const string crystallight = "M03_INDEX_CRYSTAL";
+            const string trainer = "M00_CENTER_TRAINING";
+            Assert.That(session.PrismRelayTrainingUnlocked, Is.False);
+            Assert.That(session.World.IsFieldOpen(Conduit), Is.False);
+            Move(origin + new Vector2(88f, 34.6f));
+            yield return WalkRealFeet(new Vector2(88f, 36.23f), new Vector2(91f, 36.23f));
+            yield return TapNearby("M03_INDEX_DOOR");
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-index"));
+            Assert.That(session.PrismRelayTrainingUnlocked, Is.False, "Entering the archive must leave its specimens unread.");
+
+            yield return WalkRealFeet(new Vector2(15f, 5.2f), new Vector2(21.25f, 5.2f),
+                new Vector2(21.25f, 6.55f), new Vector2(24.93f, 6.55f));
+            yield return TapNearby(specimen);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.PrismRelayTrainingUnlocked, Is.False, "The lesson is earned after reading its pages.");
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.PrismRelayTrainingUnlocked, Is.True);
+
+            yield return WalkRealFeet(new Vector2(21.25f, 6.55f), new Vector2(21.25f, 15.5f),
+                new Vector2(24.08f, 16.02f));
+            yield return TapNearby(crystallight);
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(2));
+            long readyAt = session.Progress.nodeRefreshStates.Single(state => state.id == crystallight).availableAtUtc;
+            yield return WalkRealFeet(new Vector2(21.25f, 15.5f), new Vector2(21.25f, 5.2f),
+                new Vector2(15f, 5.2f), new Vector2(15f, 3.08f));
+            yield return TapNearby("M03_INDEX_EXIT");
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, origin + new Vector2(91, 36.23f)), Is.LessThan(.2f));
+            Assert.That(session.World.IsFieldOpen(Conduit), Is.False, "The optional material path must leave the field switch independent.");
+
+            Assert.That(session.ChangeRoom("camp-0", false, "tidal-0"), Is.True);
+            yield return Interact("M00_STORAGE");
+            session.FinishCenterReveal();
+            Assert.That(session.Progress.roomId, Is.EqualTo("camp-companion-center"));
+            yield return WalkRealFeet(new Vector2(16f, 12.65f), new Vector2(23.32f, 12.65f));
+            yield return TapNearby(trainer);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.CenterTraining));
+            var learner = session.Party.Members.Single(member => member.isStarter);
+            string learnerId = learner.instanceId;
+            Assert.That(session.PrismRelayRequirement(learner), Is.Null);
+            session.TeachPrismRelay(learnerId);
+            session.TeachPrismRelay(learnerId);
+            Assert.That(learner.knowsPrismRelay, Is.True);
+            Assert.That(session.Party.Members.Where(member => !member.isStarter).Any(member => member.knowsPrismRelay), Is.False);
+            Assert.That(session.Inventory.GetCount("crystal"), Is.Zero);
+
+            yield return Restart();
+            Assert.That(session.PrismRelayTrainingUnlocked, Is.True);
+            Assert.That(session.Party.Members.Single(member => member.instanceId == learnerId).knowsPrismRelay, Is.True);
+            Assert.That(session.Inventory.GetCount("crystal"), Is.Zero);
+            Assert.That(session.Progress.nodeRefreshStates.Single(state => state.id == crystallight).availableAtUtc, Is.EqualTo(readyAt));
         }
 
         [UnityTest]
@@ -548,13 +628,14 @@ namespace MistIsle.Tests
             var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
             bool enabled = motor.enabled;
             motor.enabled = false;
-            var map = DesignPackCatalog.GetMap("M03");
-            var collision = ruins.Find("Collision").GetComponent<Tilemap>();
+            Rect bounds = session.World.GetBounds(session.Progress.roomId);
+            Vector2 areaOrigin = bounds.min;
+            var collision = session.Progress.roomId == "tidal-0" ? ruins.Find("Collision").GetComponent<Tilemap>() : null;
             try
             {
                 foreach (var point in localPoints)
                 {
-                    Vector2 target = origin + point;
+                    Vector2 target = areaOrigin + point;
                     Vector2 start = body.position;
                     int steps = Mathf.CeilToInt(Vector2.Distance(start,target)/(4.2f*Time.fixedDeltaTime)) + 35;
                     for (int step = 0; step < steps && Vector2.Distance(body.position,target) > .045f; step++)
@@ -563,13 +644,16 @@ namespace MistIsle.Tests
                         body.linearVelocity = delta.normalized * Mathf.Min(4.2f,delta.magnitude/Time.fixedDeltaTime);
                         yield return new WaitForFixedUpdate();
                         Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore), "A route crossed an unintended interaction or encounter.");
-                        Assert.That(map.Bounds.Contains(body.position), Is.True);
-                        var cell = Vector3Int.FloorToInt((Vector3)((Vector2)body.worldCenterOfMass - origin));
-                        Assert.That(collision.HasTile(cell), Is.False, "The traveler crossed a live solid/deep-water tile at " + cell);
+                        Assert.That(bounds.Contains(body.position), Is.True);
+                        if (collision != null)
+                        {
+                            var cell = Vector3Int.FloorToInt((Vector3)((Vector2)body.worldCenterOfMass - areaOrigin));
+                            Assert.That(collision.HasTile(cell), Is.False, "The traveler crossed a live solid/deep-water tile at " + cell);
+                        }
                     }
                     body.linearVelocity = Vector2.zero;
                     Assert.That(Vector2.Distance(body.position,target), Is.LessThan(.1f),
-                        "Real capsule stopped before " + point + " from " + (start-origin) + "; actual foot " + (body.position-origin));
+                        "Real capsule stopped before " + point + " from " + (start-areaOrigin) + "; actual foot " + (body.position-areaOrigin));
                 }
             }
             finally { body.linearVelocity = Vector2.zero; motor.enabled = enabled; }

@@ -1,0 +1,107 @@
+{
+    "date":  "2026-11-20",
+    "generator":  "built-in image_gen.imagegen with transparent RGBA",
+    "source":  {
+                   "path":  "Assets/Art/MapDesignAdditions/Source/InventoryIconsV1-source.png",
+                   "generatedFilename":  "exec-317594ef-9609-4388-814f-c992a604b457.png",
+                   "sha256":  "0990fc700166833b7cb43b7d0e320f0ece1e64725c93f68684bbbafdc3072c80"
+               },
+    "references":  [
+                       "Docs/MapDesignSource/v01/03_Objects/Common/Objects_Environment_Atlas.png"
+                   ],
+    "outputs":  [
+                    {
+                        "path":  "Assets/Resources/Art/UI/Items/berry.png",
+                        "crop":  [
+                                     0,
+                                     0,
+                                     418,
+                                     418
+                                 ],
+                        "sha256":  "14f3b793f259d5d70033628611cc2ea84e7b543a0336c913e6d9195fb9c51ab2"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/UI/Items/dew.png",
+                        "crop":  [
+                                     418,
+                                     0,
+                                     418,
+                                     418
+                                 ],
+                        "sha256":  "58d527a41d3bc01269b5cc885afd3b99c7b75b5ccab3d7ebcef395d592d4f87d"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/UI/Items/berry-treat.png",
+                        "crop":  [
+                                     836,
+                                     0,
+                                     418,
+                                     418
+                                 ],
+                        "sha256":  "9c135182055616c1b3676d937905108e05faa1e0c5d5ce23eea06365f5c39538"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/UI/Items/resonance-capsule.png",
+                        "crop":  [
+                                     0,
+                                     418,
+                                     418,
+                                     418
+                                 ],
+                        "sha256":  "4daf2bb70bd1053eda58232cb702c3ec390796d3fffff4b8efa8b02ad833ee5d"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/UI/Items/camp-token.png",
+                        "crop":  [
+                                     418,
+                                     418,
+                                     418,
+                                     418
+                                 ],
+                        "sha256":  "b48edd5937370a5eee44de2c9555726758bec6d2702c1471ff8ea8249a8a1fbf"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/UI/Items/unlit-wick.png",
+                        "crop":  [
+                                     836,
+                                     418,
+                                     418,
+                                     418
+                                 ],
+                        "sha256":  "a8445efa3b1c202c3b67db5d550fa00f35e22c2e43d273fe505bb9d6d7a97ac2"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/UI/Items/observer-core.png",
+                        "crop":  [
+                                     0,
+                                     836,
+                                     418,
+                                     418
+                                 ],
+                        "sha256":  "f13528d821dbd857fd4497a4fe9f9d4a10fe64db48ff4c8070a7fff8574ab42a"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/UI/Items/lighthouse-relic.png",
+                        "crop":  [
+                                     418,
+                                     836,
+                                     418,
+                                     418
+                                 ],
+                        "sha256":  "ab11f00c4d6f32624aa194a8bbc5f874e4a74e856edbec58c103fe02712439d8"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/UI/Items/lighthouse-stew.png",
+                        "crop":  [
+                                     836,
+                                     836,
+                                     418,
+                                     418
+                                 ],
+                        "sha256":  "b9b5b06421aa048e2bf7c45eb19c183a748992d9cd827bd3ebf659293f779479"
+                    }
+                ],
+    "import":  "DesignPackArtAdditionsImporter.ImportArchiveAndInventory crops each reviewed top-left rectangle, trims alpha, leaves one clear pixel around the artwork, and imports a point-sampled sprite without mipmaps or compression. PPU is 16 with bottom center pivot.",
+    "use":  "The backpack and campfire load the independent icons. Existing point-sampled forest pollen, coastal shell, and crystal sprites cover the remaining inventory entries.",
+    "prompt":  "Use case: stylized-concept. Produce exactly nine standalone inventory icons for original Mist Isle in a STRICT 3 × 3 equal grid on a SQUARE 1:1 canvas, with clear real alpha gutters between icon cells and all sides. The provided approved pixel environment atlas is a STYLE REFERENCE only: dark brown/purple step-edged outlines, muted jewel colors against lavender slate, readable authored pixel clusters from a top-down coastal fantasy RPG. Match its palette and perspective. Think 32–48px game icons. Each individual icon is centered, visibly separate, and occupies roughly 60–70 percent of its own cell with margin, distinct shape and color at thumbnail size. EXACT left to right order, row 1: (1) three small ripe dusky red wild berries clustered on two green leaves, (2) one bulb-bottom pale aqua glass vial with blue liquid and small bronze cork, (3) one round honey and raspberry fried berry cake on a small warm leaf paper, single edible object. Row 2: (4) ONE original teal crystalline resonance snare tool with an oblong bronze cage around a translucent blue prism and a square loop at the top, independent fantasy capture tool, no ball, (5) ONE spiral golden seashell coin with ribbed nacre and bronze edge, not a disk stamp, (6) ONE rolled tan woven unlit lamp wick braided shut with ivory thread, no fire, no shell or paper sheet. Row 3: (7) one dark ink-purple octagonal black-violet relic core, rim thin tarnished bronze with four shallow carved notches, single soft lavender glint INSIDE, (8) one old brass keeper\u0027s badge shaped like a pointed lighthouse on a squarish stone mount, not a coin, (9) one small charcoal ceramic bowl of steaming amber soup with two subtle pale ribbon curls of steam contained near the bowl. Draw crisp hard pixel edges, decisive 2 to 4 value shade bands, visually compact light-dark breakup. No floating confetti, flare or glow outside the artwork, no shadows outside own objects, no UI card outlines, dividers, lettering, numbers, captions, grid lines, decorative backdrop, checkerboard, terrain, sky, gradients, duplicate items or extra props. True RGBA transparent background with a single isolated centered silhouette per cell."
+}

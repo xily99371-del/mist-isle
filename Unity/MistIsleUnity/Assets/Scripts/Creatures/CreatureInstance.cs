@@ -18,6 +18,7 @@ namespace MistIsle.Creatures
         public bool awakened;
         public bool knowsHarborWard;
         public bool knowsShellCalm;
+        public bool knowsPrismRelay;
 
         public CreatureInstance() { }
 

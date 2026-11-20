@@ -1,0 +1,38 @@
+{
+    "date":  "2026-11-20",
+    "generator":  "built-in image_gen.imagegen with transparent RGBA",
+    "source":  {
+                   "path":  "Assets/Art/MapDesignAdditions/Source/CrystalArchiveInteriorBaysV1-source.png",
+                   "generatedFilename":  "exec-3ea5f90f-b26f-458e-9dac-e22876f11704.png",
+                   "sha256":  "65b3775769a5ff91302909f494f800db6638977677d3612b32292f9c509d6df7"
+               },
+    "references":  [
+                       "Docs/MapDesignSource/v01/01_Maps/M03_TidalRuins/Blueprint.png",
+                       "Builds/Verification/20261119-design-0418/M03-archive-upper-gallery-world-only.png"
+                   ],
+    "outputs":  [
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/ArchiveUpperRecessV1.png",
+                        "crop":  [
+                                     135,
+                                     49,
+                                     643,
+                                     625
+                                 ],
+                        "sha256":  "22ebda0f1e4aeeec39d4e77e6bfb1fb93c6bf1a217e6782348961c853dc13504"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/ArchiveLowerLendingV1.png",
+                        "crop":  [
+                                     1079,
+                                     146,
+                                     960,
+                                     521
+                                 ],
+                        "sha256":  "2812e597b849a851afcc1d06e1415a91caf01f7605871af057c5813a74361eec"
+                    }
+                ],
+    "import":  "DesignPackArtAdditionsImporter.ImportArchiveAndInventory crops each reviewed top-left rectangle, trims alpha, leaves one clear pixel around the artwork, and imports a point-sampled sprite without mipmaps or compression. PPU is 16 with bottom center pivot.",
+    "use":  "The upper bays house the index and reference shelves. The independent lower double bay houses borrowing ledgers and crystal samples. Existing gray ashlar, cornice and solid wall geometry support both.",
+    "prompt":  "Use case: stylized-concept. Asset type: one wide true RGBA source sheet containing exactly TWO standalone interior wall modules for the original Mist Isle pixel RPG. Image 1 is the full submitted M03 Tidal Ruins blueprint; take the blue-lavender library masonry, honey brown bookshelves and gilded bindings from the Crystal Archive asset kit, and nothing from its surrounding ocean/decks. Image 2 is the current actual upper interior screenshot, only as material/perspective reference; its isolated cropped wooden arches are the problem we want to replace, do not reproduce the room, UI, floor or positions. Both modules are front-facing wall-section art seen from a modest 3/4 overhead RPG camera, no floor extending in front. They will be mounted on lavender-gray ashlar interior walls. LEFT: one tall recessed upper gallery bay. Full rectangular ashlar wall face width approximately 1.2× its height, including continuous lighter top slab/cornice and medium-gray toe course extending horizontally to flat square cut ends on both sides. Same pale dusty lilac/gray stone appears inside the jambs, outer solid margins, warm stone sill and arch voussoirs. Single large deep arched recess in the wall, a darker lavender cavity and one built-in warm honey/oak bookshelf inside the cavity all the way to the sill. Shelves of dark navy, mauve and honey book spines, irregular silhouettes and small restrained gold fittings. Structural half-pilasters belong inside flat ends, visually joined into cornice and base, no exterior foliage. RIGHT: one lower workroom module, a broad continuous masonry double shelf bay approximately 1.8× as wide as it is tall, same stone/cornice and toe course and exact same material colors. Two smaller dark recessed arches with warm wooden built-in shelves emerging from one continuous piece of masonry, one side with rolled charts and books, the other more compact books and small specimen cases. Shared central pilaster rising into a single joining stone lintel and continuous sill. Include flat side margins so seams can join the adjacent wall. Both stone modules entirely visible, each its own separate transparent cutout, crisp thoughtfully placed pixel shading clusters comparable to the blueprint and existing props when reduced to about 200px tall. No room floor, furniture in front, standalone cabinet, book piles outside architecture, empty canvas inside the masonry, columns/sprites between modules, background, external shadows, writing, letters, UI, poster, glass glare or checkerboard. Dense exact alpha inside the desired silhouette with clean transparent margins and spacious central gap."
+}
