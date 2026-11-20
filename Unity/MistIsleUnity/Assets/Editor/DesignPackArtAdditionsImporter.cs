@@ -39,6 +39,7 @@ namespace MistIsle.Editor
         {
             Import(Source + "SupplyShopV1-source.png", null, "SupplyShopV1");
             ImportHarborCamp();
+            ImportTidewindEasternRuins();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -78,6 +79,22 @@ namespace MistIsle.Editor
             Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(646, 164, 109, 99), "IslandStoneSteps");
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             Debug.Log("MIST_ISLE_DESIGN_ADDITIONS: independent props imported with real alpha, 16PPU and bottom pivots.");
+        }
+
+        public static void ImportTidewindEasternRuins()
+        {
+            const string source = Source + "TidewindEasternRuinsV1-source.png";
+            Import(source, new RectInt(0, 0, 920, 724), "TidewindRuinGatewayV1");
+            Import(source, new RectInt(920, 0, 508, 724), "TidewindRuinedStoneStairV1");
+            Import(source, new RectInt(1428, 0, 744, 724), "TidewindCacheTerraceV1");
+            ValidateTidewindEasternRuins();
+        }
+
+        private static void ValidateTidewindEasternRuins()
+        {
+            Validate("TidewindRuinGatewayV1");
+            Validate("TidewindRuinedStoneStairV1");
+            Validate("TidewindCacheTerraceV1");
         }
 
         public static void ImportHarborCamp()
@@ -280,6 +297,7 @@ namespace MistIsle.Editor
         [MenuItem("Mist Isle/Design Pack/Validate Art Additions")]
         public static void ValidateAdditions()
         {
+            ValidateTidewindEasternRuins();
             foreach (string name in new[] { "SupplyShopV1", "StorageShedV1", "GuideStationV1", "ShellBankV1", "CrystalClusterV1", "AncientGroveTreeV1", "RootBridgeV1", "TideTempleColonnadeV1", "CrystalArchiveFacadeV1", "ThreeSealArchV1", "LighthouseTowerUnlitV2", "LighthouseCloisterArchV1", "TidewindFootbridgeV1", "TidewindLookoutScopeV1", "ForestSealGateV1", "TravelerHutBedV1", "TravelerHutDeskV1", "Lighthouse", "StoneArch", "Bridge", "Dock", "CoastalPatrolChest" })
                 Validate(name);
             foreach (var prop in ForestProps) Validate(prop.Name);

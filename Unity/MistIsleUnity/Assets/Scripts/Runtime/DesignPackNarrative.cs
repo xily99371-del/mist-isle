@@ -179,13 +179,13 @@ namespace MistIsle.Runtime
                 case DesignPackTidewindGeometry.Lookout: return Lines(
                     L("narrator", "望远镜转向北边。沿着溪流东岸走过石阶，树梢下露出辉光林地的北林门。守望者以前就等着这座门传回信号。"),
                     L("narrator", "往东看，破拱外的路通向潮汐遗迹。它和北林门的信号最后都传往灯塔。可以先去其中一处，查查消息是在哪里断掉的。"),
-                    L("traveler", "下望台顺着坡脚往南，就是巡路补给牌。先把这几条路记进航图。想走远一点，也可以采些露草带回营地，让同行的伙伴歇一歇。"));
+                    L("traveler", "下望台沿坡脚往南，可以找到补给牌和露草。再顺着崖脚绕到溪边宝箱。我把绕路和两处待开捷径都记到航图上。"));
                 case "M01_VINE_SHORTCUT": return Lines(
                     L("narrator", "伙伴把纠缠的藤条引向两旁。贴在藤上的新芽还在，中间露出采集者原来踩出的小路。"),
                     L("traveler", "从这里往南就是野莓草甸，回营补给时可以少绕一个坡。"));
                 case "M01_ROCK_SHORTCUT": return Lines(
                     L("narrator", "伙伴贴着石缝发出一阵短促的晶鸣，松动的碎块滑向两边，压在下面的旧台阶重新露出来。"),
-                    L("traveler", "这段台阶原来是巡路队搬补给的。以后去石箱不用沿着整条崖脚走了。"));
+                    L("traveler", "这是巡路队搬补给的旧石阶。现在可以直接下到溪边宝箱，石阶旁也露出了一点晶屑。采完过些时候还可以再来。"));
                 case "M01_TREASURE": return Lines(
                     L("narrator", "溪边的旧物资箱里夹着防潮纸条：‘留给下一支巡路队。回来时，记得补上还能用的东西。’"));
                 case "M01_NORTH_EXIT": return Lines(

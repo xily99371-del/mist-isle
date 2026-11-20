@@ -1,0 +1,48 @@
+{
+    "date":  "2026-11-21",
+    "generator":  "built-in image_gen.imagegen transparent RGBA",
+    "source":  {
+                   "path":  "Assets/Art/MapDesignAdditions/Source/TidewindEasternRuinsV1-source.png",
+                   "generatedFilename":  "exec-2607f173-9f32-4652-943e-fc83679cd2bd.png",
+                   "sha256":  "9c69c328503f319d4c128cce049c959f05fc0b317df46ffb70f73c927ee4824d"
+               },
+    "references":  [
+                       "Docs/MapDesignSource/v01/01_Maps/M02_Glowglade/Blueprint.png (visually titled M01 Tidewind Path)",
+                       "Docs/MapDesignSource/v01/03_Objects/TidalRuins/Objects_Ruins_Architecture.png"
+                   ],
+    "outputs":  [
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/TidewindRuinGatewayV1.png",
+                        "crop":  [
+                                     0,
+                                     0,
+                                     920,
+                                     724
+                                 ],
+                        "sha256":  "1abf9654f2ea5be2a241597766ce04fc23f33a2039de24ed104f1ea2ce6b2427"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/TidewindRuinedStoneStairV1.png",
+                        "crop":  [
+                                     920,
+                                     0,
+                                     508,
+                                     724
+                                 ],
+                        "sha256":  "86006e7ccd00f7327e8bf766d3d963cd97fd4158743865b2e80b21a987eb7e2b"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/TidewindCacheTerraceV1.png",
+                        "crop":  [
+                                     1428,
+                                     0,
+                                     744,
+                                     724
+                                 ],
+                        "sha256":  "eaeee3c55396a2b0b55d02a8ae1343c897813a1e79896e0cc41af3d233fcda7d"
+                    }
+                ],
+    "import":  "DesignPackArtAdditionsImporter.ImportTidewindEasternRuins crops individual parts with bottom-center pivots, 16 PPU, point filtering, no compression or mipmaps.",
+    "use":  "Placed as separate architecture around the eastern entrance, crystal shortcut, and original creek cache. Pillar bases and stair cheeks have independent colliders. The arch hole and stairs stay physically clear where the old route passes.",
+    "prompt":  "Three standalone architecture sprites in one true RGBA wide 3:1 source sheet for Mist Isle\u0027s M01 Tidewind Path eastern ruin approach. Reference 1 is the original submitted M01 blueprint (right edge ruins beside East_01 and the path down to the stone cache). Reference 2 is the original Tidal Ruins atlas for weathered pixel stone styles. LEFT: one coherent substantial sea-worn pale gray slate limestone ruin gateway on real wide chiselled feet, with one intact round open main archway and short broken adjoining stone wing to one side supporting a collapsed partner span. Arch hole completely transparent, enough space for player at 1.62 tiles tall (arch height ~5.6 tiles, total width ~7.7). Hint old ruin beyond through the wing only as actual masonry not background. Mossy top, a few pale purple wildflowers lodged directly at cracked plinths, shaded lateral ashlar edges. MIDDLE: isolated and old walkable stone cut staircase, low flared carved limestone steps climbing away up-screen with darker cragged slate block side cheeks, one intact and one cracked low border with daisies in its joint. Narrow enough to fit a 3 tile old path, approximately 4.2 tiles width / 3.2 height and readable stepped treads similar to original blueprint, no arch. RIGHT: independent ground-hugging uneven ancient stone half-terrace for a chest ledge, raised front lilac-gray chunky stone weathered retaining blocks, broad walkable sand-gray flagstone deck and chipped shallow lip with moss at side. Deck widens at back, an embayment in front near center, no chest, sculpture, pillar, equipment, detached rocks or light. Whole sprites visible with large true transparent gutters and no environment. Orthographic mild 3/4 overhead angle top faces visible, realistic through-game Pixel RPG objects with distinct small tonal clusters, stepped clean edges, no photorealism, paint haze, UI text icons numbers, scenery or checkerboard. No bright blue gems, character, glow or water. Select original muted weathered slate and desaturated moss palette of refs. Each image should be placed separately in-game."
+}

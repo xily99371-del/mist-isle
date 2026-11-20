@@ -815,6 +815,58 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TidewindRockShortcutRevealsAReusableCrystalDepositAndPreservesItsCooldown()
+        {
+            const string shortcutId = "M01_ROCK_SHORTCUT";
+            const string crystalId = "M01_ROCK_LEDGE_CRYSTAL";
+            ResumeExploration("crystal-gecko", "coast-0", openingStage: OpeningStage.None);
+
+            var crystal = Target(crystalId);
+            Assert.That(session.World.IsFieldOpen(shortcutId), Is.False);
+            Assert.That(session.NodeAvailable(crystalId), Is.False);
+            Assert.That(crystal.CanInteract, Is.False);
+            crystal.Interact();
+            Assert.That(session.Inventory.GetCount("crystal"), Is.Zero);
+            Assert.That(Target("M01_TREASURE").CanInteract, Is.True);
+
+            yield return Interact(Target(shortcutId), Vector2.up * .7f);
+            Assert.That(session.World.IsFieldOpen(shortcutId), Is.True);
+            Assert.That(session.NodeAvailable(crystalId), Is.True);
+            Assert.That(crystal.CanInteract, Is.True, "The deposit should appear as soon as the shortcut opens.");
+            yield return ReadDialogue();
+
+            // Existing open-shortcut saves have the field ID but no harvest state for this deposit.
+            yield return RestartFromDisk();
+            crystal = Target(crystalId);
+            Assert.That(session.Progress.completedFieldIds, Does.Contain(shortcutId));
+            Assert.That(session.Progress.nodeRefreshStates.Any(state => state.id == crystalId), Is.False);
+            Assert.That(crystal.CanInteract, Is.True);
+
+            long beforeHarvest = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            yield return Interact(crystal);
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(1));
+            Assert.That(crystal.CanInteract, Is.False);
+            long deadline = session.Progress.nodeRefreshStates.Single(state => state.id == crystalId).availableAtUtc;
+            Assert.That(deadline, Is.InRange(beforeHarvest + 180, DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 180));
+            Assert.That(session.Progress.openedChestIds, Does.Not.Contain("M01_TREASURE"));
+
+            yield return RestartFromDisk();
+            crystal = Target(crystalId);
+            Assert.That(session.World.IsFieldOpen(shortcutId), Is.True);
+            Assert.That(crystal.CanInteract, Is.False);
+            Assert.That(session.Progress.nodeRefreshStates.Single(state => state.id == crystalId).availableAtUtc, Is.EqualTo(deadline));
+            crystal.Interact();
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(1));
+
+            session.Progress.nodeRefreshStates.Single(state => state.id == crystalId).availableAtUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 1;
+            yield return new WaitForSecondsRealtime(1.2f);
+            Assert.That(crystal.CanInteract, Is.True);
+            yield return Interact(crystal);
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(2));
+            Assert.That(Target("M01_TREASURE").CanInteract, Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator TheCampNoticeKeepsItsOriginalReadingDuringTheOpening()
         {
             session.NewJourney();

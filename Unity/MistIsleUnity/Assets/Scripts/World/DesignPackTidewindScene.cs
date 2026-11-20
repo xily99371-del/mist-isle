@@ -7,7 +7,7 @@ using UnityEngine.Tilemaps;
 
 namespace MistIsle.World
 {
-    internal sealed class DesignPackTidewindScene : MonoBehaviour
+    internal sealed partial class DesignPackTidewindScene : MonoBehaviour
     {
         private const int TerrainOrder = -31999;
         private const int FloorOrder = -29900;
@@ -45,14 +45,15 @@ namespace MistIsle.World
             var mask = BuildMask();
             var shader = Resources.Load<Shader>("Art/MapDesignAdditions/RuinsMasonry");
             var stone = Resources.Load<Texture2D>("Art/DesignPack/Tiles/Coastal/Tile_049");
+            var paving = Sprite("DesignPack/Tiles/TidalRuins/Tile_026").texture;
             var cliff = Sprite("MapDesignAdditions/CoastalSlateFaceV1").texture;
-            foreach (int mode in new[] { 0, 4, 5, 6 })
+            foreach (int mode in new[] { 0, 2, 4, 5, 6, 13 })
             {
                 var material = new Material(shader) { name = "Tidewind surface " + mode };
                 material.SetFloat("_Mode", mode);
                 material.SetFloat("_Meadow", 1f);
                 material.SetVector("_MapExtent", new Vector4(map.Width, map.Height, 0, 0));
-                material.SetTexture("_Stone", mode == 6 ? cliff : stone);
+                material.SetTexture("_Stone", mode == 6 ? cliff : mode == 2 ? paving : stone);
                 material.SetTexture("_Shoreline", mask);
                 material.SetTexture("_MeadowArt", Sprite("DesignPack/Tiles/Coastal/Tile_006").texture);
                 owned.Add(material);
@@ -69,6 +70,7 @@ namespace MistIsle.World
             BuildTimberCrossing();
             BuildLookout();
             BuildGates();
+            BuildEastRuins();
             BuildVegetation();
             DesignPackTidewindEntry.Build(root, map, spriteLit);
         }
@@ -182,9 +184,6 @@ namespace MistIsle.World
             Rect deck = DesignPackTidewindGeometry.LookoutDeck;
             DesignPackWorldBuilder.PlaceArt(transform, "M01_LOOKOUT_Art", "MapDesignAdditions/TidewindLookoutDeckV1",
                 new Rect(deck.xMin, deck.yMin - 2.8f, deck.width, deck.height + 3.05f), spriteLit, FloorOrder);
-            DesignPackWorldBuilder.PlaceArt(transform, "Patrol route stone steps", "MapDesignAdditions/IslandStoneSteps",
-                new Rect(66.25f, 23.25f, 4.5f, 1.68f), spriteLit, FloorOrder);
-
             Rail(new Vector2(58.0f, 45.74f), new Vector2(63.99f, 45.74f));
             Rail(new Vector2(57.15f, 41.01f), new Vector2(59.42f, 41.01f));
             Rail(new Vector2(62.58f, 41.01f), new Vector2(64.85f, 41.01f));
@@ -215,8 +214,6 @@ namespace MistIsle.World
         private void BuildGates()
         {
             Arch("Glowglade forest gate", "MapDesignAdditions/LighthouseCloisterArchV1", new Vector2(40, 50.7f), 4.65f);
-            Arch("East ruins arch", "MapDesignAdditions/StoneArch", new Vector2(74, 29.7f), 3.65f);
-            Arch("Meadow cache ruins", "MapDesignAdditions/StoneArch", new Vector2(70.7f, 16.2f), 3.2f);
             Place("Forest gate lantern west", "Environment/Lantern", new Vector2(37.2f, 51.5f), 1.52f);
             Place("Forest gate lantern east", "Environment/Lantern", new Vector2(42.8f, 51.5f), 1.52f);
             var light = new GameObject("Lookout warm reflected light").AddComponent<Light2D>();
@@ -371,8 +368,7 @@ namespace MistIsle.World
         {
             foreach (var node in map.Nodes)
                 if (Vector2.SqrMagnitude(node.ApproachPosition - map.Origin - point) < 5.29f) return true;
-            if (Vector2.SqrMagnitude(point - new Vector2(74, 31.35f)) < 13.69f ||
-                Vector2.SqrMagnitude(point - new Vector2(40, 51.2f)) < 11.56f) return true;
+            if (EastRuinArchitectureAt(point) || Vector2.SqrMagnitude(point - new Vector2(40, 51.2f)) < 11.56f) return true;
             Rect deck = DesignPackTidewindGeometry.LookoutDeck;
             return new Rect(deck.xMin - 1f, deck.yMin - 3f, deck.width + 2f, deck.height + 1f).Contains(point);
         }

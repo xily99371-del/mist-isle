@@ -8,10 +8,25 @@ namespace MistIsle.World
         internal const string EncounterGrass = "M01_ENCOUNTER_GRASS";
         internal const string VineShortcut = "M01_VINE_SHORTCUT";
         internal const string RockShortcut = "M01_ROCK_SHORTCUT";
+        internal const string RockLedgeCrystal = "M01_ROCK_LEDGE_CRYSTAL";
         internal static readonly Rect BridgeDeck = new Rect(33f, 29f, 10f, 2f);
         internal static readonly Rect LookoutDeck = new Rect(57f, 41f, 8f, 6f);
         internal static readonly Vector2[] LookoutPath = {
             new Vector2(51, 28), new Vector2(57, 34), new Vector2(61, 38), new Vector2(61, 43)
+        };
+        internal static readonly Vector2[] MeadowBypass = {
+            new Vector2(12,28), new Vector2(12,23), new Vector2(15,19), new Vector2(21,18), new Vector2(27,21),
+            new Vector2(27,24), new Vector2(25.65f,24), new Vector2(25.65f,29), new Vector2(28,34)
+        };
+        internal static readonly Vector2[] MeadowShortTrail = {
+            new Vector2(20,28), new Vector2(20,24), new Vector2(20,18)
+        };
+        internal static readonly Vector2[] RuinsFoothillRoute = {
+            new Vector2(56,28), new Vector2(57,23), new Vector2(61,19), new Vector2(68,18),
+            new Vector2(73,20), new Vector2(76.5f,23), new Vector2(76.5f,28)
+        };
+        internal static readonly Vector2[] RockStairTrail = {
+            new Vector2(68.5f,28), new Vector2(68.5f,24), new Vector2(68,18)
         };
 
         // Y, channel centre, half-width, from the lower pool to the headwater.
@@ -25,14 +40,12 @@ namespace MistIsle.World
 
         internal static readonly Vector2[][] Paths = {
             new[] { new Vector2(28,34), new Vector2(33,31), new Vector2(35,30), new Vector2(41,30), new Vector2(43,26) },
-            new[] { new Vector2(12,28), new Vector2(12,23), new Vector2(15,19), new Vector2(21,18), new Vector2(27,21),
-                new Vector2(27,24), new Vector2(25.65f,24), new Vector2(25.65f,29), new Vector2(28,34) },
-            new[] { new Vector2(20,28), new Vector2(20,24), new Vector2(20,18) },
+            MeadowBypass,
+            MeadowShortTrail,
             new[] { new Vector2(15,19), new Vector2(16,16.4f), new Vector2(18.6f,14.6f), new Vector2(22.2f,15.55f), new Vector2(23,18) },
             LookoutPath,
-            new[] { new Vector2(56,28), new Vector2(57,23), new Vector2(61,19), new Vector2(68,18),
-                new Vector2(73,20), new Vector2(76.5f,23), new Vector2(76.5f,28) },
-            new[] { new Vector2(68.5f,28), new Vector2(68.5f,24), new Vector2(68,18) }
+            RuinsFoothillRoute,
+            RockStairTrail
         };
 
         // Both shortcuts cut a direct gap through a shelf. The dry paths wrap

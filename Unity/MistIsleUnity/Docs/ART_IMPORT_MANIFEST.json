@@ -677,6 +677,15 @@
       "Assets/Resources/Art/MapDesignAdditions/CampEastTrailGateV1.png"
     ]
   },
+  "tidewind_east_ruins_art": {
+    "source_record": "Docs/ArtProvenance/TIDEWIND_EAST_RUINS_ART.json",
+    "method": "Three independent transparent architecture sprites, plus the existing cropped treasure chest from the common atlas",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/TidewindRuinGatewayV1.png",
+      "Assets/Resources/Art/MapDesignAdditions/TidewindRuinedStoneStairV1.png",
+      "Assets/Resources/Art/MapDesignAdditions/TidewindCacheTerraceV1.png"
+    ]
+  },
   "production_limitations": [
     "The four seal guardians and the three starter families have registered battle action frames. Complete battle motion and evolution animations for the remaining wild species are pending.",
     "Imagegen extraction is not pixel-identical lossless extraction; do not describe the resulting candidate cutouts as final approved production pixels.",

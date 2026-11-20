@@ -340,7 +340,7 @@ namespace MistIsle.Runtime
             bool openedRootBridge = node.Id == DesignPackForestGeometry.RootBridge;
             if (openedRootBridge) RefreshForestPassages();
             bool openedSluice = node.Id == DesignPackRuinsGeometry.WaterGate;
-            if (openedRootBridge || openedSluice)
+            if (openedRootBridge || openedSluice || node.Id == DesignPackTidewindGeometry.RockShortcut)
             {
                 nextNodeRefresh = 0f;
                 RefreshDesignNodes();

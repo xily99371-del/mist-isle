@@ -88,7 +88,7 @@ namespace MistIsle.Editor
                 var bridge = layout.GetLandmarkPosition("M02_ROOT_BRIDGE");
                 camera.transform.position = new Vector3(bridge.x, bridge.y, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M02_ROOT_BRIDGE-restored-world-only.png"));
-                CaptureTidewind(camera, directory);
+                CaptureTidewind(camera, layout, directory);
                 CaptureGlowglade(camera, layout, root, directory);
                 CaptureTidalRuins(camera, layout, root, directory);
                 CaptureLighthouse(camera, layout, root, directory);
@@ -116,7 +116,7 @@ namespace MistIsle.Editor
             }
         }
 
-        private static void CaptureTidewind(Camera camera, string directory)
+        private static void CaptureTidewind(Camera camera, CoastalWorldLayout layout, string directory)
         {
             Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;
             camera.aspect = 16f / 9f;
@@ -135,6 +135,16 @@ namespace MistIsle.Editor
             Shot("lookout-steps", new Vector2(60.8f, 39.5f));
             Shot("headwater", new Vector2(27.5f, 47.5f));
             Shot("lookout", new Vector2(61, 42.35f));
+            camera.orthographicSize = 5.6f;
+            Shot("eastern-ruin-threshold", new Vector2(70.0f, 30.25f));
+            layout.SetCollected("M01_ROCK_LEDGE_CRYSTAL");
+            Shot("eastern-stair-blocked", new Vector2(69.4f, 23.4f));
+            layout.OpenField("M01_ROCK_SHORTCUT");
+            layout.ResetCollected(_ => false);
+            Shot("eastern-stair-open", new Vector2(69.4f, 23.4f));
+            Shot("creek-cache-terrace", new Vector2(68.4f, 19.7f));
+            layout.SetFieldOpen("M01_ROCK_SHORTCUT", false);
+            layout.SetCollected("M01_ROCK_LEDGE_CRYSTAL");
         }
 
         private static void CaptureLighthouse(Camera camera, CoastalWorldLayout layout, GameObject root, string directory)
