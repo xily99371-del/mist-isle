@@ -1,5 +1,6 @@
 using System.Linq;
 using MistIsle.Creatures;
+using MistIsle.Player;
 using MistIsle.World;
 using UnityEngine;
 
@@ -9,6 +10,10 @@ namespace MistIsle.Runtime
     {
         internal const string UnlitWickItemId = "unlit-wick";
         private const string UnlitWickRecovered = "lighthouse:unlit-wick-recovered";
+        private const string LighthouseCampPreparedFlag = "lighthouse-camp:rested";
+        private const string LighthouseMealServedFlag = "lighthouse-camp:supper";
+        internal const int LighthouseMealExperience = 24;
+        internal const int LighthouseMealBond = 6;
         private static readonly string[] LighthouseSeals = { "glowglade-warden", "tidal-warden", "crystal-warden" };
         private static readonly string[] LighthouseSealNames = { "森印", "潮印", "晶印" };
         private static readonly string[] PlacedSealFlags = { "lighthouse-socket:forest", "lighthouse-socket:tide", "lighthouse-socket:crystal" };
@@ -20,6 +25,54 @@ namespace MistIsle.Runtime
         internal bool HasUnlitWick => Inventory.GetCount(UnlitWickItemId) > 0;
 
         public bool IsWorldInputPaused => IsFerryRiding || (lighthouse != null && lighthouse.IsGateOpening);
+        public bool LighthouseCampPrepared => Progress.storyFlags.Contains(LighthouseCampPreparedFlag);
+        public bool LighthouseMealServed => Progress.storyFlags.Contains(LighthouseMealServedFlag);
+        internal bool AtLighthouseCampfire => Panel == GamePanel.Campfire && Progress.roomId == "lighthouse-0"
+            && Vector2.Distance(motor.transform.position, World.GetLandmarkPosition(DesignPackLighthouseGeometry.HalfwayCamp)) <= 2.1f;
+
+        internal string LighthouseMealRequirement()
+        {
+            if (LighthouseMealServed) return "本次旅程已分享";
+            if (Inventory.GetCount("berry") < 1 || Inventory.GetCount("dew") < 1) return "缺少野莓或露水";
+            return null;
+        }
+
+        public void ShareLighthouseMeal(string instanceId)
+        {
+            if (!AtLighthouseCampfire) return;
+            string requirement = LighthouseMealRequirement();
+            if (requirement != null) { Notify(requirement); return; }
+            var creature = Party.Members.FirstOrDefault(member => member.instanceId == instanceId);
+            if (creature == null) return;
+            if (creature.level >= GrowthRules.LevelCap && creature.bond >= 100)
+            { Notify("这位伙伴的成长已满，选另一位分享吧。"); return; }
+
+            Inventory.TryConsume("berry");
+            Inventory.TryConsume("dew");
+            string growth = GrantCareGrowth(creature, LighthouseMealExperience, LighthouseMealBond, "分到了守灯热汤");
+            Progress.storyFlags.Add(LighthouseMealServedFlag);
+            PlaySound("pickup");
+            Notify(growth);
+            Save(false);
+        }
+
+        private bool TryReturnToLighthouseCamp()
+        {
+            if (Progress.roomId != "lighthouse-0" || !LighthouseCampPrepared || !HasThreeSeals
+                || encounterId is not ("lighthouse-warden" or "final-boss")) return false;
+            Vector2 camp = DesignPackCatalog.GetMap("M04").Origin + DesignPackLighthouseGeometry.HalfwayCampReturn;
+            if (!TrySafeMapPosition(Progress.roomId, camp, out var foot) || foot != camp) return false;
+
+            PlaceTravelerFoot(foot);
+            motor.SetFacing(Vector2.up);
+            motor.GetComponent<SpriteFrameAnimator>()?.Face(Vector2.up);
+            sensor.SuppressInteraction();
+            opening.OnRoomEntered();
+            follow.Snap();
+            Recover(false);
+            Say("半山营地 · 留在山上的火", "循着先前留下的火光，旅队退回了半山。伙伴们已经恢复。此前开启的通路和带回的物资都还在。");
+            return true;
+        }
 
         private string LighthouseObjective()
         {

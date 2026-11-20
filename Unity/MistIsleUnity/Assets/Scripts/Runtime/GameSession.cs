@@ -326,16 +326,13 @@ namespace MistIsle.Runtime
             }
             RememberMapDeparture(connection);
             Progress.roomId = roomId;
-            motor.GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
-            motor.GetComponent<Rigidbody2D>().position = spawn;
-            motor.transform.position = spawn;
+            PlaceTravelerFoot(spawn);
             if (connection != null || waypoint != null)
             {
                 Vector2 facing = connection?.Facing ?? Vector2.down;
                 motor.SetFacing(facing);
                 motor.GetComponent<SpriteFrameAnimator>()?.Face(facing);
             }
-            Physics2D.SyncTransforms();
             sensor?.SuppressInteraction();
             follow.Bounds = World.GetBounds(roomId);
             follow.RevealLighthouseSummit = roomId == "lighthouse-0";
@@ -471,7 +468,7 @@ namespace MistIsle.Runtime
                 RefreshDesignWorldConsequences();
                 ObserveDesignStory("after:final-boss");
             }
-            else if (outcome == BattleOutcome.Defeat)
+            else if (outcome == BattleOutcome.Defeat && !TryReturnToLighthouseCamp())
             {
                 ChangeRoom("camp-0", false);
                 Recover(false);
@@ -491,7 +488,8 @@ namespace MistIsle.Runtime
         public void Recover(bool showMessage = true)
         {
             foreach (var c in Party.Members) c.currentHp = CreatureInstance.MaxHp(Catalog[c.speciesId], c.level);
-            if (showMessage) Notify(Progress.roomId == "lighthouse-0" ? "伙伴们在半山营地恢复了体力，旅程已保存。" :
+            if (AtLighthouseCampfire && !LighthouseCampPrepared) Progress.storyFlags.Add(LighthouseCampPreparedFlag);
+            if (showMessage) Notify(AtLighthouseCampfire ? "伙伴已恢复。半山回返点已登记，旅程已保存。" :
                 "伙伴们恢复了体力。沿途资源会随时间自然恢复。");
             Save(false);
         }

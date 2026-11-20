@@ -129,18 +129,29 @@ namespace MistIsle.Runtime
             string requirement = ForestNurseryCareRequirement(creature);
             if (requirement != null) { Notify(requirement); return; }
 
+            string growth = GrantCareGrowth(creature, ForestNurseryExperience, ForestNurseryBond, "照料了森息药草");
+            Progress.nurseryPlots.Remove(plot);
+            FinishCenterAction(growth);
+        }
+
+        private string GrantCareGrowth(CreatureInstance creature, int experience, int bond, string activity)
+        {
             int fromLevel = creature.level;
             int fromExperience = creature.experience;
             int fromBond = creature.bond;
             string name = creature.nickname;
-            GrowthRules.GrantExperience(creature, Catalog[creature.speciesId], ForestNurseryExperience);
-            creature.bond = Mathf.Min(100, creature.bond + ForestNurseryBond);
+            GrowthRules.GrantExperience(creature, Catalog[creature.speciesId], experience);
+            creature.bond = Mathf.Min(100, creature.bond + bond);
             int gained = GrowthRules.ExperienceReceived(creature, fromLevel, fromExperience);
-            var growth = name + "照料了森息药草。经验 +" + gained + "，亲密 +" + (creature.bond - fromBond);
+            string growth = name + activity + "。经验 +" + gained + "，亲密 +" + (creature.bond - fromBond);
             if (creature.level > fromLevel) growth += "，升至 Lv." + creature.level;
-            if (GrowthRules.TryEvolve(creature, Catalog, out var evolved)) growth += "，进化为" + evolved.displayName;
-            Progress.nurseryPlots.Remove(plot);
-            FinishCenterAction(growth + "。");
+            if (GrowthRules.TryEvolve(creature, Catalog, out var evolved))
+            {
+                Discover(evolved.speciesId);
+                opening.RefreshCompanion();
+                growth += "，进化为" + evolved.displayName;
+            }
+            return growth + "。";
         }
 
         public string HarborWardRequirement(CreatureInstance creature)

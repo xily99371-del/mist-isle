@@ -259,8 +259,9 @@ namespace MistIsle.Runtime
 
         private void DrawCampfire()
         {
-            BeginWindow("篝火 · 烹饪与共鸣合成");
-            GUI.Label(new Rect(158, 192, 940, 62), InventoryLine(), small);
+            bool halfway = Session.AtLighthouseCampfire;
+            BeginWindow(halfway ? "半山营地 · 灯塔整备" : "篝火 · 烹饪与共鸣合成");
+            GUI.Label(new Rect(158, 192, 940, 62), halfway ? LighthouseCampfireMaterials() : InventoryLine(), small);
             for (int i = 0; i < Session.Recipes.Count; i++)
             {
                 CampfireRecipe recipe = Session.Recipes[i];
@@ -270,8 +271,39 @@ namespace MistIsle.Runtime
                 GUI.Label(new Rect(172, y + 43, 690, 32), string.Join(" + ", recipe.ingredients.Select(v => GameCatalog.ItemName(v.itemId) + " ×" + v.amount)), small);
                 if (GUI.Button(new Rect(902, y + 17, 200, 46), "制作 ×" + recipe.outputAmount, button)) Session.Craft(recipe);
             }
+            if (halfway) DrawLighthouseMeal();
             if (GUI.Button(new Rect(160, 594, 250, 40), "休息并恢复伙伴", button)) Session.Recover();
+            if (halfway) GUI.Label(new Rect(430, 597, 460, 34), Session.LighthouseCampPrepared
+                ? "回返点已登记 · 灯塔败退时回到这里" : "休息时登记半山回返点", small);
             CloseButton();
+        }
+
+        private string LighthouseCampfireMaterials()
+        {
+            var materials = Session.Recipes.SelectMany(recipe => recipe.ingredients)
+                .Select(ingredient => ingredient.itemId).Concat(new[] { "berry", "dew" }).Distinct();
+            return "身上材料  " + string.Join("    ", materials.Select(id => GameCatalog.ItemName(id) + " ×" + Session.Inventory.GetCount(id)));
+        }
+
+        private void DrawLighthouseMeal()
+        {
+            string requirement = Session.LighthouseMealRequirement();
+            GUI.Label(new Rect(172, 446, 908, 30), "守灯热汤 · 任选一位同行伙伴", body);
+            GUI.Label(new Rect(172, 477, 908, 29),
+                $"野莓 ×1 + 露水 ×1  ·  经验 +{GameSession.LighthouseMealExperience}  亲密 +{GameSession.LighthouseMealBond}  ·  每次旅程一份"
+                + (requirement == null ? "" : "  ·  " + requirement), small);
+            bool enabled = GUI.enabled;
+            for (int i = 0; i < Session.Party.Members.Count; i++)
+            {
+                CreatureInstance member = Session.Party.Members[i];
+                bool canGrow = member.level < GrowthRules.LevelCap || member.bond < 100;
+                GUI.enabled = enabled && requirement == null && canGrow;
+                var slot = new Rect(172 + (i % 3) * 312, 510 + (i / 3) * 40, 292, 35);
+                string status = canGrow ? " · 亲密 " + member.bond : " · 成长已满";
+                if (GUI.Button(slot, member.nickname + "  Lv." + member.level + status, button))
+                    Session.ShareLighthouseMeal(member.instanceId);
+            }
+            GUI.enabled = enabled;
         }
 
         private string InventoryLine() => string.Join("    ", Session.Inventory.Entries.Select(s => GameCatalog.ItemName(s.itemId) + " ×" + s.count));

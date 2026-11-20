@@ -20,6 +20,7 @@ namespace MistIsle.Tests
         private const string Gate = "M04_THREE_SEAL_GATE";
         private const string Plaza = "M04_RESONANCE_PLAZA";
         private const string Return = "M04_RETURN_STAIRS";
+        private const string HalfwayCamp = "M04_CAMP";
         private const string EastLookout = "M04_EAST_LOOKOUT";
         private const string EastCache = "M04_EAST_LOOKOUT_CACHE";
         private GameObject root;
@@ -127,6 +128,105 @@ namespace MistIsle.Tests
             MoveTo(DesignPackCatalog.GetMap("M04").Origin + new Vector2(40, 53));
             yield return new WaitForSeconds(.37f);
             Assert.That(stage.transform.Find("Three seals permanent stone arch").GetComponent<SpriteRenderer>().color.a, Is.LessThan(.55f));
+        }
+
+        [UnityTest]
+        public IEnumerator HalfwayRestAndMealSurviveReloadAndRecoverBothActualObserverDefeats()
+        {
+            MoveTo(LighthousePoint(new Vector2(38.85f, 4.5f)));
+            yield return WalkLocal(new Vector2(38.85f, 14.1f), new Vector2(38.85f, 21.6f),
+                new Vector2(26f, 22f), new Vector2(22.5f, 23.8f), new Vector2(20.7f, 26.8f), new Vector2(19.1f, 28.1f));
+            var recipient = session.Party.Members.Single(member => member.speciesId == "moatail");
+            string recipientId = recipient.instanceId;
+            string evolvedId = session.Catalog[recipient.speciesId].evolutionTarget.speciesId;
+            recipient.level = 3;
+            recipient.experience = 7;
+            recipient.bond = 8;
+            recipient.currentHp = 1;
+            var starter = session.Party.Members.Single(member => member.isStarter);
+            int starterExperience = starter.experience;
+            int starterBond = starter.bond;
+            starter.currentHp = 1;
+            session.Inventory.Add("berry", 2);
+
+            yield return TapNearby(HalfwayCamp);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Campfire));
+            Assert.That(session.LighthouseCampPrepared, Is.False, "Opening the fire is not the rest action.");
+            session.Recover();
+            Assert.That(session.LighthouseCampPrepared, Is.True);
+            Assert.That(recipient.currentHp, Is.EqualTo(CreatureInstance.MaxHp(session.Catalog["moatail"], 3)));
+
+            session.ShareLighthouseMeal(recipientId);
+            Assert.That(session.LighthouseMealServed, Is.False);
+            Assert.That((recipient.level, recipient.experience, recipient.bond), Is.EqualTo((3, 7, 8)));
+            Assert.That(session.Inventory.GetCount("berry"), Is.EqualTo(2), "A missing second ingredient must leave both sides unchanged.");
+            session.Inventory.Add("dew", 2);
+            session.ShareLighthouseMeal(recipientId);
+            Assert.That(session.LighthouseMealServed, Is.True);
+            Assert.That(recipient.speciesId, Is.EqualTo(evolvedId));
+            Assert.That((recipient.level, recipient.experience, recipient.bond), Is.EqualTo((4, 7, 14)));
+            Assert.That((starter.experience, starter.bond), Is.EqualTo((starterExperience, starterBond)));
+            session.ShareLighthouseMeal(starter.instanceId);
+            Assert.That((starter.experience, starter.bond), Is.EqualTo((starterExperience, starterBond)));
+            Assert.That(session.Inventory.GetCount("berry"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(1));
+
+            yield return Restart();
+            Assert.That(session.LighthouseCampPrepared && session.LighthouseMealServed, Is.True);
+            recipient = session.Party.Members.Single(member => member.instanceId == recipientId);
+            Assert.That((recipient.speciesId, recipient.level, recipient.experience, recipient.bond), Is.EqualTo((evolvedId, 4, 7, 14)));
+            yield return TapNearby(HalfwayCamp);
+            session.ShareLighthouseMeal(recipientId);
+            Assert.That((recipient.experience, recipient.bond), Is.EqualTo((7, 14)));
+            Assert.That(session.Inventory.GetCount("berry"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(1));
+            session.ClosePanel();
+            yield return WalkLocal(new Vector2(21.5f, 28.3f), new Vector2(22.1f, 32.15f),
+                new Vector2(30.3f, 33.1f), new Vector2(39.2f, 33.65f));
+
+            yield return InsertRemainingSeals(3);
+            yield return TapWorld(Gate);
+            yield return WaitForOpen();
+            yield return OpeningTestDriver.FinishDialogue(session);
+            yield return TapWorld("lighthouse-warden");
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.Guardian));
+            yield return LoseObserverFightAndConfirmRecovery();
+            Assert.That(session.Progress.seals.Count, Is.EqualTo(3));
+
+            // Start the second part with a legitimate saved fourth seal without winning a different test fight.
+            session.Progress.seals.RecordGuardianVictory("lighthouse-warden");
+            session.Save(false);
+            yield return Restart();
+            yield return TapWorld("final-boss");
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.FinalBoss));
+            yield return LoseObserverFightAndConfirmRecovery();
+            Assert.That(session.Progress.seals.Count, Is.EqualTo(4));
+            Assert.That(session.Progress.chapterCompleted, Is.False);
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("berry"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(1));
+        }
+
+        private IEnumerator LoseObserverFightAndConfirmRecovery()
+        {
+            foreach (var member in session.Party.Members) member.currentHp = 1;
+            for (int turn = 0; turn < 24 && session.Battle.Outcome == BattleOutcome.Ongoing; turn++)
+            {
+                session.Act(BattleAction.Defend);
+                Assert.That(session.Battle.FinalStage, Is.Not.EqualTo(FinalBossStage.Silence));
+            }
+            Assert.That(session.Battle.Outcome, Is.EqualTo(BattleOutcome.Defeat));
+            session.LeaveBattle();
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            Assert.That(session.Progress.roomId, Is.EqualTo("lighthouse-0"));
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, LighthousePoint(new Vector2(19.1f, 27.72f))), Is.LessThan(.4f));
+            Assert.That(session.World.IsFieldOpen(Gate), Is.True);
+            Assert.That(session.LighthouseCampPrepared && session.LighthouseMealServed, Is.True);
+            foreach (var member in session.Party.Members)
+                Assert.That(member.currentHp, Is.EqualTo(CreatureInstance.MaxHp(session.Catalog[member.speciesId], member.level)));
         }
 
         [UnityTest]

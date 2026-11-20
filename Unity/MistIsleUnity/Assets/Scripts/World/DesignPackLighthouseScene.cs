@@ -172,7 +172,6 @@ namespace MistIsle.World
             Stair(transform, 39, 4, 9, 4.4f, Ivory);
             Stair(transform, 36.65f, 13.55f, 17.8f, 6.3f, Ivory);
             Stair(transform, 35.2f, 26.85f, 31.25f, 6.32f, Ivory);
-            Stair(transform, 22.04f, 27.3f, 31.64f, 2.9f, Lavender);
             Stair(transform, 52.05f, 27.2f, 31.45f, 3.9f, Ivory);
             Stair(transform, 40, 45.6f, 51.2f, 5.5f, Ivory);
             Stair(transform, 40, 56.35f, 58.85f, 5.4f, Ivory);

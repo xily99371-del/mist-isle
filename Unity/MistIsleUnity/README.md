@@ -4,7 +4,7 @@
 
 Target: Unity **6.3 LTS / 6000.3.28f1**, URP **17.3.0**, Windows x64.
 
-Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.37** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.37/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.37-20261120.zip`. See [the map plan](Docs/MAP_DESIGN_EXECUTION.md) and [the chapter status](Docs/CHAPTER_ONE_STATUS.md).
+Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.38** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.38/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.38-20261120.zip`. See [the map plan](Docs/MAP_DESIGN_EXECUTION.md) and [the chapter status](Docs/CHAPTER_ONE_STATUS.md).
 
 The current implementation is a playable chapter prototype, not a production-complete release. It connects starter choice, six-member travel party, three active combatants, wild encounters, feeding/capture, campfire crafting, Watcher recovery/storage, XP/evolution, field-ability side paths, four seals, and the Observer's final awakening encounter.
 
@@ -19,6 +19,7 @@ The current implementation is a playable chapter prototype, not a production-com
 - The restored channel powers the ferry to the Tide Guardian's island. Use either quay to ride or call the ferry. The local chart shows its current berth. A nearby selected companion boards and rides beside the traveler. The Tide Seal opens the island's renewable shell bed.
 - The Tide Seal trial telegraphs a wave that hits all deployed companions. Guarding, Harbor Ward or a successful bind can open a counterattack during the ebb. The Crystal Seal trial resists repeated elements. Alternate between elements, or defend to disperse the stored resonance and strengthen the next hit.
 - M04 has cliff terraces, walkable stone stairs, a halfway recovery camp and five supply caches. Place the three regional seals at the plaza, then open the sliding shutters at the arch. The Observer moves from the fourth trial to the summit. The final victory relights the tower, grants the chapter rewards and opens the eastern return stairs.
+- Rest at the M04 halfway fire to register a recovery point for an Observer defeat. The camp can also cook a single meal from one wild berry and one dew, granting experience and bond to one selected companion.
 - Repair the root bridge to gather renewable dew from the woodland spring on the east bank. The Forest Seal opens the south return stair into the guardian court. Revisit the western clearing for the record that unlocks growing forest herbs with pollen and dew at the companion center. A mature plot can help one chosen companion gain experience and bond.
 - The leeward trail below the Tidewind lookout has a supply post. Bring back dew sampled on the slope for camp currency and a first-order pollen reward. Battle victories and captures display experience, bond, level gains and evolutions for each participant.
 - After the first capture report, register a trail beacon in person in each of the five exterior regions. From the chart you can return to a registered site. The lighthouse beacon still requires the three regional seals.

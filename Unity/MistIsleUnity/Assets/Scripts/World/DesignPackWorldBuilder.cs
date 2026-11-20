@@ -479,8 +479,9 @@ namespace MistIsle.World
                     visual = Prop(layers["Objects"], node.Id + "_Chest", art.Get(node.SpriteKey == "" ? "Environment/Crate" : node.SpriteKey), local, 1.2f, art.Material);
                 else if (node.Kind == "campfire")
                 {
-                    if (node.Id == "M00_CAMPFIRE")
+                    if (node.Id is "M00_CAMPFIRE" or "M04_CAMP")
                         visual = DesignPackCampfireFlame.TryCreate(layers["Objects"], node.Id + "_Campfire", local, art.Material);
+                    if (visual != null && node.Id == "M04_CAMP") visual.transform.localScale = Vector3.one * .82f;
                     if (visual == null)
                         visual = Prop(layers["Objects"], node.Id + "_Campfire", art.Get("Environment/CampfireRing") ?? art.Get("Environment/Campfire"), local, 2.3f, art.Material);
                 }

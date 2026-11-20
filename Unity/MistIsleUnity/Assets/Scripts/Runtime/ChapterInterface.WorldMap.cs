@@ -446,9 +446,11 @@ namespace MistIsle.Runtime
                 route = "三印门已开启。穿过石门，在前庭接受观测者的试炼。";
             else
                 route = Session.Progress.roomId == "lighthouse-0"
-                    ? "半山营地可恢复和补给。\n" + Session.Objective
-                    : "半山营地可恢复和补给。到共鸣广场放入三印，再沿中央石阶走到门前。";
-            GUI.Label(new Rect(163, 351, 388, 106), route, body);
+                    ? Session.Objective : "到共鸣广场放入三印，再沿中央石阶走到门前。";
+            GUI.Label(new Rect(163, 351, 388, 88), route, body);
+            if (revealed && !returnOpen)
+                GUI.Label(new Rect(163, 444, 388, 30), Session.LighthouseCampPrepared
+                    ? "灯塔试炼回返点已登记" : "半山营地可恢复伙伴并登记回返点", small);
 
             if (revealed)
                 GUI.Label(new Rect(163, 478, 388, 91), returnOpen
@@ -460,7 +462,12 @@ namespace MistIsle.Runtime
         {
             if (Event.current.type != EventType.Repaint) return;
             Color surveyed = new Color(.95f, .90f, .75f);
-            DrawChartLandmark(mapRect, bounds, "M04_CAMP", new Color(.54f, 1f, .63f));
+            Color camp = new Color(.54f, 1f, .63f);
+            if (!Session.Progress.chapterCompleted)
+                DrawChartPath(mapRect, bounds, bounds.min, DesignPackLighthouseGeometry.HalfwayCampTrail, camp);
+            if (DesignPackCatalog.TryGetInteraction(DesignPackLighthouseGeometry.HalfwayCamp, out var halfway))
+                DrawNamedPin(mapRect, bounds, halfway.Position, Session.LighthouseCampPrepared && !Session.Progress.chapterCompleted
+                    ? "半山营地 · 回返点" : "半山营地", camp);
             DrawChartLandmark(mapRect, bounds, "M04_RESONANCE_PLAZA", surveyed);
             DrawChartLandmark(mapRect, bounds, DesignPackLighthouseGeometry.Gate, surveyed);
             if (Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Gate))

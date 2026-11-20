@@ -96,8 +96,15 @@ namespace MistIsle.Runtime
         {
             if (!Progress.hasPosition) return;
             if (!TrySafeMapPosition(Progress.roomId, new Vector2(Progress.playerX, Progress.playerY), out var point)) return;
-            motor.GetComponent<Rigidbody2D>().position = point;
-            motor.transform.position = point;
+            PlaceTravelerFoot(point);
+        }
+
+        private void PlaceTravelerFoot(Vector2 position)
+        {
+            var body = motor.GetComponent<Rigidbody2D>();
+            body.linearVelocity = Vector2.zero;
+            body.position = position;
+            motor.transform.position = position;
             Physics2D.SyncTransforms();
         }
     }

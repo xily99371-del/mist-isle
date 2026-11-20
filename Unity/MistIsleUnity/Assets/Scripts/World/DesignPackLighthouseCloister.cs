@@ -6,6 +6,8 @@ namespace MistIsle.World
     internal static class DesignPackLighthouseCloister
     {
         private const string Arch = "MapDesignAdditions/LighthouseCloisterArchV1";
+        private const string StoneSteps = "MapDesignAdditions/CampHutStoneStairV1";
+        private const string Parapet = "MapDesignAdditions/LighthouseEastParapetV1";
         private static readonly Color Limestone = new Color(.89f, .85f, .79f);
         private static readonly Color VeinedStone = new Color(.75f, .77f, .88f);
         private static readonly Color MossedSlate = new Color(.60f, .67f, .78f);
@@ -19,37 +21,61 @@ namespace MistIsle.World
 
         private static void BuildRestShelf(DesignPackLighthouseScene scene)
         {
-            // The western pad holds the original fire at (19,29). The raised passage is east of the pad.
+            // The camp terrace opens to the lower trail south of the hearth.
+            // Its eastern stair climbs above the tier wall into the cloister.
+            var stage = scene.StageRoot;
+            var westRim = new Vector2(13.55f, 27.42f);
+            var shelterRim = new Vector2(16.68f, 27.22f);
+            var trailRim = new Vector2(17.81f, 27.50f);
+            var stairRim = new Vector2(21.29f, 27.59f);
+            var eastRim = new Vector2(24.62f, 27.85f);
             var edge = new DesignPackSurfaceMesh();
-            edge.Quad(new Vector2(13.25f, 26.05f), new Vector2(20.65f, 25.81f),
-                new Vector2(20.95f, 27.42f), new Vector2(13.75f, 27.74f), MossedSlate);
-            scene.Draw(scene.StageRoot, "Halfway camp exposed rock shelf", edge, 6, -31033);
+            edge.Quad(new Vector2(12.83f, 25.63f), new Vector2(16.39f, 25.47f), shelterRim, westRim, MossedSlate);
+            edge.Quad(new Vector2(16.39f, 25.47f), new Vector2(17.52f, 26.17f), trailRim, shelterRim, VeinedStone);
+            edge.Quad(new Vector2(21.89f, 26.50f), new Vector2(24.54f, 26.33f), eastRim, stairRim, MossedSlate);
+            scene.Draw(stage, "Halfway camp cliff shelf and side retaining stone", edge, 6, -31033);
+
             var pavement = new DesignPackSurfaceMesh();
-            pavement.Quad(new Vector2(13.75f, 27.74f), new Vector2(20.95f, 27.42f),
-                new Vector2(21.25f, 31.35f), new Vector2(14.76f, 31.80f), Limestone);
-            pavement.Quad(new Vector2(18.88f, 31.42f), new Vector2(21.25f, 31.35f),
-                new Vector2(22.57f, 32.80f), new Vector2(18.55f, 32.18f), Limestone);
-            scene.Draw(scene.StageRoot, "Halfway camp ashlar landing", pavement, 2, -31031);
+            var rearOfShelter = new Vector2(16.57f, 31.57f);
+            pavement.Quad(westRim, shelterRim, rearOfShelter, new Vector2(14.31f, 31.25f), Limestone);
+            pavement.Quad(shelterRim, trailRim, new Vector2(17.88f, 31.75f), rearOfShelter, Limestone);
+            pavement.Quad(trailRim, stairRim, new Vector2(21.28f, 31.67f), new Vector2(17.88f, 31.75f), Limestone);
+            pavement.Quad(stairRim, eastRim, new Vector2(24.03f, 31.67f), new Vector2(21.28f, 31.67f), Limestone);
+            pavement.Quad(new Vector2(17.14f, 26.06f), new Vector2(22.19f, 26.13f), stairRim, trailRim, Limestone);
+            pavement.Quad(new Vector2(19.55f, 31.71f), new Vector2(24.03f, 31.67f),
+                new Vector2(24.67f, 34.08f), new Vector2(21.12f, 33.12f), Limestone);
+            scene.Draw(stage, "Continuous ashlar from shelter to cloister stairs", pavement, 2, -31031);
+
+            var steps = scene.SpriteProp("Stone stair through the halfway camp cliff", StoneSteps, new Vector2(22.85f, 27.53f), 2.58f);
+            steps.sortingOrder = -30975;
+            steps.color = new Color(.94f, .95f, 1f);
+            scene.Foundation("Halfway stair west cheek", new Vector2(20.87f, 27.70f), new Vector2(.52f, .40f));
+            scene.Foundation("Halfway stair east cheek", new Vector2(24.65f, 28.17f), new Vector2(.58f, .58f));
+
+            var parapetFoot = new Vector2(15.11f, 25.92f);
+            var rockRail = scene.SpriteProp("Shelter's seaward stone windbreak", Parapet, parapetFoot, 2.12f);
+            rockRail.color = new Color(.95f, .94f, .99f);
+            scene.Foundation("Shelter's seaward stone windbreak", new Vector2(15.0f, 26.69f), new Vector2(3.46f, .43f));
 
             var shelter = new Vector2(16.38f, 29.24f);
             var tent = scene.SpriteProp("Halfway camp shelter", "Environment/Tent", shelter, 3.48f);
             scene.Foundation("Stone-set halfway shelter", shelter + new Vector2(0, .48f),
                 new Vector2(tent.bounds.size.x * .59f, .81f));
-            var supplies = new Vector2(14.77f, 29.82f);
+            var supplies = new Vector2(15.13f, 29.63f);
             scene.SpriteProp("Shelter water barrel", "Environment/Barrel", supplies, 1.08f);
             scene.Foundation("Shelter water barrel", supplies + Vector2.up * .13f, new Vector2(.52f, .33f));
-            var seat = new Vector2(19.92f, 30.45f);
+            var seat = new Vector2(19.88f, 30.62f);
             scene.SpriteProp("Rest seat above the campfire", "Environment/FireSeat", seat, .83f);
             scene.Foundation("Rest seat above the campfire", seat + Vector2.up * .13f, new Vector2(.72f, .32f));
-            var lantern = new Vector2(17.55f, 31.61f);
+            var lantern = new Vector2(17.74f, 31.55f);
             scene.SpriteProp("Lamplight beside the halfway rest path", "Environment/Lantern", lantern, 1.65f);
-            DesignPackLighthouseScene.PointLight(scene.StageRoot, "Shelter lamp on weathered paving",
-                lantern + Vector2.up * .89f, new Color(1f, .75f, .46f), 4.4f, .44f);
+            DesignPackLighthouseScene.PointLight(stage, "Shelter lamp on weathered paving",
+                lantern + Vector2.up * .89f, new Color(1f, .75f, .46f), 4.0f, .35f);
 
             Plant(scene, new Vector2(14.29f, 30.9f), .96f);
-            Plant(scene, new Vector2(14.92f, 27.04f), .95f);
-            Plant(scene, new Vector2(18.02f, 32.3f), .92f);
-            Plant(scene, new Vector2(20.16f, 26.97f), .77f);
+            Plant(scene, new Vector2(13.42f, 27.26f), .86f);
+            Plant(scene, new Vector2(17.37f, 32.21f), .92f);
+            Plant(scene, new Vector2(24.90f, 27.17f), .81f);
         }
 
         private static void BuildWesternColonnade(DesignPackLighthouseScene scene)

@@ -217,6 +217,88 @@ namespace MistIsle.Tests
             TestContext.WriteLine("Fresh chapter completed, with the reply received by the offshore station.");
         }
 
+        [UnityTest, Timeout(60000)]
+        public IEnumerator MossLumiFreshSaveEvolvesInTheWaysideGrassAndRestoresTheForestBridge()
+        {
+            yield return CompleteOpening("moss-lumi");
+            var starter = session.Party.Members.Single(member => member.isStarter);
+            Assert.That(starter.level, Is.EqualTo(3));
+            Assert.That(session.Party.Count, Is.EqualTo(2));
+            Assert.That(HasAbility(ElementType.Verdant) && HasAbility(ElementType.Tide), Is.True);
+
+            yield return Travel("coast-0");
+            yield return Tap("M01_FOREST_SCOUT_SIGN");
+            Assert.That(session.DialogueText, Does.Contain("露栗团鼠").And.Contain("莓果团"));
+            yield return Read();
+            yield return Tap("M01_ENCOUNTER_GRASS");
+            Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.Wild));
+            Assert.That(session.Battle.IsCaptureLesson, Is.False);
+            session.Act(BattleAction.Skill);
+            Assert.That(session.Battle.Log.Any(line => line.Contains("藤光")), Is.True);
+            for (int turn = 0; turn < 32 && session.Battle.Outcome == BattleOutcome.Ongoing; turn++)
+                TakeCombatTurn();
+            Assert.That(session.Battle.Outcome, Is.EqualTo(BattleOutcome.Victory), string.Join(" | ", session.Battle.Log));
+            session.LeaveBattle();
+            Assert.That(starter.level, Is.GreaterThanOrEqualTo(4));
+            Assert.That(starter.speciesId, Is.EqualTo("moss-lumi-evolved"));
+
+            yield return Travel("glowglade-0");
+            yield return Tap("M02_SOUTH_ENTRY");
+            yield return new WaitForSecondsRealtime(.18f);
+            session.AdvanceDialogue();
+            Assert.That(session.DialogueText, Does.Contain("藤角鹿").And.Contain("莓果团"));
+            yield return Read();
+            yield return Tap("M02_ANCIENT_GROVE");
+            yield return Read();
+            Assert.That(session.World.IsFieldOpen("M02_ROOT_BRIDGE") && session.World.IsFieldOpen("M02_SEAL_GATE"), Is.True);
+            Assert.That(session.World.IsFieldOpen("M02_SANCTUARY_RETURN"), Is.False);
+            Assert.That(session.Progress.seals.Count, Is.Zero);
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator CrystalGeckoFreshSaveCanStartInRuinsThenRecruitAVerdantHelperWithCraftedFood()
+        {
+            yield return CompleteOpening("crystal-gecko");
+            var starter = session.Party.Members.Single(member => member.isStarter);
+            Assert.That(starter.level, Is.EqualTo(3));
+            Assert.That(HasAbility(ElementType.Crystal) && HasAbility(ElementType.Tide), Is.True);
+            Assert.That(HasAbility(ElementType.Verdant), Is.False);
+
+            yield return Travel("coast-0");
+            yield return Travel("tidal-0");
+            yield return Tap("M03_CONDUIT");
+            yield return Read();
+            Assert.That(session.World.IsFieldOpen("M03_CONDUIT"), Is.True);
+            yield return Tap("M03_WATER_CHANNEL");
+            yield return Read();
+            Assert.That(session.World.IsFieldOpen("M03_WATER_CHANNEL"), Is.True);
+            Assert.That(session.Progress.seals.Count, Is.Zero);
+
+            yield return Travel("coast-0");
+            yield return Tap("M01_FOREST_SCOUT_SIGN");
+            yield return Read();
+            foreach (string id in new[] { "M01_GATHER_MEADOW", "berry-coast-0-0", "dew-coast-0-1", "M01_TREASURE" })
+            { yield return Tap(id); yield return Read(); }
+            yield return RestAtCamp();
+            yield return Tap("M00_CAMPFIRE");
+            var recipe = session.Recipes.Single(value => value.recipeId == "berry-treat");
+            for (int i = 0; i < 3; i++) session.Craft(recipe);
+            Assert.That(session.Inventory.GetCount("berry-treat"), Is.EqualTo(3));
+            session.ClosePanel();
+
+            yield return Travel("coast-0");
+            yield return CaptureFrom("M01_ENCOUNTER_GRASS", "wild-01", 12);
+            Assert.That(session.Inventory.GetCount("berry-treat"), Is.LessThan(3));
+            Assert.That(starter.speciesId, Is.EqualTo("crystal-gecko-evolved"));
+            Assert.That(HasAbility(ElementType.Verdant), Is.True);
+
+            yield return Travel("glowglade-0");
+            yield return Tap("M02_ANCIENT_GROVE");
+            yield return Read();
+            Assert.That(session.World.IsFieldOpen("M02_ROOT_BRIDGE"), Is.True);
+            Assert.That(session.Progress.seals.Count, Is.Zero);
+        }
+
         private IEnumerator CompleteLighthouse()
         {
             yield return Tap("M04_CAMP");
@@ -278,16 +360,16 @@ namespace MistIsle.Tests
             session.ClosePanel();
         }
 
-        private IEnumerator CompleteOpening()
+        private IEnumerator CompleteOpening(string starterId = "moatail")
         {
             session.NewJourney();
             Assert.That(session.Party.Count, Is.Zero);
             yield return Read();
             yield return Tap("watcher"); yield return Read();
             yield return Tap("shiguang"); yield return Read();
-            yield return Tap("moatail"); yield return Read();
+            yield return Tap(starterId); yield return Read();
             Assert.That(session.Panel, Is.EqualTo(GamePanel.Starter));
-            session.ChooseStarter("moatail"); yield return Read();
+            session.ChooseStarter(starterId); yield return Read();
             foreach (string id in new[] { "berry-camp-0-0", "dew-camp-0-1" })
             { yield return Tap(id); yield return Read(); }
             yield return Tap("M00_CAMPFIRE");
@@ -305,7 +387,17 @@ namespace MistIsle.Tests
             Assert.That(session.Battle.Outcome, Is.EqualTo(BattleOutcome.Captured));
             session.LeaveBattle(); yield return Read();
             yield return Travel("camp-0");
-            yield return Tap("watcher"); yield return Read();
+            yield return Tap("watcher");
+            var report = new List<string>();
+            for (int page = 0; page < 12 && session.Panel == GamePanel.Dialogue; page++)
+            {
+                report.Add(session.DialogueText);
+                yield return new WaitForSecondsRealtime(.18f);
+                session.AdvanceDialogue();
+            }
+            string partner = session.Catalog[starterId].displayName;
+            Assert.That(report.Any(line => line.Contains(partner) && line.Contains("四级") && line.Contains("进化")), Is.True,
+                "The in-game handoff did not offer the current starter a practice path to its first evolution.");
             Assert.That(session.OpeningPhase, Is.EqualTo(OpeningStage.Complete));
             Assert.That(session.Party.Members.Any(member => member.speciesId == "wild-03"), Is.True);
         }
