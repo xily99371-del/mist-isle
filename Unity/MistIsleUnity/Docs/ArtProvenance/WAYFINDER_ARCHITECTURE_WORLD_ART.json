@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-20",
+  "generator": "built-in image_gen.imagegen with transparent RGBA",
+  "source": {
+    "path": "Assets/Art/MapDesignAdditions/Source/WayfinderArchitectureV1-source.png",
+    "generatedFilename": "exec-c94ecf54-e8c7-436c-bf4b-3f7c1dfda8fa.png",
+    "sha256": "dc54ea71e49690e2662b27733e721c4c2d6532db8567193317940b48ce69758d"
+  },
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M04_LighthouseCourtyard/Blueprint.png",
+    "Docs/MapDesignSource/v01/03_Objects/Lighthouse/Objects_Lighthouse_Architecture.png"
+  ],
+  "outputs": [
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/WayfinderMonumentV1.png",
+      "crop": [
+        0,
+        0,
+        720,
+        887
+      ],
+      "sha256": "31ee4054a7a3ff0583eab5fde80da68433ccacd114a8c8ab1dee8ab7b3e7bc99",
+      "use": "Tall masonry marker with a real hollow-looking lens alcove and a physical central post footing."
+    },
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/WayfinderPlinthV1.png",
+      "crop": [
+        720,
+        0,
+        1054,
+        887
+      ],
+      "sha256": "466e2f7a198a2fa296f207f738a6cbf3c841b5e50817e6b90f4daad560944dc4",
+      "use": "Walkable stair and fieldstone terrace behind the unchanged arrival foot."
+    }
+  ],
+  "import": "DesignPackArtAdditionsImporter.ImportWayfinderArchitecture trims top-left reviewed cells with clear one-pixel alpha margins, 16 PPU, point filtering, no mipmaps or compression, and bottom pivots. Runtime preserves all original registration and arrival coordinates and lights its separate crystal from the existing save flag.",
+  "prompt": "Use case: stylized concept. Create a production source sheet of exactly TWO truly alpha-transparent isolated pixel RPG architecture sprites for original Mist Isle, one in each equally distinct column, no objects between. Reference 1 is the user's full M04 Lighthouse Courtyard blueprint. Take inspiration only from its stout stone Resonance Pillar Props, restrained gold-blue trim, pale stone footing and 3/4 overhead camera; this is a NEW recurring wayfinding site for all five maps, not a gate or tower building. Reference 2 is the supplied Lighthouse Architecture prop atlas for plausible crisp chiseled stone and ground-rooted trim. LEFT: one tall stately landmark for a 1.62 tile traveler. Approximate projected game dimensions 2.7 tiles wide by 4.8 tiles high, front 3/4 mild overhead angle with visible chiselled top faces. A strong tiered broad foot rising into a slender ashlar lighthouse-route obelisk, ancient pale grey violet stone, restrained dull brass details only at crevices, weathering and tiny moss at the weight-bearing bottom. Strong symmetrical silhouette with carved bracket shoulders, a small hooded front niche roughly at 60 percent of height, built to hold a separate small UI/world light. Niche stays an empty dark recessed faceted opening, a readable actual dark cavity. No bright crystals, recolored preset symbols, no painted outer shine. No detached pieces. RIGHT: one wide low independent fieldstone waymarker terrace, approximate 4.6 tiles wide by 2.1 tiles high, front and top visible from the same perspective, short ground-hugging sandstone/grey slate front steps joined into a broad flat platform and two low weathered side footing corners; plain slate deck, softened irregular rear edge where terrain will join. Designed for walking and standing, no rails, statues, wall, obelisk, foliage cluster or other element atop deck. Broader than tower. Ground hugging weight and edges, tight game pixel clusters 2-4 distinct shade steps, interesting texture without noise. No other sprite, UI, grid, text, characters, halo, external drop shadow, background, paint/painterly gradients, arrows, checkerboard, ground plane rectangle or glow. Keep all edges and bottoms fully inside frame. Genuine transparent RGBA around each complete individual cutout and a wide clear center gap."
+}

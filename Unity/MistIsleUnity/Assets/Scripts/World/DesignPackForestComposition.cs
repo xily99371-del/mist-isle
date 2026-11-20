@@ -264,6 +264,7 @@ namespace MistIsle.World
             var treads = new Batch();
             var risers = new Batch();
             var noses = new Batch();
+            var apron = new Batch();
             var lower = DryStairSection(ascent[0], StairMiter(0));
             for (int leg = 1; leg < ascent.Length; leg++)
             {
@@ -277,23 +278,54 @@ namespace MistIsle.World
                     Vector2 centre = (lower.Left + lower.Right + upper.Left + upper.Right) * .25f;
                     if (Walkable(centre))
                     {
-                        treads.Quad(lower.Left, lower.Right, upper.Right, upper.Left);
-                        Vector2 riserLeft = Vector2.Lerp(lower.Left, upper.Left, .26f);
-                        Vector2 riserRight = Vector2.Lerp(lower.Right, upper.Right, .26f);
-                        risers.Quad(lower.Left, lower.Right, riserRight, riserLeft);
-                        risers.TintLast(new Color(.84f, .91f, .84f, 1f), new Color(1.04f, 1.06f, .95f, 1f));
-                        noses.Quad(riserLeft, riserRight, Vector2.Lerp(lower.Right, upper.Right, .37f),
-                            Vector2.Lerp(lower.Left, upper.Left, .37f));
-                        noses.TintLast(new Color(1.12f, 1.11f, 1.04f, 1f));
+                        if (leg <= 2)
+                            AddLowerAscentSlab(apron, risers, lower, upper, leg, step);
+                        else
+                        {
+                            treads.Quad(lower.Left, lower.Right, upper.Right, upper.Left);
+                            Vector2 riserLeft = Vector2.Lerp(lower.Left, upper.Left, .26f);
+                            Vector2 riserRight = Vector2.Lerp(lower.Right, upper.Right, .26f);
+                            risers.Quad(lower.Left, lower.Right, riserRight, riserLeft);
+                            risers.TintLast(new Color(.84f, .91f, .84f, 1f), new Color(1.04f, 1.06f, .95f, 1f));
+                            noses.Quad(riserLeft, riserRight, Vector2.Lerp(lower.Right, upper.Right, .37f),
+                                Vector2.Lerp(lower.Left, upper.Left, .37f));
+                            noses.TintLast(new Color(1.12f, 1.11f, 1.04f, 1f));
+                        }
                         StairTreadCount++;
                     }
 
                     lower = upper;
                 }
             }
+            Render("Worn stone ramp from the nursery to the escarpment", apron, 5, -29893);
             Render("Paired side-ascent stone treads", treads, 5, -29892);
             Render("Side-ascent stair riser faces", risers, 7, -29891);
             Render("Separate worn stair noses", noses, 5, -29889);
+        }
+
+        private static void AddLowerAscentSlab(Batch apron, Batch risers,
+            (Vector2 Left, Vector2 Right) lower, (Vector2 Left, Vector2 Right) upper, int leg, int step)
+        {
+            Vector2 innerLeft = Vector2.Lerp(lower.Left, lower.Right, .21f);
+            Vector2 innerRight = Vector2.Lerp(lower.Left, lower.Right, .79f);
+            Vector2 nextLeft = Vector2.Lerp(upper.Left, upper.Right, .21f);
+            Vector2 nextRight = Vector2.Lerp(upper.Left, upper.Right, .79f);
+            Color stone = new Color(.76f, .80f, .61f, .88f);
+            Color fade = new Color(.76f, .80f, .61f, 0f);
+            Color entry = leg == 1 && step == 1 ? fade : stone;
+
+            apron.Quad(lower.Left, innerLeft, nextLeft, upper.Left);
+            apron.TintLast(fade, entry, stone, fade);
+            apron.Quad(innerLeft, innerRight, nextRight, nextLeft);
+            apron.TintLast(entry, stone);
+            apron.Quad(innerRight, lower.Right, upper.Right, nextRight);
+            apron.TintLast(entry, fade, fade, stone);
+
+            // Broad exposed layers interrupt the rocky slope only where the high bank starts.
+            if (leg != 2 || step % 4 != 1) return;
+            risers.Quad(innerLeft, innerRight, Vector2.Lerp(innerRight, nextRight, .29f),
+                Vector2.Lerp(innerLeft, nextLeft, .23f));
+            risers.TintLast(new Color(.73f, .79f, .59f, .67f), new Color(.88f, .92f, .72f, .52f));
         }
 
         private static Vector2 StairMiter(int corner)
@@ -434,11 +466,15 @@ namespace MistIsle.World
             public readonly List<Vector3> Vertices=new List<Vector3>(); public readonly List<Vector2> UV=new List<Vector2>();
             public readonly List<Color> Colors=new List<Color>(); public readonly List<int> Indices=new List<int>();
             public void TintLast(Color tint){for(int i=Colors.Count-4;i<Colors.Count;i++)Colors[i]=tint;}
-            public void TintLast(Color lower, Color upper)
+            public void TintLast(Color lower, Color upper) => TintLast(lower, lower, upper, upper);
+
+            public void TintLast(Color bottomLeft, Color bottomRight, Color topRight, Color topLeft)
             {
                 int start = Colors.Count - 4;
-                Colors[start] = Colors[start + 1] = lower;
-                Colors[start + 2] = Colors[start + 3] = upper;
+                Colors[start] = bottomLeft;
+                Colors[start + 1] = bottomRight;
+                Colors[start + 2] = topRight;
+                Colors[start + 3] = topLeft;
             }
 
             public void Triangle(Vector2 a, Vector2 b, Vector2 c, Color tint)

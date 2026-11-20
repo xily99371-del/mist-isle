@@ -620,6 +620,22 @@
       "Assets/Resources/Art/MapDesignAdditions/CanalSlateCoralV1.png"
     ]
   },
+  "west_forest_glade_world_art": {
+    "source_record": "Docs/ArtProvenance/WEST_FOREST_GLADE_WORLD_ART.json",
+    "method": "Built-in ImageGen and two reviewed independent point-sampled sprites",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/WestGladeBrokenArchV1.png",
+      "Assets/Resources/Art/MapDesignAdditions/WestGladeSeedBedV1.png"
+    ]
+  },
+  "wayfinder_architecture_world_art": {
+    "source_record": "Docs/ArtProvenance/WAYFINDER_ARCHITECTURE_WORLD_ART.json",
+    "method": "Built-in ImageGen and reviewed independent tower and terrace sprites",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/WayfinderMonumentV1.png",
+      "Assets/Resources/Art/MapDesignAdditions/WayfinderPlinthV1.png"
+    ]
+  },
   "production_limitations": [
     "The four seal guardians and the three starter families have registered battle action frames. Complete battle motion and evolution animations for the remaining wild species are pending.",
     "Imagegen extraction is not pixel-identical lossless extraction; do not describe the resulting candidate cutouts as final approved production pixels.",

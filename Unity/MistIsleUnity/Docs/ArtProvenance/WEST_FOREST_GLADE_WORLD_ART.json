@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-20",
+  "generator": "built-in image_gen.imagegen with transparent RGBA",
+  "source": {
+    "path": "Assets/Art/MapDesignAdditions/Source/WestGladeGardenV1-source.png",
+    "generatedFilename": "exec-40e0119d-dc4a-4944-a951-9dcb95aa0ccb.png",
+    "sha256": "7c4b8da038ccebf6dafdeb4f5ad1eadde36517e3a0914b40eadfa7e0e50aecf8"
+  },
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M01_TidewindPath/Blueprint.png (drawing title M02 Glowglade)",
+    "Docs/MapDesignSource/v01/03_Objects/Forest/Objects_Forest_Nature.png"
+  ],
+  "outputs": [
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/WestGladeBrokenArchV1.png",
+      "crop": [
+        0,
+        0,
+        1000,
+        793
+      ],
+      "sha256": "15ebe7f86231aadd41fab44dc2561ea34ead4d4329c3955c1b03534586614748",
+      "use": "Permanent nursery threshold with a walkable opening and separate pier footprints."
+    },
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/WestGladeSeedBedV1.png",
+      "crop": [
+        1000,
+        0,
+        983,
+        793
+      ],
+      "sha256": "7e116224f926a62421e6148ece7c7ea88902899e5eb4f5537df91514e0826e32",
+      "use": "Original root-bound stone bed under the separately rendered seasonal blooms."
+    }
+  ],
+  "import": "DesignPackArtAdditionsImporter.ImportWestForestGlade trims reviewed top-left cells to visible alpha with a clear one-pixel border. Independent sprites use 16 PPU, bottom pivots, point filtering and no compression or mipmaps.",
+  "prompt": "Use case: stylized-concept. Produce one wide transparent source sheet with exactly TWO standalone pixel RPG environment assets for original Mist Isle, each strictly contained in its own column with generous true RGBA alpha distance between. Reference 1 is the user's complete M02 Glowglade blueprint. Match the reference's hidden western clearing, its forest gray-blue ruins, and its Stone Arch Ruins asset-kit cluster; do not reproduce the map. Reference 2 is the submitted forest nature atlas, for earthy olive greens, lavender birch flowers, stepped dark contours and top-down pixel camera. LEFT: one old modest stone arch gateway formed by two hefty grounded cool slate masonry piers and a lopsided but continuous curved lintel with one missing stone at its upper outer profile, front-facing from the elevated top-down three-quarter view. Keep a clean broad transparent opening from pier to pier and all the way down to the bottom (real walking passage, no gate, no steps, no ground behind, no stone connecting the piers at their footing). Width about 4.4 game tiles, height about 4.2. Short yellow-green moss clusters and a slender ochre root clutch the base or one pier, subtle sparse lavender ivy, old hand-laid stone detail and convincing square footings. RIGHT: one low wide seedkeeper planting bed rim made from weathered slate fieldstones and gnarled roots, slightly oval from the top-down view, approximate width 4.4 tiles height 1.8. A small uncovered dark crumbly soil center, attached tiny old stems and scant moss only along the back rim. No flowers already in full bloom, so Unity can add seasonal sprites separately. Front lip visibly rises a small amount off the ground, not a tall planter box. Keep these as two sprites whose structures are readable around 100–210 pixels wide. Clear restrained saturated dark outlines and pixel shading clusters, natural stepped contours, no gradient-painted style. No text, letters, plank signs, figures, chest, background, glow, fog, particles, foreground rectangle, separate debris, or shadows outside the silhouette. True transparent outer alpha and empty vertical gutter."
+}

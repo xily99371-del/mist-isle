@@ -85,6 +85,7 @@ namespace MistIsle.Editor
                 CaptureGlowglade(camera, layout, root, directory);
                 CaptureTidalRuins(camera, layout, root, directory);
                 CaptureLighthouse(camera, layout, root, directory);
+                CaptureWayfinders(camera, layout, directory);
                 File.WriteAllText(Path.Combine(directory, "capture-mode.txt"), "WORLD ONLY: Camera.Render in isolated temporary preview scene. No HUD, session progression or keyboard verification.\n");
                 Debug.Log("MIST_ISLE_DESIGN_PACK_PREVIEWS: " + directory);
             }
@@ -92,6 +93,19 @@ namespace MistIsle.Editor
                 if (original.IsValid() && original.isLoaded) SceneManager.SetActiveScene(original);
                 if (scene.IsValid() && scene.isLoaded) EditorSceneManager.ClosePreviewScene(scene);
                 foreach (var tile in Resources.FindObjectsOfTypeAll<Tile>()) if (tile != null && !previousTiles.Contains(tile) && !AssetDatabase.Contains(tile)) UnityEngine.Object.DestroyImmediate(tile);
+            }
+        }
+
+        private static void CaptureWayfinders(Camera camera, CoastalWorldLayout layout, string directory)
+        {
+            camera.aspect = 16f / 9f;
+            camera.orthographicSize = 5.7f;
+            foreach (var anchor in layout.Interactions)
+            {
+                if (anchor.Kind != "waypoint") continue;
+                Vector3 foot = anchor.transform.position;
+                camera.transform.position = new Vector3(foot.x, foot.y + 1.9f, -10f);
+                Save(camera, 1280, 720, Path.Combine(directory, "wayfinder-" + anchor.Id + "-world-only.png"));
             }
         }
 
@@ -172,6 +186,7 @@ namespace MistIsle.Editor
             Shot("south-lantern-stairs", new Vector2(47, 7.1f));
             Shot("firefly-meadow", new Vector2(22.1f, 21.62f));
             Shot("ancient-approach", new Vector2(46.1f, 39.4f));
+            Shot("hidden-glade-approach", new Vector2(15.1f, 39.05f));
             Shot("hidden-glade", new Vector2(16, 44.6f));
             Shot("waterfall-approach", new Vector2(22.5f, 55.2f));
             layout.SetFieldOpen("M02_ROOT_BRIDGE", false);

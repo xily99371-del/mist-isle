@@ -335,6 +335,7 @@ namespace MistIsle.Runtime
             }
             sensor?.SuppressInteraction();
             follow.Bounds = World.GetBounds(roomId);
+            follow.WaypointLandmark = DesignPackWaypoints.ForRoom(roomId).FirstOrDefault()?.Position;
             follow.RevealLighthouseSummit = roomId == "lighthouse-0";
             follow.RevealRuinsGate = roomId == DesignPackRuinsInterior.RuinsRoom;
             if (waypoint != null) follow.ClearFocus();

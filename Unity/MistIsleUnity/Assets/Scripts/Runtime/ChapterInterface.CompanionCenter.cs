@@ -40,7 +40,7 @@ namespace MistIsle.Runtime
                 plotTitle = "空苗槽";
                 instruction = "消耗野莓 ×1、露水 ×1，种下伙伴的野莓。";
                 if (Session.ForestNurseryUnlocked)
-                    instruction += "\n花粉 ×2、露水 ×1 可种下森息药草，约 " + GameSession.ForestNurserySeconds / 60 + " 分钟后可照料一位伙伴。";
+                    instruction += "\n森息药草消耗花粉 ×2、露水 ×1，约 " + GameSession.ForestNurserySeconds / 60 + " 分钟成熟，照料后可留种。";
             }
             else if (remaining > 0)
             {
@@ -76,7 +76,8 @@ namespace MistIsle.Runtime
         private void DrawForestNurseryCare()
         {
             GUI.Label(new Rect(159, 197, 956, 66), "森息药草已经成熟。选择一位随身伙伴，获得 "
-                + GameSession.ForestNurseryExperience + " 点经验和 " + GameSession.ForestNurseryBond + " 点亲密度。", body);
+                + GameSession.ForestNurseryExperience + " 点经验和 " + GameSession.ForestNurseryBond + " 点亲密度。\n"
+                + "照料后留下一份种子，获得花粉 ×" + GameSession.ForestNurserySeedReturn + "。", body);
             for (int i = 0; i < Session.Party.Members.Count; i++)
             {
                 var creature = Session.Party.Members[i];

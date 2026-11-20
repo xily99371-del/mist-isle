@@ -6,14 +6,18 @@ namespace MistIsle.World
     [DisallowMultipleComponent]
     internal sealed class WorldWaypointMarker : MonoBehaviour
     {
-        private static readonly Color Amber = new Color(1f, .7f, .31f);
-        private static readonly Color Aqua = new Color(.3f, .94f, 1f);
         private static readonly Color DormantCrystal = new Color(.51f, .53f, .55f);
+        private const string Art = "MapDesignAdditions/";
+        private const string MonumentArt = Art + "WayfinderMonumentV1";
+        private const string TerraceArt = Art + "WayfinderPlinthV1";
+        private const float MonumentFoot = .09f;
+        private const int GroundOrder = -29828;
         private const float PulseDuration = .85f;
 
         private SpriteRenderer crystal;
         private Light2D wardLight;
         private Color lightColor;
+        private float glowRadius;
         private float phase;
         private float pulseStart = float.NegativeInfinity;
 
@@ -33,36 +37,33 @@ namespace MistIsle.World
 
         private void Build(int region, Material material)
         {
-            // Sort every part from the same footing so the traveler occludes the entire marker.
-            int order = Mathf.RoundToInt(-transform.position.y * 100f);
-            Place("Inlaid seal footing", "MapDesignAdditions/IslandSealPlatform", new Vector2(0f, -.37f), 1.66f, order, material);
-            Vector2 crystalFoot = new Vector2(0f, .38f);
-            switch (region)
+            var style = region switch
             {
-                case 0:
-                case 1:
-                    bool eastBank = region == 1;
-                    float side = eastBank ? 1f : -1f;
-                    var timber = Place("Trail lantern", "Environment/Lantern", new Vector2(side * .29f, .51f), 2.14f, order + 1, material);
-                    if (timber != null) timber.flipX = eastBank;
-                    crystalFoot.x = -side * .29f;
-                    break;
-                case 2:
-                    Place("Weathered grove arch", "MapDesignAdditions/StoneArch", new Vector2(0f, .42f), 1.93f, order + 1, material);
-                    break;
-                case 3:
-                    Place("Tidal stone column", "MapDesignAdditions/IslandStoneColumnV1", new Vector2(-.34f, .49f), 2.72f, order + 1, material);
-                    crystalFoot.x = .24f;
-                    break;
-                case 4:
-                    Place("Lighthouse trail arch", "MapDesignAdditions/LighthouseCloisterArchV1", new Vector2(0f, .46f), 2.48f, order + 1, material);
-                    break;
-            }
+                0 => (Height: 4.48f, Width: 4.30f, Stone: new Color(.96f, .89f, .76f), Light: new Color(1f, .69f, .32f)),
+                1 => (Height: 4.92f, Width: 5.06f, Stone: new Color(.86f, .91f, .83f), Light: new Color(.65f, .93f, .83f)),
+                2 => (Height: 5.35f, Width: 5.23f, Stone: new Color(.79f, .87f, .69f), Light: new Color(.66f, 1f, .47f)),
+                3 => (Height: 4.63f, Width: 3.90f, Stone: new Color(.78f, .86f, .96f), Light: new Color(.32f, .82f, 1f)),
+                _ => (Height: 4.65f, Width: 3.84f, Stone: new Color(.90f, .86f, .97f), Light: new Color(.76f, .73f, 1f))
+            };
 
-            crystal = Place("Ward crystal", "MapDesignAdditions/CrystalClusterV1", crystalFoot, .93f, order + 2, material);
-            lightColor = region < 2 ? Amber : Aqua;
-            wardLight = DesignPackLighthouseScene.PointLight(transform, "Registered ward light", crystalFoot + Vector2.up * .48f,
-                lightColor, 2.42f, .4f);
+            // The traveler stands on the walkable terrace. The tall monument sorts from its original solid foot.
+            float depth = style.Width / 2.42f;
+            var terrace = new Rect(-style.Width * .5f, .45f - depth, style.Width, depth);
+            var steps = DesignPackWorldBuilder.PlaceArt(transform, "Terraced footing with a clear arrival stair", TerraceArt,
+                terrace, material, GroundOrder);
+            steps.color = style.Stone;
+
+            int order = Mathf.RoundToInt(-transform.position.y * 100f);
+            var tower = Place("Wayfinder stonework", MonumentArt, new Vector2(0f, MonumentFoot), style.Height, order, material);
+            if (tower != null) tower.color = style.Stone;
+            // The ward crystal sits inside the narrow alcove painted in the monument art.
+            var alcove = new Rect(style.Height * -.039f, MonumentFoot + style.Height * .598f, style.Height * .070f, style.Height * .118f);
+            crystal = DesignPackWorldBuilder.PlaceArt(transform, "Ward crystal", Art + "CrystalClusterV1",
+                alcove, material, order + 1);
+            lightColor = style.Light;
+            glowRadius = 3.7f + (style.Height - 4.48f) * .48f;
+            wardLight = DesignPackLighthouseScene.PointLight(transform, "Registered ward light", alcove.center,
+                lightColor, glowRadius, .46f);
             phase = region * .94f;
         }
 
@@ -82,7 +83,7 @@ namespace MistIsle.World
             else if (pulse) pulseStart = Time.unscaledTime;
             wardLight.enabled = registered;
             if (crystal != null)
-                crystal.color = registered ? Color.Lerp(Color.white, lightColor, .23f) : DormantCrystal;
+                crystal.color = registered ? Color.Lerp(Color.white, lightColor, .33f) : DormantCrystal;
             enabled = registered;
             if (registered) UpdateLight();
         }
@@ -94,8 +95,8 @@ namespace MistIsle.World
             float time = Time.unscaledTime;
             float pulse = 1f - Mathf.Clamp01((time - pulseStart) / PulseDuration);
             float breath = Mathf.Sin(time * 1.8f + phase) * .034f;
-            wardLight.intensity = .40f + breath + .28f * pulse * pulse;
-            wardLight.pointLightOuterRadius = 2.42f + .35f * pulse;
+            wardLight.intensity = .46f + breath + .32f * pulse * pulse;
+            wardLight.pointLightOuterRadius = glowRadius + .49f * pulse;
         }
     }
 }

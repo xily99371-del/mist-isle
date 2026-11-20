@@ -97,11 +97,22 @@ namespace MistIsle.Tests
         private IEnumerator Interact(string id)
         {
             var target = Target(id);
-            Assert.That(target.CanInteract, Is.True, id);
             Vector2 point = (Vector2)target.transform.position + Vector2.down * .8f;
+            MovePlayer(point);
+            yield return InteractNearby(id);
+        }
+
+        private void MovePlayer(Vector2 point)
+        {
             var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
             body.linearVelocity = Vector2.zero; body.position = point; session.PlayerTransform.position = point;
             Physics2D.SyncTransforms();
+        }
+
+        private IEnumerator InteractNearby(string id)
+        {
+            var target = Target(id);
+            Assert.That(target.CanInteract, Is.True, id);
             yield return new WaitForSecondsRealtime(.24f);
             var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
             Assert.That(sensor.Current, Is.SameAs(target), "The real sensor cannot read " + id);
@@ -314,7 +325,8 @@ namespace MistIsle.Tests
             Assert.That(root.GetComponentsInChildren<SpriteRenderer>().Any(sprite => sprite.transform.parent != null
                 && sprite.transform.parent.name == "West glade in bloom after the Forest Seal"), Is.True);
             Assert.That(session.ForestNurseryUnlocked, Is.False, "Winning the trial did not discover the nursery technique on its own.");
-            yield return Interact("M02_HIDDEN_CLEARING");
+            yield return WalkIntoHiddenClearing();
+            yield return InteractNearby("M02_HIDDEN_CLEARING");
             Assert.That(session.DialogueText, Does.Contain("已经返青"));
             yield return ReadDialogue();
             Assert.That(session.ForestNurseryUnlocked, Is.True);
@@ -364,9 +376,11 @@ namespace MistIsle.Tests
             Assert.That(apprentice.level, Is.EqualTo(4));
             Assert.That(apprentice.experience, Is.EqualTo(2));
             Assert.That(apprentice.bond, Is.EqualTo(8));
-            Assert.That(session.Inventory.GetCount("pollen"), Is.Zero);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(1), "Care returns one seed only from the spent crop.");
             yield return Restart();
             Assert.That(session.Party.Members.Single(member => member.instanceId == apprenticeId).bond, Is.EqualTo(8));
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(1));
+            Assert.That(session.GetNurseryPlot(0), Is.Null);
         }
 
         [UnityTest]
@@ -374,10 +388,15 @@ namespace MistIsle.Tests
         {
             Resume(room: "glowglade-0");
             Assert.That(session.World.IsFieldOpen("M02_SEAL_GATE"), Is.False);
-            yield return Interact("M02_HIDDEN_CLEARING");
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain("M02_HIDDEN_CLEARING"));
+            yield return WalkIntoHiddenClearing();
+            yield return InteractNearby("M02_HIDDEN_CLEARING");
             Assert.That(session.DialogueText, Does.Contain("花圃"));
             yield return ReadDialogue();
-            yield return Interact("M02_HIDDEN_CACHE");
+            Assert.That(session.Progress.storyFlags, Does.Contain("M02_HIDDEN_CLEARING"));
+            Assert.That(session.ForestNurseryUnlocked, Is.False);
+            yield return WalkForestRoute(new Vector2(14.55f, 44.65f));
+            yield return InteractNearby("M02_HIDDEN_CACHE");
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2));
             Assert.That(session.Inventory.GetCount("resonance-capsule"), Is.EqualTo(1));
             yield return ReadDialogue();
@@ -385,6 +404,16 @@ namespace MistIsle.Tests
             Assert.That(Target("M02_HIDDEN_CACHE").CanInteract, Is.False);
             Assert.That(session.World.IsFieldOpen("M02_SEAL_GATE"), Is.False);
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2));
+            Assert.That(session.Progress.storyFlags, Does.Contain("M02_HIDDEN_CLEARING"));
+            Assert.That(session.ForestNurseryUnlocked, Is.False);
+        }
+
+        private IEnumerator WalkIntoHiddenClearing()
+        {
+            MovePlayer(DesignPackCatalog.GetMap("M02").Origin + new Vector2(25.5f, 24.65f));
+            return WalkForestRoute(new Vector2(19.8f, 24.65f), new Vector2(19.8f, 29f), new Vector2(17.4f, 33.9f),
+                new Vector2(15.2f, 35.8f), new Vector2(14f, 37.7f), new Vector2(12.6f, 40.75f),
+                new Vector2(12.6f, 42.45f), new Vector2(15.7f, 43.1f));
         }
 
         [UnityTest]

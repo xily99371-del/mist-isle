@@ -47,11 +47,9 @@ namespace MistIsle.World
 
         private void BuildGlades()
         {
-            AddFlowerPatch("Hidden clearing nursery", new Vector2(15.6f, 44.5f), 3.4f, 2.9f, 17);
             Prop(transform, "Old nursery stump", ArtRoot + "ForestStump", new Vector2(12.5f, 46.5f), 1.3f);
             Prop(transform, "Hidden clearing rose canopy", ArtRoot + "ForestRoseOak", new Vector2(11.1f, 47.4f), 5.1f);
             Foot("Nursery tree", new Vector2(11.1f, 47.71f), new Vector2(.9f, .58f));
-            Prop(transform, "Clearing edge", ArtRoot + "ForestShrub", new Vector2(18.4f, 44.1f), 1.3f);
             PointLight(transform, "Warm light in the hidden nursery", new Vector2(15.4f, 44.8f), new Color(.95f, .81f, .57f), 4.5f, .24f);
             Prop(transform, "Waterfall spore bank", ArtRoot + "ForestShrub", new Vector2(25.7f, 60.6f), 1f);
             PointLight(transform, "Light through the waterfall mist", new Vector2(19.7f, 54.4f), new Color(.55f, .84f, 1f), 5.5f, .25f);

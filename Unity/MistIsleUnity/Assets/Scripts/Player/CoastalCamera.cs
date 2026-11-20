@@ -11,6 +11,7 @@ namespace MistIsle.Player
         public bool RevealLighthouseSummit;
         public bool RevealRuinsGate;
         internal SpriteRenderer[] GuardianSubjects = System.Array.Empty<SpriteRenderer>();
+        internal Vector2? WaypointLandmark;
         private float normalSize;
         private void Awake() => normalSize = GetComponent<Camera>().orthographicSize;
         public void ClearFocus() { FocusPoint = null; FocusSize = null; }
@@ -51,6 +52,13 @@ namespace MistIsle.Player
             {
                 FrameGuardian(ref p, ref size);
                 if (RevealRuinsGate) FrameCrystalArchive(ref p, ref size);
+            }
+            if (!FocusPoint.HasValue && !FocusSize.HasValue && WaypointLandmark is Vector2 landmark)
+            {
+                float distance = Vector2.Distance(Target.position, landmark);
+                float approach = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.55f, 5.3f, distance));
+                p.y += 2.05f * approach;
+                size += 1.15f * approach;
             }
             camera.orthographicSize = size;
             float h = camera.orthographicSize;

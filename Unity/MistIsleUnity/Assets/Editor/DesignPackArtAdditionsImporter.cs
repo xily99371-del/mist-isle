@@ -46,6 +46,8 @@ namespace MistIsle.Editor
             ImportLighthouseEastLookout();
             ImportForestMeadow();
             ImportForestEastSpring();
+            ImportWestForestGlade();
+            ImportWayfinderArchitecture();
             ImportTideCanal();
             Import(Source + "TidewindFootbridgeV1-source.png", null, "TidewindFootbridgeV1");
             Import(Source + "TidewindLookoutScopeV1-source.png", null, "TidewindLookoutScopeV1");
@@ -90,6 +92,24 @@ namespace MistIsle.Editor
         {
             Import(Source + "ForestEastSpringHeadV1-source.png", null, "ForestEastSpringHeadV1");
             Validate("ForestEastSpringHeadV1");
+        }
+
+        public static void ImportWestForestGlade()
+        {
+            const string art = Source + "WestGladeGardenV1-source.png";
+            Import(art, new RectInt(0, 0, 1000, 793), "WestGladeBrokenArchV1");
+            Import(art, new RectInt(1000, 0, 983, 793), "WestGladeSeedBedV1");
+            Validate("WestGladeBrokenArchV1");
+            Validate("WestGladeSeedBedV1");
+        }
+
+        public static void ImportWayfinderArchitecture()
+        {
+            const string art = Source + "WayfinderArchitectureV1-source.png";
+            Import(art, new RectInt(0, 0, 720, 887), "WayfinderMonumentV1");
+            Import(art, new RectInt(720, 0, 1054, 887), "WayfinderPlinthV1");
+            Validate("WayfinderMonumentV1");
+            Validate("WayfinderPlinthV1");
         }
 
         public static void ImportTideCanal()
@@ -193,6 +213,10 @@ namespace MistIsle.Editor
             Validate("ForestSouthLanternPierV1");
             Validate("ForestMeadowFlowerBankV1");
             Validate("ForestEastSpringHeadV1");
+            Validate("WestGladeBrokenArchV1");
+            Validate("WestGladeSeedBedV1");
+            Validate("WayfinderMonumentV1");
+            Validate("WayfinderPlinthV1");
             ValidateTideCanal();
             Debug.Log("MIST_ISLE_DESIGN_ADDITIONS_VALIDATED: independent sprites with actual clear alpha and point imports.");
         }

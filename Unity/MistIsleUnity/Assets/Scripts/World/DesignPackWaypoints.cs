@@ -59,8 +59,9 @@ namespace MistIsle.World
             foreach (var waypoint in ForRoom(map.RoomId))
             {
                 WorldWaypointMarker.Attach(mapRoot, waypoint, spriteMaterial);
+                // The standing monument has a solid foot. The paving and south steps are walkable.
                 var footing = DesignPackWorldBuilder.Box(mapRoot.Find("Collision"), "Foundation-巡路锚点石座",
-                    waypoint.LocalPosition + Vector2.up * .15f, new Vector2(.72f, .42f));
+                    waypoint.LocalPosition + Vector2.up * .28f, new Vector2(1.24f, .56f));
                 var trigger = DesignPackWorldBuilder.Interaction(triggerLayer, layout, Kind, waypoint.Id,
                     "登记" + waypoint.Name, waypoint.LocalPosition, TriggerRadius, onInteract);
                 trigger.RegisterInteractionBody(footing);

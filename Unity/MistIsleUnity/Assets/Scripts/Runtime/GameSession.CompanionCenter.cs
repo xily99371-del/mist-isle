@@ -14,6 +14,7 @@ namespace MistIsle.Runtime
         public const int ForestNurserySeconds = 180;
         public const int ForestNurseryExperience = 24;
         public const int ForestNurseryBond = 6;
+        public const int ForestNurserySeedReturn = 1;
         internal const string ForestNurseryClue = "M02_RESTORED_CLEARING";
         internal static readonly int[] CollectionTargets = { 3, 6, 12, 18 };
         private static readonly int[] CollectionCoins = { 12, 24, 42, 68 };
@@ -117,6 +118,7 @@ namespace MistIsle.Runtime
         {
             if (creature == null) return "请选择一位同行伙伴";
             if (creature.level >= GrowthRules.LevelCap && creature.bond >= 100) return "成长已满";
+            if (Inventory.GetCount("pollen") > int.MaxValue - ForestNurserySeedReturn) return "花粉已满，先腾出位置";
             return null;
         }
 
@@ -130,8 +132,9 @@ namespace MistIsle.Runtime
             if (requirement != null) { Notify(requirement); return; }
 
             string growth = GrantCareGrowth(creature, ForestNurseryExperience, ForestNurseryBond, "照料了森息药草");
+            Inventory.Add("pollen", ForestNurserySeedReturn);
             Progress.nurseryPlots.Remove(plot);
-            FinishCenterAction(growth);
+            FinishCenterAction(growth + "留种：花粉 ×" + ForestNurserySeedReturn + "。");
         }
 
         private string GrantCareGrowth(CreatureInstance creature, int experience, int bond, string activity)

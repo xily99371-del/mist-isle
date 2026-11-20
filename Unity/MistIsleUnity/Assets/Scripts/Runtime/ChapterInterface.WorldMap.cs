@@ -21,6 +21,7 @@ namespace MistIsle.Runtime
         private static readonly Color WaypointPinColor = new Color(1f, .56f, .44f);
         private static readonly Color SurveyTrailColor = new Color(.62f, .94f, .91f);
         private static readonly Color FerryRouteColor = new Color(.43f, .76f, 1f);
+        private static readonly Color ForestClearingTrailColor = new Color(.98f, .68f, .83f);
         private const string WaypointLegend = "橙色菱形：已登记的巡路锚点";
         private const string RuinsCausewayCache = "M03_CAUSEWAY_CACHE";
         private const string RuinsTideShellBed = DesignPackRuinsGeometry.BackwaterShells;
@@ -60,6 +61,10 @@ namespace MistIsle.Runtime
             bool forestBridgeOpen = forestRevealed && Session.World.IsFieldOpen(DesignPackForestGeometry.RootBridge);
             bool forestReturnOpen = forestRevealed && Session.World.IsFieldOpen(DesignPackForestGeometry.ReturnGate);
             bool forestKnown = surveyedForest || forestBridgeOpen || forestReturnOpen;
+            bool forestNurseryKnown = forestRevealed && Session.ForestNurseryUnlocked;
+            bool forestCacheTaken = forestRevealed && Session.Progress.openedChestIds.Contains(DesignPackNarrative.ForestHiddenCache);
+            bool forestClearingFound = forestNurseryKnown || forestCacheTaken
+                || forestRevealed && Session.Progress.storyFlags.Contains(DesignPackNarrative.ForestHiddenClearing);
             bool lighthouseChart = selectedRegion.Id == "M04";
             bool returnOpen = lighthouseChart && revealed && Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Shortcut);
             if (selectedMap == 0 && Session.Progress.visitedMapIds.Contains(DesignPackCompanionCenter.RoomId))
@@ -128,8 +133,18 @@ namespace MistIsle.Runtime
                     regionNote = "在草甸东缘采花粉，往深处找藤角鹿。\n有懂根系的伙伴，可直接去古树接根桥。";
                 if (forestBridgeOpen)
                     regionNote += "\n东岸泉边露草 · " + (Session.NodeAvailable(ForestEastSpringDew) ? "可采" : "恢复中");
-                GUI.Label(new Rect(163, 351, 388, 106), shownChamber?.Description ?? (showCenterMap
+                string clearingStatus = null;
+                if (forestClearingFound)
+                {
+                    if (!forestKnown) regionNote = "从草甸北缘沿苔径回花圃。";
+                    string clearing = forestNurseryKnown ? "育苗已记录" : forestReturnOpen ? "花圃已返青" : "花圃已找到";
+                    clearingStatus = clearing + (forestCacheTaken ? "　补给箱已取" : "　补给箱未取");
+                }
+                else if (forestReturnOpen)
+                    clearingStatus = "草甸北缘有返青花圃的线索。";
+                GUI.Label(new Rect(163, 351, 388, clearingStatus == null ? 106 : 88), shownChamber?.Description ?? (showCenterMap
                     ? "西侧栖息庭，东侧苗圃。\n石阶上设有照护、训练和收藏服务。" : regionNote), body);
+                if (clearingStatus != null) GUI.Label(new Rect(163, 440, 388, 30), clearingStatus, small);
                 string mapLegend = waypoints != null && waypoints.Count > 0
                     ? WaypointLegend : "地图会随抵达区域展开。";
                 if (habitat != null || surveyedForest || readCrystalHabitat || readTideHabitat) mapLegend += "\n淡紫色：已记录的伙伴栖地";
@@ -137,7 +152,9 @@ namespace MistIsle.Runtime
                 if (surveyedRuins) mapLegend += "\n浅青虚线：双翼路线";
                 if (ferryChart) mapLegend += (surveyedRuins ? "　" : "\n") + (sluiceOpen ? "蓝色虚线：浮台水路" : "灰色虚线：浮台待通");
                 if (forestReturnOpen) mapLegend += "\n紫色虚线：南阶回路";
-                GUI.Label(new Rect(163, 465, 388, 109), "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n" + mapLegend, small);
+                if (forestClearingFound) mapLegend += (forestReturnOpen ? "　" : "\n") + "粉色虚线：花圃支路";
+                var legendRect = clearingStatus == null ? new Rect(163, 465, 388, 109) : new Rect(163, 473, 388, 145);
+                GUI.Label(legendRect, "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n" + mapLegend, small);
             }
             var area = new Rect(588, 266, 508, 317);
             GUI.Box(area, GUIContent.none, card);
@@ -155,6 +172,8 @@ namespace MistIsle.Runtime
                 if (returnOpen) DrawLighthouseReturnTrail(mapRect, bounds, selectedRegion);
                 if (surveyedTidewind) DrawTidewindSurvey(mapRect, bounds, selectedRegion);
                 if (forestKnown) DrawForestSurvey(mapRect, bounds, selectedRegion, surveyedForest, forestBridgeOpen, forestReturnOpen);
+                if (forestClearingFound || forestReturnOpen)
+                    DrawForestClearingChart(mapRect, bounds, selectedRegion, forestClearingFound, forestReturnOpen, forestNurseryKnown);
                 if (surveyedRuins) DrawRuinsSurvey(mapRect, bounds, selectedRegion, ruinsCacheTaken);
                 if (ferryChart) DrawTideFerryChart(mapRect, bounds, selectedRegion, sluiceOpen);
 
@@ -371,6 +390,27 @@ namespace MistIsle.Runtime
                 DrawNamedPin(mapRect, bounds, region.Origin + DesignPackForestGeometry.SouthThreshold.center,
                     "南阶回路", ReturnTrailColor);
             }
+        }
+
+        private void DrawForestClearingChart(Rect mapRect, Rect bounds, DesignPackMap region, bool found, bool restored,
+            bool nurseryKnown)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+
+            var clearingPath = DesignPackForestGeometry.ClearingPath;
+            if (!found)
+            {
+                DrawNamedPin(mapRect, bounds, region.Origin + clearingPath[0], "草甸北缘 · 返青线索", ForestClearingTrailColor, -13f);
+                return;
+            }
+
+            // Stop at the keeper's record instead of continuing to the waterfall stairs.
+            DrawChartPath(mapRect, bounds, region.Origin, region.Routes[1], ForestClearingTrailColor, 3);
+            DrawChartPath(mapRect, bounds, region.Origin, clearingPath, ForestClearingTrailColor, clearingPath.Length - 1);
+            if (!DesignPackCatalog.TryGetInteraction(DesignPackNarrative.ForestHiddenClearing, out var record)) return;
+
+            string label = nurseryKnown ? "护苗花圃 · 育苗已记" : restored ? "护苗花圃 · 可读笔记" : "护苗花圃";
+            DrawNamedPin(mapRect, bounds, record.ApproachPosition, label, ForestClearingTrailColor, -18f);
         }
 
         private static void DrawChartPath(Rect mapRect, Rect bounds, Vector2 origin, IReadOnlyList<Vector2> path, Color color,

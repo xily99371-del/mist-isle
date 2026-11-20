@@ -11,6 +11,8 @@ namespace MistIsle.Runtime
         internal const string LighthouseEastLookout = DesignPackLighthouseGeometry.EastLookout;
         internal const string CampShellSign = "M00_SHELL_PATH_SIGN";
         internal const string ForestSouthEntry = "M02_SOUTH_ENTRY";
+        internal const string ForestHiddenClearing = "M02_HIDDEN_CLEARING";
+        internal const string ForestHiddenCache = "M02_HIDDEN_CACHE";
 
         public static OpeningStory CreateOpeningStory()
         {
@@ -98,7 +100,7 @@ namespace MistIsle.Runtime
                 case "glowglade-warden": return Lines(
                     L("narrator", "花冠鹿灵收起枝冠，将森印轻轻推向你。根系中的微光沿着圆台四周铺开，南边的枝栅让出了归路。"),
                     L("traveler", "我会告诉营地的人，这条路可以一起照看了。回去时走南阶，顺着东岸泉边的路过根桥。药草要留根，走路也慢一点。"),
-                    L("narrator", "古树环庭的森息药草舒展开花穗。轻取花粉，清凉的草香也能让受伤的同行者缓一口气；留下根，过一会儿还会再开。鹿灵仍守着林地。西侧隐藏花圃也亮了起来，护苗人的旧记录还等着你回去。"));
+                    L("narrator", "古树环庭的森息药草也舒展开花穗。轻取花粉，草香能让受伤的伙伴缓一口气。萤火草甸北缘的苔径重新亮起来了，沿着它往西，护苗人的旧木牌还在等你。"));
                 case "tidal-warden": return Lines(
                     L("narrator", "断潮蟹王松开钳子，潮印在石槽里浮现。它让开一段水道，水声沿渠道传回前庭，浅湾里也重新有了来去的余地。"),
                     L("traveler", "这一次，水能走自己的路，小家伙们也能回去。东码头旁的贝床露出来了，回程前可以带几枚空贝壳回伙伴中心。"),
@@ -191,7 +193,7 @@ namespace MistIsle.Runtime
                 case "M01_EAST_EXIT": return Lines(
                     L("narrator", "东行石牌刻着两道纹路，一道随潮，一道折光。潮汐神殿与晶簇档案馆，都能从遗迹前庭抵达。"));
                 case ForestSouthEntry: return Lines(
-                    L("narrator", "南入口仍能听见潮风小径的水声。门边的巡路牌写着：上了石阶，在岔口往西去萤火草甸，东缘的花粉熟了就可以采。沿石路继续往北则到古树环庭。"),
+                    L("narrator", "门边巡路牌写着，上石阶往西可到萤火草甸，东缘花粉熟了就能采。沿石路往北是古树环庭。草甸北缘的苔痕，在树林里还延续了一段。"),
                     L("traveler", "藤角鹿常在草甸深处活动，喜欢莓果团。若它愿意同行，就能帮忙接根桥。已经有懂根系的伙伴，也可以直走古树。我把岔口记进航图。"));
                 case "M02_FIREFLY_MEADOW": return Lines(
                     L("narrator", "萤火落在草尖，不时聚向开花的地方。采集者留下的空篮边，还有野生伙伴踩出的小道。"),
@@ -206,11 +208,12 @@ namespace MistIsle.Runtime
                     L("narrator", "瀑布把山里的水送往小径，再流向海边。石栏上刻着旧巡路记录：‘水声变小时，先看上游的根。’"),
                     L("traveler", "原来森林和遗迹一直在照看同一股水。只修一头，另一头还是会等不到。"));
                 case GameSession.ForestNurseryClue: return Lines(
-                    L("narrator", "花圃已经返青。木牌背后的护苗笔记记着：留下母株的根，取两份花粉，再用露水育苗。末尾留着一句守灯人的老话：‘种子有自己的时候，同行的伙伴也有。’"),
-                    L("traveler", "东岸泉边采到的露水正好用来育苗。把方法带回海岸伙伴中心，等森息药草长好，就选一位同行的伙伴照看它。"));
-                case "M02_HIDDEN_CLEARING": return Lines(
-                    L("narrator", "隐蔽的空地留着一块没有采摘的花圃。旧木签写着：‘给受伤的伙伴留一份，也给明年留一份。灯芯还未点火时，叫一声它的名字，等它自己回应。’"));
-                case "M02_HIDDEN_CACHE": return Lines(
+                    L("narrator", "花圃已经返青。护苗人把笔记藏在木牌背面。用两份花粉和一份露水育苗。等森息药草长好，照料它的伙伴可以留下一份新的花粉，作下次的种子。"),
+                    L("traveler", "我会把方法带回海岸伙伴中心，东岸泉边的露水正好用得上。笔记还记着守灯人的话，种子有自己的时候，同行的伙伴也有。"));
+                case ForestHiddenClearing: return Lines(
+                    L("narrator", "苔径尽头有一块干着的花圃。旧木牌正面写着：‘给受伤的伙伴留一份，也给明年留一份。灯芯还未点火时，叫一声它的名字，等它自己回应。’"),
+                    L("traveler", "苗床还没返青，木牌背后的字被枯藤挡住了。先把这处花圃记进航图。"));
+                case ForestHiddenCache: return Lines(
                     L("narrator", "箱里的捕获器包着软布，花粉已经晒干。巡路人把它们留在这里，供照料走失伙伴的人取用。"),
                     L("traveler", "那就替下一个来的人护好花圃。沿原先的小道走，脚下的嫩芽不会被踩到。"));
                 case "M02_SEAL_GATE": return Lines(
