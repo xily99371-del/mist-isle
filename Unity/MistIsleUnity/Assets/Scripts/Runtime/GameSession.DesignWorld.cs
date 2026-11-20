@@ -13,6 +13,8 @@ namespace MistIsle.Runtime
         private float nextNodeRefresh;
         private DesignPackTideFerry tideFerry;
         public bool IsFerryRiding => tideFerry != null && tideFerry.IsRiding;
+        internal (bool Moving, bool DockedAtWest, Vector2 Position)? LiveTideFerry => Progress.roomId == "tidal-0" && tideFerry != null
+            ? (tideFerry.IsMoving, tideFerry.IsDockedAtWest, (Vector2)tideFerry.transform.position) : null;
         public bool HasThreeSeals => Progress.seals.HasSeal("glowglade-warden") && Progress.seals.HasSeal("tidal-warden") && Progress.seals.HasSeal("crystal-warden");
         private bool HomecomingReplySent => Progress.storyFlags.Contains(DesignPackNarrative.HomecomingReply);
 

@@ -109,6 +109,18 @@ Shader "MistIsle/Tidal Ruins Masonry"
                     half haze = (1 - smoothstep(.28, 1, input.uv.x)) * (.53 + .47 * (1 - input.uv.x));
                     return half4(1, .84, .48, width * haze * .27);
                 }
+                if (_Mode > 14.5)
+                {
+                    float2 uv = floor(input.uv * float2(130, 74)) / float2(130, 74);
+                    float turbulence = Weather(float2(uv.x * 16 + _Time.y * 3, uv.y * 10));
+                    float trailingEdge = .18 + (1 - uv.x) * .26 + (turbulence - .5) * .047;
+                    float distanceToCrest = abs(abs(uv.y - .5) - trailingEdge);
+                    half tuft = smoothstep(.24, .72, turbulence);
+                    half crest = (1 - smoothstep(.007, .055, distanceToCrest)) * tuft;
+                    half drift = (1 - smoothstep(.006, .047, abs(distanceToCrest - .062))) * tuft * .34;
+                    half fade = smoothstep(.03, .43, uv.x) * (1 - smoothstep(.91, 1, uv.x));
+                    return half4(input.color.rgb, saturate(crest + drift) * fade * input.color.a);
+                }
                 if (_Mode > 13.5)
                 {
                     half4 cutout = SAMPLE_TEXTURE2D(_Stone, sampler_Stone, input.uv);

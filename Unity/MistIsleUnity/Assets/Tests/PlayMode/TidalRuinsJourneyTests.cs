@@ -203,10 +203,12 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
-        public IEnumerator SluiceUnlocksARealRoundTripFerryAndMidTripSaveUsesDryBank()
+        public IEnumerator SluiceUnlocksTheWalkedQuaysAndFerryRoundTripAndTheRestoredBedSurvivesReload()
         {
             var ferry = root.GetComponentInChildren<DesignPackTideFerry>();
-            yield return Interact(WestPier);
+            Move(origin + new Vector2(44.126f, 50.005f));
+            yield return WalkToWestQuay();
+            yield return TapNearby(WestPier);
             Assert.That(ferry.IsMoving, Is.False);
             Assert.That(session.Toast, Does.Contain("搁浅"));
             yield return Interact(WaterGate);
@@ -214,8 +216,14 @@ namespace MistIsle.Tests
             Assert.That(session.World.IsFieldOpen(WaterGate), Is.True);
             Assert.That(session.World.IsFieldOpen(Conduit), Is.False);
 
-            Vector2 departure = (Vector2)Target(WestPier).transform.position + Vector2.down * .8f;
-            yield return Interact(WestPier);
+            yield return WalkToWestQuay();
+            yield return WalkRealFeet(new Vector2(48.3f, 43f));
+            yield return DriveAgainstDeepCanal();
+            Assert.That(session.PlayerTransform.position.x - origin.x, Is.InRange(49.3f, 49.99f),
+                "Opening the sluice must leave a genuine deep canal for the ferry to cross.");
+            yield return WalkRealFeet(new Vector2(48.3f, 43f));
+            Vector2 departure = session.PlayerTransform.position;
+            yield return TapNearby(WestPier);
             Assert.That(ferry.IsRiding, Is.True);
             yield return new WaitForSeconds(1.45f);
             Vector2 aboard = session.PlayerTransform.position;
@@ -230,17 +238,113 @@ namespace MistIsle.Tests
             Assert.That(Vector2.Distance(session.PlayerTransform.position, Target(EastPier).transform.position), Is.LessThan(.025f));
             Assert.That(session.PlayerTransform.GetComponent<TopDownPlayerMotor>().InputEnabled, Is.True);
 
+            Assert.That(Target(Shells).CanInteract, Is.False);
+            yield return WalkRealFeet(new Vector2(62.65f, 42.55f), new Vector2(65.55f, 43.65f));
+            yield return WinGuardian("tidal-warden", arrivedOnFoot: true);
+            Assert.That(Target(Shells).CanInteract, Is.True);
+            yield return WalkRealFeet(new Vector2(64.4f, 42.3f), new Vector2(64f, 41.8f));
+            int initialShells = session.Inventory.GetCount("shell");
+            yield return TapNearby(Shells);
+            Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(initialShells + 3));
+            long ready = session.Progress.nodeRefreshStates.Single(value => value.id == Shells).availableAtUtc;
             yield return Restart();
+            Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(initialShells + 3));
+            Assert.That(Target(Shells).CanInteract, Is.False);
+            Assert.That(session.Progress.nodeRefreshStates.Single(value => value.id == Shells).availableAtUtc, Is.EqualTo(ready));
             ferry = root.GetComponentInChildren<DesignPackTideFerry>();
             Assert.That(Target(EastPier).Prompt, Does.Contain("召回"));
-            yield return Interact(EastPier);
+            yield return WalkRealFeet(new Vector2(63.45f, 42.1f), new Vector2(62.15f, 42.6f));
+            yield return TapNearby(EastPier);
             Assert.That(ferry.IsMoving, Is.True);
             Assert.That(ferry.IsRiding, Is.False);
             yield return WaitForDock(ferry);
-            yield return Interact(EastPier);
+            yield return TapNearby(EastPier);
             Assert.That(ferry.IsRiding, Is.True);
             yield return WaitForDock(ferry);
             Assert.That(Vector2.Distance(session.PlayerTransform.position, Target(WestPier).transform.position), Is.LessThan(.025f));
+        }
+
+        private IEnumerator WalkToWestQuay() => WalkRealFeet(new Vector2(42.25f, 50.2f), new Vector2(42.25f, 48.45f),
+            new Vector2(44.15f, 47.1f), new Vector2(44.15f, 45.9f), new Vector2(46.2f, 45.9f),
+            new Vector2(46.2f, 43.4f), new Vector2(48.3f, 43.4f));
+
+        private IEnumerator DriveAgainstDeepCanal()
+        {
+            var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+            bool wasEnabled = motor.enabled;
+            motor.enabled = false;
+            try
+            {
+                int steps = Mathf.CeilToInt(1.1f / Time.fixedDeltaTime);
+                for (int step = 0; step < steps; step++)
+                {
+                    body.linearVelocity = Vector2.right * 4.2f;
+                    yield return new WaitForFixedUpdate();
+                }
+            }
+            finally { body.linearVelocity = Vector2.zero; motor.enabled = wasEnabled; }
+        }
+
+        [UnityTest]
+        public IEnumerator TheSelectedCompanionBoardsWithItsOwnStepsAndAFarCompanionWaitsForTheOtherBank()
+        {
+            yield return Interact(WaterGate);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            var selected = session.Party.Members.Single(creature => creature.speciesId == "crystal-gecko");
+            session.OpenParty();
+            session.SelectFollowingCompanion(selected.instanceId);
+            session.ReturnFromParty();
+
+            var ferry = root.GetComponentInChildren<DesignPackTideFerry>();
+            var follower = root.GetComponentInChildren<CompanionTrail>();
+            var visual = follower.GetComponentInChildren<SpriteRenderer>();
+            var animation = follower.GetComponent<SpriteFrameAnimator>();
+            var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+            Assert.That(follower.InstanceId, Is.EqualTo(selected.instanceId));
+            Assert.That(root.GetComponentsInChildren<CompanionTrail>(), Has.Length.EqualTo(1));
+
+            Move((Vector2)Target(WestPier).transform.position + Vector2.left * .24f);
+            motor.SetFacing(Vector2.right);
+            follower.Snap();
+            yield return TapNearby(WestPier);
+            Assert.That(ferry.IsRiding, Is.True);
+            var boardingPoses = new HashSet<int>();
+            float togetherUntil = Time.time + .45f;
+            while (Time.time < togetherUntil)
+            {
+                if (animation.IsMoving) boardingPoses.Add(animation.CurrentFrameIndex);
+                yield return null;
+            }
+            Assert.That(boardingPoses.Count, Is.GreaterThanOrEqualTo(2), "Boarding should use the selected companion's authored walk.");
+            yield return new WaitForSeconds(1f);
+            Vector2 aboardOffset = follower.transform.position - ferry.transform.position;
+            Assert.That(aboardOffset.x, Is.InRange(-1.17f, -.96f));
+            Assert.That(aboardOffset.y, Is.InRange(-.36f, -.24f));
+            Assert.That(visual.forceRenderingOff, Is.False);
+            Assert.That(animation.IsMoving, Is.False, "The deck carries the companion after its boarding steps.");
+            yield return WaitForDock(ferry);
+            yield return new WaitForSeconds(.45f);
+            Vector2 east = Target(EastPier).transform.position;
+            Assert.That(follower.transform.position.x, Is.GreaterThan(east.x + 1.2f));
+            Assert.That(visual.forceRenderingOff, Is.False);
+
+            var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+            yield return new WaitForSecondsRealtime(.24f);
+            Assert.That(sensor.Current, Is.SameAs(Target(EastPier)));
+            Vector2 ashore = east + new Vector2(5.6f, -.80f);
+            follower.transform.position = ashore;
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+            Assert.That(ferry.IsRiding, Is.True);
+            yield return new WaitForSeconds(1.45f);
+            Assert.That(Vector2.Distance(follower.transform.position, ashore), Is.LessThan(.03f),
+                "A companion outside boarding distance must not slide over the canal.");
+            yield return WaitForDock(ferry);
+            yield return new WaitForSeconds(.20f);
+            Vector2 west = Target(WestPier).transform.position;
+            Assert.That(Vector2.Distance(follower.transform.position, west), Is.InRange(1.1f, 2.1f));
+            Assert.That(visual.forceRenderingOff, Is.False);
+            Assert.That(follower.InstanceId, Is.EqualTo(selected.instanceId));
         }
 
         [UnityTest]
@@ -471,9 +575,10 @@ namespace MistIsle.Tests
             finally { body.linearVelocity = Vector2.zero; motor.enabled = enabled; }
         }
 
-        private IEnumerator WinGuardian(string id)
+        private IEnumerator WinGuardian(string id, bool arrivedOnFoot = false)
         {
-            yield return Interact(id);
+            if (arrivedOnFoot) yield return TapNearby(id);
+            else yield return Interact(id);
             yield return OpeningTestDriver.FinishDialogue(session);
             Assert.That(session.Panel, Is.EqualTo(GamePanel.Battle));
             for (int i = 0; i < 80 && session.Battle.Outcome == BattleOutcome.Ongoing; i++) session.Act(BattleAction.Attack);
@@ -492,10 +597,16 @@ namespace MistIsle.Tests
         private IEnumerator Interact(string id, Vector2? approach = null)
         {
             var target = Target(id);
-            Assert.That(target.CanInteract, Is.True, id);
             Vector2 offset = approach ?? Vector2.down * .8f;
             Move((Vector2)target.transform.position + offset);
             if (approach.HasValue) session.PlayerTransform.GetComponent<TopDownPlayerMotor>().SetFacing(-offset);
+            yield return TapNearby(id);
+        }
+
+        private IEnumerator TapNearby(string id)
+        {
+            var target = Target(id);
+            Assert.That(target.CanInteract, Is.True, id);
             yield return new WaitForSecondsRealtime(.24f);
             var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
             Assert.That(sensor.Current, Is.SameAs(target), "Real interaction sensor cannot reach " + id);

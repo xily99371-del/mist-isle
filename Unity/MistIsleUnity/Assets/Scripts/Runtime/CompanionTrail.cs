@@ -12,12 +12,16 @@ namespace MistIsle.Runtime
     {
         public const float TrailGap = 1.58f;
         private const float PersonalSpace = 1.16f;
+        private const float BoardSeconds = .29f;
+        private const float DisembarkSeconds = .34f;
+        private enum FerryPhase { None, Boarding, Aboard, WaitingOnShore, Disembarking }
         private readonly List<Vector2> trail = new List<Vector2>(40);
         private readonly Collider2D[] obstacles = new Collider2D[12];
         private readonly ContactFilter2D solidFilter = new ContactFilter2D { useTriggers = false };
         private GameSession session;
         private Transform leader;
         private TopDownPlayerMotor motor;
+        private DesignPackTideFerry ferry;
         private SpriteRenderer visual;
         private SpriteFrameAnimator animator;
         private MeshRenderer contactShade;
@@ -28,6 +32,10 @@ namespace MistIsle.Runtime
         private bool airborne;
         private Vector2 lastSample, lastLeader;
         private float stepDistance, baseScale, speed, blocked;
+        private FerryPhase ferryPhase;
+        private float ferryPhaseStarted;
+        private float ferryExitSide;
+        private Vector2 ferryStepFrom, ferryExitFoot, ferryFacing;
         private string speciesId;
         public string InstanceId { get; private set; }
 
@@ -38,6 +46,7 @@ namespace MistIsle.Runtime
             motor = leader.GetComponent<TopDownPlayerMotor>();
             if (visual == null)
             {
+                ferry = game.GetComponentInChildren<DesignPackTideFerry>(true);
                 var body = new GameObject("Companion pixel body", typeof(SpriteRenderer));
                 body.transform.SetParent(transform, false);
                 visual = body.GetComponent<SpriteRenderer>();
@@ -66,6 +75,7 @@ namespace MistIsle.Runtime
         public void Snap()
         {
             if (leader == null) return;
+            ferryPhase = FerryPhase.None;
             Vector2 p = leader.position;
             Vector2 face = motor.Facing;
             var side = new Vector2(-face.y, face.x);
@@ -107,6 +117,7 @@ namespace MistIsle.Runtime
         {
             if (leader == null || !visual.enabled) return;
             Vector2 p = leader.position;
+            if (UpdateFerry(p)) return;
             if (visual.forceRenderingOff || (p - lastLeader).sqrMagnitude > 9f)
             { Snap(); return; }
             lastLeader = p;
@@ -120,16 +131,95 @@ namespace MistIsle.Runtime
             Vector2 start = transform.position;
             if (!GiveSpace(start, p)) FollowPath(p);
             Vector2 step = (Vector2)transform.position - start;
-            stepDistance += step.magnitude;
-            bool walking = step.sqrMagnitude > .000004f;
-            animator.SetMotion(step, walking || airborne);
+            PresentMotion(step, step.magnitude, step.sqrMagnitude > .000004f);
+        }
+
+        private bool UpdateFerry(Vector2 traveler)
+        {
+            if (session.Progress.roomId == "tidal-0" && ferry != null
+                && ferry.TryGetCompanionDeckPose(out Vector2 departure, out Vector2 seat, out Vector2 facing, out float bob))
+            {
+                if (ferryPhase == FerryPhase.None || ferryPhase == FerryPhase.Disembarking)
+                    BeginBoarding(departure, seat, facing);
+                lastLeader = traveler;
+                if (ferryPhase == FerryPhase.WaitingOnShore) return true;
+                float progress = Mathf.Clamp01((Time.time - ferryPhaseStarted) / BoardSeconds);
+                if (progress >= 1f) ferryPhase = FerryPhase.Aboard;
+                Vector2 point = Vector2.Lerp(ferryStepFrom, seat, Mathf.SmoothStep(0f, 1f, progress));
+                Vector2 boardStep = point - (Vector2)transform.position;
+                bool boarding = ferryPhase == FerryPhase.Boarding;
+                transform.position = point;
+                PresentMotion(boarding ? boardStep : ferryFacing, boardStep.magnitude, boarding, bob * progress, true);
+                return true;
+            }
+
+            if (ferryPhase == FerryPhase.None) return false;
+            if (ferryPhase == FerryPhase.WaitingOnShore || session.Progress.roomId != "tidal-0"
+                || (traveler - lastLeader).sqrMagnitude > 4f)
+            {
+                Snap();
+                return true;
+            }
+
+            if (ferryPhase != FerryPhase.Disembarking && !BeginDisembark(traveler))
+            {
+                Snap();
+                return true;
+            }
+
+            lastLeader = traveler;
+            float exit = Mathf.Clamp01((Time.time - ferryPhaseStarted) / DisembarkSeconds);
+            float exitProgress = Mathf.SmoothStep(0f, 1f, exit);
+            Vector2 foot = Vector2.Lerp(ferryStepFrom, ferryExitFoot, exitProgress)
+                + Vector2.up * (ferryExitSide * .86f * Mathf.Sin(exitProgress * Mathf.PI));
+            Vector2 step = foot - (Vector2)transform.position;
+            transform.position = foot;
+            PresentMotion(step, step.magnitude, exit < 1f, onDeck: exit < .5f);
+            if (exit < 1f) return true;
+            ferryPhase = FerryPhase.None;
+            ResetPath(traveler);
+            return true;
+        }
+
+        private void BeginBoarding(Vector2 departure, Vector2 seat, Vector2 facing)
+        {
+            ferryStepFrom = transform.position;
+            ferryFacing = facing;
+            ferryPhaseStarted = Time.time;
+            bool canBoard = !visual.forceRenderingOff && Vector2.Distance(ferryStepFrom, departure) <= 2.65f
+                && Vector2.Distance(ferryStepFrom, seat) <= 3.3f && Clear(ferryStepFrom);
+            ferryPhase = canBoard ? FerryPhase.Boarding : FerryPhase.WaitingOnShore;
+            if (!canBoard) PresentMotion(ferryFacing, 0f, false);
+        }
+
+        private bool BeginDisembark(Vector2 traveler)
+        {
+            Vector2 bank = traveler + ferryFacing * TrailGap;
+            ferryExitSide = Mathf.Sign(transform.position.y - traveler.y);
+            ferryExitFoot = bank + Vector2.up * (.60f * ferryExitSide);
+            if (!Clear(ferryExitFoot))
+            {
+                ferryExitSide = -ferryExitSide;
+                ferryExitFoot = bank + Vector2.up * (.60f * ferryExitSide);
+            }
+            if (!Clear(ferryExitFoot)) return false;
+            ferryStepFrom = transform.position;
+            ferryPhaseStarted = Time.time;
+            ferryPhase = FerryPhase.Disembarking;
+            return true;
+        }
+
+        private void PresentMotion(Vector2 facing, float distance, bool walking, float bob = 0f, bool onDeck = false)
+        {
+            stepDistance += distance;
+            animator.SetMotion(facing, walking || airborne);
             float weight = walking ? (1f - Mathf.Cos(stepDistance * Mathf.PI * 7.5f)) * .5f : 0f;
             float lift = airborne ? .16f + .055f * Mathf.Sin(Time.time * 8f) : .022f * weight;
             float squat = airborne ? 0f : weight;
             visual.transform.localScale = new Vector3(baseScale * (1f + .046f * squat), baseScale * (1f - .055f * squat), 1f);
-            visual.transform.localPosition = Vector3.up * lift;
+            visual.transform.localPosition = Vector3.up * (lift + bob);
             visual.sortingOrder = Mathf.RoundToInt(-transform.position.y * 100f);
-            UpdateContactShade(lift);
+            UpdateContactShade(lift, onDeck ? bob : 0f, onDeck);
         }
 
         private void BuildContactShade()
@@ -149,12 +239,13 @@ namespace MistIsle.Runtime
             contactShade.sortingOrder = -29818;
         }
 
-        private void UpdateContactShade(float lift)
+        private void UpdateContactShade(float lift, float bob = 0f, bool onDeck = false)
         {
-            bool dry = session.Progress.roomId == DesignPackTravelerHut.RoomId || session.Progress.roomId == DesignPackCompanionCenter.RoomId;
+            bool dry = onDeck || session.Progress.roomId == DesignPackTravelerHut.RoomId || session.Progress.roomId == DesignPackCompanionCenter.RoomId;
             foreach (var receiver in groundReceivers)
                 if (!dry && receiver.ReceivesShadowAt(transform.position)) dry = true;
             contactShade.enabled = dry && visual.enabled && !visual.forceRenderingOff;
+            contactShade.transform.localPosition = new Vector3(.045f, .06f + bob, 0f);
             float width = shadeWidth * (1f - lift * .68f);
             contactShade.transform.localScale = new Vector3(width, (1f - lift * .52f) * .96f, 1f);
         }

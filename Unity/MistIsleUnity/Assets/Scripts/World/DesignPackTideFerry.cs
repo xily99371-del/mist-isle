@@ -10,7 +10,9 @@ namespace MistIsle.World
         private const float TripSeconds = 3.2f;
         private WorldInteraction west;
         private WorldInteraction east;
+        private DesignPackRuinsComposition scenery;
         private Transform deck;
+        private Transform wake;
         private Rigidbody2D rider;
         private Action<bool> onDisembark;
         private Vector2 departureFoot;
@@ -23,7 +25,17 @@ namespace MistIsle.World
 
         public bool IsRiding => rider != null;
         public bool IsMoving => moving;
+        internal bool IsDockedAtWest => !moving && westDocked;
         public Vector2 SafeSavePosition => departureFoot;
+
+        internal bool TryGetCompanionDeckPose(out Vector2 shore, out Vector2 seat, out Vector2 facing, out float verticalBob)
+        {
+            shore = departureFoot;
+            facing = destination.x > start.x ? Vector2.right : Vector2.left;
+            seat = (Vector2)transform.position - facing * 1.06f + Vector2.down * .30f;
+            verticalBob = deck.localPosition.y;
+            return IsRiding;
+        }
 
         internal static void Attach(Transform map, WorldInteraction westLanding, WorldInteraction eastLanding)
         {
@@ -32,7 +44,8 @@ namespace MistIsle.World
             var ferry = host.AddComponent<DesignPackTideFerry>();
             ferry.west = westLanding;
             ferry.east = eastLanding;
-            ferry.deck = map.GetComponentInChildren<DesignPackRuinsComposition>().BuildFloatingDeck(host.transform);
+            ferry.scenery = map.GetComponentInChildren<DesignPackRuinsComposition>();
+            ferry.deck = ferry.scenery.BuildFloatingDeck(host.transform, out ferry.wake);
             ferry.ResetAtWestBank();
         }
 
@@ -50,6 +63,7 @@ namespace MistIsle.World
             moving = false;
             transform.position = west.transform.position;
             if (deck != null) deck.localPosition = Vector3.zero;
+            if (wake != null) wake.gameObject.SetActive(false);
             UpdatePrompts();
         }
 
@@ -83,6 +97,7 @@ namespace MistIsle.World
             start = transform.position;
             elapsed = 0f;
             moving = true;
+            wake.gameObject.SetActive(true);
             UpdatePrompts();
             return calling ? "回水拉动浮台，正在靠向这边。" : "踏上浮台，顺水横渡。";
         }
@@ -97,10 +112,14 @@ namespace MistIsle.World
             float progress = Mathf.Clamp01(elapsed / TripSeconds);
             Vector2 position = Vector2.Lerp(start, destination, Mathf.SmoothStep(0f, 1f, progress));
             transform.position = position;
+            float wakeLength = Mathf.Lerp(.38f, 1f, Mathf.Sin(progress * Mathf.PI));
+            wake.localScale = new Vector3(Mathf.Sign(destination.x - start.x) * wakeLength, 1f, 1f);
+            scenery.ShowFerrySignal(powered, moving, westDocked);
             if (rider != null) PlaceRider(position);
             if (progress < 1f) return;
 
             moving = false;
+            wake.gameObject.SetActive(false);
             westDocked = Vector2.Distance(destination, west.transform.position) < .01f;
             UpdatePrompts();
             if (rider != null) ReleaseRider(destination, true);
@@ -127,11 +146,13 @@ namespace MistIsle.World
         {
             if (rider != null) ReleaseRider(departureFoot, false);
             moving = false;
+            if (wake != null) wake.gameObject.SetActive(false);
         }
 
         private void UpdatePrompts()
         {
             if (west == null || east == null) return;
+            scenery.ShowFerrySignal(powered, moving, westDocked);
             if (!powered || moving)
             {
                 string prompt = powered ? "等待浮台靠岸" : "漂浮平台 · 水路未恢复";

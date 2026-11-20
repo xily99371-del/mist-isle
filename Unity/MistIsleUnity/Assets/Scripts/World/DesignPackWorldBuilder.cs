@@ -457,6 +457,8 @@ namespace MistIsle.World
                         DesignPackForestComposition.AttachEastDewLight(visual, node.ApproachPosition);
                     else if (node.Id == DesignPackRuinsGeometry.CrystalResource)
                         DesignPackRuinsComposition.AttachCrystalGlow(visual, node.ApproachPosition, .15f);
+                    else if (node.Id == DesignPackRuinsGeometry.BackwaterShells)
+                        DesignPackRuinsComposition.AttachBackwaterShellLight(visual, node.ApproachPosition);
                 }
                 else if (node.Kind == "encounter" && node.Id != DesignPackTidewindGeometry.EncounterGrass)
                 {

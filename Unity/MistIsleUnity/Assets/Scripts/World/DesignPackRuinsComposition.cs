@@ -84,6 +84,7 @@ namespace MistIsle.World
             BuildTideHabitat();
             BuildCrystalHabitat();
             BuildWaterworks();
+            BuildFerryQuays();
             BuildConduitBridge();
             BuildRecovery();
         }
@@ -156,10 +157,8 @@ namespace MistIsle.World
             BuildArenaTerraces("Crystal", DesignPackRuinsGeometry.CrystalCourt, new Vector2(6.05f, 3.85f), CrystalStone);
             BuildSouthCauseway();
             var paving = new SurfaceMesh();
-            paving.Rect(new Rect(46.9f, 41.55f, 3.1f, 2.9f), TideStone);
-            paving.Rect(new Rect(60f, 41.55f, 3.3f, 2.9f), TideStone);
             paving.Rect(new Rect(54.45f, 70.9f, 3.1f, 6.6f), Limestone);
-            Render(transform, "Ferry landings and north gate approach", paving, 2, CourtOrder - 5);
+            Render(transform, "North gate approach", paving, 2, CourtOrder - 5);
 
             AddSteps(transform, new Vector2(91, 42.45f), 3.6f, 2.16f, CrystalStone);
             AddSteps(transform, new Vector2(56, 72), 3.05f, 3.6f, Limestone);
@@ -560,13 +559,6 @@ namespace MistIsle.World
             Pillar(transform, "Eastern water gate pier", new Vector2(42.58f, 55.96f), .74f, 3.85f, Limestone, true);
             Pillar(transform, "Water level switch", new Vector2(38, 51.5f), .54f, 1.25f, TideStone, false);
             sluiceLight = Light(transform, "Sluice indicator", new Vector2(38, 52.5f), new Color(.28f, .76f, 1f), 3f, .17f);
-            foreach (var point in new[] { DesignPackRuinsGeometry.WestPier, DesignPackRuinsGeometry.EastPier })
-            {
-                Vector2 lamp = point + new Vector2(0, 1.29f);
-                SpriteProp(transform, "Ferry landing lantern", "Environment/Lantern", lamp, 1.54f);
-                Foundation("Ferry landing lantern", lamp + Vector2.up * .17f, new Vector2(.52f, .43f));
-                Light(transform, "Mooring light", lamp + Vector2.up * .8f, new Color(.68f, .88f, 1), 3.2f, .22f);
-            }
             SetSluiceOpen(false);
 
         }
@@ -597,10 +589,10 @@ namespace MistIsle.World
         {
             tideRecovery = Child(transform, "Tide Seal restored shallow habitat").gameObject;
             crystalRecovery = Child(transform, "Crystal Seal restored archive relay").gameObject;
-            foreach (var point in new[] { new Vector2(62.8f, 42f), new Vector2(64.9f, 41.1f), new Vector2(68.4f, 41.5f) })
+            foreach (var point in new[] { new Vector2(62.42f, 40.17f), new Vector2(66.66f, 40.04f), new Vector2(68.51f, 40.79f) })
             {
-                SpriteProp(tideRecovery.transform, "Returned shallow-water shells", "MapDesignAdditions/ShellBankV1", point, .65f);
-                Light(tideRecovery.transform, "Tide Seal pool glimmer", point, new Color(.34f, .89f, 1f), 2.9f, .29f);
+                SpriteProp(tideRecovery.transform, "Fresh fronds at the restored waterline", "MapDesignAdditions/CanalSeaweedCoralV1", point, .72f);
+                Light(tideRecovery.transform, "Tide Seal pool glimmer", point, new Color(.34f, .89f, 1f), 2.45f, .23f);
             }
             foreach (var point in new[] { new Vector2(86.4f, 54.75f), new Vector2(96.3f, 55.45f), new Vector2(89.5f, 59.1f), new Vector2(101, 42) })
             {
@@ -621,22 +613,10 @@ namespace MistIsle.World
 
         internal void SetConduitPowered(bool powered) => poweredBridge.SetActive(powered);
 
-        internal void ApplyGuardianRecovery(bool tide, bool crystal)
+        public void ApplyGuardianRecovery(bool tide, bool crystal)
         {
             tideRecovery.SetActive(tide);
             crystalRecovery.SetActive(crystal);
-        }
-
-        internal Transform BuildFloatingDeck(Transform parent)
-        {
-            Transform host = Child(parent, "Masonry ferry deck and hull");
-            var ferry = DesignPackWorldBuilder.PlaceArt(host, "Rideable ferry mosaic", "MapDesignAdditions/IslandSealPlatform",
-                new Rect(-1.98f, -1.62f, 3.96f, 2.82f), spriteLit, CourtOrder + 3);
-            ferry.color = TideStone;
-            var ripple = new SurfaceMesh();
-            ripple.Rect(new Rect(-1.22f, -2.06f, 2.44f, 1.28f), new Color(.87f, .98f, 1, .65f));
-            Render(host, "Ferry wake and drips", ripple, 4, CourtOrder);
-            return host;
         }
 
         private void AddArch(string name, Vector2 point, float height)

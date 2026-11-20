@@ -13,10 +13,14 @@ namespace MistIsle.World
         internal const string CrystalResource = "M03_CRYSTAL_RESOURCE";
         internal const string TideHabitat = "M03_TIDE_ENCOUNTER";
         internal const string SluiceShells = "M03_SLUICE_SHELLS";
+        internal const string BackwaterShells = "M03_TIDE_RESTORED_SHELLS";
         internal static readonly Vector2 ArrivalCompass = new Vector2(15f, 39.05f);
         internal static readonly Vector2 TempleForkStair = new Vector2(26.83f, 43.17f);
         internal static readonly Vector2 WestPier = new Vector2(48.55f, 43f);
         internal static readonly Vector2 EastPier = new Vector2(61.45f, 43f);
+        internal static readonly Rect FerryWestQuay = Rect.MinMaxRect(46.5f, 41.5f, 50f, 44.5f);
+        internal static readonly Rect FerryEastQuay = Rect.MinMaxRect(60f, 41.5f, 63.5f, 44.5f);
+        internal static readonly Rect BackwaterLanding = Rect.MinMaxRect(62f, 40f, 66f, 42.5f);
         internal static readonly Vector2 TideCourt = new Vector2(66, 45);
         internal static readonly Vector2 TideTerrace = new Vector2(67.15f, 45.45f);
         internal static readonly Vector2 TideTerraceRadii = new Vector2(7.95f, 6.03f);
@@ -51,6 +55,7 @@ namespace MistIsle.World
             // The river is physically deep at the ferry and in both machinery gaps.
             // Only the southern stone causeway connects the lower wings before either puzzle.
             if (SluiceBed.Contains(p) || CrystalSpan.Contains(p) || TideShallows.Contains(p)) return true;
+            if (FerryWestQuay.Contains(p) || FerryEastQuay.Contains(p) || BackwaterLanding.Contains(p)) return false;
             if (Along(p, SouthCrossing, 1.75f) || Along(p, NorthPass, 2.25f)) return false;
             if (p.x >= 50f && p.x < 60f && p.y < 64f) return true;
             if (p.x >= 60f && p.x < 75f && p.y >= 39.5f && p.y < 52f

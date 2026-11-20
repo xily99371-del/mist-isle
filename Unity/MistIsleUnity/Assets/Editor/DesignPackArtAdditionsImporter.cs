@@ -46,6 +46,7 @@ namespace MistIsle.Editor
             ImportLighthouseEastLookout();
             ImportForestMeadow();
             ImportForestEastSpring();
+            ImportTideCanal();
             Import(Source + "TidewindFootbridgeV1-source.png", null, "TidewindFootbridgeV1");
             Import(Source + "TidewindLookoutScopeV1-source.png", null, "TidewindLookoutScopeV1");
             Import(Source + "ForestSealGateV1-source.png", null, "ForestSealGateV1");
@@ -89,6 +90,25 @@ namespace MistIsle.Editor
         {
             Import(Source + "ForestEastSpringHeadV1-source.png", null, "ForestEastSpringHeadV1");
             Validate("ForestEastSpringHeadV1");
+        }
+
+        public static void ImportTideCanal()
+        {
+            const string hardware = Source + "TideCanalHardwareV1-source.png";
+            const string coral = Source + "TideCanalCoralV1-source.png";
+            Import(hardware, new RectInt(0, 0, 1200, 912), "TideCanalFerryV1");
+            Import(hardware, new RectInt(1200, 0, 525, 912), "FerryMooringPierV1");
+            Import(coral, new RectInt(0, 0, 900, 724), "CanalSeaweedCoralV1");
+            Import(coral, new RectInt(900, 0, 1272, 724), "CanalSlateCoralV1");
+            ValidateTideCanal();
+        }
+
+        private static void ValidateTideCanal()
+        {
+            Validate("TideCanalFerryV1");
+            Validate("FerryMooringPierV1");
+            Validate("CanalSeaweedCoralV1");
+            Validate("CanalSlateCoralV1");
         }
 
         [MenuItem("Mist Isle/Design Pack/Rebuild Art Additions With Backup")]
@@ -173,6 +193,7 @@ namespace MistIsle.Editor
             Validate("ForestSouthLanternPierV1");
             Validate("ForestMeadowFlowerBankV1");
             Validate("ForestEastSpringHeadV1");
+            ValidateTideCanal();
             Debug.Log("MIST_ISLE_DESIGN_ADDITIONS_VALIDATED: independent sprites with actual clear alpha and point imports.");
         }
 

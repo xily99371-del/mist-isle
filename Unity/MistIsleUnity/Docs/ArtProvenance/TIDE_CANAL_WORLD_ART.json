@@ -1,0 +1,67 @@
+{
+  "date": "2026-11-20",
+  "generator": "built-in image_gen.imagegen with true RGBA",
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M03_TidalRuins/Blueprint.png",
+    "Docs/MapDesignSource/v01/03_Objects/TidalRuins/Objects_Ruins_Architecture.png"
+  ],
+  "sourceSheets": [
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/TideCanalHardwareV1-source.png",
+      "generatedFilename": "exec-015da8c7-dd2d-48d1-81e4-a3b706dffa4e.png",
+      "sha256": "e2c7b2e643ccf0f0d0ac89ca42affcdce7f15ed957713e780421bd43847cccfd",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent source sheet for an original top-down pixel RPG. Reference 1 is the full submitted Mist Isle M03 Tidal Ruins blueprint; copy the visual language of the Floating Platform Set and the massive canal bank masonry from its asset kit, never reproduce the map. Reference 2 is the submitted Ruins Architecture prop atlas, for lilac-gray ashlar, dark structural cuts and aged yellow-green moss. Create exactly TWO reusable independent cutouts, side by side, with real empty RGBA between. LEFT: ONE symmetrical, broad oblong/octagonal rideable stone ferry slab. A visibly broad TOP floor of detailed gray-lavender ashlar, pale worn stone rim, central modest tide spiral of raised turquoise tesserae, no tall rail, no doorway, no stairs, both visible lateral edges flat boarding faces. Front-facing 3/4 from overhead as in the blueprint, large stone blocks under the TOP deck, dark stepped hanging rubble feet and narrow dark blue weathered undersides. Upper face is about half to two thirds of its overall painted height. Designed to be around 4.5 tiles wide and 2.65 tiles projected height and carry a character. Medium silhouette and coherent pixel clusters, strong enough stone edges at 180px wide. Right: ONE harbor mooring pier marker, tapered high narrow heavy blue-gray ashlar tower with lower wide two-step stone footing, simple glowing turquoise channel crystal in a deeply cut niche, minimal muted golden clip or trim, sparse sea-worn green moss. Clearly a wall pier with a strong square foundation, much more monumental than a lantern on a stick. Foot fully present; no other poles or attached fences. Each whole sprite isolated, strongly grounded silhouette, local shadows only inside the objects, no floor, no sea, no water/foam/splash reflections or effects, zero background outside silhouette, no drop shadows, no separate debris, no transparent holes in the central ferry deck, no ground slabs connected to the marker other than its own base, no text, no characters, no checkerboard. Use a clean small-cluster pixel aesthetic, contrast and front top-down perspective compatible with the approved environment reference.",
+      "outputs": [
+        {
+          "sprite": "TideCanalFerryV1",
+          "crop": [
+            0,
+            0,
+            1200,
+            912
+          ],
+          "sha256": "563eee826e8f44381e109a708bdc8b169c3d220029847d4f135c2fd12f0a5520"
+        },
+        {
+          "sprite": "FerryMooringPierV1",
+          "crop": [
+            1200,
+            0,
+            525,
+            912
+          ],
+          "sha256": "03b34e5f60465423ab24ae783a16e827a155db3d11be4cd7e94f6ffb1cfd64d7"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/TideCanalCoralV1-source.png",
+      "generatedFilename": "exec-0ce36a4e-b22e-4973-85e5-704044491521.png",
+      "sha256": "060c86a0e182042420d8ff64f9842b8e51d032440d8676d7f84af237742f1a1c",
+      "prompt": "Use case: stylized concept for original Mist Isle. Exactly TWO separate transparent pixel RPG shoreline props on one wide RGBA sheet, each isolated with large left-right margins and absolutely nothing between, at front three-quarter top-down angle. Reference 1 is the user-provided M03 Tidal Ruins blueprint. Reference only its Coral & Seaweed Props and canal rock/coral placement, and preserve its facing perspective. Reference 2 is the submitted Ruins Architecture asset atlas: match muted lavender-grey stone, small pixel clusters, moss and dark inked creases, no copying unrelated arches or chests. LEFT: one low irregular grouping of sea-green seaweed blades growing from a few dark slate stones and two small blunt-tipped coral branches, mostly muted dusty pink coral with tiny warmer tips. Well-rooted irregular silhouette about 1.65x wider than high, roughly ankle-to-waist height in game, not a large or bright magician crystal. RIGHT: one lower broad slate rock bank with three moss-capped dark lavender blue boulders and a few soft lavender/cool blue corals around their base, a few distinct upright seaweed blades in the lee. Natural broken faces and no stone base under entire object; lower and wider (~2x width to height). True empty transparent alpha outside each prop. Nothing else on sheet. Keep prop silhouette crisp at only 55–100px high with small clearly separated stepped clusters, no blurred edges, no geometry vector shapes, no shiny oil paint. Restrained organic colors so both look natural at the edge of a softly luminous blue canal. No floor piece, no water or reflections, no shadow outside shape, no cast light glow, no background, no text, no ocean scene, no labels, no gutters drawn. Both prop feet and blades fully in frame.",
+      "outputs": [
+        {
+          "sprite": "CanalSeaweedCoralV1",
+          "crop": [
+            0,
+            0,
+            900,
+            724
+          ],
+          "sha256": "f2e6d64e7aa7d25d5207877f272d2fa0c4113ab2f1ddcd62fd88cdbf6127a5e3"
+        },
+        {
+          "sprite": "CanalSlateCoralV1",
+          "crop": [
+            900,
+            0,
+            1272,
+            724
+          ],
+          "sha256": "1609873635cd512787ef5267dc92b41c19ffc8518d66328347a7518939b74bbf"
+        }
+      ]
+    }
+  ],
+  "import": "DesignPackArtAdditionsImporter.ImportTideCanal creates isolated resources in Assets/Resources/Art/MapDesignAdditions, trims reviewed top-left cells to visible alpha with one clear pixel around each edge, and keeps a bottom pivot, 16 PPU, point sampling, no mipmaps or compression."
+}

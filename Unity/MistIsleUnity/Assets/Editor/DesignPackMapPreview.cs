@@ -83,7 +83,7 @@ namespace MistIsle.Editor
                 Save(camera, 1600, 900, Path.Combine(directory, "M02_ROOT_BRIDGE-restored-world-only.png"));
                 CaptureTidewind(camera, directory);
                 CaptureGlowglade(camera, layout, root, directory);
-                CaptureTidalRuins(camera, layout, directory);
+                CaptureTidalRuins(camera, layout, root, directory);
                 CaptureLighthouse(camera, layout, root, directory);
                 File.WriteAllText(Path.Combine(directory, "capture-mode.txt"), "WORLD ONLY: Camera.Render in isolated temporary preview scene. No HUD, session progression or keyboard verification.\n");
                 Debug.Log("MIST_ISLE_DESIGN_PACK_PREVIEWS: " + directory);
@@ -192,7 +192,7 @@ namespace MistIsle.Editor
             Shot("forest-return-stair", new Vector2(83, 43.8f));
         }
 
-        private static void CaptureTidalRuins(Camera camera, CoastalWorldLayout layout, string directory)
+        private static void CaptureTidalRuins(Camera camera, CoastalWorldLayout layout, GameObject root, string directory)
         {
             Vector2 origin = DesignPackCatalog.GetMap("M03").Origin;
             camera.aspect = 16f / 9f;
@@ -215,16 +215,23 @@ namespace MistIsle.Editor
             Shot("western-snail-habitat", new Vector2(21.9f, 42.9f));
             Shot("sluice-before", new Vector2(38, 54f));
             Shot("crystal-court-before", new Vector2(91, 52));
+            layout.SetCollected("M03_TIDE_RESTORED_SHELLS");
+            Shot("ferry-quays-unpowered", new Vector2(55, 43.5f));
             camera.orthographicSize = 9.2f;
             Shot("conduit-bridge-before", new Vector2(91, 47));
             layout.OpenField("M03_WATER_CHANNEL");
             layout.OpenField("M03_CONDUIT");
-            layout.ResetCollected(id => DesignPackCatalog.TryGetInteraction(id, out var node)
+            layout.ResetCollected(id => id == "M03_TIDE_RESTORED_SHELLS" || DesignPackCatalog.TryGetInteraction(id, out var node)
                 && !string.IsNullOrEmpty(node.RequiredFieldId) && !layout.IsFieldOpen(node.RequiredFieldId));
             Shot("conduit-bridge-after", new Vector2(91, 47));
             camera.orthographicSize = 8.2f;
             Shot("sluice-after", new Vector2(38, 54f));
             Shot("crystal-court-after", new Vector2(91, 52));
+            Shot("ferry-quays-open", new Vector2(55, 43.5f));
+            root.GetComponentInChildren<DesignPackRuinsComposition>().ApplyGuardianRecovery(true, false);
+            layout.ResetCollected(id => DesignPackCatalog.TryGetInteraction(id, out var node)
+                && !string.IsNullOrEmpty(node.RequiredFieldId) && !layout.IsFieldOpen(node.RequiredFieldId));
+            Shot("ferry-backwater-restored", new Vector2(63.4f, 41.75f));
             camera.orthographicSize = 11.55f;
             Shot("tide-guardian-court", new Vector2(67.05f, 45.7f));
             camera.orthographicSize = 10.5f;

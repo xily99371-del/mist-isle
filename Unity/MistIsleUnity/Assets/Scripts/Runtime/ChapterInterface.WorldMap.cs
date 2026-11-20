@@ -20,8 +20,10 @@ namespace MistIsle.Runtime
         private static readonly Color ReturnTrailColor = new Color(.77f, .58f, 1f);
         private static readonly Color WaypointPinColor = new Color(1f, .56f, .44f);
         private static readonly Color SurveyTrailColor = new Color(.62f, .94f, .91f);
+        private static readonly Color FerryRouteColor = new Color(.43f, .76f, 1f);
         private const string WaypointLegend = "橙色菱形：已登记的巡路锚点";
         private const string RuinsCausewayCache = "M03_CAUSEWAY_CACHE";
+        private const string RuinsTideShellBed = DesignPackRuinsGeometry.BackwaterShells;
         private const string ForestEastSpringDew = DesignPackForestGeometry.EastSpringDew;
         private static readonly Vector2[] RuinsTempleTrail = {
             DesignPackRuinsGeometry.ArrivalCompass, new Vector2(20.5f, 41.65f),
@@ -85,6 +87,7 @@ namespace MistIsle.Runtime
                 && Session.Progress.storyFlags.Contains("M03_TIDE_TEMPLE");
             bool sluiceOpen = revealed && selectedRegion.Id == "M03" && shownChamber == null
                 && Session.Progress.completedFieldIds.Contains(DesignPackRuinsGeometry.WaterGate);
+            bool ferryChart = readTideHabitat || sluiceOpen;
             bool ruinsCacheTaken = surveyedRuins && Session.Progress.openedChestIds.Contains(RuinsCausewayCache);
             var waypoints = revealed && !showCenterMap && shownChamber == null
                 ? DesignPackWaypoints.ForRoom(selectedRegion.RoomId) : null;
@@ -109,6 +112,13 @@ namespace MistIsle.Runtime
                     ? "三处守护已经回应，遗迹北口通往灯塔。"
                     : "林地与遗迹可以自由选择先后。\n森印、潮印与晶印齐全后，灯塔通路开启。";
                 if (readCrystalHabitat) regionNote += "\n馆外晶簇栖地 · Lv.6–9";
+                if (ferryChart)
+                {
+                    regionNote = "浮台 · " + TideFerryChartLabel(sluiceOpen) + "\n浮台到蟹王，南石桥通档案馆。";
+                    if (surveyedRuins) regionNote += "\n南桥补给箱 · " + (ruinsCacheTaken ? "已领" : "未取");
+                    if (readCrystalHabitat) regionNote += (surveyedRuins ? "　" : "\n") + "晶簇栖地 · Lv.6–9";
+                    if (habitat != null) regionNote += "\n晶角蜗牛喜欢莓果团。";
+                }
                 if (forestReturnOpen)
                     regionNote = forestBridgeOpen ? "森印已回应。从圆台南阶下行，经泉边和根桥回古树。"
                         : "森印已回应。南阶已开放，谷地的树根桥仍可修复。";
@@ -125,6 +135,7 @@ namespace MistIsle.Runtime
                 if (habitat != null || surveyedForest || readCrystalHabitat || readTideHabitat) mapLegend += "\n淡紫色：已记录的伙伴栖地";
                 if (surveyedTidewind) mapLegend += "\n浅青虚线标出望台和补给小径";
                 if (surveyedRuins) mapLegend += "\n浅青虚线：双翼路线";
+                if (ferryChart) mapLegend += (surveyedRuins ? "　" : "\n") + (sluiceOpen ? "蓝色虚线：浮台水路" : "灰色虚线：浮台待通");
                 if (forestReturnOpen) mapLegend += "\n紫色虚线：南阶回路";
                 GUI.Label(new Rect(163, 465, 388, 109), "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n" + mapLegend, small);
             }
@@ -145,6 +156,7 @@ namespace MistIsle.Runtime
                 if (surveyedTidewind) DrawTidewindSurvey(mapRect, bounds, selectedRegion);
                 if (forestKnown) DrawForestSurvey(mapRect, bounds, selectedRegion, surveyedForest, forestBridgeOpen, forestReturnOpen);
                 if (surveyedRuins) DrawRuinsSurvey(mapRect, bounds, selectedRegion, ruinsCacheTaken);
+                if (ferryChart) DrawTideFerryChart(mapRect, bounds, selectedRegion, sluiceOpen);
 
                 var exits = shownChamber != null ? DesignPackCatalog.TravelExits(shownChamber.Id)
                     : showCenterMap ? DesignPackCatalog.TravelExits(DesignPackCompanionCenter.RoomId) : selectedRegion.Exits;
@@ -264,6 +276,46 @@ namespace MistIsle.Runtime
                 DrawChartDashes(LocalPoint(RuinsCacheTrail[RuinsCacheTrail.Length - 1]),
                     MapPoint(mapRect, bounds, cache.ApproachPosition), cacheColor);
                 DrawNamedPin(mapRect, bounds, cache.ApproachPosition, cacheTaken ? "补给箱 · 已领" : "补给箱 · 未取", cacheColor);
+            }
+        }
+
+        private string TideFerryChartLabel(bool sluiceOpen)
+        {
+            if (!sluiceOpen) return "控水台尚未恢复";
+            if (Session.LiveTideFerry is not { } ferry) return "水路已恢复";
+            if (ferry.Moving) return "横渡中";
+            return ferry.DockedAtWest ? "停靠西码头" : "停靠东码头";
+        }
+
+        private void DrawTideFerryChart(Rect mapRect, Rect bounds, DesignPackMap region, bool sluiceOpen)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+
+            Vector2 WestToMap(Vector2 point) => MapPoint(mapRect, bounds, region.Origin + point);
+            Vector2 west = region.Origin + DesignPackRuinsGeometry.WestPier;
+            Vector2 east = region.Origin + DesignPackRuinsGeometry.EastPier;
+            var path = DesignPackRuinsGeometry.WestPierPath;
+            const int pierIndex = 2;
+            for (int i = path.Length - 1; i > pierIndex; i--)
+                DrawChartDashes(WestToMap(path[i]), WestToMap(path[i - 1]), SurveyTrailColor);
+
+            Color inactive = new Color(.68f, .76f, .81f);
+            Color route = sluiceOpen ? FerryRouteColor : inactive;
+            DrawChartDashes(MapPoint(mapRect, bounds, west), MapPoint(mapRect, bounds, east), route);
+            DrawNamedPin(mapRect, bounds, west, "西码头", route, 15f);
+            DrawNamedPin(mapRect, bounds, east, "东码头", route, -14f);
+            if (sluiceOpen && Session.LiveTideFerry is { } ferry)
+                MapDot(mapRect, bounds, ferry.Position, new Color(.86f, .97f, 1f), 8f);
+
+            if (sluiceOpen && Session.Progress.seals.HasSeal("tidal-warden")
+                && DesignPackCatalog.TryGetInteraction(RuinsTideShellBed, out var shellBed))
+            {
+                Vector2 sideLanding = WestToMap(new Vector2(62.45f, 42.15f));
+                DrawChartDashes(MapPoint(mapRect, bounds, east), sideLanding, SurveyTrailColor);
+                DrawChartDashes(sideLanding, MapPoint(mapRect, bounds, shellBed.Position), SurveyTrailColor);
+                bool ready = Session.NodeAvailable(shellBed.Id);
+                DrawNamedPin(mapRect, bounds, shellBed.Position, ready ? "回水湾贝床 · 可采" : "回水湾贝床 · 恢复中",
+                    ready ? new Color(.54f, 1f, .63f) : inactive, -44f);
             }
         }
 
