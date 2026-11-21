@@ -76,6 +76,7 @@ namespace MistIsle.World
                 if (map.Id == "M03")
                 {
                     DesignPackRuinsComposition.Attach(mapRoot);
+                    DesignPackTwinSealCauseway.Attach(mapRoot, layout, art.Material);
                     DesignPackCrystalCourtGrounds.Attach(mapRoot, art.Material);
                     DesignPackRuinsNorthPass.Attach(mapRoot, art.Material);
                     DesignPackRuinsInterior.Attach(parent, mapRoot, layout, art.Material, onInteract);
@@ -138,6 +139,7 @@ namespace MistIsle.World
                     // or punch holes in deep-water collision beside the one authored dock.
                     bool ruinsWet = map.Id == "M03" && wet;
                     bool ruinsDeepWater = ruinsWet && !DesignPackRuinsGeometry.TideShallows.Contains(point);
+                    bool twinSealDeck = map.Id == "M03" && DesignPackRuinsGeometry.TwinSealDeckCell(new Vector2Int(x, y));
                     bool lighthouseSea = map.Id == "M04" && wet;
                     bool tidewindDeck = tidewind && wet && DesignPackTidewindGeometry.BridgeDeck.Contains(point);
                     if (tidewind && wet) route = false;
@@ -155,7 +157,7 @@ namespace MistIsle.World
                     if (wet && (!route || rootGap)) water[index] = tiles[44 + variant % 2];
                     if (tidewindDeck) bridgeFloor[index] = tiles[34];
                     if (landingDeck) bridgeFloor[index] = tiles[DesignPackCampLanding.Pier.Contains(point) ? 32 : 36];
-                    if (rootValley || ruinsDeepWater || lighthouseSea || plan.Blocked(point))
+                    if (!twinSealDeck && (rootValley || ruinsDeepWater || lighthouseSea || plan.Blocked(point)))
                     {
                         collision[index] = collider;
                         if (!wet && !tidewind && map.Id != "M04") cliff[index] = tiles[6 * 8 + variant];

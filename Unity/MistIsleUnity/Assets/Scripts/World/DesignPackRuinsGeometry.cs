@@ -14,6 +14,7 @@ namespace MistIsle.World
         internal const string TideHabitat = "M03_TIDE_ENCOUNTER";
         internal const string SluiceShells = "M03_SLUICE_SHELLS";
         internal const string BackwaterShells = "M03_TIDE_RESTORED_SHELLS";
+        internal const string TwinSealCrossingGate = "M03_TWIN_SEAL_CROSSING";
         internal static readonly Vector2 ArrivalCompass = new Vector2(15f, 39.05f);
         internal static readonly Vector2 TempleForkStair = new Vector2(26.83f, 43.17f);
         internal static readonly Vector2 WestPier = new Vector2(48.55f, 43f);
@@ -29,6 +30,12 @@ namespace MistIsle.World
         internal static readonly Rect TideShallows = new Rect(24, 49, 2, 7);
         internal static readonly Rect CrystalSpan = new Rect(89, 45, 4, 7);
         internal static readonly Rect CrystalShoreCanopyGap = Rect.MinMaxRect(101.5f, 24.25f, 111f, 34.15f);
+        internal static readonly RectInt TwinSealCrossingTiles = new RectInt(71, 45, 15, 11);
+        internal static readonly Vector2[] TwinSealCrossing = {
+            new Vector2(70.60f, 46.80f), new Vector2(72f, 47.28f), new Vector2(75.3f, 48.83f),
+            new Vector2(78.05f, 50.15f), new Vector2(81.18f, 51.54f), new Vector2(84.18f, 53f),
+            new Vector2(85.65f, 53.16f), new Vector2(87.1f, 53.69f), new Vector2(91f, 54f)
+        };
 
         // The layout establishes the landmark and route anchors. The plan leaves
         // water margins and platform endpoints to scene authoring.
@@ -98,5 +105,8 @@ namespace MistIsle.World
             }
             return false;
         }
+
+        internal static bool TwinSealDeckCell(Vector2Int cell)
+            => TwinSealCrossingTiles.Contains(cell) && Along((Vector2)cell + Vector2.one * .5f, TwinSealCrossing, 1.39f);
     }
 }

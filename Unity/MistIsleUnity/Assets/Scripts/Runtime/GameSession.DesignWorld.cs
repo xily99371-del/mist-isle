@@ -72,11 +72,14 @@ namespace MistIsle.Runtime
         public void RefreshDesignWorldConsequences()
         {
             bool forest = Progress.seals.HasSeal("glowglade-warden");
+            bool tide = Progress.seals.HasSeal("tidal-warden");
+            bool crystal = Progress.seals.HasSeal("crystal-warden");
             foreach (var consequence in GetComponentsInChildren<DesignPackWorldConsequences>(true))
                 consequence.ApplyForestRecovery(forest);
             foreach (var ruins in GetComponentsInChildren<DesignPackRuinsComposition>(true))
-                ruins.ApplyGuardianRecovery(Progress.seals.HasSeal("tidal-warden"), Progress.seals.HasSeal("crystal-warden"));
+                ruins.ApplyGuardianRecovery(tide, crystal);
             if (World == null) return;
+            World.SetFieldOpen(DesignPackRuinsGeometry.TwinSealCrossingGate, tide && crystal);
             RefreshForestPassages();
             RefreshLighthouseProgress();
             foreach (var target in World.Interactions.Where(value => value.Kind == "resource"))
@@ -192,7 +195,7 @@ namespace MistIsle.Runtime
             if (kind == "guardian" || kind == "boss")
             {
                 if (kind == "guardian" && Progress.seals.HasSeal(id))
-                { SayPages(DesignPackNarrative.AfterGuardian(id)); return true; }
+                { SayPages(DesignPackNarrative.AfterGuardian(id, World.IsFieldOpen(DesignPackRuinsGeometry.TwinSealCrossingGate))); return true; }
                 string prerequisite = id == "glowglade-warden" ? "M02_ROOT_BRIDGE" : id == "tidal-warden" ? "M03_WATER_CHANNEL"
                     : id == "crystal-warden" ? "M03_CONDUIT" : "M04_THREE_SEAL_GATE";
                 if (!Progress.completedFieldIds.Contains(prerequisite))
@@ -356,7 +359,7 @@ namespace MistIsle.Runtime
             Save(false); return true;
         }
 
-        private void ObserveDesignStory(string id, Action after = null)
+        private void ObserveDesignStory(string id, Action after = null, bool frameTwinBridge = false)
         {
             if (id == DesignPackTravelerHut.Journal && Progress.roomId == DesignPackTravelerHut.RoomId
                 && Progress.chapterCompleted && !HomecomingReplySent)
@@ -370,7 +373,8 @@ namespace MistIsle.Runtime
             {
                 DesignPackNarrative.ForestWaterfallLookout => DesignPackNarrative.ForestWaterfallNotes(
                     World.IsFieldOpen(DesignPackForestGeometry.LookoutShortcutGate)),
-                string story when story.StartsWith("after:", StringComparison.Ordinal) => DesignPackNarrative.AfterGuardian(story.Substring(6)),
+                string story when story.StartsWith("after:", StringComparison.Ordinal) => DesignPackNarrative.AfterGuardian(story.Substring(6),
+                    World.IsFieldOpen(DesignPackRuinsGeometry.TwinSealCrossingGate)),
                 _ => DesignPackNarrative.Observe(id, Progress.seals, Progress.chapterCompleted, HomecomingReplySent, LighthouseWestRelayRestored)
             };
             // Mark after the final page: quitting during a clue must not permanently swallow that clue.
@@ -382,6 +386,12 @@ namespace MistIsle.Runtime
             {
                 Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;
                 framePage = page => FocusStory(origin + (page == 0 ? new Vector2(33f, 44.45f) : new Vector2(31.75f, 48.45f)));
+            }
+            if (frameTwinBridge)
+            {
+                var path = DesignPackRuinsGeometry.TwinSealCrossing;
+                Vector2 focus = DesignPackCatalog.GetMap("M03").Origin + path[path.Length / 2] + Vector2.down * .9f;
+                framePage = page => { if (page == pages.Length - 1) FocusStory(focus); };
             }
             SayPages(pages, () => {
                 bool newSurvey = survey && !TidewindLookoutSurveyed;

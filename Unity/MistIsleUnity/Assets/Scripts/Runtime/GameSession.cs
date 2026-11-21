@@ -452,12 +452,14 @@ namespace MistIsle.Runtime
             SetPanel(GamePanel.Explore);
             if (outcome == BattleOutcome.Victory && kind == BattleKind.Guardian)
             {
+                const string crossing = DesignPackRuinsGeometry.TwinSealCrossingGate;
+                bool crossingWasOpen = World.IsFieldOpen(crossing);
                 Progress.seals.RecordGuardianVictory(encounterId);
                 RefreshDesignWorldConsequences();
                 Inventory.Add("resonance-capsule", 3);
                 Inventory.Add("berry-treat", 2);
                 Inventory.Add(ShopCatalog.CurrencyItemId, 25);
-                ObserveDesignStory("after:" + encounterId);
+                ObserveDesignStory("after:" + encounterId, frameTwinBridge: !crossingWasOpen && World.IsFieldOpen(crossing));
             }
             else if (outcome == BattleOutcome.Victory && kind == BattleKind.FinalBoss)
             {

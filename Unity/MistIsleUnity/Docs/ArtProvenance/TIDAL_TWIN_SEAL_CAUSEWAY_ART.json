@@ -1,0 +1,30 @@
+{
+    "date":  "2026-11-21",
+    "generator":  "built-in image_gen.imagegen transparent RGBA",
+    "source":  {
+                   "path":  "Assets/Art/MapDesignAdditions/Source/TwinSealCausewayV1-source.png",
+                   "generatedFilename":  "exec-ea8861c0-fc4a-43d9-b5ab-6aec04138033.png",
+                   "size":  [
+                                1774,
+                                887
+                            ],
+                   "sha256":  "01e00876d04d95006f46951aa4b1a7bb2914fe8dc6c3c846b78e648e5c03618e"
+               },
+    "outputs":  [
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/TwinSealCausewayV1.png",
+                        "size":  [
+                                     1756,
+                                     692
+                                 ],
+                        "sha256":  "53945c2749d269a1ecc54c66e1867bcd3ea85c8982862baa786d6bc800acd9c2"
+                    }
+                ],
+    "references":  [
+                       "Docs/MapDesignSource/v01/01_Maps/M03_TidalRuins/Blueprint.png",
+                       "Builds/Verification/20261121-design-0448/M03-world-before.png (0.4.47 Unity runtime composition)"
+                   ],
+    "import":  "DesignPackArtAdditionsImporter.ImportTwinSealCauseway trims one transparent sprite to the alpha bounds plus a one-pixel clear border without resampling. Runtime point sampling, 16 PPU, bottom-center pivot, no compression or mipmaps.",
+    "use":  "The three-arch causeway follows the blueprint route between the two seal courts. The deck\u0027s collision follows the actual tread, and live water remains visible below the three openings. Two earned guardian seals drive its reusable field state.",
+    "prompt":  "Use case: stylized-concept. Asset type: one single isolated transparent pixel-art traversable ancient stone causeway bridge for Mist Isle M03 Tidal Ruins. Reference image 1: approved M03 blueprint, only use its pale limestone ruin arches, controlled gold seams, moss and blue-crystal architectural colors. Reference image 2: current Unity wide area, use exact game 3/4 overhead top-down viewpoint and the Tide circle and Crystal circle\u0027s two distinct palettes. Create one grounded long arch bridge with clear continuous walkable stone deck, connecting lower-left (west) to upper-right (east) in the screen, projected slope rise 1 tile north for every 2 tiles east. Stair-free broad contiguous pale blue-gray worn flagstone deck, about 3 player body widths, slight sunken bluish/cyan narrow stone bands on its west and pale lilac cuts on east, subtle only. No glowing outline or runes. Whole structure width ~13 world units, total projected silhouette about 8 units high, with a substantial front face and three distinct broad dark OPEN arches underneath the walkable deck, pillars descend to just above water, transparent air fully through arch holes so environment water shows. Use monumental coherent old light limestone ashlar with real block thickness, side depth visible, wedge-shaped stones around the arches, weathered moss and a few small alpine flowers rooted in seams. Low carved edge curbs, naturally imperfect chipped parts, both ends open with fully visible step-free landing lips, no towers or pillars standing on the walking surface. Crisp clustered pixel shading, faceted stone edges like the original hand-held RPG architecture, modest colors, consistent orthographic view, no vanishing point, no blur. Genuine alpha outside the whole silhouette and inside all arch holes, entire bridge fits within margins. No BG tiles, scenery, water surface, particles, characters, interface, map, text, sheet, logos or border."
+}

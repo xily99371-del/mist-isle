@@ -712,6 +712,13 @@
       "Assets/Resources/Art/MapDesignAdditions/ForestWaterfallOverlookV1.png"
     ]
   },
+  "tidal_twin_seal_causeway_art": {
+    "source_record": "Docs/ArtProvenance/TIDAL_TWIN_SEAL_CAUSEWAY_ART.json",
+    "method": "One independent limestone bridge with transparent arch openings and separate deck geometry",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/TwinSealCausewayV1.png"
+    ]
+  },
   "production_limitations": [
     "The four seal guardians and the three starter families have registered battle action frames. Complete battle motion and evolution animations for the remaining wild species are pending.",
     "Imagegen extraction is not pixel-identical lossless extraction; do not describe the resulting candidate cutouts as final approved production pixels.",

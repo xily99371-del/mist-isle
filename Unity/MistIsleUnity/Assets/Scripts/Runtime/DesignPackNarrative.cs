@@ -95,7 +95,9 @@ namespace MistIsle.Runtime
             }
         }
 
-        public static StoryLine[] AfterGuardian(string guardianId)
+        public static StoryLine[] AfterGuardian(string guardianId) => AfterGuardian(guardianId, false);
+
+        internal static StoryLine[] AfterGuardian(string guardianId, bool twinCrossingOpen)
         {
             switch (guardianId)
             {
@@ -104,11 +106,15 @@ namespace MistIsle.Runtime
                     L("traveler", "我会告诉营地的人，这条路可以一起照看了。回去时走南阶，顺着东岸泉边的路过根桥。药草要留根，走路也慢一点。"),
                     L("narrator", "古树环庭的森息药草也舒展开花穗。轻取花粉，草香能让受伤的伙伴缓一口气。萤火草甸北缘的苔径重新亮起来了，沿着它往西，护苗人的旧木牌还在等你。"));
                 case "tidal-warden": return Lines(
-                    L("narrator", "断潮蟹王松开钳子，潮印在石槽里浮现。它让开一段水道，水声沿渠道传回前庭，浅湾里也重新有了来去的余地。"),
+                    L("narrator", twinCrossingOpen
+                        ? "断潮蟹王交出潮印，水势稳住桥墩。晶印的光沿石梁延伸过来，两座圆庭之间的石桥接通了。"
+                        : "断潮蟹王松开钳子，潮印在石槽里浮现。它让开一段水道，水声沿渠道传回前庭，浅湾里也重新有了来去的余地。"),
                     L("traveler", "这一次，水能走自己的路，小家伙们也能回去。东码头旁的贝床露出来了，回程前可以带几枚空贝壳回伙伴中心。"),
                     L("narrator", "潮印记录了另一种见证：保护可以给来往留出空间。蟹王继续照看潮头，把通行的承诺交给你们带向灯塔。"));
                 case "crystal-warden": return Lines(
-                    L("narrator", "棱晶蛇王收拢晶光，晶印在导槽上方凝聚。断续的脉冲终于沿正确的方向送出，旧档案的字迹在光中清晰起来。"),
+                    L("narrator", twinCrossingOpen
+                        ? "棱晶蛇王交出晶印，晶光沿石梁接合。潮印已稳住墩下的水，两座圆庭之间的石桥接通了。"
+                        : "棱晶蛇王收拢晶光，晶印在导槽上方凝聚。断续的脉冲终于沿正确的方向送出，旧档案的字迹在光中清晰起来。"),
                     L("traveler", "让林地和水道的声音也到灯塔去吧。只听自己的回声，就不知道还有谁在等。"),
                     L("narrator", "晶印留下传递的见证：网络恢复，是为了送达彼此的消息。守卫留下照看导能核心，你们带走它愿意向灯塔作出的回应。"));
                 case "lighthouse-warden": return Lines(

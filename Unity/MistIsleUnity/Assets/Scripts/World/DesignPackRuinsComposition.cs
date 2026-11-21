@@ -488,7 +488,7 @@ namespace MistIsle.World
                     new Color(.46f,.77f,1f), 7.3f, .24f);
             }
             foreach (var foot in new[] { new Vector2(61.6f, 47.6f), new Vector2(63.3f, 49.35f),
-                new Vector2(71.25f, 49.25f), new Vector2(73f, 47.7f) })
+                new Vector2(71.25f, 49.25f), new Vector2(73f, 45f) })
             {
                 if (Wet(Mathf.FloorToInt(foot.x), Mathf.FloorToInt(foot.y))) continue;
                 Pillar(transform, "Tide arena load-bearing outer pillar", foot, 1.25f, 5.6f, TideStone, true);

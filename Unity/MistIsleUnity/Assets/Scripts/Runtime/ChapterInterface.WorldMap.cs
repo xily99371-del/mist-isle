@@ -21,6 +21,7 @@ namespace MistIsle.Runtime
         private static readonly Color WaypointPinColor = new Color(1f, .56f, .44f);
         private static readonly Color SurveyTrailColor = new Color(.62f, .94f, .91f);
         private static readonly Color FerryRouteColor = new Color(.43f, .76f, 1f);
+        private static readonly Color TwinSealBridgeColor = new Color(1f, .82f, .47f);
         private static readonly Color ForestClearingTrailColor = new Color(.98f, .68f, .83f);
         private static readonly Color ForestLookoutTrailColor = new Color(.50f, .82f, 1f);
         private static readonly Color TidewindShortcutColor = new Color(.99f, .79f, .43f);
@@ -104,6 +105,8 @@ namespace MistIsle.Runtime
                 && Session.Progress.storyFlags.Contains("M03_TIDE_TEMPLE");
             bool sluiceOpen = revealed && selectedRegion.Id == "M03" && shownChamber == null
                 && Session.Progress.completedFieldIds.Contains(DesignPackRuinsGeometry.WaterGate);
+            bool twinSealCrossingOpen = revealed && selectedRegion.Id == "M03" && shownChamber == null
+                && Session.World.IsFieldOpen(DesignPackRuinsGeometry.TwinSealCrossingGate);
             bool ferryChart = readTideHabitat || sluiceOpen;
             bool ruinsCacheTaken = surveyedRuins && Session.Progress.openedChestIds.Contains(RuinsCausewayCache);
             var waypoints = revealed && !showCenterMap && shownChamber == null
@@ -113,7 +116,9 @@ namespace MistIsle.Runtime
             if (lighthouseChart) DrawLighthouseChartNotes(revealed, returnOpen);
             else
             {
-                string subtitle = surveyedRuins ? "罗盘前庭 · 分路记录\n北侧阶道通往灯塔庭院"
+                string subtitle = twinSealCrossingOpen
+                    ? "两印石桥已通\n" + (Session.HasThreeSeals ? "三印齐全，北门通灯塔" : "北门仍需森印")
+                    : surveyedRuins ? "罗盘前庭 · 分路记录\n北侧阶道通往灯塔庭院"
                     : selectedRegion.Id == "M03" ? "潮汐神殿与晶簇档案馆\n北侧阶道通往灯塔庭院"
                     : forestChart ? surveyedForest ? "辉光林地 · 南门巡路记\n西岔去萤火草甸，北路到古树"
                         : forestBridgeOpen ? "辉光林地 · 东岸泉畔\n过根桥沿小径往东南走" : "辉光林地\n从南入口进入林地"
@@ -187,11 +192,12 @@ namespace MistIsle.Runtime
                 if (headwaterKnown) mapLegend += "\n水蓝线：双瀑东岸回环";
                 if (surveyedRuins) mapLegend += "\n浅青虚线：双翼路线";
                 if (ferryChart) mapLegend += (surveyedRuins ? "　" : "\n") + (sluiceOpen ? "蓝色虚线：浮台水路" : "灰色虚线：浮台待通");
+                if (twinSealCrossingOpen) mapLegend += "\n金色虚线：两座圆庭之间的石桥";
                 if (forestReturnOpen) mapLegend += "\n紫色虚线：南阶回路";
                 if (forestClearingFound) mapLegend += (forestReturnOpen ? "　" : "\n") + "粉色虚线：花圃支路";
                 if (forestLookoutShortcutOpen) mapLegend += "\n浅蓝虚线：瀑布近路";
                 var legendRect = chartStatus == null
-                    ? new Rect(163, 465, 388, forestLookoutShortcutOpen ? 145 : 109)
+                    ? new Rect(163, 465, 388, forestLookoutShortcutOpen || twinSealCrossingOpen ? 145 : 109)
                     : new Rect(163, 473, 388, 145);
                 GUI.Label(legendRect, "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n" + mapLegend, small);
             }
@@ -224,6 +230,13 @@ namespace MistIsle.Runtime
                 if (forestLookoutKnown || forestLookoutShortcutOpen)
                     DrawForestLookoutChart(mapRect, bounds, selectedRegion, forestLookoutKnown, forestLookoutShortcutOpen);
                 if (surveyedRuins) DrawRuinsSurvey(mapRect, bounds, selectedRegion, ruinsCacheTaken);
+                if (twinSealCrossingOpen && Event.current.type == EventType.Repaint)
+                {
+                    var bridge = DesignPackRuinsGeometry.TwinSealCrossing;
+                    DrawChartPath(mapRect, bounds, selectedRegion.Origin, bridge, TwinSealBridgeColor);
+                    DrawNamedPin(mapRect, bounds, selectedRegion.Origin + bridge[bridge.Length / 2],
+                        "两印石桥", TwinSealBridgeColor, -28f);
+                }
                 if (ferryChart) DrawTideFerryChart(mapRect, bounds, selectedRegion, sluiceOpen);
 
                 var exits = shownChamber != null ? DesignPackCatalog.TravelExits(shownChamber.Id)

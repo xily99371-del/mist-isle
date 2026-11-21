@@ -298,6 +298,15 @@ namespace MistIsle.Editor
             Shot("tide-guardian-court", new Vector2(67.05f, 45.7f));
             camera.orthographicSize = 10.5f;
             Shot("crystal-guardian-court", new Vector2(91, 58.7f));
+            camera.orthographicSize = 5.6f;
+            Shot("twin-seal-crossing-closed", new Vector2(78, 48.4f));
+            layout.OpenField("M03_TWIN_SEAL_CROSSING");
+            root.GetComponentInChildren<DesignPackRuinsComposition>().ApplyGuardianRecovery(true, true);
+            Shot("twin-seal-crossing-open", new Vector2(78, 48.4f));
+            Shot("twin-seal-tide-landing", new Vector2(71.5f, 47.85f));
+            Shot("twin-seal-crystal-landing", new Vector2(84.57f, 52.35f));
+            camera.orthographicSize = 8.4f;
+            Shot("twin-seal-crossing-overview", new Vector2(78.5f, 47.55f));
             camera.orthographicSize = 10.8f;
             Shot("crystal-east-bluff", new Vector2(96.25f, 56.7f));
             Shot("central-canal", new Vector2(54.5f, 43));

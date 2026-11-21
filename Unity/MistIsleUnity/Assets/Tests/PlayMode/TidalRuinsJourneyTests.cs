@@ -25,6 +25,7 @@ namespace MistIsle.Tests
         private const string Shells = "M03_TIDE_RESTORED_SHELLS";
         private const string SluiceShells = "M03_SLUICE_SHELLS";
         private const string Prism = "M03_CRYSTAL_RESTORED_PRISM";
+        private const string TwinSealCrossing = "M03_TWIN_SEAL_CROSSING";
         private GameObject root;
         private GameSession session;
         private Transform ruins;
@@ -400,6 +401,7 @@ namespace MistIsle.Tests
             yield return WinGuardian("crystal-warden");
             Assert.That(composition.CrystalRecovered, Is.True);
             Assert.That(composition.TideRecovered, Is.False);
+            Assert.That(session.World.IsFieldOpen(TwinSealCrossing), Is.False, "The Crystal Seal alone cannot connect the courts.");
             Assert.That(Target(Prism).CanInteract, Is.True);
             Assert.That(Target(Shells).CanInteract, Is.False);
             yield return Interact(Prism);
@@ -408,8 +410,9 @@ namespace MistIsle.Tests
 
             yield return Interact(WaterGate);
             yield return OpeningTestDriver.FinishDialogue(session);
-            yield return WinGuardian("tidal-warden");
+            yield return WinGuardian("tidal-warden", reportsTwinCrossing: true);
             Assert.That(composition.TideRecovered, Is.True);
+            Assert.That(session.World.IsFieldOpen(TwinSealCrossing), Is.True);
             yield return Interact(Shells);
             Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(3));
             yield return Restart();
@@ -417,6 +420,8 @@ namespace MistIsle.Tests
             Assert.That(composition.TideRecovered && composition.CrystalRecovered, Is.True);
             Assert.That(Target(Shells).CanInteract || Target(Prism).CanInteract, Is.False);
             Assert.That(session.Progress.seals.Count, Is.EqualTo(2));
+            Assert.That(session.World.IsFieldOpen(TwinSealCrossing), Is.True);
+            Assert.That(session.World.IsFieldOpen("C03_04"), Is.False);
             Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(3));
             Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(3));
             Assert.That(session.Party.Count, Is.EqualTo(2));
@@ -432,15 +437,57 @@ namespace MistIsle.Tests
             Assert.That(session.Progress.seals.HasSeal("crystal-warden"), Is.False);
             Assert.That(session.World.IsFieldOpen(Conduit), Is.False);
             Assert.That(session.World.IsFieldOpen("C03_04"), Is.False);
+            Assert.That(session.World.IsFieldOpen(TwinSealCrossing), Is.False, "The Tide Seal alone cannot connect the courts.");
             Assert.That(Target(Shells).CanInteract, Is.True);
             Assert.That(Target(Prism).CanInteract, Is.False);
             yield return Interact(Conduit);
             yield return OpeningTestDriver.FinishDialogue(session);
-            yield return WinGuardian("crystal-warden");
+            yield return WinGuardian("crystal-warden", reportsTwinCrossing: true);
+            Assert.That(session.World.IsFieldOpen(TwinSealCrossing), Is.True);
             yield return Restart();
             Assert.That(session.Progress.seals.Count, Is.EqualTo(2));
             Assert.That(session.World.IsFieldOpen("C03_04"), Is.False);
+            Assert.That(session.World.IsFieldOpen(TwinSealCrossing), Is.True);
             Assert.That(Target(Shells).CanInteract && Target(Prism).CanInteract, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator AnOldTwoSealSaveWalksTheTwoCourtsBothWaysAndStillNeedsTheForestSeal()
+        {
+            var midspan = new Vector2(78.05f, 50.15f);
+            var bounds = session.World.GetBounds("tidal-0");
+            var waterCell = Vector3Int.FloorToInt(midspan);
+            Assert.That(ruins.Find("Water").GetComponent<Tilemap>().HasTile(waterCell), Is.True);
+            var footprint = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            Assert.That(PlayerFootprintSafety.IsClear(footprint, origin + midspan, bounds), Is.False,
+                "An unsafe saved foot in the closed channel needs to fall back onto dry ground.");
+
+            session.Progress.openingStage = (int)OpeningStage.None;
+            session.Progress.completedFieldIds.AddRange(new[] { WaterGate, Conduit });
+            session.Progress.seals.RecordGuardianVictory("crystal-warden");
+            session.Progress.seals.RecordGuardianVictory("tidal-warden");
+            session.Save(false);
+
+            yield return Restart();
+            Assert.That(session.OpeningPhase, Is.EqualTo(OpeningStage.None));
+            Assert.That(session.World.IsFieldOpen(TwinSealCrossing), Is.True);
+            Assert.That(session.Progress.completedFieldIds, Is.EquivalentTo(new[] { WaterGate, Conduit }));
+            Assert.That(session.HasThreeSeals, Is.False);
+            Assert.That(session.World.IsFieldOpen("C03_04"), Is.False);
+            Assert.That(ruins.Find("Water").GetComponent<Tilemap>().HasTile(waterCell), Is.True,
+                "Restoring the deck should keep the flowing water underneath it.");
+
+            Vector2[] route = {
+                new Vector2(70.6f, 46.8f), new Vector2(72f, 47.28f), new Vector2(75.3f, 48.83f),
+                new Vector2(78.05f, 50.15f), new Vector2(81.18f, 51.54f), new Vector2(84.18f, 53f),
+                new Vector2(85.65f, 53.16f), new Vector2(87.1f, 53.69f), new Vector2(91f, 54f)
+            };
+            Move(origin + route[0]);
+            yield return WalkRealFeet(route.Skip(1).ToArray());
+            yield return WalkRealFeet(route.Reverse().Skip(1).ToArray());
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
+            Assert.That(session.Progress.seals.Count, Is.EqualTo(2));
+            Assert.That(session.World.IsFieldOpen("C03_04"), Is.False);
         }
 
         [UnityTest]
@@ -659,7 +706,7 @@ namespace MistIsle.Tests
             finally { body.linearVelocity = Vector2.zero; motor.enabled = enabled; }
         }
 
-        private IEnumerator WinGuardian(string id, bool arrivedOnFoot = false)
+        private IEnumerator WinGuardian(string id, bool arrivedOnFoot = false, bool reportsTwinCrossing = false)
         {
             if (arrivedOnFoot) yield return TapNearby(id);
             else yield return Interact(id);
@@ -668,7 +715,25 @@ namespace MistIsle.Tests
             for (int i = 0; i < 80 && session.Battle.Outcome == BattleOutcome.Ongoing; i++) session.Act(BattleAction.Attack);
             Assert.That(session.Battle.Outcome, Is.EqualTo(BattleOutcome.Victory));
             session.LeaveBattle();
+            CoastalCamera crossingCamera = null;
+            if (reportsTwinCrossing)
+            {
+                Assert.That(session.DialogueText, Does.Contain("两座圆庭之间的石桥接通了"));
+                Assert.That(session.DialoguePageCount, Is.EqualTo(3));
+                crossingCamera = Camera.main.GetComponent<CoastalCamera>();
+                Vector2 firstFocus = crossingCamera.FocusPoint.Value;
+                yield return new WaitForSecondsRealtime(.18f);
+                session.AdvanceDialogue();
+                Assert.That(Vector2.Distance(crossingCamera.FocusPoint.Value, firstFocus), Is.LessThan(.2f));
+                yield return new WaitForSecondsRealtime(.18f);
+                session.AdvanceDialogue();
+                Assert.That(session.DialoguePageIndex, Is.EqualTo(2));
+                Assert.That(crossingCamera.FocusSize, Is.Null);
+                Assert.That(Vector2.Distance(crossingCamera.FocusPoint.Value, origin + new Vector2(78f, 50f)), Is.LessThan(4f));
+                Assert.That(Vector2.Distance(crossingCamera.FocusPoint.Value, firstFocus), Is.GreaterThan(6f));
+            }
             yield return OpeningTestDriver.FinishDialogue(session);
+            if (crossingCamera != null) Assert.That(crossingCamera.FocusPoint, Is.Null);
         }
 
         private static IEnumerator WaitForDock(DesignPackTideFerry ferry)
