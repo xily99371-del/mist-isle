@@ -50,7 +50,8 @@ namespace MistIsle.World
                 SetOpeningLandmarks(map, layout);
                 if (map.Id == "M01")
                 {
-                    DesignPackTidewindScene.Attach(mapRoot);
+                    DesignPackTidewindScene.Attach(mapRoot,
+                        layout.Interactions.Single(item => item.Id == DesignPackTidewindScene.HeadwaterMark));
                     DesignPackTidewindRiverCourt.Attach(mapRoot, art.Material);
                     DesignPackTidewindSupplies.Attach(mapRoot, layout, art.Material, onInteract);
                 }

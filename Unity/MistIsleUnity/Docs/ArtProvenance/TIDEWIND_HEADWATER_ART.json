@@ -1,0 +1,72 @@
+{
+    "date":  "2026-11-21",
+    "generator":  "built-in image_gen.imagegen transparent RGBA",
+    "source":  {
+                   "path":  "Assets/Art/MapDesignAdditions/Source/TidewindHeadwaterV1-source.png",
+                   "generatedFilename":  "exec-503973fb-896d-48d8-bf89-622087358109.png",
+                   "size":  [
+                                2172,
+                                724
+                            ],
+                   "sha256":  "d8b3c5b0b6c6a09161cc3b0c3da1d2b56667d119565738c708409465b4bdc0e1"
+               },
+    "references":  [
+                       "Docs/MapDesignSource/v01/01_Maps/M02_Glowglade/Blueprint.png (visually titled M01 Tidewind Path)",
+                       "Builds/Verification/20261121-design-0445/M01-headwater-before.png (copy of the 0.4.44 Unity preview used as the second image reference)"
+                   ],
+    "outputs":  [
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/TidewindHeadwaterUpperWestV1.png",
+                        "crop":  [
+                                     0,
+                                     0,
+                                     540,
+                                     724
+                                 ],
+                        "sha256":  "d288fc7fa3af9ca57617058889cf19aff2ad734e289dfa047b39fc08fa87f59e"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/TidewindHeadwaterUpperEastV1.png",
+                        "crop":  [
+                                     540,
+                                     0,
+                                     335,
+                                     724
+                                 ],
+                        "sha256":  "106ea242ff5a198a95bd7f13aeba2a165f2a6b7cfded36d9f14ad4f3b236a756"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/TidewindHeadwaterLowerWestV1.png",
+                        "crop":  [
+                                     875,
+                                     0,
+                                     465,
+                                     724
+                                 ],
+                        "sha256":  "e3240e58f035c647652a8c5fcbea88f91de39237321673c81150a451dc67799c"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/TidewindHeadwaterLowerEastV1.png",
+                        "crop":  [
+                                     1340,
+                                     0,
+                                     420,
+                                     724
+                                 ],
+                        "sha256":  "a33d31834be071c2b41d067a708c8a85204cf188138be5d3ccd8ccec0acc72db"
+                    },
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/TidewindHeadwaterFallV1.png",
+                        "crop":  [
+                                     1820,
+                                     230,
+                                     268,
+                                     372
+                                 ],
+                        "sha256":  "8df016ff14eb9cb98c3fb9809cfff783af0e10ba1e1c1347d144b58f9fe68a1e"
+                    }
+                ],
+    "import":  "DesignPackArtAdditionsImporter.ImportTidewindHeadwater crops five separate parts. Runtime sprites use bottom-center pivots, 16 PPU, point filtering, no compression and no mipmaps. The cascade crop keeps its translucent water and clips the source gutter.",
+    "use":  "Four separate slate shoulders frame two descending water curtains. The curtain textures are composited with independent current and foam layers. Terrain collision is supplied independently.",
+    "prompt":  "A WIDE 3:1 game production atlas of 3 separate real RGBA transparent pixel-art elements, isolated with clear gutters. This is for the two waterfalls at the north headwater of the original Mist Isle M01 Tidewind Path. Attached first image is the user\u0027s approved M01 map blueprint, use the two waterfall cliff shelves on its left of the northern forest gate as silhouette reference. Reference 2 is our current actual pixel game art with authentic blue slate and yellow-green grass, for palette and authored pixel scale only. Left and middle each about 38% of source sheet width, right about 19%. LEFT asset: one broad group of two left/right blue-gray craggy rock shoulders with evergreen moss, grass lip and irregular layered stone faces shown in a mild 3/4 top-down RPG game camera. Both shoulders raised 3 apparent tiles high and entire shelf about 15 tiles wide. Genuinely transparent central gap (about 26% of total width at x~50% of artwork) from top to bottom to fit a narrow upper waterfall. Left shoulder about 41% width and right about 33%. Both have lower rock toes and bright mossy top lip, mostly stone face, irregular believable chipped stepping across rock columns, each side larger than a standing human. No projecting rock between shoulders and no lower connection across gap. MIDDLE asset: second, visually distinct pair of irregular rocky shoulders forming the lower waterfall shelf with a slightly narrower truly transparent center passage about 26% width, centered at x52%. Shorter weathered lower ledge with deep blue-gray canted rocks, creeping yellow-green grass and 2–3 rooted small pale wildflower bunches on shoulder. Readable vertical stone faces, stagger ground toes as if beside real river. No scene around them. RIGHT asset: a single transparent small gently fanned falling WATER CURTAIN, no rocks or terrain, divided into three white pale aqua vertical sheets, upper lip slightly narrower, central subtle transparency, detached blue-white splash should stay close to foot and strongly reads as vertical gravity across frame, 3/4 overhead RPG game. No wide water rectangle or horizontal striped conveyor. The three elements referenced only in style, independently cropped, crisp stepped true pixel clusters, restrained silhouette and cold bright cyan accents on water. Empty areas and holes must be real transparent alpha=0 without checkerboard, detached props, drop shadows, UI, text, sky, background canvas, player or creature."
+}

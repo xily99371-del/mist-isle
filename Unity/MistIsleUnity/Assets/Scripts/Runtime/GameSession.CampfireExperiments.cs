@@ -33,10 +33,13 @@ namespace MistIsle.Runtime
         public string CampfireExperimentRequirement(int materialMask)
         {
             if (Panel != GamePanel.Campfire || !CampfireExperimentsUnlocked) return "完成首次捕获教学后开放试制";
-            if (!CampfireExperiments.IsValidCombination(materialMask)) return "选择两到三种不同原料";
+            if (!CampfireExperiments.IsValidCombination(materialMask)) return "选择两到三份原料";
             for (int i = 0; i < CampfireExperiments.Materials.Count; i++)
-                if ((materialMask & (1 << i)) != 0 && Inventory.GetCount(CampfireExperiments.Materials[i]) < 1)
+            {
+                int amount = CampfireExperiments.MaterialQuantity(materialMask, i);
+                if (amount > 0 && Inventory.GetCount(CampfireExperiments.Materials[i]) < amount)
                     return "原料不足";
+            }
             CampfireRecipe known = FindCampfireMixture(materialMask);
             if (known == null) return CampfireExperiments.HasRoomForOutput(Inventory) ? null : "试制材料已装满";
             if (!CraftingService.CanCraft(Inventory, known, out string reason)) return reason.TrimEnd('。');

@@ -815,6 +815,61 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TidewindHeadwaterMarkRecordsTheDryBranchOnlyAfterReadingAndKeepsTheForestExitOpen()
+        {
+            const string markId = "M01_HEADWATER_MARK";
+            ResumeExploration("moss-lumi", "coast-0");
+            var region = DesignPackCatalog.GetMap("M01");
+            var forestExit = region.Exits.Single(exit => exit.TargetMap == "M02");
+            var bounds = session.World.GetBounds("coast-0");
+            var footprint = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            foreach (var local in new[] { new Vector2(39.85f, 42.45f), new Vector2(37.47f, 44.55f),
+                new Vector2(37.50f, 46.05f), new Vector2(37.65f, 48.8f), new Vector2(39.7f, 49.6f) })
+                Assert.That(PlayerFootprintSafety.IsClear(footprint, region.Origin + local, bounds), Is.True, local.ToString());
+            Assert.That(session.World.IsFieldOpen(forestExit.Id), Is.True);
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain(markId));
+            var visitedBefore = session.Progress.visitedMapIds.ToArray();
+
+            var approach = Vector2.right * .79f;
+            yield return Interact(Target(markId), approach);
+            var camera = Camera.main.GetComponent<CoastalCamera>();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.DialogueText, Does.Contain("水位").Or.Contain("涨水"));
+            Assert.That(session.DialoguePageCount, Is.EqualTo(2));
+            Assert.That(session.Progress.pendingStoryId, Is.EqualTo(markId));
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain(markId));
+            Assert.That(camera.FocusPoint, Is.Not.Null);
+            Assert.That(camera.FocusSize, Is.Null);
+
+            yield return RestartFromDisk();
+            camera = Camera.main.GetComponent<CoastalCamera>();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain(markId));
+            Assert.That(camera.FocusPoint, Is.Not.Null);
+            Vector2 lowerFall = camera.FocusPoint.Value;
+            yield return new WaitForSecondsRealtime(.18f);
+            session.AdvanceDialogue();
+            Assert.That(session.DialoguePageIndex, Is.EqualTo(1));
+            Assert.That(session.DialogueText, Does.Contain("古树环庭"));
+            Assert.That(camera.FocusPoint.Value.y, Is.GreaterThan(lowerFall.y + 3f));
+            Assert.That(camera.FocusSize, Is.Null);
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain(markId));
+            yield return ReadDialogue();
+
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            Assert.That(camera.FocusPoint, Is.Null);
+            Assert.That(session.Progress.pendingStoryId, Is.Null);
+            Assert.That(session.Progress.storyFlags, Does.Contain(markId));
+            Assert.That(session.World.IsFieldOpen(forestExit.Id), Is.True);
+            Assert.That(session.IsWaypointUnlocked("east-bridge"), Is.False);
+            CollectionAssert.AreEquivalent(visitedBefore, session.Progress.visitedMapIds);
+            yield return Interact(Target(markId), approach);
+            yield return ReadDialogue();
+            Assert.That(session.Saves.TryLoad(session.Catalog, out var saved, out var reason), Is.True, reason);
+            Assert.That(saved.storyFlags.Count(id => id == markId), Is.EqualTo(1));
+        }
+
+        [UnityTest]
         public IEnumerator TidewindRockShortcutRevealsAReusableCrystalDepositAndPreservesItsCooldown()
         {
             const string shortcutId = "M01_ROCK_SHORTCUT";

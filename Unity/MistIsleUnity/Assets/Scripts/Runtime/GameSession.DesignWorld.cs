@@ -369,8 +369,16 @@ namespace MistIsle.Runtime
             // Mark after the final page: quitting during a clue must not permanently swallow that clue.
             Progress.pendingStoryId = id;
             bool survey = id == DesignPackTidewindGeometry.Lookout && Progress.roomId == "coast-0";
+            bool headwater = id == DesignPackNarrative.TidewindHeadwaterMark && Progress.roomId == "coast-0";
+            Action<int> framePage = survey ? FrameTidewindSurvey : null;
+            if (headwater)
+            {
+                Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;
+                framePage = page => FocusStory(origin + (page == 0 ? new Vector2(33f, 44.45f) : new Vector2(31.75f, 48.45f)));
+            }
             SayPages(pages, () => {
                 bool newSurvey = survey && !TidewindLookoutSurveyed;
+                bool newHeadwater = headwater && !Progress.storyFlags.Contains(id);
                 bool newShellLesson = id == DesignPackNarrative.CampShellSign && !ShellCalmTrainingUnlocked;
                 if (!Progress.storyFlags.Contains(id)) Progress.storyFlags.Add(id);
                 Progress.pendingStoryId = null;
@@ -382,10 +390,11 @@ namespace MistIsle.Runtime
                     Notify("外海驿站已收到求援回执。");
                 }
                 if (newSurvey) Notify("航图已记录北林门、东侧遗迹路和背风坡补给支路。按 M 查看。");
+                if (newHeadwater) Notify("航图已记下双瀑东岸的小路。按 M 查看。");
                 if (newShellLesson) Notify("已记录贝声安抚的方法。伙伴中心训练台可查看。");
                 Save(false);
                 after?.Invoke();
-            }, survey ? FrameTidewindSurvey : null);
+            }, framePage);
         }
 
         public void BuySupply(string id)

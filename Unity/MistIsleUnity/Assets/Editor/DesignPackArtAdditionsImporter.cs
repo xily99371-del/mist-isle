@@ -40,6 +40,7 @@ namespace MistIsle.Editor
             Import(Source + "SupplyShopV1-source.png", null, "SupplyShopV1");
             ImportHarborCamp();
             ImportTidewindEasternRuins();
+            ImportTidewindHeadwater();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -79,6 +80,26 @@ namespace MistIsle.Editor
             Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(646, 164, 109, 99), "IslandStoneSteps");
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             Debug.Log("MIST_ISLE_DESIGN_ADDITIONS: independent props imported with real alpha, 16PPU and bottom pivots.");
+        }
+
+        public static void ImportTidewindHeadwater()
+        {
+            const string source = Source + "TidewindHeadwaterV1-source.png";
+            Import(source, new RectInt(0, 0, 540, 724), "TidewindHeadwaterUpperWestV1");
+            Import(source, new RectInt(540, 0, 335, 724), "TidewindHeadwaterUpperEastV1");
+            Import(source, new RectInt(875, 0, 465, 724), "TidewindHeadwaterLowerWestV1");
+            Import(source, new RectInt(1340, 0, 420, 724), "TidewindHeadwaterLowerEastV1");
+            Import(source, new RectInt(1820, 230, 268, 372), "TidewindHeadwaterFallV1");
+            ValidateTidewindHeadwater();
+        }
+
+        private static void ValidateTidewindHeadwater()
+        {
+            Validate("TidewindHeadwaterUpperWestV1");
+            Validate("TidewindHeadwaterUpperEastV1");
+            Validate("TidewindHeadwaterLowerWestV1");
+            Validate("TidewindHeadwaterLowerEastV1");
+            Validate("TidewindHeadwaterFallV1");
         }
 
         public static void ImportTidewindEasternRuins()
@@ -297,6 +318,7 @@ namespace MistIsle.Editor
         [MenuItem("Mist Isle/Design Pack/Validate Art Additions")]
         public static void ValidateAdditions()
         {
+            ValidateTidewindHeadwater();
             ValidateTidewindEasternRuins();
             foreach (string name in new[] { "SupplyShopV1", "StorageShedV1", "GuideStationV1", "ShellBankV1", "CrystalClusterV1", "AncientGroveTreeV1", "RootBridgeV1", "TideTempleColonnadeV1", "CrystalArchiveFacadeV1", "ThreeSealArchV1", "LighthouseTowerUnlitV2", "LighthouseCloisterArchV1", "TidewindFootbridgeV1", "TidewindLookoutScopeV1", "ForestSealGateV1", "TravelerHutBedV1", "TravelerHutDeskV1", "Lighthouse", "StoneArch", "Bridge", "Dock", "CoastalPatrolChest" })
                 Validate(name);

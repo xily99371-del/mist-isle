@@ -135,9 +135,26 @@ namespace MistIsle.Tests
             follow.FocusSize = null;
             follow.Snap();
             Assert.That(view.orthographicSize, Is.EqualTo(normalSize).Within(.001f));
+
+            follow.FocusSize = 10.65f;
+            follow.Snap();
             follow.ClearFocus();
+            Assert.That(view.orthographicSize, Is.EqualTo(normalSize).Within(.001f));
+            Assert.That(Vector2.Distance(view.transform.position, panorama), Is.LessThan(.001f),
+                "Returning from a scene restores exploration scale immediately and lets the position ease back.");
             yield return null;
             Check(summit, true);
+
+            follow.FocusPoint = panorama;
+            follow.FocusSize = 10.65f;
+            follow.Snap();
+            Assert.That(session.ChangeRoom("tidal-0", false), Is.True);
+            Assert.That(follow.FocusPoint, Is.Null);
+            Assert.That(follow.FocusSize, Is.Null);
+            Assert.That(view.orthographicSize, Is.EqualTo(normalSize).Within(.001f));
+            Vector3 arrival = view.WorldToViewportPoint(session.PlayerTransform.position);
+            Assert.That(arrival.x, Is.InRange(0f, 1f));
+            Assert.That(arrival.y, Is.InRange(0f, 1f));
         }
 
         [UnityTearDown]

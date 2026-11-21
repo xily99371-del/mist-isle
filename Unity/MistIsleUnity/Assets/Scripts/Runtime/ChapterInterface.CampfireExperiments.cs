@@ -38,30 +38,30 @@ namespace MistIsle.Runtime
         private void DrawCampfireExperiment()
         {
             GUI.Label(new Rect(160, 231, 955, 31),
-                "任选两到三种原料，每种用一份。第一次试出随机材料，同样的组合可以照方制作。", small);
+                "任选两到三份原料，可重复投放。初次随机产出，手记会留存原料和用量。", small);
+            int selectedCount = CampfireExperiments.MaterialCount(experimentSelection);
             for (int i = 0; i < CampfireExperiments.Materials.Count; i++)
-                DrawExperimentMaterial(i, new Rect(160 + i * 189f, 271, 178, 90));
+                DrawExperimentMaterial(i, new Rect(160 + i * 189f, 266, 178, 116), selectedCount);
 
             CampfireRecipe known = Session.FindCampfireMixture(experimentSelection);
             CampfireRecipe shown = lastExperiment ?? known;
-            DrawRule(new Rect(160, 382, 961, 105), InventoryDetailPaper);
-            DrawRule(new Rect(175, 396, 73, 73), InventorySlate);
+            DrawRule(new Rect(160, 394, 961, 105), InventoryDetailPaper);
+            DrawRule(new Rect(175, 410, 73, 73), InventorySlate);
             if (shown == null)
             {
-                GUI.Label(new Rect(175, 396, 73, 73), "？", new GUIStyle(inventorySlotName) { fontSize = 27 });
-                GUI.Label(new Rect(263, 396, 793, 35), "等待试制", body);
-                GUI.Label(new Rect(263, 437, 795, 28), "原料会影响出现机会。试出新材料后，组合会记入试制手记。", small);
+                GUI.Label(new Rect(175, 410, 73, 73), "？", new GUIStyle(inventorySlotName) { fontSize = 27 });
+                GUI.Label(new Rect(263, 407, 793, 35), "等待试制", body);
+                GUI.Label(new Rect(263, 449, 795, 28), "原料和份量会影响产物出现的机会。", small);
             }
             else
             {
-                DrawItemIcon(shown.outputItemId, new Rect(183, 404, 57, 57));
+                DrawItemIcon(shown.outputItemId, new Rect(183, 418, 57, 57));
                 string status = lastExperimentDiscovered ? "新配方已记下" : "已记录配方";
-                GUI.Label(new Rect(263, 396, 795, 35), $"{shown.displayName} ×{shown.outputAmount}　·　{status}", body);
-                GUI.Label(new Rect(263, 437, 795, 33), CampfireExperiments.Use(shown.outputItemId), small);
+                GUI.Label(new Rect(263, 407, 795, 35), $"{shown.displayName} ×{shown.outputAmount}　·　{status}", body);
+                GUI.Label(new Rect(263, 449, 795, 33), CampfireExperiments.Use(shown.outputItemId), small);
             }
 
-            int selectedCount = CampfireExperiments.MaterialCount(experimentSelection);
-            GUI.Label(new Rect(161, 512, 173, 30), $"已选 {selectedCount} / {CampfireExperiments.MaxMaterials}", inventoryMaterial);
+            GUI.Label(new Rect(161, 512, 173, 30), $"已选 {selectedCount} / {CampfireExperiments.MaxMaterials} 份", inventoryMaterial);
             if (selectedCount > 0 && GUI.Button(new Rect(299, 506, 131, 42), "清空原料", button))
             {
                 experimentSelection = 0;
@@ -90,27 +90,31 @@ namespace MistIsle.Runtime
             GUI.enabled = enabled;
         }
 
-        private void DrawExperimentMaterial(int index, Rect area)
+        private void DrawExperimentMaterial(int index, Rect area, int selectedCount)
         {
             string item = CampfireExperiments.Materials[index];
             int count = Session.Inventory.GetCount(item);
-            int bit = 1 << index;
-            bool chosen = (experimentSelection & bit) != 0;
-            DrawRule(area, chosen ? new Color(.77f, .63f, .36f) : InventoryLineColor);
+            int quantity = CampfireExperiments.MaterialQuantity(experimentSelection, index);
+            DrawRule(area, quantity > 0 ? new Color(.77f, .63f, .36f) : InventoryLineColor);
             DrawRule(new Rect(area.x + 2, area.y + 2, area.width - 4, area.height - 4),
-                chosen ? InventorySlateSelected : count > 0 ? InventorySlate : new Color(.86f, .85f, .76f));
-            DrawRule(new Rect(area.x + 11, area.y + 17, 57, 57), InventorySlate);
-            DrawItemIcon(item, new Rect(area.x + 18, area.y + 24, 43, 43));
-            GUI.Label(new Rect(area.x + 78, area.y + 12, 94, 31), GameCatalog.ItemName(item), count > 0 ? accent : small);
-            string message = count == 0 ? "缺料" : chosen ? $"已选 1 / {count}" : $"持有 ×{count}";
-            GUI.Label(new Rect(area.x + 78, area.y + 47, 94, 31), message, count > 0 ? accent : small);
-            if (count == 0 || !GUI.Button(area, GUIContent.none, GUIStyle.none)) return;
-            if (chosen || CampfireExperiments.MaterialCount(experimentSelection) < CampfireExperiments.MaxMaterials)
-            {
-                experimentSelection ^= bit;
-                lastExperiment = null;
-                lastExperimentDiscovered = false;
-            }
+                quantity > 0 ? InventorySlateSelected : count > 0 ? InventorySlate : new Color(.86f, .85f, .76f));
+            DrawRule(new Rect(area.x + 11, area.y + 10, 52, 52), InventorySlate);
+            DrawItemIcon(item, new Rect(area.x + 17, area.y + 16, 40, 40));
+            GUI.Label(new Rect(area.x + 73, area.y + 7, 98, 31), GameCatalog.ItemName(item), count > 0 ? accent : small);
+            GUI.Label(new Rect(area.x + 73, area.y + 35, 98, 30), $"持有 ×{count}", count > 0 ? accent : small);
+            DrawRule(new Rect(area.x + 11, area.y + 69, 156, 36), InventoryDetailPaper);
+            GUI.Label(new Rect(area.x + 49, area.y + 69, 80, 36), $"{quantity} 份", inventoryCentered);
+
+            bool enabled = GUI.enabled;
+            GUI.enabled = enabled && quantity > 0;
+            bool remove = GUI.Button(new Rect(area.x + 13, area.y + 71, 35, 32), "−", button);
+            GUI.enabled = enabled && quantity < count && selectedCount < CampfireExperiments.MaxMaterials;
+            bool add = GUI.Button(new Rect(area.x + 130, area.y + 71, 35, 32), "+", button);
+            GUI.enabled = enabled;
+            if (!remove && !add) return;
+            experimentSelection = CampfireExperiments.WithMaterialQuantity(experimentSelection, index, quantity + (add ? 1 : -1));
+            lastExperiment = null;
+            lastExperimentDiscovered = false;
         }
     }
 }

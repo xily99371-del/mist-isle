@@ -20,14 +20,14 @@ namespace MistIsle.World
         private Material spriteLit;
         private Transform solids;
 
-        internal static void Attach(Transform root)
+        internal static void Attach(Transform root, WorldInteraction headwaterMarker)
         {
             var host = new GameObject("Tidewind stream, terraces and lookout");
             host.transform.SetParent(root, false);
-            host.AddComponent<DesignPackTidewindScene>().Build(root);
+            host.AddComponent<DesignPackTidewindScene>().Build(root, headwaterMarker);
         }
 
-        private void Build(Transform root)
+        private void Build(Transform root, WorldInteraction headwaterMarker)
         {
             map = DesignPackCatalog.GetMap("M01");
             solids = root.Find("Collision");
@@ -67,6 +67,7 @@ namespace MistIsle.World
             ground.GetComponent<TilemapRenderer>().enabled = false;
 
             BuildRockFaces();
+            BuildHeadwater(headwaterMarker);
             BuildTimberCrossing();
             BuildLookout();
             BuildGates();
@@ -89,8 +90,9 @@ namespace MistIsle.World
                     float localX = (x + .5f) / samples;
                     float bank = stream.y - Mathf.Abs(localX - stream.x)
                         + Mathf.Sin(localY * 1.37f) * .15f + Mathf.Sin(localY * 2.38f + localX) * .092f;
-                    float depth = Mathf.Clamp01(bank * .65f);
                     var point = new Vector2(localX, localY);
+                    bank = HeadwaterBank(point, bank);
+                    float depth = Mathf.Clamp01(bank * .65f) * HeadwaterDepth(point);
                     if (DesignPackTidewindGeometry.Ford(point)) depth *= .45f;
                     float edge = Mathf.InverseLerp(-.36f, .56f, bank);
                     float straddleX = localX - .5f, straddleY = localY - .5f;
@@ -100,6 +102,7 @@ namespace MistIsle.World
                         Mathf.Lerp(TrailAt(firstX, firstY), TrailAt(firstX + 1, firstY), t),
                         Mathf.Lerp(TrailAt(firstX, firstY + 1), TrailAt(firstX + 1, firstY + 1), t), straddleY - firstY);
                     trail = DesignPackTidewindEntry.VisibleTrail(point, trail);
+                    trail = HeadwaterTrail(point, trail);
                     data[y * width + x] = new Color32((byte)(depth * 255), (byte)(trail * 255), (byte)(edge * 255), 255);
                 }
             }
@@ -125,6 +128,7 @@ namespace MistIsle.World
             var rocks = new DesignPackSurfaceMesh();
             foreach (Rect shelf in DesignPackTidewindGeometry.Shelves)
             {
+                if (shelf == DesignPackTidewindGeometry.EastStairShelf) continue;
                 if (shelf.height > 3f)
                 {
                     // The flank is continuous up to the west and east trail mouths.
@@ -132,14 +136,9 @@ namespace MistIsle.World
                     continue;
                 }
                 float crest = shelf.yMin >= 46f ? 3.55f : shelf.yMin >= 39f ? 2.8f : 2.12f;
-                AddFace(rocks, shelf.xMin, shelf.xMax, shelf.yMin - .14f, crest);
+                AddFace(rocks, shelf.xMin, HeadwaterCliffEnd(shelf), shelf.yMin - .14f, crest);
             }
             Draw("Continuous mossy ledges", rocks, 6, TerrainOrder + 126);
-
-            var falls = new DesignPackSurfaceMesh();
-            AddWaterfall(falls, 51.8f, 48.8f, 3.55f);
-            AddWaterfall(falls, 46.8f, 43.6f, 3.9f);
-            Draw("Two headwater cascades", falls, 4, TerrainOrder + 127);
         }
 
         private static void AddFace(DesignPackSurfaceMesh mesh, float start, float end, float y, float height)
@@ -158,14 +157,6 @@ namespace MistIsle.World
                 mesh.Quad(Foot(left), Foot(right), Crest(right), Crest(left), Stone);
                 left = right;
             }
-        }
-
-        private static void AddWaterfall(DesignPackSurfaceMesh mesh, float crest, float foot, float width)
-        {
-            float highX = DesignPackTidewindGeometry.Stream(crest).x;
-            float lowX = DesignPackTidewindGeometry.Stream(foot).x;
-            mesh.Quad(new Vector2(lowX - width * .5f, foot), new Vector2(lowX + width * .5f, foot),
-                new Vector2(highX + width * .48f, crest), new Vector2(highX - width * .48f, crest), Color.white);
         }
 
         private void BuildTimberCrossing()
@@ -250,8 +241,17 @@ namespace MistIsle.World
                     {
                         float height = 4.35f + Jitter(1.14f);
                         string treeArt = detail.NextDouble() < .47 ? DesignPackForestSanctuary.TreeKey(point) : "Environment/Tree";
-                        var tree = Place("Tidewind grove", treeArt, point, height);
-                        tree.color = Color.Lerp(new Color(.73f, .89f, .82f), new Color(1f, 1f, .83f), (float)detail.NextDouble());
+                        Color tint = Color.Lerp(new Color(.73f, .89f, .82f), new Color(1f, 1f, .83f), (float)detail.NextDouble());
+                        if (HeadwaterPathDistance(point + Vector2.up * .3f) < .97f) continue;
+                        if (OnHeadwaterBank(point))
+                        {
+                            // Keep the old solid foot where trees gave way to exposed, wet stone.
+                            Place("Wet boulder at the headwater", "Environment/RockLarge", point, 1.13f).color = tint;
+                        }
+                        else
+                        {
+                            Place("Tidewind grove", treeArt, point, height).color = tint;
+                        }
                         DesignPackWorldBuilder.Box(solids, "CoastalTreeTrunk", point + Vector2.up * .3f, new Vector2(.78f, .55f));
                     }
                     else if (detail.NextDouble() < .37)
@@ -267,8 +267,10 @@ namespace MistIsle.World
                 float side = i % 2 == 0 ? -1 : 1;
                 var point = new Vector2(stream.x + side * (stream.y + .25f + Jitter(.6f)), y);
                 if (point.y > 27.5f && point.y < 33.5f || IsLandmarkClearance(point)) continue;
-                Place("Streamside bloom", i % 3 == 0 ? "MapDesignAdditions/ForestShrub" : "MapDesignAdditions/ForestGlowFlowers",
-                    point, .71f + Jitter(.25f));
+                float height = .71f + Jitter(.25f);
+                if (!OnHeadwaterBank(point))
+                    Place("Streamside bloom", i % 3 == 0 ? "MapDesignAdditions/ForestShrub" : "MapDesignAdditions/ForestGlowFlowers",
+                        point, height);
             }
             // Three interlocking beds fill the authored [24,37,9,7] encounter zone.
             // Their gaps admit the traveller and keep the south approach/main bridge

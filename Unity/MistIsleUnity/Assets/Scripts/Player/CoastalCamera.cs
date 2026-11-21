@@ -15,7 +15,13 @@ namespace MistIsle.Player
         internal Vector2? WaypointLandmark;
         private float normalSize;
         private void Awake() => normalSize = GetComponent<Camera>().orthographicSize;
-        public void ClearFocus() { FocusPoint = null; FocusSize = null; }
+        public void ClearFocus()
+        {
+            if (!FocusPoint.HasValue && !FocusSize.HasValue) return;
+            FocusPoint = null;
+            FocusSize = null;
+            GetComponent<Camera>().orthographicSize = normalSize;
+        }
         public void Snap()
         {
             UpdateViewport();

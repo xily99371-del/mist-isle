@@ -21,6 +21,9 @@ namespace MistIsle.Items
         public const int MinMaterials = 2;
         public const int MaxMaterials = 3;
         private const string ExperimentPrefix = "campfire-experiment-";
+        private const int PackedQuantities = 1 << 30;
+        private const int QuantityBits = 2;
+        private const int QuantityMask = (1 << QuantityBits) - 1;
 
         // Bit positions are part of the notebook save. Keep existing inputs in this order.
         public static IReadOnlyList<string> Materials { get; } =
@@ -30,16 +33,58 @@ namespace MistIsle.Items
         public static bool IsNotebookRecipe(CampfireRecipe recipe)
             => recipe?.recipeId?.StartsWith(ExperimentPrefix, StringComparison.Ordinal) == true;
 
-        public static int MaterialCount(int mask)
+        public static int MaterialQuantity(int selection, int index)
+        {
+            if (index < 0 || index >= Materials.Count) throw new ArgumentOutOfRangeException(nameof(index));
+            if ((selection & PackedQuantities) == 0) return (selection >> index) & 1;
+            return (selection >> (index * QuantityBits)) & QuantityMask;
+        }
+
+        public static int WithMaterialQuantity(int selection, int index, int quantity)
+        {
+            if (index < 0 || index >= Materials.Count) throw new ArgumentOutOfRangeException(nameof(index));
+            if (quantity < 0 || quantity > MaxMaterials) throw new ArgumentOutOfRangeException(nameof(quantity));
+
+            int mask = 0;
+            int packed = PackedQuantities;
+            bool repeated = false;
+            for (int i = 0; i < Materials.Count; i++)
+            {
+                int amount = i == index ? quantity : MaterialQuantity(selection, i);
+                if (amount > 0) mask |= 1 << i;
+                repeated |= amount > 1;
+                packed |= amount << (i * QuantityBits);
+            }
+            // Keep the original saved key and recipe ID for every single-portion combination.
+            return repeated ? packed : mask;
+        }
+
+        public static int MaterialCount(int selection)
         {
             int count = 0;
             for (int index = 0; index < Materials.Count; index++)
-                if ((mask & (1 << index)) != 0) count++;
+                count += MaterialQuantity(selection, index);
             return count;
         }
 
-        public static bool IsValidCombination(int mask)
-            => mask >= 0 && mask < (1 << Materials.Count) && MaterialCount(mask) is >= MinMaterials and <= MaxMaterials;
+        public static bool IsValidCombination(int selection)
+        {
+            bool packed = (selection & PackedQuantities) != 0;
+            int storedBits = Materials.Count * (packed ? QuantityBits : 1);
+            int allowedBits = (1 << storedBits) - 1;
+            if (packed) allowedBits |= PackedQuantities;
+            if ((selection & ~allowedBits) != 0) return false;
+
+            int count = 0;
+            bool repeated = false;
+            for (int index = 0; index < Materials.Count; index++)
+            {
+                int amount = MaterialQuantity(selection, index);
+                count += amount;
+                repeated |= amount > 1;
+            }
+            return count is >= MinMaterials and <= MaxMaterials && (!packed || repeated);
+        }
 
         public static bool HasRoomForOutput(Inventory inventory)
             => Outputs.Any(id => inventory.GetCount(id) < int.MaxValue);
@@ -70,7 +115,7 @@ namespace MistIsle.Items
             throw new ArgumentOutOfRangeException(nameof(draw));
         }
 
-        private static int Weight(string id, int mask)
+        private static int Weight(string id, int selection)
         {
             int affinity = id switch
             {
@@ -78,15 +123,20 @@ namespace MistIsle.Items
                 TideSalt => (1 << 2) | (1 << 4),
                 _ => 1 << 3
             };
-            return 1 + MaterialCount(mask & affinity) * 2;
+            int matchingPortions = 0;
+            for (int index = 0; index < Materials.Count; index++)
+                if ((affinity & (1 << index)) != 0) matchingPortions += MaterialQuantity(selection, index);
+            return 1 + matchingPortions * 2;
         }
 
         public static CampfireRecipe CreateDiscoveredRecipe(CampfireDiscovery discovery)
         {
             var ingredients = new List<RecipeIngredient>();
             for (int i = 0; i < Materials.Count; i++)
-                if ((discovery.materialMask & (1 << i)) != 0)
-                    ingredients.Add(new RecipeIngredient { itemId = Materials[i], amount = 1 });
+            {
+                int amount = MaterialQuantity(discovery.materialMask, i);
+                if (amount > 0) ingredients.Add(new RecipeIngredient { itemId = Materials[i], amount = amount });
+            }
             return MakeRecipe(discovery.materialMask.ToString(), discovery.outputItemId, 1, ingredients);
         }
 

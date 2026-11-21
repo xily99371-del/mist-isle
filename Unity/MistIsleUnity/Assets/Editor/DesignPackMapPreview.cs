@@ -135,7 +135,10 @@ namespace MistIsle.Editor
             Shot("lookout-steps", new Vector2(60.8f, 39.5f));
             Shot("headwater", new Vector2(27.5f, 47.5f));
             Shot("lookout", new Vector2(61, 42.35f));
+            camera.orthographicSize = 6.2f;
+            Shot("headwater-two-cascades", new Vector2(29.2f, 49.03f));
             camera.orthographicSize = 5.6f;
+            Shot("headwater-east-loop", new Vector2(35.6f, 46.44f));
             Shot("eastern-ruin-threshold", new Vector2(70.0f, 30.25f));
             layout.SetCollected("M01_ROCK_LEDGE_CRYSTAL");
             Shot("eastern-stair-blocked", new Vector2(69.4f, 23.4f));

@@ -340,7 +340,7 @@ namespace MistIsle.Runtime
             follow.WaypointLandmark = DesignPackWaypoints.ForRoom(roomId).FirstOrDefault()?.Position;
             follow.RevealLighthouseSummit = roomId == "lighthouse-0";
             follow.RevealRuinsGate = roomId == DesignPackRuinsInterior.RuinsRoom;
-            if (waypoint != null) follow.ClearFocus();
+            follow.ClearFocus();
             follow.Snap();
             ChangeMusic(region);
             opening?.OnRoomEntered();

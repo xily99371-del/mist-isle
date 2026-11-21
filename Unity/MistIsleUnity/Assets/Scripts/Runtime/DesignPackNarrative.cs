@@ -10,6 +10,7 @@ namespace MistIsle.Runtime
         internal const string HomecomingReply = "chapter:reply-sent";
         internal const string LighthouseEastLookout = DesignPackLighthouseGeometry.EastLookout;
         internal const string CampShellSign = "M00_SHELL_PATH_SIGN";
+        internal const string TidewindHeadwaterMark = DesignPackTidewindScene.HeadwaterMark;
         internal const string ForestSouthEntry = "M02_SOUTH_ENTRY";
         internal const string ForestHiddenClearing = "M02_HIDDEN_CLEARING";
         internal const string ForestHiddenCache = "M02_HIDDEN_CACHE";
@@ -177,9 +178,12 @@ namespace MistIsle.Runtime
                     L("narrator", "高草晃了一下，又安静下来。里面的生灵也在观察你们；放慢脚步，能看清它是好奇还是紧张。"),
                     L("traveler", "先看看它的动作。愿意留下的，就慢慢认识；想离开的，也让它有路可走。"));
                 case DesignPackTidewindGeometry.Lookout: return Lines(
-                    L("narrator", "望远镜转向北边。沿着溪流东岸走过石阶，树梢下露出辉光林地的北林门。守望者以前就等着这座门传回信号。"),
+                    L("narrator", "望远镜转向北边。沿溪流东岸可到辉光林地的北林门。水声最响处有条岔路，旧巡路队曾把水位刻在那里的石头上。"),
                     L("narrator", "往东看，破拱外的路通向潮汐遗迹。它和北林门的信号最后都传往灯塔。可以先去其中一处，查查消息是在哪里断掉的。"),
                     L("traveler", "下望台沿坡脚往南，可以找到补给牌和露草。再顺着崖脚绕到溪边宝箱。我把绕路和两处待开捷径都记到航图上。"));
+                case TidewindHeadwaterMark: return Lines(
+                    L("narrator", "刻石上的两道浅痕记着枯水和涨水。两级瀑布合成一条溪，往下游流过木桥。石底还刻着一行字：溪心水急，请沿岸走。"),
+                    L("traveler", "上面的水从林边流下来。沿这段小路往北，就能汇回北林门。进林地后，我想去古树环庭看看，那边的树根是否还能喝到水。"));
                 case "M01_VINE_SHORTCUT": return Lines(
                     L("narrator", "伙伴把纠缠的藤条引向两旁。贴在藤上的新芽还在，中间露出采集者原来踩出的小路。"),
                     L("traveler", "从这里往南就是野莓草甸，回营补给时可以少绕一个坡。"));

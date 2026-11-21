@@ -24,6 +24,7 @@ namespace MistIsle.Runtime
         private static readonly Color ForestClearingTrailColor = new Color(.98f, .68f, .83f);
         private static readonly Color TidewindShortcutColor = new Color(.99f, .79f, .43f);
         private static readonly Color TidewindBlockedTrailColor = new Color(.65f, .57f, .59f);
+        private static readonly Color TidewindHeadwaterColor = new Color(.47f, .79f, 1f);
         private const string WaypointLegend = "橙色菱形：已登记的巡路锚点";
         private const string TidewindCreekCache = "M01_TREASURE";
         private const string RuinsCausewayCache = "M03_CAUSEWAY_CACHE";
@@ -62,6 +63,7 @@ namespace MistIsle.Runtime
             bool vineTrailOpen = tidewindRevealed && Session.World.IsFieldOpen(DesignPackTidewindGeometry.VineShortcut);
             bool rockTrailOpen = tidewindRevealed && Session.World.IsFieldOpen(DesignPackTidewindGeometry.RockShortcut);
             bool tidewindRoutesKnown = surveyedTidewind || vineTrailOpen || rockTrailOpen;
+            bool headwaterKnown = tidewindRevealed && Session.Progress.storyFlags.Contains(DesignPackNarrative.TidewindHeadwaterMark);
             bool forestChart = selectedRegion.Id == "M02";
             bool forestRevealed = forestChart && revealed;
             bool surveyedForest = forestRevealed && Session.Progress.storyFlags.Contains(DesignPackNarrative.ForestSouthEntry);
@@ -112,7 +114,7 @@ namespace MistIsle.Runtime
                     : selectedRegion.Id == "M03" ? "潮汐神殿与晶簇档案馆\n北侧阶道通往灯塔庭院"
                     : forestChart ? surveyedForest ? "辉光林地 · 南门巡路记\n西岔去萤火草甸，北路到古树"
                         : forestBridgeOpen ? "辉光林地 · 东岸泉畔\n过根桥沿小径往东南走" : "辉光林地\n从南入口进入林地"
-                    : tidewindRoutesKnown ? "潮风小径 · 巡路勘记\n向北进林地，向东进遗迹"
+                    : tidewindRoutesKnown || headwaterKnown ? "潮风小径 · 巡路勘记\n向北进林地，向东进遗迹"
                     : "营地 ↔ 潮风小径\n小径向北接林地，向东接遗迹";
                 GUI.Label(new Rect(163, 263, 388, 75), shownChamber?.Name ?? (showCenterMap ? "海岸伙伴中心\n储物棚前往院馆" : subtitle), body);
                 string regionNote = surveyedRuins
@@ -154,27 +156,30 @@ namespace MistIsle.Runtime
                     }
                     else regionNote = "藤径已通，穿过坡口就能到草甸。\n原草甸绕路也可往返。";
                 }
-                string clearingStatus = null;
+                if (headwaterKnown && !tidewindRoutesKnown)
+                    regionNote = "北路西侧可沿双瀑东岸走一圈。\n溪心水深，可从木桥过溪。";
+                string chartStatus = headwaterKnown ? "上游水位刻石 · 已记" : null;
                 if (forestClearingFound)
                 {
                     if (!forestKnown) regionNote = "从草甸北缘沿苔径回花圃。";
                     string clearing = forestNurseryKnown ? "育苗已记录" : forestReturnOpen ? "花圃已返青" : "花圃已找到";
-                    clearingStatus = clearing + (forestCacheTaken ? "　补给箱已取" : "　补给箱未取");
+                    chartStatus = clearing + (forestCacheTaken ? "　补给箱已取" : "　补给箱未取");
                 }
                 else if (forestReturnOpen)
-                    clearingStatus = "草甸北缘有返青花圃的线索。";
-                GUI.Label(new Rect(163, 351, 388, clearingStatus == null ? 106 : 88), shownChamber?.Description ?? (showCenterMap
+                    chartStatus = "草甸北缘有返青花圃的线索。";
+                GUI.Label(new Rect(163, 351, 388, chartStatus == null ? 106 : 88), shownChamber?.Description ?? (showCenterMap
                     ? "西侧栖息庭，东侧苗圃。\n石阶上设有照护、训练和收藏服务。" : regionNote), body);
-                if (clearingStatus != null) GUI.Label(new Rect(163, 440, 388, 30), clearingStatus, small);
+                if (chartStatus != null) GUI.Label(new Rect(163, 440, 388, 30), chartStatus, small);
                 string mapLegend = waypoints != null && waypoints.Count > 0
                     ? WaypointLegend : "地图会随抵达区域展开。";
                 if (habitat != null || surveyedForest || readCrystalHabitat || readTideHabitat) mapLegend += "\n淡紫色：已记录的伙伴栖地";
                 if (tidewindRoutesKnown) mapLegend += "\n浅青线：绕路　金色线：已开捷径" + (surveyedTidewind ? "\n灰紫线：尚未开启" : "");
+                if (headwaterKnown) mapLegend += "\n水蓝线：双瀑东岸回环";
                 if (surveyedRuins) mapLegend += "\n浅青虚线：双翼路线";
                 if (ferryChart) mapLegend += (surveyedRuins ? "　" : "\n") + (sluiceOpen ? "蓝色虚线：浮台水路" : "灰色虚线：浮台待通");
                 if (forestReturnOpen) mapLegend += "\n紫色虚线：南阶回路";
                 if (forestClearingFound) mapLegend += (forestReturnOpen ? "　" : "\n") + "粉色虚线：花圃支路";
-                var legendRect = clearingStatus == null ? new Rect(163, 465, 388, 109) : new Rect(163, 473, 388, 145);
+                var legendRect = chartStatus == null ? new Rect(163, 465, 388, 109) : new Rect(163, 473, 388, 145);
                 GUI.Label(legendRect, "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n" + mapLegend, small);
             }
             var area = new Rect(588, 266, 508, 317);
@@ -194,6 +199,12 @@ namespace MistIsle.Runtime
                 if (surveyedTidewind) DrawTidewindSurvey(mapRect, bounds, selectedRegion);
                 if (tidewindRoutesKnown)
                     DrawTidewindFieldRoutes(mapRect, bounds, selectedRegion, surveyedTidewind, vineTrailOpen, rockTrailOpen);
+                if (headwaterKnown && Event.current.type == EventType.Repaint)
+                {
+                    DrawChartPath(mapRect, bounds, selectedRegion.Origin, DesignPackTidewindScene.HeadwaterPath, TidewindHeadwaterColor);
+                    if (DesignPackCatalog.TryGetInteraction(DesignPackNarrative.TidewindHeadwaterMark, out var headwaterMark))
+                        DrawNamedPin(mapRect, bounds, headwaterMark.Position, "上游水位刻石", TidewindHeadwaterColor, -12f);
+                }
                 if (forestKnown) DrawForestSurvey(mapRect, bounds, selectedRegion, surveyedForest, forestBridgeOpen, forestReturnOpen);
                 if (forestClearingFound || forestReturnOpen)
                     DrawForestClearingChart(mapRect, bounds, selectedRegion, forestClearingFound, forestReturnOpen, forestNurseryKnown);

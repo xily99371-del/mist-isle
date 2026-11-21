@@ -23,6 +23,7 @@ namespace MistIsle.World
             var contact = new DesignPackSurfaceMesh();
             BuildEastCauseway(contact);
             BuildShortcutSteps(contact);
+            BuildEastStairRockFoot(contact);
             BuildCacheNiche(contact);
             Draw("Tidewind east ruin contact and course shadows", contact, 13, EastMasonryOrder + 2);
         }
@@ -79,6 +80,18 @@ namespace MistIsle.World
             Collider("East stone-stair retaining cheek", new Vector2(70.62f, 23.67f), new Vector2(.46f, 2.11f));
             Place("Fractured stone outside the east stair base", "Environment/RockSmall", new Vector2(70.63f, 21.57f), .68f);
             Place("White blooms rooted at the west stair cheek", "Environment/FlowerWhite", new Vector2(65.78f, 21.72f), .68f);
+        }
+
+        private void BuildEastStairRockFoot(DesignPackSurfaceMesh contact)
+        {
+            Rect shelf = DesignPackTidewindGeometry.EastStairShelf;
+            var face = DesignPackWorldBuilder.PlaceArt(transform, "Rock toes at the foot of the east stair shelf",
+                RuinArt + "CoastalSlateFaceV1", new Rect(shelf.xMin, shelf.yMin - .39f, shelf.width, 2.34f),
+                spriteLit, EastMasonryOrder + 3);
+            face.color = new Color(.92f, .94f, 1f);
+            contact.Disc(new Vector2(73.55f, 22.77f), new Vector2(2.42f, .49f), EastShadow);
+            Place("Slate fragments sunk into the trail verge", "Environment/RockSmall", new Vector2(72.28f, 22.57f), .58f);
+            Place("Rockrose at the foot of the east shelf", "Environment/FlowerWhite", new Vector2(74.62f, 22.61f), .55f);
         }
 
         private void BuildCacheNiche(DesignPackSurfaceMesh contact)
