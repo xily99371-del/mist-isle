@@ -7,6 +7,7 @@ Shader "MistIsle/Forest Composition"
         _CliffTex("Approved mossy cliff",2D)="white" {}
         _RockTex("Approved natural slate",2D)="white" {}
         _StoneTex("Approved worn stone floor",2D)="white" {}
+        _FallTex("Painted cascade",2D)="white" {}
         _SurfaceData("Actual route and walkable floor",2D)="white" {}
         _MapSize("Map dimensions",Vector)=(96,72,0,0)
         _SurfaceMode("Ground,cliff,fall,pool,foam,stone,mist",Float)=0
@@ -32,6 +33,7 @@ Shader "MistIsle/Forest Composition"
             TEXTURE2D(_CliffTex); SAMPLER(sampler_CliffTex);
             TEXTURE2D(_RockTex); SAMPLER(sampler_RockTex);
             TEXTURE2D(_StoneTex); SAMPLER(sampler_StoneTex);
+            TEXTURE2D(_FallTex); SAMPLER(sampler_FallTex);
             TEXTURE2D(_SurfaceData); SAMPLER(sampler_SurfaceData);
             CBUFFER_START(UnityPerMaterial) float4 _MapSize; half _SurfaceMode; CBUFFER_END
             Varyings Vert(Attributes input)
@@ -147,7 +149,7 @@ Shader "MistIsle/Forest Composition"
                     albedo += half3(.26,.38,.32) * ripple * (.27 + shore*.66);
                     alpha = smoothstep(.18,.72,coverage);
                 }
-                else
+                else if (_SurfaceMode<9.5)
                 {
                     float phase = frac(p.x*.152+p.y*.093);
                     float y = lerp(.16,.88,input.uv.y);
@@ -156,6 +158,20 @@ Shader "MistIsle/Forest Composition"
                     face = lerp(face,seam,1-smoothstep(.03,.16,min(phase,1-phase)));
                     albedo = lerp(half3(.26,.33,.37),face.rgb,face.a)*half3(.79,.91,.88);
                     alpha = max(face.a, (1-smoothstep(.54,.90,input.uv.y))*.91);
+                }
+                else
+                {
+                    float2 uv=input.uv;
+                    half4 water=SAMPLE_TEXTURE2D(_FallTex,sampler_FallTex,uv);
+                    float speed=_SurfaceMode>10.5 ? .84 : .63;
+                    float descent=uv.y*4.9+_Time.y*speed;
+                    float ripple=Noise(float2(uv.x*9.3,descent))*.72
+                        +Noise(float2(uv.x*21.5,descent*2.1))*.28;
+                    half luminance=dot(water.rgb,half3(.24,.61,.15));
+                    half glint=smoothstep(.36,.77,ripple) * smoothstep(.37,.81,luminance);
+                    albedo=water.rgb*half3(.81,.94,.97)*(.77+glint*.36);
+                    albedo+=glint*half3(.074,.096,.094);
+                    alpha=water.a*.96;
                 }
                 alpha*=input.color.a; albedo*=input.color.rgb;
                 SurfaceData2D surface; InputData2D lighting;

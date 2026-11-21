@@ -229,6 +229,13 @@ namespace MistIsle.Editor
             Shot("hidden-glade-approach", new Vector2(15.1f, 39.05f));
             Shot("hidden-glade", new Vector2(16, 44.6f));
             Shot("waterfall-approach", new Vector2(22.5f, 55.2f));
+            camera.orthographicSize = 5.6f;
+            Shot("waterfall-steps-from-west", new Vector2(18.1f, 52.4f));
+            camera.orthographicSize = 7.6f;
+            Shot("waterfall-two-tiers", new Vector2(19.4f, 59.75f));
+            camera.orthographicSize = 5.6f;
+            Shot("waterfall-terrace-from-path", new Vector2(23.7f, 56.7f));
+            camera.orthographicSize = 7.5f;
             SetRootPaths(false);
             Shot("east-spring-before-bridge", new Vector2(82.65f, 27.65f));
             SetRootPaths(true);

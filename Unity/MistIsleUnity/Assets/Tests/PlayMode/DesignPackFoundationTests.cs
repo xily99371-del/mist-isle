@@ -433,9 +433,11 @@ namespace MistIsle.Tests
             Assert.That(timberDeck.sprite.name, Is.EqualTo("TidewindLookoutDeckV1"));
             Assert.That(timberDeck.sortingOrder, Is.InRange(-31499, traveler.sortingOrder - 1));
             Assert.That(timberDeck.bounds.size.x, Is.EqualTo(8f).Within(.01f));
-            var lookout = root.GetComponentsInChildren<SpriteRenderer>().Single(value => value.name == "Round stone waterfall overlook");
+            var lookoutArt = Resources.Load<Sprite>("Art/MapDesignAdditions/ForestWaterfallOverlookV1");
+            Assert.That(lookoutArt, Is.Not.Null, "The standalone forest lookout was not imported.");
+            var lookout = root.GetComponentsInChildren<SpriteRenderer>().Single(value => value.sprite == lookoutArt);
             Assert.That(lookout.sortingOrder, Is.LessThan(traveler.sortingOrder), "The new stone lookout is in front of the traveler.");
-            Assert.That(lookout.bounds.size.x, Is.InRange(7.3f,8f), "The supplied eight-tile lookout lost its walking surface.");
+            Assert.That(lookout.bounds.size.x, Is.InRange(8f,10f), "The eight-tile platform and integrated west threshold no longer fit their site.");
         }
 
         private static Rect VisibleAlphaBounds(Sprite sprite)

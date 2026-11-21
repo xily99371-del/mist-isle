@@ -10,6 +10,8 @@ namespace MistIsle.World
     public sealed partial class DesignPackForestComposition : MonoBehaviour
     {
         private const string HostName = "Glowglade forest composition";
+        private static readonly Vector2 UpperCascadeFoot = new Vector2(18.67f, 61.4f);
+        private static readonly Vector2 LowerCascadeFoot = new Vector2(16.77f, 52.64f);
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
         private static readonly Vector2[] ascent = AscentFromHiddenClearing();
         public static IReadOnlyList<Vector2> LookoutAscent => ascent;
@@ -18,7 +20,7 @@ namespace MistIsle.World
         private readonly List<TilemapRenderer> replacedLayers = new List<TilemapRenderer>();
         public int StairTreadCount { get; private set; }
         public bool HasBlendedGround { get; private set; }
-        public Vector2 WaterfallFoot => new Vector2(WaterfallBounds.center.x, WaterfallBounds.yMin);
+        public Vector2 WaterfallFoot => LowerCascadeFoot;
         public Rect WaterfallBounds => DesignPackForestGeometry.WaterfallCurtain;
 
         private static Vector2[] AscentFromHiddenClearing()
@@ -49,7 +51,7 @@ namespace MistIsle.World
             var shader = Resources.Load<Shader>("Art/MapDesignAdditions/ForestComposition");
             if (shader == null) throw new InvalidOperationException("Missing forest composition shader.");
             Texture data = BuildSurfaceData();
-            materials = new Material[10];
+            materials = new Material[12];
             for (int mode = 0; mode < materials.Length; mode++)
             {
                 var material = new Material(shader) { name = "M02 forest surface " + mode };
@@ -63,6 +65,8 @@ namespace MistIsle.World
                 material.SetTexture("_StoneTex", RequiredSprite("DesignPack/Tiles/Forest/Tile_026").texture);
                 materials[mode] = material; owned.Add(material);
             }
+            materials[10].SetTexture("_FallTex", RequiredSprite("MapDesignAdditions/TidewindHeadwaterFallV1").texture);
+            materials[11].SetTexture("_FallTex", RequiredSprite("MapDesignAdditions/ForestWaterfallCurtainV1").texture);
             var floor = new Batch(); floor.Quad(Vector2.zero, new Vector2(96,0), new Vector2(96,72), new Vector2(0,72));
             Render("Continuous forest floor and root-worn court", floor, 0, -31996); HasBlendedGround = true;
             Render("Animated woodland streams and soft river banks", floor, 8, -31897);
@@ -77,7 +81,6 @@ namespace MistIsle.World
             BuildCliffsAndFalls();
             BuildAncientGroveCourt();
             BuildGroveTerrace();
-            BuildLookout();
             BuildStairs();
             BuildSouthPass();
             BuildFireflyMeadow();
@@ -153,32 +156,54 @@ namespace MistIsle.World
 
         private void BuildCliffsAndFalls()
         {
-            var faces = new Batch(); var lips = new Batch();
-            foreach(var profile in DesignPackForestGeometry.CliffProfiles) Tier(faces,lips,profile.Crest,profile.Depth);
-            // The ledge face sits beneath the lookout. The south-west ascent is drawn as actual stairs over its cut.
-            var front = new List<Vector2>();
-            for (int i=0;i<=16;i++) { float a=Mathf.Lerp(180f,360f,i/16f)*Mathf.Deg2Rad; front.Add(new Vector2(24+Mathf.Cos(a)*3.8f,58+Mathf.Sin(a)*2.8f)); }
-            Tier(faces,lips,front.ToArray(),1.35f);
-            Render("Multi-tier slate cliff faces",faces,1,-30970);
-            Render("Mossy ledge lips",lips,1,-30969);
-            var fall = new Batch();
-            // Individual strips follow a slightly uneven edge; the shader animates water DOWN every strip.
-            const int strips=12;
-            Rect curtain=WaterfallBounds;
-            for(int i=0;i<strips;i++)
-            {
-                float x0=curtain.xMin+i*curtain.width/strips, x1=curtain.xMin+(i+1)*curtain.width/strips;
-                float top0=curtain.yMax+Mathf.Sin(i*.8f)*.13f, top1=curtain.yMax+Mathf.Sin((i+1)*.8f)*.13f;
-                fall.Quad(new Vector2(x0,curtain.yMin),new Vector2(x1,curtain.yMin),new Vector2(x1,top1),new Vector2(x0,top0),
-                    new Vector2(i/(float)strips,0),new Vector2((i+1)/(float)strips,1));
-            }
-            Render("Animated falling water",fall,2,-30945);
-            var pool = new Batch(); pool.Rect(new Rect(15.6f,51.8f,5.8f,2.8f));
-            Render("Waterfall plunge pool",pool,3,-30940);
-            var foam = new Batch(); foam.Rect(new Rect(16.0f,52.0f,5f,2.3f));
-            Render("Moving waterfall splash rings",foam,4,-30939);
+            var lit = Resources.Load<Material>("Settings/MistIsleSpriteLit");
+            PlaceWaterfallRock("Broad slate sill under the spring", "ForestGroveTerraceV1",
+                new Rect(10.9f, 62.25f, 18.35f, 4.45f), lit);
+            PlaceWaterfallRock("High rock shoulder behind the lookout", "TidewindHeadwaterUpperWestV1",
+                new Rect(20.75f, 58.72f, 8.10f, 4.82f), lit);
+            PlaceWaterfallRock("West shoulder of the middle cascade", "TidewindHeadwaterLowerWestV1",
+                new Rect(10.18f, 55.1f, 7.42f, 6.40f), lit);
+            PlaceWaterfallRock("West rocks at the plunge pool", "TidewindHeadwaterUpperWestV1",
+                new Rect(10.7f, 50.75f, 5.89f, 4.72f), lit);
+            PlaceWaterfallRock("Broken spillway ledge beside the lower lip", "TidewindHeadwaterLowerEastV1",
+                new Rect(18.45f, 57.67f, 3.45f, 3.92f), lit);
+
+            var upperWater = new Batch();
+            AddCascade(upperWater, new Vector2(19.2f, 66.38f), UpperCascadeFoot, 3.88f, 4.12f);
+            Render("Upper waterfall into the middle basin", upperWater, 10, -30947);
+
+            var lowerWater = new Batch();
+            AddCascade(lowerWater, new Vector2(18.52f, 61.05f), LowerCascadeFoot, 3.98f, 2.84f);
+            Render("Lower waterfall beside the overlook ascent", lowerWater, 11, -30945);
+
+            var pools = new Batch();
+            pools.Rect(new Rect(16.25f, 60.93f, 4.83f, 1.60f));
+            pools.TintLast(new Color(.84f, .97f, 1f, .56f));
+            pools.Rect(new Rect(13.8f, 51.17f, 5.31f, 2.9f));
+            pools.TintLast(new Color(.84f, .97f, 1f, .58f));
+            Render("Waterfall plunge pools", pools, 3, -30948);
+            var foam = new Batch();
+            foam.Rect(new Rect(16.72f, 60.9f, 3.50f, 1.33f));
+            foam.TintLast(new Color(.87f, 1f, .99f, .25f));
+            foam.Rect(new Rect(14.45f, 51.65f, 4.17f, 2.02f));
+            foam.TintLast(new Color(.87f, 1f, .99f, .32f));
+            Render("Moving waterfall splash rings", foam, 4, -30939);
             AddWaterlineBoulders();
-            BuildMist();
+            BuildMist(LowerCascadeFoot + Vector2.up * .06f, 6f, 2.55f);
+            BuildMist(UpperCascadeFoot + Vector2.up * .06f, 4f, 3.30f);
+        }
+
+        private void PlaceWaterfallRock(string name, string key, Rect bounds, Material lit)
+        {
+            var rock = DesignPackWorldBuilder.PlaceArt(transform, name, "MapDesignAdditions/" + key, bounds, lit, -30970);
+            rock.color = new Color(.88f, .96f, .91f);
+        }
+
+        private static void AddCascade(Batch water, Vector2 lip, Vector2 foot, float lipWidth, float footWidth)
+        {
+            var top = Vector2.right * (lipWidth * .5f);
+            var bottom = Vector2.right * (footWidth * .5f);
+            water.Quad(foot - bottom, foot + bottom, lip + top, lip - top);
         }
 
         private static void Tier(Batch faces, Batch lips, Vector2[] edge, float depth)
@@ -189,19 +214,6 @@ namespace MistIsle.World
                 faces.Quad(a+Vector2.down*depth,b+Vector2.down*depth,b,a,
                     i%2==0 ? Vector2.zero : new Vector2(1,0),i%2==0 ? Vector2.one : new Vector2(0,1));
                 lips.Quad(a-Vector2.up*.08f,b-Vector2.up*.08f,b+Vector2.up*.22f,a+Vector2.up*.22f);
-            }
-        }
-
-        private void BuildLookout()
-        {
-            var center=new Vector2(24,58);
-            DesignPackWorldBuilder.PlaceArt(transform, "Round stone waterfall overlook", "MapDesignAdditions/IslandSealPlatform",
-                new Rect(20.3f, 55.18f, 7.4f, 5.54f), Resources.Load<Material>("Settings/MistIsleSpriteLit"), -29925);
-            for(int i=0;i<12;i++)
-            {
-                float degrees=i*30; if(degrees>=195 && degrees<=240) continue;
-                float angle=degrees*Mathf.Deg2Rad;
-                AddStone("Low overlook edge marker",center+new Vector2(Mathf.Cos(angle)*3.35f,Mathf.Sin(angle)*2.45f),.65f);
             }
         }
 
@@ -263,9 +275,9 @@ namespace MistIsle.World
         private void BuildStairs()
         {
             var treads = new Batch();
-            var risers = new Batch();
-            var noses = new Batch();
             var apron = new Batch();
+            var shade = new Color(.80f, .86f, .88f, .43f);
+            var sprayEdge = new Color(.80f, .86f, .88f, .05f);
             var lower = DryStairSection(ascent[0], StairMiter(0));
             for (int leg = 1; leg < ascent.Length; leg++)
             {
@@ -280,17 +292,12 @@ namespace MistIsle.World
                     if (Walkable(centre))
                     {
                         if (leg <= 2)
-                            AddLowerAscentSlab(apron, risers, lower, upper, leg, step);
+                            AddLowerAscentSlab(apron, lower, upper, leg == 1 && step == 1);
                         else
                         {
-                            treads.Quad(lower.Left, lower.Right, upper.Right, upper.Left);
-                            Vector2 riserLeft = Vector2.Lerp(lower.Left, upper.Left, .26f);
-                            Vector2 riserRight = Vector2.Lerp(lower.Right, upper.Right, .26f);
-                            risers.Quad(lower.Left, lower.Right, riserRight, riserLeft);
-                            risers.TintLast(new Color(.84f, .91f, .84f, 1f), new Color(1.04f, 1.06f, .95f, 1f));
-                            noses.Quad(riserLeft, riserRight, Vector2.Lerp(lower.Right, upper.Right, .37f),
-                                Vector2.Lerp(lower.Left, upper.Left, .37f));
-                            noses.TintLast(new Color(1.12f, 1.11f, 1.04f, 1f));
+                            treads.Quad(Vector2.Lerp(lower.Left, lower.Right, .25f), Vector2.Lerp(lower.Left, lower.Right, .75f),
+                                Vector2.Lerp(upper.Left, upper.Right, .75f), Vector2.Lerp(upper.Left, upper.Right, .25f));
+                            treads.TintLast(sprayEdge, shade, shade, sprayEdge);
                         }
                         StairTreadCount++;
                     }
@@ -298,14 +305,13 @@ namespace MistIsle.World
                     lower = upper;
                 }
             }
-            Render("Worn stone ramp from the nursery to the escarpment", apron, 5, -29893);
-            Render("Paired side-ascent stone treads", treads, 5, -29892);
-            Render("Side-ascent stair riser faces", risers, 7, -29891);
-            Render("Separate worn stair noses", noses, 5, -29889);
+            // The dry approach continues behind the spray and beneath the painted flights.
+            Render("Worn stone ramp from the nursery to the escarpment", apron, 5, -30952);
+            Render("Paired side-ascent stone treads", treads, 5, -30951);
         }
 
-        private static void AddLowerAscentSlab(Batch apron, Batch risers,
-            (Vector2 Left, Vector2 Right) lower, (Vector2 Left, Vector2 Right) upper, int leg, int step)
+        private static void AddLowerAscentSlab(Batch apron,
+            (Vector2 Left, Vector2 Right) lower, (Vector2 Left, Vector2 Right) upper, bool firstStep)
         {
             Vector2 innerLeft = Vector2.Lerp(lower.Left, lower.Right, .21f);
             Vector2 innerRight = Vector2.Lerp(lower.Left, lower.Right, .79f);
@@ -313,7 +319,7 @@ namespace MistIsle.World
             Vector2 nextRight = Vector2.Lerp(upper.Left, upper.Right, .79f);
             Color stone = new Color(.76f, .80f, .61f, .88f);
             Color fade = new Color(.76f, .80f, .61f, 0f);
-            Color entry = leg == 1 && step == 1 ? fade : stone;
+            Color entry = firstStep ? fade : stone;
 
             apron.Quad(lower.Left, innerLeft, nextLeft, upper.Left);
             apron.TintLast(fade, entry, stone, fade);
@@ -321,12 +327,6 @@ namespace MistIsle.World
             apron.TintLast(entry, stone);
             apron.Quad(innerRight, lower.Right, upper.Right, nextRight);
             apron.TintLast(entry, fade, fade, stone);
-
-            // Broad exposed layers interrupt the rocky slope only where the high bank starts.
-            if (leg != 2 || step % 4 != 1) return;
-            risers.Quad(innerLeft, innerRight, Vector2.Lerp(innerRight, nextRight, .29f),
-                Vector2.Lerp(innerLeft, nextLeft, .23f));
-            risers.TintLast(new Color(.73f, .79f, .59f, .67f), new Color(.88f, .92f, .72f, .52f));
         }
 
         private static Vector2 StairMiter(int corner)
@@ -412,25 +412,22 @@ namespace MistIsle.World
             return false;
         }
 
-        private void BuildMist()
+        private void BuildMist(Vector2 point, float rate, float width)
         {
-            var host=new GameObject("Waterfall spray particles"); host.transform.SetParent(transform,false); host.transform.localPosition=WaterfallFoot;
+            var host=new GameObject("Waterfall spray particles"); host.transform.SetParent(transform,false); host.transform.localPosition=point;
             var system=host.AddComponent<ParticleSystem>(); system.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
             var main=system.main; main.loop=true; main.duration=3; main.startLifetime=new ParticleSystem.MinMaxCurve(.9f,1.7f);
             main.startSpeed=.1f; main.startSize=new ParticleSystem.MinMaxCurve(.18f,.45f);
             main.startColor=new Color(.86f,.96f,.97f,.065f); main.maxParticles=20; main.simulationSpace=ParticleSystemSimulationSpace.Local;
             main.cullingMode=ParticleSystemCullingMode.AlwaysSimulate;
-            var emission=system.emission; emission.rateOverTime=6f;
-            var shape=system.shape; shape.shapeType=ParticleSystemShapeType.Box; shape.scale=new Vector3(3.7f,.4f,.01f);
+            var emission=system.emission; emission.rateOverTime=rate;
+            var shape=system.shape; shape.shapeType=ParticleSystemShapeType.Box; shape.scale=new Vector3(width,.4f,.01f);
             var velocity=system.velocityOverLifetime; velocity.enabled=true; velocity.space=ParticleSystemSimulationSpace.Local;
             velocity.x=new ParticleSystem.MinMaxCurve(-.35f,.35f); velocity.y=new ParticleSystem.MinMaxCurve(.35f,.9f);
             velocity.z=new ParticleSystem.MinMaxCurve(0f,0f);
             var renderer=host.GetComponent<ParticleSystemRenderer>(); renderer.sharedMaterial=materials[6]; renderer.sortingOrder=-29870;
             renderer.renderMode=ParticleSystemRenderMode.Billboard; system.Play();
         }
-
-        private void AddStone(string name, Vector2 point, float height)
-            => AddProp(name,"RockSmall",point,height,-29880);
 
         private void AddProp(string name,string asset,Vector2 point,float height,int order)
         {

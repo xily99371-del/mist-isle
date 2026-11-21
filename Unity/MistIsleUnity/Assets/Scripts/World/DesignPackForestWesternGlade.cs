@@ -24,14 +24,14 @@ namespace MistIsle.World
             var clearing = host.AddComponent<DesignPackForestWesternGlade>();
             clearing.spriteLit = spriteLit;
             clearing.solids = mapRoot.Find("Collision");
-            clearing.Build(mapRoot);
+            clearing.Build();
         }
 
-        private void Build(Transform mapRoot)
+        private void Build()
         {
             var contacts = new DesignPackSurfaceMesh();
             BuildClearing(contacts);
-            BuildLookout(mapRoot, contacts);
+            BuildLookout(contacts);
             DrawContactShadows(contacts);
             BuildRegrowth();
         }
@@ -102,23 +102,55 @@ namespace MistIsle.World
             Prop(transform, "Fern at the sheltered end of the slate", Art + "ForestShrub", new Vector2(17.60f, 41.08f), .82f);
         }
 
-        private void BuildLookout(Transform mapRoot, DesignPackSurfaceMesh contacts)
+        private void BuildLookout(DesignPackSurfaceMesh contacts)
         {
-            var composition = mapRoot.GetComponentInChildren<DesignPackForestComposition>();
-            var platform = composition?.transform.Find("Round stone waterfall overlook")?.GetComponent<SpriteRenderer>();
-            // The steps reach the terrace, while the terrace's existing rim covers their last treads.
-            if (platform != null) platform.sortingOrder = -29888;
+            Place("Root-bound rock carrying the waterfall overlook", "ForestGroveTerraceV1",
+                new Rect(20.84f, 51.37f, 7.87f, 3.94f), -29924, new Color(.83f, .91f, .93f));
+            Place("Lower slate shoulder running into the ravine", "TidewindHeadwaterLowerEastV1",
+                new Rect(25.57f, 51.13f, 3.19f, 3.23f), -29923, new Color(.79f, .89f, .92f));
+            Place("Raised eastern joining slab below the grove steps", "TidewindCacheTerraceV1",
+                new Rect(26.52f, 55.73f, 3.07f, 1.49f), -29917, new Color(.88f, .95f, .95f));
+            Place("Stone viewing terrace braced against the waterfall cliff", "ForestWaterfallOverlookV1",
+                new Rect(18.70f, 53.92f, 9.60f, 6.42f), -29888, new Color(.95f, .98f, 1f));
 
-            var breast = DesignPackWorldBuilder.PlaceArt(transform, "Slate supporting the overlook's east rim", Art + "CoastalSlateFaceV1",
-                new Rect(23.84f, 54.10f, 3.08f, 1.27f), spriteLit, -29926);
-            breast.color = new Color(.78f, .86f, .94f);
-            contacts.Disc(new Vector2(25.28f, 54.18f), new Vector2(1.72f, .69f), new Color(.12f, .21f, .24f, .49f));
-            contacts.Disc(new Vector2(27.72f, 55.53f), new Vector2(.82f, .51f), new Color(.11f, .22f, .22f, .34f));
+            var flights = new DesignPackSurfaceMesh();
+            AddLookoutFlight(flights, new Vector2(17.47f, 50.10f), new Vector2(17.59f, 53.52f), 3.19f);
+            AddLookoutFlight(flights, new Vector2(17.82f, 53.04f), new Vector2(19.08f, 54.83f), 3.03f);
+            DrawMasonry("Fitted stone flights climbing the west hillside", flights, 14, -29890,
+                Resources.Load<Texture2D>("Art/" + Art + "TidewindRuinedStoneStairV1"));
 
-            Prop(transform, "Loose stone below the overlook", "Environment/RockSmall", new Vector2(27.6f, 55.46f), .76f);
-            Prop(transform, "Moist shelf ground cover", Art + "ForestShrub", new Vector2(28.1f, 56.34f), 1.08f);
+            Foot("Lookout retaining foot", new Vector2(24.89f, 53.42f), new Vector2(4.42f, .50f));
+            Foot("West lookout rail pier", new Vector2(20.65f, 57.96f), new Vector2(.54f, .33f));
+            Foot("East lookout rail pier", new Vector2(27.88f, 58.02f), new Vector2(.54f, .36f));
+            LookoutRail(new Vector2(22.37f, 59.18f), new Vector2(24.63f, 59.40f));
+            LookoutRail(new Vector2(24.63f, 59.40f), new Vector2(27.06f, 59.12f));
+
+            Shade(contacts, new Vector2(24.29f, 51.62f), new Vector2(4.04f, .90f), .52f);
+            Shade(contacts, new Vector2(18.12f, 51.21f), new Vector2(1.53f, .78f), .45f);
+            Shade(contacts, new Vector2(28.24f, 55.68f), new Vector2(1.09f, .61f), .39f);
+            Prop(transform, "Lichen on the lookout's lower rock foot", "Environment/RockSmall", new Vector2(27.45f, 52.03f), .70f);
+            Prop(transform, "Blue flowers at the eastern lookout joining slab", Art + "ForestGlowFlowers", new Vector2(28.26f, 55.59f), .69f);
+            Prop(transform, "Damp ferns beneath the eastern shoulder", Art + "ForestShrub", new Vector2(27.08f, 54.47f), .95f);
+            Prop(transform, "Flowers along the low bank of the climb", Art + "ForestMeadowFlowerBankV1", new Vector2(15.84f, 49.71f), .81f);
             Prop(transform, "Moss on the lower trail shoulder", "Environment/RockSmall", new Vector2(19.85f, 47.02f), .73f);
             Prop(transform, "White flower on the lower trail shoulder", "Environment/FlowerWhite", new Vector2(20.1f, 47.32f), .58f);
+        }
+
+        private static void AddLookoutFlight(DesignPackSurfaceMesh flights, Vector2 foot, Vector2 top, float width)
+        {
+            // The art's stair lane leans right as it rises. Shear its plan to follow the walkable bank.
+            Vector2 lower = foot + Vector2.right * (width * .10f);
+            Vector2 upper = top - Vector2.right * (width * .09f);
+            Vector2 halfSpan = Vector2.right * (width * .5f);
+            flights.Quad(lower - halfSpan, lower + halfSpan, upper + halfSpan, upper - halfSpan, Color.white);
+        }
+
+        private void LookoutRail(Vector2 from, Vector2 to)
+        {
+            Vector2 span = to - from;
+            var rail = DesignPackWorldBuilder.Box(solids, "Foundation-Lookout north stone rail", (to + from) * .5f,
+                new Vector2(span.magnitude + .12f, .22f));
+            rail.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(span.y, span.x) * Mathf.Rad2Deg);
         }
 
         private void BuildRegrowth()

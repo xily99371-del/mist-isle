@@ -347,8 +347,8 @@ namespace MistIsle.Runtime
         internal static StoryLine[] ForestWaterfallNotes(bool shortcutOpen) => Lines(
             L("narrator", "瀑布的水沿潮风小径流向海边。巡路人刻下提醒：‘水声变小时，先看上游的根。’"),
             L("traveler", shortcutOpen
-                ? "我可以沿观景台东侧的新根径下到古树。栏边的瀑雾孢粉可带回营地育苗，摘成熟的一簇就够了。"
-                : "观景台东边的根径还断着。靠石栏能找到瀑雾孢粉，摘成熟的一簇，再沿西崖石阶原路下去。"));
+                ? "沿观景台东侧的新根径就能回古树。学会育苗后，栏边一簇瀑雾孢粉加一份露水，正好播一槽森息药草。"
+                : "东侧根径还断着，回去要走西崖石阶。栏边一簇瀑雾孢粉有两份花粉，学会育苗后，再加一份露水就能播一槽森息药草。"));
 
         private static StoryLine[] LighthouseWestInscription(bool relayRestored) => Lines(
             L("narrator", "前庭回廊陈列着旧航路铭文。保护协议最初要求不断听取各地回报。后来，‘暂缓出入’的批注越来越密，回报却越来越少。旁边的灯号指向共鸣广场以东的瞭望台。"),

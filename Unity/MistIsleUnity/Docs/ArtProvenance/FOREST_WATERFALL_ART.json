@@ -1,0 +1,55 @@
+{
+    "date":  "2026-11-21",
+    "generator":  "built-in image_gen.imagegen transparent RGBA",
+    "references":  [
+                       "Docs/MapDesignSource/v01/01_Maps/M01_TidewindPath/Blueprint.png (visually titled M02 Glowglade)",
+                       "Builds/Verification/20261121-design-0447/M02-waterfall-before.png (unmodified 0.4.46 Unity output)"
+                   ],
+    "import":  "DesignPackArtAdditionsImporter.ImportForestWaterfall trims each single transparent image to its own alpha bounds with a one-pixel clear margin, without resampling. Runtime sprites use bottom-center pivots, 16 PPU, point sampling, no mipmaps and no compression.",
+    "assets":  [
+                   {
+                       "name":  "ForestWaterfallCurtainV1",
+                       "generatedFilename":  "exec-7f80672c-f5ae-41ef-92c2-49c8d6e8e81b.png",
+                       "purpose":  "Lower M02 waterfall. Independent animated highlight layer follows the painted strands. The upper cascade reuses the smaller Tidewind fall asset.",
+                       "prompt":  "Use case: stylized-concept. Asset type: one standalone transparent pixel water sprite to texture a vertical waterfall in the original Mist Isle RPG, M02 Glowglade. Reference image 1 is the approved M02 forest blueprint. Focus ONLY on the bright blue staggered northwest waterfall immediately behind the label 瀑布观景台. Reference image 2 shows the current Unity camera and palette, with a large dark cyan water curtain that will be replaced. Draw one isolated tall coherent waterfall, about 0.65 width to 1 height, viewed from the same mild 3/4 overhead game view looking north. The water rolls over a short gently uneven horizontally oriented lip, falls mainly straight down as a single substantial body with two or three unequal coherent strands, and bursts into a narrow foamy impact line with a few clear horizontal pale cyan fragments AT ITS BASE. Gently irregular sides, beautiful coherent cluster-pixel shading, shaded Prussian teal exposed at both sides, controlled brighter aqua and pale ice highlights in the inner vertical streams, thin cyan foam flecks. The top is broad enough to sit directly against a rocky lip in the game. No rock, pool, trees, clouds, ground or surroundings whatsoever. Water art only, full isolated silhouette and real RGBA alpha outside, airy alpha in thin spray. Extremely clean pixel silhouette like a visually rich handheld JRPG environment sprite. Crisp pixels, no procedural regular repeating bright bands, no solid rectangular face, no blurry gradients, straight-on composition without a tilted horizon. No text, symbols, background or atlas.",
+                       "source":  {
+                                      "path":  "Assets/Art/MapDesignAdditions/Source/ForestWaterfallCurtainV1-source.png",
+                                      "size":  [
+                                                   1024,
+                                                   1536
+                                               ],
+                                      "sha256":  "c954b3713ee070601b5046475332a2d64f6a6565e61117bc432d968cf5444446"
+                                  },
+                       "output":  {
+                                      "path":  "Assets/Resources/Art/MapDesignAdditions/ForestWaterfallCurtainV1.png",
+                                      "size":  [
+                                                   629,
+                                                   1368
+                                               ],
+                                      "sha256":  "7f612f115a6913fc8b52693c03c501f8abd3996d266b110942edfa7e22dd3fe0"
+                                  }
+                   },
+                   {
+                       "name":  "ForestWaterfallOverlookV1",
+                       "generatedFilename":  "exec-3913b32c-832a-489b-9b57-aee1344f5fb2.png",
+                       "purpose":  "M02 lookout terrace and rear railing. Its embedded southwest threshold is part of the original stairs route; the side banks, approach stairs and colliders remain separate.",
+                       "prompt":  "Use case: stylized-concept. Asset type: one standalone, walkable round stone waterfall overlook for original Mist Isle M02 Glowglade. Reference 1 is the approved M02 forest blueprint. Recreate only its modest round stone lookout architecture immediately under 瀑布观景台. Reference 2 is the current Unity screenshot for mild three-quarter overhead perspective and original palette, with the temporary glowing disk that this replaces. Show a wide oval projection of a circular terrace, 8x6 world tiles, visibly flattened oval top. Pale muted cool silver-blue gray weathered irregular flagstones with thin seams and modest subtle moss green around the perimeter. Distinct chunky shallow horizontal stone courses on the low front fascia ground the building on a separately added cliff. The actual walking floor is flat and spacious. Half-height low stone railing with slender short posts and white stone caps curves around the NORTH and upper sides only, rear visible arching around the viewpoint. Keep the southwest/front-left edge open and flat for a wide stair coming from the southwest, and the entire east-right middle edge walkably open for a separate footpath. No rail across the lower front. Avoid high pillars, elaborate statues, Guardian runic glyphs, magic symbols, ornamental disc, temple or roof. Small moss and two or three tiny trailing flowers on stone joints only. Crisp detailed clustered pixels, coherent original reference style. Grounded muted blue-gray palette that belongs to the green forest, no saturated purple. True RGBA transparent outside the entire architectural silhouette, no cliff attached, no ground, background, waterfall, characters, trees, UI, text, watermark or checkerboard. Deliver the single complete prop with full silhouette visible and clean edges.",
+                       "source":  {
+                                      "path":  "Assets/Art/MapDesignAdditions/Source/ForestWaterfallOverlookV1-source.png",
+                                      "size":  [
+                                                   1448,
+                                                   1086
+                                               ],
+                                      "sha256":  "1869cb98239995794b90f22650ab908488df8e591eac98422b37ade7fa3510cd"
+                                  },
+                       "output":  {
+                                      "path":  "Assets/Resources/Art/MapDesignAdditions/ForestWaterfallOverlookV1.png",
+                                      "size":  [
+                                                   1237,
+                                                   828
+                                               ],
+                                      "sha256":  "68afca9e547f32e09937050a24f81e12611eb6fe72d3e1dc38ddbfe2ad6c54e3"
+                                  }
+                   }
+               ]
+}

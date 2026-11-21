@@ -216,12 +216,12 @@ namespace MistIsle.Tests
             finally { body.linearVelocity = Vector2.zero; motor.enabled = motorWasEnabled; }
 
             Vector2 lookoutApproach = new Vector2(24f, 57.2f);
-            MovePlayer(origin + new Vector2(21f, 56f));
-            yield return WalkForestRoute(lookoutApproach);
+            MovePlayer(origin + new Vector2(19f, 45f));
+            yield return WalkForestRoute(new Vector2(17f, 50f), new Vector2(18f, 54f), new Vector2(21f, 56f), lookoutApproach);
             yield return InteractNearby(lookoutId);
             yield return new WaitForSecondsRealtime(.18f);
             session.AdvanceDialogue();
-            Assert.That(session.DialogueText, Does.Contain("西崖石阶"));
+            Assert.That(session.DialogueText, Does.Contain("西崖石阶").And.Contain("两份花粉").And.Contain("一份露水"));
             yield return ReadDialogue();
             Assert.That(session.NodeAvailable(sporesId), Is.True);
 
@@ -252,6 +252,10 @@ namespace MistIsle.Tests
             yield return Restart();
             Assert.That(session.Progress.completedFieldIds, Does.Contain("M02_ROOT_BRIDGE").And.Not.Contain(shortcutId));
             Assert.That(session.World.IsFieldOpen(shortcutId), Is.True);
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, origin + eastLanding), Is.LessThan(.18f),
+                "Restoring the old bridge flag should keep the valid eastern foot position.");
+            yield return WalkForestRoute(westLanding, eastLanding);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(pollen + 2));
             Assert.That(session.NodeAvailable(sporesId), Is.False);
             Assert.That(session.Progress.nodeRefreshStates.Single(state => state.id == sporesId).availableAtUtc, Is.EqualTo(deadline));
         }

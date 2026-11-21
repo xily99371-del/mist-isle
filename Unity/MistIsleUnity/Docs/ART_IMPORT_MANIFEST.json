@@ -704,6 +704,14 @@
       "Assets/Resources/Art/MapDesignAdditions/ForestGroveTerraceV1.png"
     ]
   },
+  "forest_waterfall_art": {
+    "source_record": "Docs/ArtProvenance/FOREST_WATERFALL_ART.json",
+    "method": "An independent waterfall curtain and open stone overlook with approved source references and separate scene collision",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/ForestWaterfallCurtainV1.png",
+      "Assets/Resources/Art/MapDesignAdditions/ForestWaterfallOverlookV1.png"
+    ]
+  },
   "production_limitations": [
     "The four seal guardians and the three starter families have registered battle action frames. Complete battle motion and evolution animations for the remaining wild species are pending.",
     "Imagegen extraction is not pixel-identical lossless extraction; do not describe the resulting candidate cutouts as final approved production pixels.",
