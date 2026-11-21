@@ -15,6 +15,7 @@ namespace MistIsle.Tests
     {
         private GameObject root;
         private Transform forest;
+        private CoastalWorldLayout layout;
         private DesignPackForestComposition composition;
         private Vector2 origin;
         private Rigidbody2D body;
@@ -25,7 +26,7 @@ namespace MistIsle.Tests
         public IEnumerator SetUp()
         {
             root=new GameObject("IsolatedForestCompositionTests");
-            DesignPackWorldBuilder.Build(root.transform,(_,__)=>{});
+            layout=DesignPackWorldBuilder.Build(root.transform,(_,__)=>{});
             var map=DesignPackCatalog.GetMap("M02"); origin=map.Origin;
             forest=root.transform.Find("DesignPackWorld/"+map.Id+" — "+map.Name);
             composition=DesignPackForestComposition.Attach(forest);
@@ -115,6 +116,11 @@ namespace MistIsle.Tests
             Assert.That(root.GetComponentsInChildren<Tilemap>(true).Length,Is.EqualTo(50));
             Assert.That(root.GetComponentsInChildren<Collider2D>(true).Length,Is.EqualTo(colliderCount));
             Assert.That(solid.GetTilesBlock(new BoundsInt(0,0,0,96,72,1)),Is.EqualTo(tiles));
+            var water = forest.Find("Water").GetComponent<Tilemap>();
+            var ravineUnderDeck = new Vector3Int(32, 55, 0);
+            Assert.That(water.HasTile(ravineUnderDeck), Is.True, "The closed canopy crossing should show the ravine.");
+            Assert.That(layout.OpenField("M02_LOOKOUT_SHORTCUT"), Is.True);
+            Assert.That(water.HasTile(ravineUnderDeck), Is.True, "Restoring the roots does not drain the water beneath them.");
             Object.Destroy(composition.gameObject);yield return null;
             Assert.That(solid.GetTilesBlock(new BoundsInt(0,0,0,96,72,1)),Is.EqualTo(tiles));
             Assert.That(Resources.Load<Sprite>("Art/DesignPack/Tiles/Forest/Tile_004"),Is.Not.Null,"A borrowed original texture was destroyed.");

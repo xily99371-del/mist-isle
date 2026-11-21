@@ -6,6 +6,7 @@ namespace MistIsle.World
     public static class DesignPackForestGeometry
     {
         internal const string RootBridge = "M02_ROOT_BRIDGE";
+        internal const string LookoutShortcutGate = "M02_LOOKOUT_SHORTCUT";
         internal const string SealGate = "M02_SEAL_GATE";
         internal const string ReturnGate = "M02_SANCTUARY_RETURN";
         internal const string Guardian = "glowglade-warden";
@@ -41,6 +42,19 @@ namespace MistIsle.World
         public static readonly Vector2[] LookoutAscent = {
             new Vector2(19,45), new Vector2(17,50), new Vector2(18,54),
             new Vector2(21,56), new Vector2(24,58)
+        };
+        internal static readonly Rect LookoutShortcutDeck = new Rect(30.48f, 54f, 4.39f, 2f);
+        internal static readonly Vector2[] LookoutShortcut = {
+            new Vector2(40.55f, 43.35f), new Vector2(39.45f, 47.15f), new Vector2(37.5f, 50.45f),
+            new Vector2(36.4f, 53.25f), new Vector2(35.4f, 55f), new Vector2(30.15f, 55f),
+            new Vector2(28.35f, 56.5f), new Vector2(26.75f, 57.1f), new Vector2(24f, 58f)
+        };
+        internal static readonly Vector2[] GroveStairFromSouth = {
+            new Vector2(36f, 36f), new Vector2(36.65f, 34.3f), new Vector2(45.6f, 34.3f),
+            new Vector2(47.1f, 36.8f), new Vector2(47f, 42f)
+        };
+        internal static readonly Vector2[] GroveStairToBridge = {
+            new Vector2(47f, 42f), new Vector2(47.1f, 36.8f), new Vector2(53f, 36.8f), new Vector2(55.1f, 37f)
         };
         // Join the two east branch ends to the guardian court, completing the documented ring.
         public static readonly Vector2[] EastReturn = {
@@ -94,6 +108,16 @@ namespace MistIsle.World
         public static bool OnLookoutFloor(Vector2 point)
             => ((point - new Vector2(24,58)) / new Vector2(3.8f,3f)).sqrMagnitude <= 1f;
 
+        internal static bool InLookoutShortcutRavine(Vector2 point)
+        {
+            if (point.y < 46.2f || point.y > 62.1f) return false;
+            float south = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(46.2f, 53.65f, point.y));
+            float north = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(56.35f, 62.1f, point.y));
+            float channel = Mathf.Lerp(25.55f, 32.57f, south) - 4.50f * north;
+            float width = Mathf.Lerp(.95f, 1.72f, south) - .72f * north;
+            return Mathf.Abs(point.x - channel) < width;
+        }
+
         public static bool Water(Vector2 point)
         {
             if (OnLookoutFloor(point) || OnLookoutAscent(point)) return false;
@@ -104,7 +128,7 @@ namespace MistIsle.World
                 && Mathf.Abs(point.x - (25f + Mathf.Sin(point.y * .2f) * 3f)) < 1.6f;
             // The lower/eastern crossing is the actual living-root gate, not a pond isolated from the valley.
             bool eastPool = ((point - EastSpringBasin) / new Vector2(4.12f, 2.25f)).sqrMagnitude < 1f;
-            return feed || basin || stream || WaterfallCurtain.Contains(point) || InRootValley(point)
+            return feed || basin || stream || WaterfallCurtain.Contains(point) || InRootValley(point) || InLookoutShortcutRavine(point)
                 || eastPool || EastSpringSpill.Contains(point);
         }
 

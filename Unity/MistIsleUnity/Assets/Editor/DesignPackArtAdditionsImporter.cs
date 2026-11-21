@@ -41,6 +41,7 @@ namespace MistIsle.Editor
             ImportHarborCamp();
             ImportTidewindEasternRuins();
             ImportTidewindHeadwater();
+            ImportForestGroveTerrace();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -80,6 +81,12 @@ namespace MistIsle.Editor
             Import(Source + "ApprovedEnvironmentAtlas.png", new RectInt(646, 164, 109, 99), "IslandStoneSteps");
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             Debug.Log("MIST_ISLE_DESIGN_ADDITIONS: independent props imported with real alpha, 16PPU and bottom pivots.");
+        }
+
+        public static void ImportForestGroveTerrace()
+        {
+            Import(Source + "ForestGroveTerraceV1-source.png", null, "ForestGroveTerraceV1");
+            Validate("ForestGroveTerraceV1");
         }
 
         public static void ImportTidewindHeadwater()
@@ -318,6 +325,7 @@ namespace MistIsle.Editor
         [MenuItem("Mist Isle/Design Pack/Validate Art Additions")]
         public static void ValidateAdditions()
         {
+            Validate("ForestGroveTerraceV1");
             ValidateTidewindHeadwater();
             ValidateTidewindEasternRuins();
             foreach (string name in new[] { "SupplyShopV1", "StorageShedV1", "GuideStationV1", "ShellBankV1", "CrystalClusterV1", "AncientGroveTreeV1", "RootBridgeV1", "TideTempleColonnadeV1", "CrystalArchiveFacadeV1", "ThreeSealArchV1", "LighthouseTowerUnlitV2", "LighthouseCloisterArchV1", "TidewindFootbridgeV1", "TidewindLookoutScopeV1", "ForestSealGateV1", "TravelerHutBedV1", "TravelerHutDeskV1", "Lighthouse", "StoneArch", "Bridge", "Dock", "CoastalPatrolChest" })

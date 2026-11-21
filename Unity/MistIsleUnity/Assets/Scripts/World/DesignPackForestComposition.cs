@@ -76,6 +76,7 @@ namespace MistIsle.World
             BuildContinuousScarps();
             BuildCliffsAndFalls();
             BuildAncientGroveCourt();
+            BuildGroveTerrace();
             BuildLookout();
             BuildStairs();
             BuildSouthPass();

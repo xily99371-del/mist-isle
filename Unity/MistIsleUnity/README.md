@@ -4,7 +4,7 @@
 
 Target: Unity **6.3 LTS / 6000.3.28f1**, URP **17.3.0**, Windows x64.
 
-Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.45** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.45/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.45-20261121.zip`. See [the map plan](Docs/MAP_DESIGN_EXECUTION.md) and [the chapter status](Docs/CHAPTER_ONE_STATUS.md).
+Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.46** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.46/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.46-20261121.zip`. See [the map plan](Docs/MAP_DESIGN_EXECUTION.md) and [the chapter status](Docs/CHAPTER_ONE_STATUS.md).
 
 The current implementation is a playable chapter prototype, not a production-complete release. It connects starter choice, six-member travel party, three active combatants, wild encounters, feeding/capture, campfire crafting, Watcher recovery/storage, XP/evolution, field-ability side paths, four seals, and the Observer's final awakening encounter.
 
@@ -29,6 +29,7 @@ The current implementation is a playable chapter prototype, not a production-com
 - Rest at the M04 halfway fire to register a recovery point for an Observer defeat. The camp can also cook a single meal from one wild berry and one dew, granting experience and bond to one selected companion.
 - Climb the western cloister stairs, read the old inscription and spend one crystal dust to reconnect the signal marker. Its light and chart state persist. The recovered offshore calls appear in the homecoming reply or its local copy.
 - Repair the root bridge to gather renewable dew from the woodland spring. The Forest Seal opens the south return stair into the guardian court. Explore the western clearing behind the stone arch to mark its route and find the optional cache. Its restored record unlocks forest herbs at the companion center. A mature plot gives a selected companion experience and bond, with one pollen retained to sow the next crop.
+- The ancient grove stands over a root-bound slate terrace with a walkable central stair. Repairing the root bridge raises a second root span west of the grove. It crosses a ravine to the waterfall lookout and lets you loop back down the original western steps. The chart marks the new connection and tracks the lookout's renewable spores.
 - The leeward trail below the Tidewind lookout has a supply post. Bring back dew sampled on the slope for camp currency and a first-order pollen reward. Battle victories and captures display experience, bond, level gains and evolutions for each participant.
 - After the first capture report, register the stone wayfinder in person in each exterior region. The tall obelisks are set on walkable terraces, with region-specific crystal illumination for registered sites. The chart returns you to the original safe foot position. The lighthouse wayfinder requires the three regional seals.
 - Return travel remembers an approach position for each exit. Loading or returning checks the player's capsule footprint and safely falls back when a saved position overlaps changed terrain. Maps are composed at runtime; a persistent manual-edit/bake/reload workflow has not been implemented.

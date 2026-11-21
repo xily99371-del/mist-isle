@@ -60,6 +60,7 @@ namespace MistIsle.World
                     DesignPackForestComposition.Attach(mapRoot);
                     DesignPackForestSanctuary.Attach(mapRoot, layout);
                     DesignPackForestWesternGlade.Attach(mapRoot, art.Material);
+                    DesignPackForestCanopyPath.Attach(mapRoot, layout, art.Material);
                 }
                 if (map.Id == "M04") DesignPackLighthouseScene.Attach(mapRoot, layout, onInteract);
                 if (map.Id == "M00") DesignPackCampLanding.Attach(mapRoot, art.Material);
@@ -132,6 +133,7 @@ namespace MistIsle.World
                     bool rootGap = plan.RootBridgeGap(point);
                     bool landingDeck = coastalCamp && DesignPackCampLanding.Deck.Contains(point);
                     bool rootValley = map.Id == "M02" && DesignPackForestGeometry.InRootValley(point);
+                    bool canopyRavine = map.Id == "M02" && DesignPackForestGeometry.InLookoutShortcutRavine(point);
                     // Access spurs lead to shore pickups; they must not create new piers
                     // or punch holes in deep-water collision beside the one authored dock.
                     bool ruinsWet = map.Id == "M03" && wet;
@@ -139,7 +141,7 @@ namespace MistIsle.World
                     bool lighthouseSea = map.Id == "M04" && wet;
                     bool tidewindDeck = tidewind && wet && DesignPackTidewindGeometry.BridgeDeck.Contains(point);
                     if (tidewind && wet) route = false;
-                    if ((coastalCamp && wet) || rootValley || ruinsWet || lighthouseSea) route = false;
+                    if ((coastalCamp && wet) || rootValley || canopyRavine || ruinsWet || lighthouseSea) route = false;
                     int variant = (x * 3 + y * 5) % 4;
                     int row = 0;
                     if (map.Index == 0 && point.y < 12f) row = 2;
@@ -712,6 +714,7 @@ namespace MistIsle.World
                 if (map.Id == "M02")
                 {
                     corridors.Add(DesignPackForestGeometry.LookoutAscent);
+                    corridors.Add(DesignPackForestGeometry.LookoutShortcut);
                     corridors.Add(DesignPackForestGeometry.EastReturn);
                     corridors.Add(DesignPackForestGeometry.BridgeApproach);
                     corridors.Add(DesignPackForestGeometry.NorthApproach);
@@ -772,6 +775,8 @@ namespace MistIsle.World
                         !DesignPackTidewindGeometry.BridgeDeck.Contains(point) && !DesignPackTidewindGeometry.Ford(point));
                 if (map.Id == "M03" && DesignPackRuinsGeometry.TideShallows.Contains(point)) return false;
                 if (RootBridgeGap(point)) return true;
+                if (map.Id == "M02" && DesignPackForestGeometry.InLookoutShortcutRavine(point))
+                    return !DesignPackForestGeometry.LookoutShortcutDeck.Contains(point);
                 if (map.Id == "M04")
                 {
                     if (DesignPackLighthouseGeometry.IsTierWall(point)) return true;

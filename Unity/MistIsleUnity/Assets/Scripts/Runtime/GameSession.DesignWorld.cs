@@ -88,9 +88,10 @@ namespace MistIsle.Runtime
         private void RefreshForestPassages()
         {
             bool restored = Progress.seals.HasSeal(DesignPackForestGeometry.Guardian);
+            bool bridgeOpen = Progress.completedFieldIds.Contains(DesignPackForestGeometry.RootBridge);
             bool inTrial = Battle != null && encounterId == DesignPackForestGeometry.Guardian;
-            World.SetFieldOpen(DesignPackForestGeometry.SealGate, !inTrial &&
-                (restored || Progress.completedFieldIds.Contains(DesignPackForestGeometry.RootBridge)));
+            World.SetFieldOpen(DesignPackForestGeometry.LookoutShortcutGate, bridgeOpen);
+            World.SetFieldOpen(DesignPackForestGeometry.SealGate, !inTrial && (restored || bridgeOpen));
             World.SetFieldOpen(DesignPackForestGeometry.ReturnGate, !inTrial && restored);
         }
 
@@ -350,7 +351,8 @@ namespace MistIsle.Runtime
             Inventory.Add(ShopCatalog.CurrencyItemId, 12);
             ObserveDesignStory(node.SourceId);
             if (openedSluice) FocusStory(node.Position + Vector2.down * 2.34f);
-            Notify("机关已恢复，伙伴亲密度提升，获得共鸣贝 ×12。 ");
+            Notify("机关已恢复，伙伴亲密度提升，获得共鸣贝 ×12。"
+                + (openedRootBridge ? "古树西侧的瀑布近路已通。" : ""));
             Save(false); return true;
         }
 
@@ -364,8 +366,13 @@ namespace MistIsle.Runtime
                 Progress.pendingStoryId = null;
                 return;
             }
-            var pages = id.StartsWith("after:", StringComparison.Ordinal) ? DesignPackNarrative.AfterGuardian(id.Substring(6))
-                : DesignPackNarrative.Observe(id, Progress.seals, Progress.chapterCompleted, HomecomingReplySent, LighthouseWestRelayRestored);
+            var pages = id switch
+            {
+                DesignPackNarrative.ForestWaterfallLookout => DesignPackNarrative.ForestWaterfallNotes(
+                    World.IsFieldOpen(DesignPackForestGeometry.LookoutShortcutGate)),
+                string story when story.StartsWith("after:", StringComparison.Ordinal) => DesignPackNarrative.AfterGuardian(story.Substring(6)),
+                _ => DesignPackNarrative.Observe(id, Progress.seals, Progress.chapterCompleted, HomecomingReplySent, LighthouseWestRelayRestored)
+            };
             // Mark after the final page: quitting during a clue must not permanently swallow that clue.
             Progress.pendingStoryId = id;
             bool survey = id == DesignPackTidewindGeometry.Lookout && Progress.roomId == "coast-0";

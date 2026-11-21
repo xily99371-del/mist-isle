@@ -22,6 +22,7 @@ namespace MistIsle.Runtime
         private static readonly Color SurveyTrailColor = new Color(.62f, .94f, .91f);
         private static readonly Color FerryRouteColor = new Color(.43f, .76f, 1f);
         private static readonly Color ForestClearingTrailColor = new Color(.98f, .68f, .83f);
+        private static readonly Color ForestLookoutTrailColor = new Color(.50f, .82f, 1f);
         private static readonly Color TidewindShortcutColor = new Color(.99f, .79f, .43f);
         private static readonly Color TidewindBlockedTrailColor = new Color(.65f, .57f, .59f);
         private static readonly Color TidewindHeadwaterColor = new Color(.47f, .79f, 1f);
@@ -69,6 +70,8 @@ namespace MistIsle.Runtime
             bool surveyedForest = forestRevealed && Session.Progress.storyFlags.Contains(DesignPackNarrative.ForestSouthEntry);
             bool forestBridgeOpen = forestRevealed && Session.World.IsFieldOpen(DesignPackForestGeometry.RootBridge);
             bool forestReturnOpen = forestRevealed && Session.World.IsFieldOpen(DesignPackForestGeometry.ReturnGate);
+            bool forestLookoutShortcutOpen = forestRevealed && Session.World.IsFieldOpen(DesignPackForestGeometry.LookoutShortcutGate);
+            bool forestLookoutKnown = forestRevealed && Session.Progress.storyFlags.Contains(DesignPackNarrative.ForestWaterfallLookout);
             bool forestKnown = surveyedForest || forestBridgeOpen || forestReturnOpen;
             bool forestNurseryKnown = forestRevealed && Session.ForestNurseryUnlocked;
             bool forestCacheTaken = forestRevealed && Session.Progress.openedChestIds.Contains(DesignPackNarrative.ForestHiddenCache);
@@ -134,14 +137,21 @@ namespace MistIsle.Runtime
                     if (habitat != null) regionNote += "\n晶角蜗牛喜欢莓果团。";
                 }
                 if (forestReturnOpen)
-                    regionNote = forestBridgeOpen ? "森印已回应。从圆台南阶下行，经泉边和根桥回古树。"
+                    regionNote = forestBridgeOpen ? "从圆台南阶下行，可经泉边回古树。"
                         : "森印已回应。南阶已开放，谷地的树根桥仍可修复。";
                 else if (forestBridgeOpen)
-                    regionNote = "根桥已接好。沿北崖石阶进入圆台，过根桥另有采集小径。";
+                    regionNote = "沿古树北边的石阶前往守卫圆台。";
                 else if (surveyedForest)
                     regionNote = "在草甸东缘采花粉，往深处找藤角鹿。\n有懂根系的伙伴，可直接去古树接根桥。";
+                if (forestLookoutShortcutOpen)
+                    regionNote += "\n古树西侧近路通瀑布观景台。";
+                else if (forestLookoutKnown && !forestBridgeOpen && !forestReturnOpen)
+                    regionNote = "瀑布观景台可走西崖石阶往返。";
                 if (forestBridgeOpen)
-                    regionNote += "\n东岸泉边露草 · " + (Session.NodeAvailable(ForestEastSpringDew) ? "可采" : "恢复中");
+                    regionNote += "\n泉边露草 · " + (Session.NodeAvailable(ForestEastSpringDew) ? "可采" : "恢复中");
+                if (forestLookoutKnown || forestLookoutShortcutOpen)
+                    regionNote += (forestBridgeOpen ? "　" : "\n") + "瀑雾孢粉 · "
+                        + (Session.NodeAvailable(DesignPackForestSporeCluster.ResourceId) ? "可采" : "恢复中");
                 if (tidewindRoutesKnown)
                 {
                     if (surveyedTidewind || rockTrailOpen)
@@ -161,7 +171,7 @@ namespace MistIsle.Runtime
                 string chartStatus = headwaterKnown ? "上游水位刻石 · 已记" : null;
                 if (forestClearingFound)
                 {
-                    if (!forestKnown) regionNote = "从草甸北缘沿苔径回花圃。";
+                    if (!forestKnown && !forestLookoutKnown) regionNote = "从草甸北缘沿苔径回花圃。";
                     string clearing = forestNurseryKnown ? "育苗已记录" : forestReturnOpen ? "花圃已返青" : "花圃已找到";
                     chartStatus = clearing + (forestCacheTaken ? "　补给箱已取" : "　补给箱未取");
                 }
@@ -179,7 +189,10 @@ namespace MistIsle.Runtime
                 if (ferryChart) mapLegend += (surveyedRuins ? "　" : "\n") + (sluiceOpen ? "蓝色虚线：浮台水路" : "灰色虚线：浮台待通");
                 if (forestReturnOpen) mapLegend += "\n紫色虚线：南阶回路";
                 if (forestClearingFound) mapLegend += (forestReturnOpen ? "　" : "\n") + "粉色虚线：花圃支路";
-                var legendRect = chartStatus == null ? new Rect(163, 465, 388, 109) : new Rect(163, 473, 388, 145);
+                if (forestLookoutShortcutOpen) mapLegend += "\n浅蓝虚线：瀑布近路";
+                var legendRect = chartStatus == null
+                    ? new Rect(163, 465, 388, forestLookoutShortcutOpen ? 145 : 109)
+                    : new Rect(163, 473, 388, 145);
                 GUI.Label(legendRect, "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n" + mapLegend, small);
             }
             var area = new Rect(588, 266, 508, 317);
@@ -208,6 +221,8 @@ namespace MistIsle.Runtime
                 if (forestKnown) DrawForestSurvey(mapRect, bounds, selectedRegion, surveyedForest, forestBridgeOpen, forestReturnOpen);
                 if (forestClearingFound || forestReturnOpen)
                     DrawForestClearingChart(mapRect, bounds, selectedRegion, forestClearingFound, forestReturnOpen, forestNurseryKnown);
+                if (forestLookoutKnown || forestLookoutShortcutOpen)
+                    DrawForestLookoutChart(mapRect, bounds, selectedRegion, forestLookoutKnown, forestLookoutShortcutOpen);
                 if (surveyedRuins) DrawRuinsSurvey(mapRect, bounds, selectedRegion, ruinsCacheTaken);
                 if (ferryChart) DrawTideFerryChart(mapRect, bounds, selectedRegion, sluiceOpen);
 
@@ -406,7 +421,8 @@ namespace MistIsle.Runtime
             var mainPath = region.Routes[0];
             if (surveyed)
             {
-                DrawChartPath(mapRect, bounds, region.Origin, mainPath, SurveyTrailColor, groveIndex + 1);
+                DrawChartPath(mapRect, bounds, region.Origin, mainPath, SurveyTrailColor, groveIndex);
+                DrawChartPath(mapRect, bounds, region.Origin, DesignPackForestGeometry.GroveStairFromSouth, SurveyTrailColor);
                 DrawChartPath(mapRect, bounds, region.Origin, FireflyMeadowTrail, SurveyTrailColor);
                 if (DesignPackCatalog.TryGetInteraction(DesignPackNarrative.ForestSouthEntry, out var entry))
                     DrawNamedPin(mapRect, bounds, entry.ApproachPosition, "南门巡路牌", SurveyTrailColor);
@@ -433,7 +449,7 @@ namespace MistIsle.Runtime
             {
                 Color branchColor = returnOpen ? ReturnTrailColor : SurveyTrailColor;
                 var crossing = DesignPackForestGeometry.BridgeApproach;
-                DrawChartDashes(Plot(grove), Plot(crossing[0]), branchColor);
+                DrawChartPath(mapRect, bounds, region.Origin, DesignPackForestGeometry.GroveStairToBridge, branchColor);
                 DrawChartPath(mapRect, bounds, region.Origin, crossing, branchColor);
                 DrawChartDashes(Plot(crossing[crossing.Length - 1]), Plot(east[0]), branchColor);
                 if (DesignPackCatalog.TryGetInteraction(ForestEastSpringDew, out var spring))
@@ -449,6 +465,21 @@ namespace MistIsle.Runtime
                 DrawChartPath(mapRect, bounds, region.Origin, east, ReturnTrailColor);
                 DrawNamedPin(mapRect, bounds, region.Origin + DesignPackForestGeometry.SouthThreshold.center,
                     "南阶回路", ReturnTrailColor);
+            }
+        }
+
+        private void DrawForestLookoutChart(Rect mapRect, Rect bounds, DesignPackMap region, bool lookoutKnown, bool shortcutOpen)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            if (lookoutKnown)
+                DrawChartPath(mapRect, bounds, region.Origin, DesignPackForestGeometry.LookoutAscent, SurveyTrailColor);
+            if (shortcutOpen)
+                DrawChartPath(mapRect, bounds, region.Origin, DesignPackForestGeometry.LookoutShortcut, ForestLookoutTrailColor);
+            if (DesignPackCatalog.TryGetInteraction(DesignPackForestSporeCluster.ResourceId, out var spores))
+            {
+                bool ready = Session.NodeAvailable(spores.Id);
+                DrawNamedPin(mapRect, bounds, spores.Position, ready ? "观景台 · 孢粉可采" : "观景台 · 孢粉恢复中",
+                    ready ? new Color(.54f, 1f, .63f) : new Color(.77f, .82f, .85f), -14f);
             }
         }
 

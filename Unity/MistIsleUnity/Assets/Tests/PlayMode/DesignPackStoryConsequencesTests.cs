@@ -176,6 +176,87 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheRootBridgeReopensTheWaterfallShortcutWhileTheOriginalStairsAndHarvestStillWork()
+        {
+            const string shortcutId = "M02_LOOKOUT_SHORTCUT";
+            const string lookoutId = "M02_WATERFALL_LOOKOUT";
+            const string sporesId = "M02_LOOKOUT_SPORES";
+            Resume("moss-lumi", "glowglade-0");
+            Vector2 origin = DesignPackCatalog.GetMap("M02").Origin;
+            Rect bounds = session.World.GetBounds("glowglade-0");
+            var footprint = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            bool Clear(float x, float y) => PlayerFootprintSafety.IsClear(footprint, origin + new Vector2(x, y), bounds);
+            foreach (float y in new[] { 37.2f, 39.5f, 41.9f, 42f })
+                Assert.That(Clear(47.1f, y), Is.True, "The grove stair is blocked at Y=" + y);
+            Assert.That(Clear(42f, 39.5f), Is.False, "The west terrace face must have a solid footprint.");
+            Assert.That(Clear(52f, 39.5f), Is.False, "The east terrace face must have a solid footprint.");
+            Assert.That(Clear(37.5f, 39.5f), Is.True, "The existing west approach must remain open.");
+            Assert.That(Clear(42.2f, 35.2f), Is.True, "The existing waypoint footing must remain safe.");
+            Assert.That(session.World.IsFieldOpen(shortcutId), Is.False);
+            Assert.That(Clear(32.6f, 55f), Is.False, "An old saved foot inside the closed ravine needs a safe fallback.");
+
+            Vector2 eastLanding = new Vector2(35.4f, 55f);
+            MovePlayer(origin + eastLanding);
+            var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+            bool motorWasEnabled = motor.enabled;
+            motor.enabled = false;
+            try
+            {
+                // At walking speed this input reaches the west landing if the crossing is open.
+                int steps = Mathf.CeilToInt(1.3f / Time.fixedDeltaTime);
+                for (int step = 0; step < steps; step++)
+                {
+                    body.linearVelocity = Vector2.left * 4.2f;
+                    yield return new WaitForFixedUpdate();
+                }
+                Assert.That(body.position.x - origin.x, Is.InRange(34.9f, eastLanding.x - .08f),
+                    "The traveler should reach the eastern lip and stop at the closed ravine.");
+            }
+            finally { body.linearVelocity = Vector2.zero; motor.enabled = motorWasEnabled; }
+
+            Vector2 lookoutApproach = new Vector2(24f, 57.2f);
+            MovePlayer(origin + new Vector2(21f, 56f));
+            yield return WalkForestRoute(lookoutApproach);
+            yield return InteractNearby(lookoutId);
+            yield return new WaitForSecondsRealtime(.18f);
+            session.AdvanceDialogue();
+            Assert.That(session.DialogueText, Does.Contain("西崖石阶"));
+            yield return ReadDialogue();
+            Assert.That(session.NodeAvailable(sporesId), Is.True);
+
+            yield return Interact("M02_ANCIENT_GROVE");
+            yield return ReadDialogue();
+            Assert.That(session.World.IsFieldOpen("M02_ROOT_BRIDGE"), Is.True);
+            Assert.That(session.World.IsFieldOpen(shortcutId), Is.True);
+            Assert.That(session.Progress.seals.HasSeal("glowglade-warden"), Is.False);
+            Assert.That(session.World.IsFieldOpen("M02_SANCTUARY_RETURN"), Is.False);
+
+            Vector2 westLanding = new Vector2(30.15f, 55f);
+            Vector2 ridge = new Vector2(28.35f, 56.5f);
+            Vector2 lookoutRamp = new Vector2(26.75f, 57.1f);
+            MovePlayer(origin + eastLanding);
+            yield return WalkForestRoute(westLanding, ridge, lookoutRamp, lookoutApproach);
+            yield return InteractNearby(lookoutId);
+            yield return new WaitForSecondsRealtime(.18f);
+            session.AdvanceDialogue();
+            Assert.That(session.DialogueText, Does.Contain("新根径"));
+            yield return ReadDialogue();
+            int pollen = session.Inventory.GetCount("pollen");
+            yield return Interact(sporesId);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(pollen + 2));
+            var deadline = session.Progress.nodeRefreshStates.Single(state => state.id == sporesId).availableAtUtc;
+            yield return WalkForestRoute(lookoutRamp, ridge, westLanding, eastLanding);
+            session.Save(false);
+
+            yield return Restart();
+            Assert.That(session.Progress.completedFieldIds, Does.Contain("M02_ROOT_BRIDGE").And.Not.Contain(shortcutId));
+            Assert.That(session.World.IsFieldOpen(shortcutId), Is.True);
+            Assert.That(session.NodeAvailable(sporesId), Is.False);
+            Assert.That(session.Progress.nodeRefreshStates.Single(state => state.id == sporesId).availableAtUtc, Is.EqualTo(deadline));
+        }
+
+        [UnityTest]
         public IEnumerator TheEastSpringPaysOnceAndTheSouthStairChangesRealPassageOnlyAfterTheSeal()
         {
             const string springId = "M02_EAST_SPRING_DEW";

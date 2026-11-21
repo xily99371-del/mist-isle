@@ -12,6 +12,7 @@ namespace MistIsle.Runtime
         internal const string CampShellSign = "M00_SHELL_PATH_SIGN";
         internal const string TidewindHeadwaterMark = DesignPackTidewindScene.HeadwaterMark;
         internal const string ForestSouthEntry = "M02_SOUTH_ENTRY";
+        internal const string ForestWaterfallLookout = "M02_WATERFALL_LOOKOUT";
         internal const string ForestHiddenClearing = "M02_HIDDEN_CLEARING";
         internal const string ForestHiddenCache = "M02_HIDDEN_CACHE";
 
@@ -207,10 +208,8 @@ namespace MistIsle.Runtime
                     L("traveler", "根桥是这张网的一部分。看看伙伴能怎样帮它重新接续，再去请求守卫。"));
                 case "M02_ROOT_BRIDGE": return Lines(
                     L("narrator", "伙伴的回应顺着根系传开，枝根重新接住两岸。过桥沿小路往东南走，泉边的露草挂着新凝的露水。"),
-                    L("traveler", "泉边可以顺路采一份，留着回营浇苗。去见守卫要走古树北边的石阶，叶门下面的根也亮了。"));
-                case "M02_WATERFALL_LOOKOUT": return Lines(
-                    L("narrator", "瀑布把山里的水送往小径，再流向海边。石栏上刻着旧巡路记录：‘水声变小时，先看上游的根。’"),
-                    L("traveler", "原来森林和遗迹一直在照看同一股水。只修一头，另一头还是会等不到。"));
+                    L("traveler", "古树西侧的根也接上了，沿斜坡能抄近路到瀑布观景台。要去见守卫，就走古树北边的石阶。"));
+                case ForestWaterfallLookout: return ForestWaterfallNotes(false);
                 case GameSession.ForestNurseryClue: return Lines(
                     L("narrator", "花圃已经返青。护苗人把笔记藏在木牌背面。用两份花粉和一份露水育苗。等森息药草长好，照料它的伙伴可以留下一份新的花粉，作下次的种子。"),
                     L("traveler", "我会把方法带回海岸伙伴中心，东岸泉边的露水正好用得上。笔记还记着守灯人的话，种子有自己的时候，同行的伙伴也有。"));
@@ -344,6 +343,12 @@ namespace MistIsle.Runtime
                     : "东阶的接合处被锁住了。值守记录说，只有灯火回应岛上的请求，回程阶梯才会重新靠合。"));
             return Observe(stablePoiId);
         }
+
+        internal static StoryLine[] ForestWaterfallNotes(bool shortcutOpen) => Lines(
+            L("narrator", "瀑布的水沿潮风小径流向海边。巡路人刻下提醒：‘水声变小时，先看上游的根。’"),
+            L("traveler", shortcutOpen
+                ? "我可以沿观景台东侧的新根径下到古树。栏边的瀑雾孢粉可带回营地育苗，摘成熟的一簇就够了。"
+                : "观景台东边的根径还断着。靠石栏能找到瀑雾孢粉，摘成熟的一簇，再沿西崖石阶原路下去。"));
 
         private static StoryLine[] LighthouseWestInscription(bool relayRestored) => Lines(
             L("narrator", "前庭回廊陈列着旧航路铭文。保护协议最初要求不断听取各地回报。后来，‘暂缓出入’的批注越来越密，回报却越来越少。旁边的灯号指向共鸣广场以东的瞭望台。"),

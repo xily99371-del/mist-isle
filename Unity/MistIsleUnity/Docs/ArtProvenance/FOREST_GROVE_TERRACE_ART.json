@@ -1,0 +1,30 @@
+{
+    "date":  "2026-11-21",
+    "generator":  "built-in image_gen.imagegen transparent RGBA",
+    "source":  {
+                   "path":  "Assets/Art/MapDesignAdditions/Source/ForestGroveTerraceV1-source.png",
+                   "generatedFilename":  "exec-39ef1c6b-8729-4ffe-a93a-605c4ce505c9.png",
+                   "size":  [
+                                2206,
+                                713
+                            ],
+                   "sha256":  "df153381baf14b7f7f7431da87e3c1185c9000c95b41b6f15f3a39ec6b5f24f8"
+               },
+    "references":  [
+                       "Docs/MapDesignSource/v01/01_Maps/M01_TidewindPath/Blueprint.png (visually titled M02 Glowglade)",
+                       "Builds/Verification/20261121-design-0446/M02-ancient-approach-before.png (unaltered Unity composition used as the second reference)"
+                   ],
+    "outputs":  [
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/ForestGroveTerraceV1.png",
+                        "size":  [
+                                     2030,
+                                     537
+                                 ],
+                        "sha256":  "5a94ceaadf3cd0b1b7a8ea56d313c87eeef8c8ea9e05f94340424401f7dfffde"
+                    }
+                ],
+    "import":  "DesignPackArtAdditionsImporter.ImportForestGroveTerrace trims the whole source to its alpha bounds plus a one-pixel transparent border without resampling visible pixels. Runtime sprite has bottom-center pivot, point sampling, 16 PPU, no compression and no mipmaps.",
+    "use":  "One independent slate escarpment supports the existing Ancient Grove art. The stone stairs reuse the separate TidewindRuinedStoneStairV1 art recorded in TIDEWIND_EAST_RUINS_ART.json. Polygon colliders correspond to the rock shoulders and leave a clear walkable gap at the stairs.",
+    "prompt":  "Use case: stylized-concept. Asset type: one modular landscape sprite for the cliff under the walkable grove court in Mist Isle, a top-down handheld Pixel RPG. Reference image 1 is the approved M02 forest blueprint, look ONLY at the slate ledge supporting the golden central Ancient Grove immediately below its roots. Reference image 2 is the current Unity grove approach, match its pixels, grey-blue stone and pale yellow-green moss. Generate one isolated modular stretch of rock escarpment with top and lower foreground toe visible, with a gently inward-angled end on the right leading up to a separately placed central stone staircase. Wide horizontal ~3.1:1 coherent shape, relative projected cliff face height about two player heights. Upper ground is a narrow shelf of olive moss, fine gray pebbles, and occasional small pale blue flowers. Strong read of natural angular blue-violet gray slate split into irregular large blocks, a few thick weathered roots trailing from the upper moss into shaded seams, shadowed front, lighter slightly faceted ledges, shaded gravel and moss at bottom touching the ground. Lower contour naturally uneven, taper into sparse rock fragments at sides. Orthographic three-quarter overhead game view looking north, same angle and crisp clustered pixel look as the blueprint\u0027s architecture, no perspective horizon. True RGBA transparent outside the entire silhouette, with clean alpha and margin. No stage floor, actual stairs, entire tree, character, waterfall, pedestal, border, glow, caption, grid, top-down map, background or checker pattern. Deliver one piece to place beneath the approved existing tree."
+}

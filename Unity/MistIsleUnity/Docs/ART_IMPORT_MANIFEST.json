@@ -697,6 +697,13 @@
       "Assets/Resources/Art/MapDesignAdditions/TidewindHeadwaterFallV1.png"
     ]
   },
+  "forest_grove_terrace_art": {
+    "source_record": "Docs/ArtProvenance/FOREST_GROVE_TERRACE_ART.json",
+    "method": "One independent root-bound slate escarpment under the approved ancient tree, with separate authored stair artwork and collision",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/ForestGroveTerraceV1.png"
+    ]
+  },
   "production_limitations": [
     "The four seal guardians and the three starter families have registered battle action frames. Complete battle motion and evolution animations for the remaining wild species are pending.",
     "Imagegen extraction is not pixel-identical lossless extraction; do not describe the resulting candidate cutouts as final approved production pixels.",

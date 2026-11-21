@@ -209,16 +209,29 @@ namespace MistIsle.Editor
                 camera.transform.position = new Vector3(origin.x + point.x, point.y, -10f);
                 Save(camera, 1280, 720, Path.Combine(directory, "M02-" + name + "-world-only.png"));
             }
+            void SetRootPaths(bool restored)
+            {
+                layout.SetFieldOpen("M02_ROOT_BRIDGE", restored);
+                layout.SetFieldOpen("M02_LOOKOUT_SHORTCUT", restored);
+            }
+            SetRootPaths(false);
             Shot("ancient-court", new Vector2(47, 44.3f));
             Shot("south-lantern-stairs", new Vector2(47, 7.1f));
             Shot("firefly-meadow", new Vector2(22.1f, 21.62f));
             Shot("ancient-approach", new Vector2(46.1f, 39.4f));
+            camera.orthographicSize = 5.6f;
+            Shot("grove-terrace-foot", new Vector2(47.14f, 39.5f));
+            Shot("grove-terrace-switch", new Vector2(47.06f, 43.0f));
+            Shot("grove-lookout-link-closed", new Vector2(32.4f, 55.15f));
+            SetRootPaths(true);
+            Shot("grove-lookout-link-open", new Vector2(32.4f, 55.15f));
+            camera.orthographicSize = 7.5f;
             Shot("hidden-glade-approach", new Vector2(15.1f, 39.05f));
             Shot("hidden-glade", new Vector2(16, 44.6f));
             Shot("waterfall-approach", new Vector2(22.5f, 55.2f));
-            layout.SetFieldOpen("M02_ROOT_BRIDGE", false);
+            SetRootPaths(false);
             Shot("east-spring-before-bridge", new Vector2(82.65f, 27.65f));
-            layout.OpenField("M02_ROOT_BRIDGE");
+            SetRootPaths(true);
             layout.ResetCollected(id => DesignPackCatalog.TryGetInteraction(id, out var node)
                 && !string.IsNullOrEmpty(node.RequiredFieldId) && !layout.IsFieldOpen(node.RequiredFieldId));
             Shot("east-spring-open", new Vector2(82.65f, 27.65f));
