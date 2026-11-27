@@ -678,9 +678,17 @@ namespace MistIsle.Runtime
             if (DesignPackCatalog.TryGetInteraction(DesignPackLighthouseGeometry.HalfwayCamp, out var halfway))
                 DrawNamedPin(mapRect, bounds, halfway.Position, Session.LighthouseCampPrepared && !Session.Progress.chapterCompleted
                     ? "半山营地 · 回返点" : "半山营地", camp);
-            DrawChartLandmark(mapRect, bounds, "M04_RESONANCE_PLAZA", surveyed);
-            DrawChartLandmark(mapRect, bounds, DesignPackLighthouseGeometry.Gate, surveyed);
-            if (Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Gate))
+            int seals = Session.LighthouseInsertedSeals;
+            bool doorOpen = Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Gate);
+            if (seals > 0 || Session.Progress.storyFlags.Contains(DesignPackLighthouseGeometry.SouthEntry))
+                DrawChartPath(mapRect, bounds, bounds.min, DesignPackLighthouseGeometry.GateApproach,
+                    seals == 3 ? new Color(.98f, .79f, .45f) : surveyed);
+            if (DesignPackCatalog.TryGetInteraction(DesignPackLighthouseGeometry.Plaza, out var plaza))
+                DrawNamedPin(mapRect, bounds, plaza.Position, "共鸣广场 · " + seals + "/3", surveyed, 15f);
+            if (DesignPackCatalog.TryGetInteraction(DesignPackLighthouseGeometry.Gate, out var gate))
+                DrawNamedPin(mapRect, bounds, gate.Position, doorOpen ? "三印之门 · 已开启"
+                    : seals == 3 ? "三印之门 · 可开启" : "三印之门", surveyed, -12f);
+            if (doorOpen)
                 DrawChartLandmark(mapRect, bounds, "M04_LIGHTHOUSE_FORECOURT", surveyed);
             if (Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Threshold))
                 DrawChartLandmark(mapRect, bounds, "M04_FINAL_ARENA", surveyed);

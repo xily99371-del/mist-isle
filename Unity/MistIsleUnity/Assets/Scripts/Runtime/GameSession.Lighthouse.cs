@@ -30,6 +30,7 @@ namespace MistIsle.Runtime
         public bool LighthouseMealServed => Progress.storyFlags.Contains(LighthouseMealServedFlag);
         internal bool LighthouseWestRelayRestored => Progress.storyFlags.Contains(LighthouseWestRelayRestoredFlag);
         internal bool LighthouseWestRelayInscriptionRead => Progress.storyFlags.Contains("M04_FORECOURT");
+        internal int LighthouseInsertedSeals => InsertedSealCount();
         internal bool AtLighthouseCampfire => Panel == GamePanel.Campfire && Progress.roomId == "lighthouse-0"
             && Vector2.Distance(motor.transform.position, World.GetLandmarkPosition(DesignPackLighthouseGeometry.HalfwayCamp)) <= 2.1f;
 
@@ -113,8 +114,8 @@ namespace MistIsle.Runtime
             {
                 int inserted = InsertedSealCount();
                 if (inserted < PlacedSealFlags.Length) return "在共鸣广场依次放入森印、潮印、晶印 · " + inserted + "/3";
-                if (!Progress.storyFlags.Contains(UnlitWickRecovered)) return "三印已归位。可以查看广场石槽的暗格，再上中央石阶。";
-                return "三印已归位。沿中央石阶到三印之门。";
+                if (!Progress.storyFlags.Contains(UnlitWickRecovered)) return "三印已归位。可先查看石槽的暗格，再沿北侧的亮槽走到三印之门。";
+                return "三印已归位。绕过潮印柱，沿北侧的亮槽走到三印之门。";
             }
             return Progress.seals.HasSeal("lighthouse-warden") ? "随观测者走向塔顶，让灯芯听见求援的回应。" :
                 "前往灯塔前庭，接受回响观测者的第四试炼。";
@@ -134,12 +135,25 @@ namespace MistIsle.Runtime
             bool finalTrial = Progress.seals.HasSeal("lighthouse-warden");
             bool completed = Progress.chapterCompleted;
             lighthouse.SetInsertedSeals(InsertedSealCount());
+            RefreshLighthouseRitualPrompts();
             lighthouse.SetRecovered(completed);
             lighthouse.SetWestRelayRestored(LighthouseWestRelayRestored);
             World.SetFieldOpen(DesignPackLighthouseGeometry.Threshold, finalTrial || completed);
             World.SetFieldOpen(DesignPackLighthouseGeometry.Shortcut, completed);
             World.SetActorVisible("lighthouse-warden", World.IsFieldOpen(DesignPackLighthouseGeometry.Gate) && !finalTrial && !completed);
             World.SetActorVisible("final-boss", finalTrial && !completed);
+        }
+
+        private void RefreshLighthouseRitualPrompts()
+        {
+            int count = InsertedSealCount();
+            var plaza = World.Interactions.FirstOrDefault(target => target.Id == DesignPackLighthouseGeometry.Plaza);
+            var gate = World.Interactions.FirstOrDefault(target => target.Id == DesignPackLighthouseGeometry.Gate);
+            string plazaPrompt = !HasThreeSeals ? "查看共鸣石槽" : count < PlacedSealFlags.Length
+                ? "放入" + LighthouseSealNames[count] + " · " + count + "/3"
+                : Progress.storyFlags.Contains(UnlitWickRecovered) ? "查看已归位的三印" : "查看石槽暗格";
+            plaza?.SetPrompt(plazaPrompt);
+            gate?.SetPrompt(count == PlacedSealFlags.Length ? "回应三印之门" : "查看三印之门 · " + count + "/3");
         }
 
         private void InsertLighthouseSeal()
@@ -154,22 +168,30 @@ namespace MistIsle.Runtime
             {
                 if (RecoverUnlitWick())
                 {
-                    ObserveDesignStory("M04_RESONANCE_PLAZA");
+                    RefreshLighthouseRitualPrompts();
+                    ObserveDesignStory(DesignPackLighthouseGeometry.Plaza);
                     Save(false);
                 }
-                else Say("共鸣广场", "三枚印记已接好。沿中间的石阶向北，到门前回应它们。");
+                else Say("共鸣广场", "三枚印记已接好。绕过潮印柱，沿北侧亮槽到门前回应它们。");
                 return;
             }
 
             Progress.storyFlags.Add(PlacedSealFlags[inserted]);
-            lighthouse.SetInsertedSeals(inserted + 1);
+            lighthouse.PlaySealPlacement(inserted);
             if (inserted == PlacedSealFlags.Length - 1)
             {
                 RecoverUnlitWick();
-                ObserveDesignStory("M04_RESONANCE_PLAZA");
+                ObserveDesignStory(DesignPackLighthouseGeometry.Plaza);
             }
             else
-                Say("共鸣广场", LighthouseSealNames[inserted] + "放入石槽，微光沿广场的纹路流向上方。再放上" + LighthouseSealNames[inserted + 1] + "。");
+            {
+                string response = inserted == 0 ? "森印亮起，石槽像根系一样把微光送到中央。"
+                    : "潮印亮起，微光沿水纹与森印汇合。";
+                Say("共鸣广场", response + "再放上" + LighthouseSealNames[inserted + 1] + "。");
+                FocusStory(DesignPackCatalog.GetMap("M04").Origin
+                    + DesignPackLighthouseGeometry.ResonancePillars[inserted] + Vector2.up * .75f);
+            }
+            RefreshLighthouseRitualPrompts();
             Save(false);
         }
 
@@ -204,6 +226,7 @@ namespace MistIsle.Runtime
                 ObserveDesignStory(DesignPackLighthouseGeometry.Gate);
                 Save(false);
             });
+            FocusStory(DesignPackCatalog.GetMap("M04").Origin + new Vector2(40f, 51.65f));
             motor.InputEnabled = false;
             sensor.InputEnabled = false;
         }

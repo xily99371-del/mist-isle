@@ -181,8 +181,11 @@ namespace MistIsle.Editor
             Shot("resonance-plaza", new Vector2(40, 37.1f));
             lighthouse.SetInsertedSeals(1);
             Shot("resonance-forest-placed", new Vector2(40, 37.1f));
+            lighthouse.SetInsertedSeals(2);
+            Shot("resonance-tide-placed", new Vector2(40, 37.1f));
             lighthouse.SetInsertedSeals(3);
             Shot("resonance-plaza-complete", new Vector2(40, 37.1f));
+            Shot("resonance-north-steps", new Vector2(40f, 44.05f));
             Shot("seal-door-closed", new Vector2(40, 49.9f));
             layout.OpenField("M04_THREE_SEAL_GATE");
             layout.SetActorVisible("lighthouse-warden", true);

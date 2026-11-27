@@ -18,6 +18,7 @@ namespace MistIsle.World
         };
         private readonly List<UnityEngine.Object> materialsAndMeshes = new List<UnityEngine.Object>();
         private readonly GameObject[] sealLights = new GameObject[3];
+        private DesignPackLighthouseSealCircuit sealCircuit;
         private Material[] surfaces;
         private Material spriteLit;
         private Transform solids;
@@ -166,7 +167,8 @@ namespace MistIsle.World
         }
 
         private bool WallFoot(int x, int y)
-            => !Wet(x, y) && DesignPackLighthouseGeometry.IsTierWall(new Vector2(x + .5f, y + .5f));
+            => !DesignPackLighthouseMiddleTerrace.HasDressedCliffFace(x, y)
+                && !Wet(x, y) && DesignPackLighthouseGeometry.IsTierWall(new Vector2(x + .5f, y + .5f));
 
         private static void AddRockFace(DesignPackSurfaceMesh mesh, float from, float to, float y, float height)
         {
@@ -180,13 +182,10 @@ namespace MistIsle.World
 
         private void BuildWalkableFeatures(CoastalWorldLayout layout)
         {
-            AddCourt("Resonance plaza", new Vector2(40, 36.35f), new Vector2(9.2f, 5.8f), Ivory, .52f, false);
+            DesignPackLighthouseMiddleTerrace.Build(this, spriteLit);
             AddCourt("Observer fourth trial court", new Vector2(40, 54.1f), new Vector2(9.85f, 3.68f), Ivory, .62f);
             AddCourt("Lantern summit arena", new Vector2(40, 60.57f), new Vector2(10.35f, 3.06f), Lavender, .81f);
             BuildObservatoryCourt();
-            Stair(transform, 35.2f, 26.85f, 31.25f, 6.32f, Ivory);
-            Stair(transform, 52.05f, 27.2f, 31.45f, 3.9f, Ivory);
-            Stair(transform, 40, 45.6f, 51.2f, 5.5f, Ivory);
             Stair(transform, 40, 56.35f, 58.85f, 5.4f, Ivory);
 
             var threshold = Barrier("Final arena veiled threshold", DesignPackLighthouseGeometry.FinalOpening);
@@ -255,6 +254,7 @@ namespace MistIsle.World
 
             var pillars = DesignPackLighthouseResonance.Build(this, spriteLit, materialsAndMeshes, SealColors);
             Array.Copy(pillars, sealLights, sealLights.Length);
+            sealCircuit = DesignPackLighthouseSealCircuit.Build(this, SealColors);
         }
 
         private Transform DoorLeaf(string name, float x, float width)
@@ -435,6 +435,13 @@ namespace MistIsle.World
         public void SetInsertedSeals(int count)
         {
             for (int i = 0; i < sealLights.Length; i++) sealLights[i].SetActive(i < count);
+            sealCircuit.Restore(count);
+        }
+
+        internal void PlaySealPlacement(int index)
+        {
+            for (int i = 0; i < sealLights.Length; i++) sealLights[i].SetActive(i <= index);
+            sealCircuit.AnimatePlacement(index);
         }
 
         public void SetRecovered(bool recovered)

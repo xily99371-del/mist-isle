@@ -1,0 +1,15 @@
+{
+    "imported":  "2026-11-28",
+    "generator":  "Built-in image_gen",
+    "designReference":  "地图设计包2 M04 Blueprint resonance plaza and circular paving",
+    "source":  "Assets/Art/MapDesignAdditions/Source/LighthouseResonanceTerraceV1-source.png",
+    "sourceSHA256":  "8757457fa2455b28f33cfb0b279af815cd626e17c46d73ea95deb0a67fb1762e",
+    "output":  "Assets/Resources/Art/MapDesignAdditions/LighthouseResonanceTerraceV1.png",
+    "outputSHA256":  "6304ecfcec4f44417b0bdf929378fbcc770ee1720529b67fc4e5bf3186264902",
+    "pixels":  [
+                   922,
+                   556
+               ],
+    "import":  "Alpha cutout and matte cleanup, point sampling, bottom-center pivot, 16 PPU, no mipmaps or compression.",
+    "prompt":  "Draw a single, standalone pixel-art isometric-style terrain sprite for my original 2D adventure Mist Isle: a monumental oval paved resonance court set on a raised ancient coastal limestone foundation. Straight-on north/south framing of the oval, orthographic three-quarter overhead, visible south-facing curved ashlar retaining face, approximately 1.65:1 wide to tall silhouette. Pale warm gray ivory worn limestone flags peppered with muted bluish-gray cobbles and sparse moss. Large flat symmetrical empty traversable floor with concentric bronze-gold narrow inlaid rings meeting shallow cut stone edge bands. Center left OPEN and UNDECORATED for separate in-game seal mosaic and three pillars; no central symbol, no objects placed on the platform. Broad flat breaks in the OUTER rim at near/south, far/north, and left/west for adjacent walkways to join seamlessly. The south face beneath the deck is partially visible with substantial sculpted overlapping masonry courses, short isolated edge blocks only and grounded stone side returns, clearly 3D terraced ledge. Low walls at shoulders only; subtle ferns and flecks of cool violet flowers at those outer stones. Deliberate crisp clustered 16/32-bit pixel detail suited to a 650×390 usable world sprite; dark discrete joints and clear bevels. Exactly one entire round court isolated with genuine RGBA alpha all around, no island, backdrop, sky, sea, terrain outside the masonry, floating glow, avatar, doors, columns, bulky surrounding stairs, text, logos, framing, or multiple objects."
+}

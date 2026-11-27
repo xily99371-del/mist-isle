@@ -11,9 +11,6 @@ namespace MistIsle.World
         private static readonly Color Limestone = new Color(.96f, .92f, .86f);
         private static readonly Color Dormant = new Color(.41f, .47f, .53f);
         private static readonly string[] Elements = { "Forest", "Tide", "Crystal" };
-        private static readonly Vector2[] Sockets = {
-            new Vector2(36.82f, 36.15f), new Vector2(40, 38.32f), new Vector2(43.18f, 36.15f)
-        };
 
         internal static GameObject[] Build(DesignPackLighthouseScene scene, Material lit,
             List<UnityEngine.Object> owned, Color[] sealColors)
@@ -40,7 +37,7 @@ namespace MistIsle.World
             var active = new GameObject[3];
             for (int i = 0; i < active.Length; ++i)
             {
-                Vector2 p = Sockets[i];
+                Vector2 p = DesignPackLighthouseGeometry.ResonancePillars[i];
                 int order = Mathf.RoundToInt(-(p.y + .13f) * 100);
                 BuildContact(scene, p, i);
                 DesignPackWorldBuilder.Box(scene.StageRoot, Elements[i] + " resonance pillar foot collision",

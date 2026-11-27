@@ -6,6 +6,7 @@ namespace MistIsle.World
     internal static class DesignPackLighthouseGeometry
     {
         internal const string Gate = "M04_THREE_SEAL_GATE";
+        internal const string Plaza = "M04_RESONANCE_PLAZA";
         internal const string SouthExit = "C04_03";
         internal const string SouthEntry = "M04_SOUTH_ENTRY";
         internal const string LandingCache = "M04_LANDING_CACHE";
@@ -31,6 +32,13 @@ namespace MistIsle.World
         };
         internal static readonly Vector2[] GateAscent = {
             new Vector2(39, 33), new Vector2(40, 38), new Vector2(40, 47), new Vector2(40, 51), new Vector2(40, 55)
+        };
+        internal static readonly Vector2[] ResonancePillars = {
+            new Vector2(36.82f, 36.15f), new Vector2(40f, 38.32f), new Vector2(43.18f, 36.15f)
+        };
+        internal static readonly Vector2[] GateApproach = {
+            new Vector2(39.2f, 33.65f), new Vector2(38.55f, 35.0f), new Vector2(38.55f, 39.8f),
+            new Vector2(40f, 41.55f), new Vector2(40f, 47.75f)
         };
         internal static readonly Vector2[] WestCloisterTrail = {
             new Vector2(39, 33), new Vector2(33, 34.5f), new Vector2(28.2f, 35.53f), new Vector2(24, 37),

@@ -77,10 +77,27 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
-        public IEnumerator EverySealInsertionAndTheSlidingGateSurviveARestart()
+        public IEnumerator TheWalkFromHalfwayCampThroughTheThreeSealRitualAndGateSurvivesRestarts()
         {
+            const string movingLight = "Ritual light moving along the grooves";
+            string[] branches = { "Forest seal lit circuit", "Tide seal lit circuit", "Crystal seal lit circuit" };
+            Transform Circuit() => stage.transform.Find("M04 seal circuit");
+            WorldInteraction Interaction(string id) => session.World.Interactions.Single(item => item.Id == id);
+            void CheckSeals(int inserted)
+            {
+                for (int index = 0; index < branches.Length; index++)
+                {
+                    Assert.That(stage.transform.Find("Placed seal " + index).gameObject.activeSelf, Is.EqualTo(index < inserted));
+                    Assert.That(Circuit().Find(branches[index]).gameObject.activeSelf, Is.EqualTo(index < inserted));
+                }
+                Assert.That(Circuit().Find("Three-seal gate lit approach").gameObject.activeSelf, Is.EqualTo(inserted == 3));
+            }
+
             Assert.That(stage.BeaconRelit, Is.False);
             Assert.That(session.Inventory.GetCount("unlit-wick"), Is.Zero);
+            Assert.That(Interaction(Plaza).Prompt, Does.Contain("放入森印"));
+            Assert.That(Circuit().Find(movingLight).gameObject.activeSelf, Is.False);
+            CheckSeals(0);
             foreach (var pillar in new[] { new Vector2(36.82f, 36.37f), new Vector2(40, 38.54f), new Vector2(43.18f, 36.37f) })
                 Assert.That(IsSolid(pillar), Is.True, "The ritual pillar needs a solid foot.");
             foreach (float aisle in new[] { 38.55f, 41.45f })
@@ -93,26 +110,60 @@ namespace MistIsle.Tests
             yield return OpeningTestDriver.FinishDialogue(session);
             Assert.That(session.World.IsFieldOpen(Gate), Is.False);
 
-            yield return TapWorld(Plaza);
+            MoveTo(LighthousePoint(new Vector2(19.1f, 27.72f)));
+            yield return TapNearby(HalfwayCamp);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Campfire));
+            session.Recover();
+            Assert.That(session.LighthouseCampPrepared, Is.True);
+            session.ClosePanel();
+            yield return WalkLocal(new Vector2(21.5f, 28.3f), new Vector2(22.1f, 32.15f),
+                new Vector2(30.3f, 33.1f), new Vector2(39.2f, 33.65f));
+            Vector2 savedAltarFoot = session.PlayerTransform.position;
+            yield return TapNearby(Plaza);
             Assert.That(session.DialogueText, Does.Contain("森印"));
+            CheckSeals(1);
+            Assert.That(Circuit().Find(movingLight).gameObject.activeSelf, Is.True);
             yield return OpeningTestDriver.FinishDialogue(session);
             yield return Restart();
-            Assert.That(stage.transform.Find("Placed seal 0").gameObject.activeSelf, Is.True);
-            Assert.That(stage.transform.Find("Placed seal 1").gameObject.activeSelf, Is.False);
+            Assert.That(session.LighthouseCampPrepared, Is.True);
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, savedAltarFoot), Is.LessThan(.01f));
+            CheckSeals(1);
+            Assert.That(Circuit().Find(movingLight).gameObject.activeSelf, Is.False, "Restoring an insertion must settle its circuit immediately.");
             Assert.That(session.World.IsFieldOpen(Gate), Is.False);
             Assert.That(session.Inventory.GetCount("unlit-wick"), Is.Zero,
                 "The altar awarded its quest item before the third seal was inserted.");
-            yield return InsertRemainingSeals(2);
-            Assert.That(stage.transform.Find("Placed seal 2").gameObject.activeSelf, Is.True);
+            Assert.That(Interaction(Plaza).Prompt, Does.Contain("放入潮印"));
+            yield return TapNearby(Plaza);
+            CheckSeals(2);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            yield return Restart();
+            CheckSeals(2);
+            Assert.That(Circuit().Find(movingLight).gameObject.activeSelf, Is.False);
+            Assert.That(Interaction(Plaza).Prompt, Does.Contain("放入晶印"));
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.Zero);
+            yield return TapNearby(Plaza);
+            CheckSeals(3);
+            Assert.That(Circuit().Find(movingLight).gameObject.activeSelf, Is.True, "The third seal must send a live pulse to the approach.");
+            Assert.That(Interaction(Gate).Prompt, Does.Contain("回应三印之门"));
+            Assert.That(session.World.IsFieldOpen(Gate), Is.False, "Lighting the approach must leave the door shut until the traveler responds.");
+            yield return OpeningTestDriver.FinishDialogue(session);
             Assert.That(session.Inventory.GetCount("unlit-wick"), Is.EqualTo(1));
             yield return Restart();
+            CheckSeals(3);
+            Assert.That(Circuit().Find(movingLight).gameObject.activeSelf, Is.False);
             Assert.That(session.Inventory.GetCount("unlit-wick"), Is.EqualTo(1),
                 "The actual altar reward did not survive a session restart.");
-            yield return TapWorld(Plaza);
+            yield return TapNearby(Plaza);
             yield return OpeningTestDriver.FinishDialogue(session);
             Assert.That(session.Inventory.GetCount("unlit-wick"), Is.EqualTo(1),
                 "Revisiting the completed altar duplicated the quest item.");
-            yield return TapWorld(Gate);
+
+            yield return WalkLocal(new Vector2(38.55f, 34.1f), new Vector2(38.55f, 40f),
+                new Vector2(40f, 42f), new Vector2(40f, 46.95f));
+            yield return PressNorth();
+            float gateFoot = session.PlayerTransform.position.y - LighthousePoint(Vector2.zero).y;
+            Assert.That(gateFoot, Is.InRange(47.55f, 48.4f), "The closed three-seal gate must stop actual feet.");
+            yield return TapNearby(Gate);
             Assert.That(stage.IsGateOpening, Is.True);
             Assert.That(IsSolid(new Vector2(40, 49)), Is.True);
             yield return new WaitForSeconds(.27f);
@@ -126,10 +177,19 @@ namespace MistIsle.Tests
             yield return Restart();
             Assert.That(session.World.IsFieldOpen(Gate), Is.True);
             Assert.That(stage.transform.Find("West bronze tide shutter").gameObject.activeSelf, Is.False);
-            Assert.That(stage.transform.Find("Placed seal 2").gameObject.activeSelf, Is.True);
-            MoveTo(DesignPackCatalog.GetMap("M04").Origin + new Vector2(40, 53));
+            CheckSeals(3);
+            Assert.That(Circuit().Find(movingLight).gameObject.activeSelf, Is.False);
+            yield return WalkLocal(new Vector2(40f, 53f));
             yield return new WaitForSeconds(.37f);
             Assert.That(stage.transform.Find("Three seals permanent stone arch").GetComponent<SpriteRenderer>().color.a, Is.LessThan(.55f));
+            Assert.That(IsSolid(new Vector2(40f, 57.5f)), Is.True, "The gate must leave the fourth trial's separate threshold shut.");
+            Assert.That(session.World.GetActor("final-boss").gameObject.activeSelf, Is.False);
+            yield return WalkLocal(new Vector2(40f, 54.2f));
+            yield return TapNearby("lighthouse-warden");
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.Guardian));
+            Assert.That(session.Progress.seals.Count, Is.EqualTo(3));
         }
 
         [UnityTest]
@@ -371,7 +431,7 @@ namespace MistIsle.Tests
             Assert.That(session.World.IsFieldOpen(Return), Is.False, "The optional east route did not finish the chapter.");
 
             yield return WalkLocal(new Vector2(58.5f, 41f), new Vector2(58.5f, 46.8f));
-            yield return TryClosedEastStair();
+            yield return PressNorth();
             Assert.That((session.PlayerTransform.position - (Vector3)LighthousePoint(Vector2.zero)).y, Is.LessThan(48f));
 
             // This is the state a pre-lookout version wrote after the final battle.
@@ -451,7 +511,7 @@ namespace MistIsle.Tests
             Assert.That(session.Progress.storyFlags, Does.Contain("chapter:reply-sent"));
         }
 
-        private IEnumerator TryClosedEastStair()
+        private IEnumerator PressNorth()
         {
             var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
             var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();

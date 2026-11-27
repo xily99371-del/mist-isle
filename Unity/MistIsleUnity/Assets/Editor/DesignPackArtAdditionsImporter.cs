@@ -47,6 +47,7 @@ namespace MistIsle.Editor
             ImportTideSluiceHeadwall();
             ImportCrystalConduit();
             ImportLighthouseCrossing();
+            ImportLighthouseResonanceTerrace();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -137,6 +138,12 @@ namespace MistIsle.Editor
         {
             Validate("NorthSealProcessionalStairsV1");
             Validate("LighthouseSouthLandingArchV1");
+        }
+
+        public static void ImportLighthouseResonanceTerrace()
+        {
+            Import(Source + "LighthouseResonanceTerraceV1-source.png", null, "LighthouseResonanceTerraceV1", cutoutLongSide: 920);
+            Validate("LighthouseResonanceTerraceV1");
         }
 
         private static void ValidateForestWaterfall()
@@ -400,6 +407,7 @@ namespace MistIsle.Editor
         {
             ValidateCrystalConduit();
             ValidateLighthouseCrossing();
+            Validate("LighthouseResonanceTerraceV1");
             Validate("TideSluiceHeadwallV1");
             Validate("TwinSealCausewayV1");
             ValidateForestWaterfall();

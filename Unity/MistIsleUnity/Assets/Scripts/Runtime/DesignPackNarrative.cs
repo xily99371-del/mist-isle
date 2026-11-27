@@ -293,9 +293,9 @@ namespace MistIsle.Runtime
                 case "M04_CAMP": return Lines(
                     L("narrator", "半山营地还能挡住一阵山风。这里留着供巡检者休息的地方，也能整备食物与工具。"),
                     L("traveler", "先让伙伴歇好。前面的事需要大家一起面对，不能带着伤勉强往上走。"));
-                case "M04_RESONANCE_PLAZA": return Lines(
-                    L("narrator", "森印、潮印与晶印依次亮起。三道光在石槽底合拢，暗格随之弹开，露出一截盘成结的灯芯。你把刻着‘无焰灯芯’的小铜环和灯芯一同收好。"),
-                    L("traveler", "铜环还刻着一座灯塔。先把灯芯和三位守护者的见证带上去。等四周真的静下去，再听听身边的伙伴。"));
+                case DesignPackLighthouseGeometry.Plaza: return Lines(
+                    L("narrator", "晶印接上了森印和潮印。三道光在脚下合拢，暗格随之弹开，露出系着铜环的无焰灯芯。"),
+                    L("traveler", "光绕过潮印柱，沿北阶到门前了。把灯芯和守护者的见证一起带上去，再听听身边的伙伴。"));
                 case "M04_THREE_SEAL_GATE": return Lines(
                     L("narrator", "三印之门的纹路连成一线，通往灯塔前庭的道路让开了。印槽旁最后一行字是：‘见证有效，请接受守望者的最终核验。’"),
                     L("traveler", "门开了。还有观测者的第四试炼，我们一起去。"));

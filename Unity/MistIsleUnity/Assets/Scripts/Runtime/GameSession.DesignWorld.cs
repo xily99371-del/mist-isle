@@ -282,7 +282,7 @@ namespace MistIsle.Runtime
                         Save(false);
                         return true;
                     }
-                    if (node.SourceId == "M04_RESONANCE_PLAZA") { InsertLighthouseSeal(); return true; }
+                    if (node.SourceId == DesignPackLighthouseGeometry.Plaza) { InsertLighthouseSeal(); return true; }
                     if (node.SourceId == DesignPackLighthouseGeometry.Gate) { OpenLighthouseGate(); return true; }
                     if (node.SourceId == "M00_SHIGUANG_STATION")
                     { SayPages(DesignPackNarrative.Observe(node.SourceId), () => SetPanel(GamePanel.Campfire)); return true; }
@@ -420,6 +420,11 @@ namespace MistIsle.Runtime
                     1 => new Vector2(100.15f, 40.25f),
                     _ => new Vector2(91f, 48.15f)
                 }));
+            }
+            if (id == DesignPackLighthouseGeometry.Plaza && Progress.roomId == "lighthouse-0")
+            {
+                Vector2 origin = DesignPackCatalog.GetMap("M04").Origin;
+                framePage = page => FocusStory(origin + (page == 0 ? new Vector2(40f, 37.55f) : new Vector2(40f, 44.7f)));
             }
             if (frameTwinBridge)
             {
