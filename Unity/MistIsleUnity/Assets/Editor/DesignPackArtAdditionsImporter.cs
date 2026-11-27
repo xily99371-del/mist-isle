@@ -45,6 +45,7 @@ namespace MistIsle.Editor
             ImportForestWaterfall();
             ImportTwinSealCauseway();
             ImportTideSluiceHeadwall();
+            ImportCrystalConduit();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -109,6 +110,19 @@ namespace MistIsle.Editor
         {
             Import(Source + "TideSluiceHeadwallV1-source.png", null, "TideSluiceHeadwallV1");
             Validate("TideSluiceHeadwallV1");
+        }
+
+        public static void ImportCrystalConduit()
+        {
+            Import(Source + "CrystalConduitReceiverV1-source.png", null, "CrystalConduitReceiverV1", cutoutLongSide: 304);
+            Import(Source + "CrystalConduitBridgeV1-source.png", null, "CrystalConduitBridgeV1", cutoutLongSide: 384);
+            ValidateCrystalConduit();
+        }
+
+        private static void ValidateCrystalConduit()
+        {
+            Validate("CrystalConduitReceiverV1");
+            Validate("CrystalConduitBridgeV1");
         }
 
         private static void ValidateForestWaterfall()
@@ -290,7 +304,7 @@ namespace MistIsle.Editor
         }
 
         private static void Import(string sourcePath, RectInt? reviewedRect, string name, bool cleanForestMatte = false,
-            string outputFolder = Output)
+            string outputFolder = Output, int cutoutLongSide = 0)
         {
             if (!File.Exists(sourcePath)) throw new FileNotFoundException("Map art addition source was not copied into the project.", sourcePath);
             var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
@@ -300,22 +314,33 @@ namespace MistIsle.Editor
                 RectInt rect = reviewedRect ?? new RectInt(0, 0, source.width, source.height);
                 if (rect.x < 0 || rect.y < 0 || rect.xMax > source.width || rect.yMax > source.height) throw new InvalidDataException("Reviewed addition rectangle exceeds source: " + name);
                 Color32[] all = source.GetPixels32();
+                bool KeepPixel(Color32 pixel)
+                {
+                    if (cutoutLongSide > 0) return ConduitCutoutPixel(pixel);
+                    return pixel.a >= 16 && !(cleanForestMatte && ForestSheetMatte(pixel));
+                }
                 int left = rect.width, right = -1, bottom = rect.height, top = -1;
                 for (int y = 0; y < rect.height; y++) for (int x = 0; x < rect.width; x++)
                 {
                     Color32 pixel = all[(source.height - rect.yMax + y) * source.width + rect.x + x];
-                    if (pixel.a < 16 || cleanForestMatte && ForestSheetMatte(pixel)) continue;
+                    if (!KeepPixel(pixel)) continue;
                     left = Mathf.Min(left, x); right = Mathf.Max(right, x); bottom = Mathf.Min(bottom, y); top = Mathf.Max(top, y);
                 }
                 if (right < left || top < bottom) throw new InvalidDataException("Empty map addition: " + name);
-                // A one-pixel clear margin makes the bottom pivot explicit, without resampling any visible artwork.
-                int width = right - left + 3, height = top - bottom + 3;
+                int cropWidth = right - left + 1, cropHeight = top - bottom + 1;
+                float scale = cutoutLongSide > 0 ? Mathf.Min(1f, (float)cutoutLongSide / Mathf.Max(cropWidth, cropHeight)) : 1f;
+                int spriteWidth = Mathf.Max(1, Mathf.RoundToInt(cropWidth * scale));
+                int spriteHeight = Mathf.Max(1, Mathf.RoundToInt(cropHeight * scale));
+                // A one-pixel clear margin leaves the cutout separate from neighboring atlas pixels.
+                int width = spriteWidth + 2, height = spriteHeight + 2;
                 var pixels = new Color32[width * height];
-                for (int y = bottom; y <= top; y++) for (int x = left; x <= right; x++)
+                for (int y = 0; y < spriteHeight; y++) for (int x = 0; x < spriteWidth; x++)
                 {
-                    Color32 pixel = all[(source.height - rect.yMax + y) * source.width + rect.x + x];
-                    if (pixel.a >= 16 && !(cleanForestMatte && ForestSheetMatte(pixel)))
-                        pixels[(y - bottom + 1) * width + x - left + 1] = pixel;
+                    int sampleX = left + (int)((x + .5f) * cropWidth / spriteWidth);
+                    int sampleY = bottom + (int)((y + .5f) * cropHeight / spriteHeight);
+                    Color32 pixel = all[(source.height - rect.yMax + sampleY) * source.width + rect.x + sampleX];
+                    if (KeepPixel(pixel))
+                        pixels[(y + 1) * width + x + 1] = pixel;
                 }
                 string outputPath = outputFolder + name + ".png";
                 Directory.CreateDirectory(outputFolder);
@@ -350,9 +375,16 @@ namespace MistIsle.Editor
             => pixel.r >= 45 && pixel.r <= 92 && pixel.g <= 86 && pixel.g <= pixel.r + 1 &&
                 pixel.b >= pixel.g - 1 && Mathf.Abs(pixel.r - pixel.b) <= 9 && pixel.r - pixel.g <= 13;
 
+        // The two new cutouts have saturated violet and blue remnants only in their matte.
+        private static bool ConduitCutoutPixel(Color32 pixel)
+            => pixel.a >= 128
+                && !(pixel.r >= 175 && pixel.b >= 165 && pixel.g * 1.7f < Mathf.Min(pixel.r, pixel.b))
+                && !(pixel.b > 190 && pixel.r < 48 && pixel.g < 72);
+
         [MenuItem("Mist Isle/Design Pack/Validate Art Additions")]
         public static void ValidateAdditions()
         {
+            ValidateCrystalConduit();
             Validate("TideSluiceHeadwallV1");
             Validate("TwinSealCausewayV1");
             ValidateForestWaterfall();

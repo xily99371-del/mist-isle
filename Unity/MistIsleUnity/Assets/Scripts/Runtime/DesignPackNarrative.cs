@@ -256,7 +256,7 @@ namespace MistIsle.Runtime
                     L("narrator", "东架的晶样按回声强弱归存。旧标签画着两道颜色不同的晶光：同一道光会折回，换一种光接力，就能在守卫的硬壳上照出缝隙。守灯人也用它让水上中继听清求援。"),
                     L("traveler", "海上还有船在等回应。先记下这个办法，带两份晶尘回伙伴中心练习。下次遇到守卫，我们就能接住彼此的招式。"));
                 case "M03_INDEX_RECORD": return Lines(
-                    L("narrator", "总索引后夹着一本古守灯簿。巡路图标了室外东侧的导能台，画着两种交替送过断桥的晶光。翻到末页，三枚印记围着灯塔广场的一格暗槽。"),
+                    L("narrator", "总索引后夹着一本古守灯簿。导能图里的书卷纹接馆内回路，浪纹接潮位尺，双棱纹沿东侧回廊接晶桥。翻到末页，三枚印记围着灯塔广场的一格暗槽。"),
                     L("narrator", "题记写着：‘三印归位，暗槽会交出无焰灯芯。灯塔静下来时，灯芯能传出同行者的呼唤。伙伴若愿意以新的形态回应，守灯人称那一刻为超进化。’"));
                 case "M03_WATER_CHANNEL": return Lines(
                     L("narrator", "潮汐伙伴转动了中央分流闸。急流沿深槽退去，西侧浅湾仍有缓水，东边的浮台降到靠泊刻度，渠底石阶露了出来。"),
@@ -267,11 +267,14 @@ namespace MistIsle.Runtime
                 case "M03_TIDE_GUARDIAN": return BeforeGuardian("tidal-warden");
                 case "M03_CRYSTAL_ARCHIVE": return Lines(
                     L("narrator", "档案残页：‘灯塔接收根系、水道与各巡路站的回报，给出航路预警。遇险者仍保有请求援助与返航的权利。’\n残页旁写着：‘沿南侧晶簇缓步，常能碰见野生伙伴。进馆请走北侧石路。’"),
-                    L("narrator", "较新的记录却只有一行反复的批注：‘保护条件不满足，出入请求暂缓。’后面的回执栏一直空着。"),
+                    L("narrator", "较新的记录却只有一行反复的批注：‘保护条件不满足，出入请求暂缓。’回执一直空着。页边记着：‘试送时看灯往哪走，要把求援送出馆，认准中央的双棱晶。’"),
                     L("traveler", "求援不是没有送到。它被当成了需要继续关门的理由。我们得把完整的消息送上去。"));
-                case "M03_CONDUIT": return Lines(
-                    L("narrator", "导能机关接上了伙伴的共鸣，过量的折光散去，脉冲开始顺着导槽流向灯塔。林地与水道的回报终于有了一条送达的线路。"),
-                    L("traveler", "档案馆后面的晶桥升起来了。绕东侧回廊过去，先把接通线路的消息带给棱晶蛇王。"));
+                case DesignPackRuinsGeometry.ConduitArchiveTrial: return ConduitTrialNotes(true, false);
+                case DesignPackRuinsGeometry.ConduitTideTrial: return ConduitTrialNotes(false, false);
+                case DesignPackRuinsGeometry.Conduit: return Lines(
+                    L("narrator", "晶能伙伴扶稳了双棱晶。石台里的第一道光越过右侧试槽，向档案馆东面的回廊流去。"),
+                    L("narrator", "东侧中继逐一接住来光，把林地与水道的回报送到北岸。弯道留下了能采的回路析晶。"),
+                    L("traveler", "晶桥升起来了。绕东侧回廊走到桥头，把我们送出的回报带给棱晶蛇王。"));
                 case "M03_CRYSTAL_GUARDIAN": return BeforeGuardian("crystal-warden");
                 case "M03_CAUSEWAY_CACHE": return Lines(
                     L("narrator", "石桥下的旧巡路补给箱还封着。盖内写着：‘走南桥的请取所需，留一份给下一位。’"));
@@ -370,6 +373,14 @@ namespace MistIsle.Runtime
             return Lines(L("narrator", sluiceOpen
                 ? "东侧回蓄阀锁在关闭刻度。水线已回到码头的靠泊刻度，浮台可以正常停靠。"
                 : "试水积在东槽，转眼高过浮台的靠泊线。涨到这里就无法贴岸，试阀随即回位。"));
+        }
+
+        internal static StoryLine[] ConduitTrialNotes(bool archiveBranch, bool powered)
+        {
+            if (powered) return Lines(L("narrator", "支槽的试针已经归位。主路的灯沿着东侧回廊接到晶桥，馆内和潮位尺仍各走自己的回路。"));
+            return Lines(L("narrator", archiveBranch
+                ? "书卷纹暂时亮了，晶光在馆内折回来。这个回路能校对档案，却送不出一封求援。"
+                : "浪纹下的潮位尺跳了一格，晶光随即停住。它能报出潮高，但传不到桥北。"));
         }
 
         private static StoryLine[] LighthouseWestInscription(bool relayRestored) => Lines(

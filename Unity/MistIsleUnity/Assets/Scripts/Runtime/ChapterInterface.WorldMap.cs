@@ -101,6 +101,8 @@ namespace MistIsle.Runtime
                 && Session.Progress.storyFlags.Contains("M03_WEST_ENTRY");
             bool readCrystalHabitat = revealed && selectedRegion.Id == "M03" && shownChamber == null
                 && Session.Progress.storyFlags.Contains("M03_CRYSTAL_ARCHIVE");
+            bool conduitOpen = revealed && selectedRegion.Id == "M03" && shownChamber == null
+                && Session.Progress.completedFieldIds.Contains(DesignPackRuinsGeometry.Conduit);
             bool readTideHabitat = revealed && selectedRegion.Id == "M03" && shownChamber == null
                 && Session.Progress.storyFlags.Contains("M03_TIDE_TEMPLE");
             bool sluiceOpen = revealed && selectedRegion.Id == "M03" && shownChamber == null
@@ -230,6 +232,7 @@ namespace MistIsle.Runtime
                 if (forestLookoutKnown || forestLookoutShortcutOpen)
                     DrawForestLookoutChart(mapRect, bounds, selectedRegion, forestLookoutKnown, forestLookoutShortcutOpen);
                 if (surveyedRuins) DrawRuinsSurvey(mapRect, bounds, selectedRegion, ruinsCacheTaken);
+                if (readCrystalHabitat || conduitOpen) DrawCrystalConduitChart(mapRect, bounds, selectedRegion, conduitOpen);
                 if (twinSealCrossingOpen && Event.current.type == EventType.Repaint)
                 {
                     var bridge = DesignPackRuinsGeometry.TwinSealCrossing;
@@ -392,6 +395,27 @@ namespace MistIsle.Runtime
             if (Session.LiveTideFerry is not { } ferry) return "水路已恢复";
             if (ferry.Moving) return "横渡中";
             return ferry.DockedAtWest ? "停靠西码头" : "停靠东码头";
+        }
+
+        private void DrawCrystalConduitChart(Rect mapRect, Rect bounds, DesignPackMap region, bool conduitOpen)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Color crystal = new Color(.81f, .67f, 1f);
+            var route = DesignPackRuinsGeometry.ConduitRoute;
+            if (!conduitOpen)
+            {
+                DrawNamedPin(mapRect, bounds, region.Origin + route[0], "导能台", crystal, 22f);
+                return;
+            }
+
+            DrawChartPath(mapRect, bounds, region.Origin, route, crystal);
+            DrawNamedPin(mapRect, bounds, region.Origin + DesignPackRuinsGeometry.CrystalSpan.center,
+                "晶桥 · 已通", crystal, 15f);
+            if (DesignPackCatalog.TryGetInteraction(DesignPackRuinsGeometry.ConduitShards, out var shards))
+            {
+                bool available = Session.NodeAvailable(shards.Id);
+                MapDot(mapRect, bounds, shards.Position, available ? crystal : new Color(.68f, .69f, .74f), 7f);
+            }
         }
 
         private void DrawTideFerryChart(Rect mapRect, Rect bounds, DesignPackMap region, bool sluiceOpen)

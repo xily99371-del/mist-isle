@@ -11,7 +11,6 @@ namespace MistIsle.World
         private const string HostName = "Crystal archive canal and east bluff";
         private const string Art = "MapDesignAdditions/";
         private static readonly Color Slate = new Color(.78f, .82f, .99f);
-        private static readonly Color WornStone = new Color(.89f, .85f, .98f);
         private readonly List<Object> owned = new List<Object>();
         private Material spriteLit;
         private Tilemap water;
@@ -26,17 +25,15 @@ namespace MistIsle.World
             east.spriteLit = spriteLit;
             east.water = mapRoot.Find("Water").GetComponent<Tilemap>();
             east.masonry = Resources.Load<Shader>("Art/MapDesignAdditions/RuinsMasonry");
-            east.Build(mapRoot.GetComponentInChildren<DesignPackRuinsComposition>());
+            east.Build();
         }
 
-        private void Build(DesignPackRuinsComposition ruins)
+        private void Build()
         {
             var shade = new DesignPackSurfaceMesh();
             BuildEastBluff(shade);
             BuildArchiveLanding(shade);
             Surface(transform, "Contact shadows along the east bank", shade, 13, -30964);
-            var span = ruins?.transform.Find("Powered crystal bridge");
-            if (span != null) BuildPoweredSpan(span);
         }
 
         private void BuildEastBluff(DesignPackSurfaceMesh shade)
@@ -82,26 +79,6 @@ namespace MistIsle.World
             Plant("Quartz under the east archive buttress", Art + "CrystalClusterV1", new Vector2(94.31f, 44.08f), 1.42f);
             Plant("Archive bank moisture-loving flowers", "Environment/FlowerWhite", new Vector2(95.38f, 44.12f), .63f);
 
-            var path = new DesignPackSurfaceMesh();
-            path.Quad(new Vector2(89.86f, 31.63f), new Vector2(92.18f, 31.63f), new Vector2(92.03f, 33.68f),
-                new Vector2(90f, 33.58f), new Color(.73f, .72f, .84f));
-            Surface(transform, "Worn ashlar at the conduit control", path, 2, -30957);
-        }
-
-        private void BuildPoweredSpan(Transform span)
-        {
-            foreach (Transform child in span)
-                if (child.name == "Weathered ruins stairs") child.GetComponent<SpriteRenderer>().enabled = false;
-
-            // Leave a level central span between the two landings instead of a pair of identical full-width stairs.
-            ArtProp(span, "Lower approach to the risen conduit bridge", "CampHutStoneStairV1",
-                new Rect(89.11f, 45.05f, 3.78f, 1.88f), WornStone, -30947);
-            ArtProp(span, "Upper approach to the crystal court", "CampHutStoneStairV1",
-                new Rect(89.11f, 50.12f, 3.78f, 1.88f), WornStone, -30947);
-            var banks = new DesignPackSurfaceMesh();
-            banks.Rect(new Rect(89.10f, 46.41f, .17f, 4.08f), new Color(.69f, .60f, .91f));
-            banks.Rect(new Rect(92.75f, 46.41f, .16f, 4.08f), new Color(.69f, .60f, .91f));
-            Surface(span, "Deep-set curbs along the level bridge deck", banks, 2, -30947);
         }
 
         private SpriteRenderer Cliff(string name, Rect area, Vector2 toe, Vector2 crest, int order)

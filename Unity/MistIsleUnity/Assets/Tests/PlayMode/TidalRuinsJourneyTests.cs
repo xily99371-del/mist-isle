@@ -20,6 +20,9 @@ namespace MistIsle.Tests
     {
         private const string WaterGate = "M03_WATER_CHANNEL";
         private const string Conduit = "M03_CONDUIT";
+        private const string ArchiveConduitTrial = "M03_CONDUIT_ARCHIVE_TEST";
+        private const string TideConduitTrial = "M03_CONDUIT_TIDE_TEST";
+        private const string ConduitShards = "M03_CONDUIT_SHARDS";
         private const string WestPier = "M03_FLOATING_PLATFORMS";
         private const string EastPier = "M03_FLOATING_PLATFORMS_EAST";
         private const string Shells = "M03_TIDE_RESTORED_SHELLS";
@@ -179,7 +182,7 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
-        public IEnumerator RuinsBranchesAreReachableInEitherOrderAndTheCrystalBridgeSurvivesReload()
+        public IEnumerator ANewcomerCanTestTheConduitAndWalkThePoweredBridgeThenResumeAnOldFieldSave()
         {
             var walkable = ReachableFromArrival();
             foreach (string id in new[] { "M03_TIDE_TEMPLE", WaterGate, WestPier, "M03_CRYSTAL_ARCHIVE", Conduit, "M03_CAUSEWAY_CACHE" })
@@ -187,22 +190,162 @@ namespace MistIsle.Tests
             Assert.That(walkable.Contains(new Vector2Int(66, 43)), Is.False, "The tide island can be entered around the ferry.");
             Assert.That(walkable.Contains(new Vector2Int(91, 54)), Is.False, "The crystal island can be entered across the unpowered gap.");
 
-            yield return Interact(Conduit);
+            AssertCrystalBridgeState(false);
+            Assert.That(Target(ConduitShards).CanInteract || session.NodeAvailable(ConduitShards), Is.False);
+            Move(origin + new Vector2(91f, 43.75f));
+            yield return DriveAgainstDeepWater(Vector2.up);
+            Assert.That(session.PlayerTransform.position.y - origin.y, Is.InRange(44.3f, 44.95f),
+                "The south bank should stop the actual traveler capsule until the bridge rises.");
+
+            var crystal = session.Party.Members.Single(member => member.speciesId == "crystal-gecko");
+            Assert.That(session.Party.Remove(crystal.instanceId), Is.True);
+            int initialCoins = session.Inventory.GetCount(ShopCatalog.CurrencyItemId);
+            int initialCrystal = session.Inventory.GetCount("crystal");
+            int[] initialBonds = session.Party.Members.Select(member => member.bond).Append(crystal.bond).ToArray();
+            string[] initialFlags = session.Progress.storyFlags.ToArray();
+            string pendingStory = session.Progress.pendingStoryId;
+            const string pulsePath = "Archive conduit forecourt and east gallery/Moving crystal surge";
+            const string eastRelayPath = "Archive conduit forecourt and east gallery/Powered east gallery relays";
+            const string bridgeRelayPath = "Powered crystal bridge/Powered bridge landing relays";
+            Transform Effect(string path) => ruins.GetComponentInChildren<DesignPackRuinsComposition>().transform.Find(path);
+            var pulse = Effect(pulsePath);
+            Move(origin + new Vector2(87.15f, 32.9f));
+            yield return WalkRealFeet(new Vector2(87.15f, 33.6f));
+            yield return TapNearby(ArchiveConduitTrial);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(pulse.gameObject.activeSelf, Is.True);
+            Assert.That(pulse.position.x - origin.x, Is.LessThan(91f));
+            string archiveFeedback = session.DialogueText;
             yield return OpeningTestDriver.FinishDialogue(session);
-            Assert.That(session.World.IsFieldOpen(Conduit), Is.True);
-            Assert.That(session.World.IsFieldOpen(WaterGate), Is.False);
-            var bridge = new Vector3Int(91, 48, 0);
-            Assert.That(ruins.Find("Water").GetComponent<Tilemap>().HasTile(bridge), Is.True);
-            Assert.That(ruins.Find("Collision").GetComponent<Tilemap>().HasTile(bridge), Is.False);
+            AssertCrystalBridgeState(false);
+
+            yield return WalkRealFeet(new Vector2(87.15f, 31.75f), new Vector2(94.85f, 31.75f), new Vector2(94.85f, 33.6f));
+            yield return TapNearby(TideConduitTrial);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.DialogueText, Is.Not.EqualTo(archiveFeedback));
+            Assert.That(pulse.gameObject.activeSelf, Is.True);
+            Assert.That(pulse.position.x - origin.x, Is.GreaterThan(91f));
+            yield return OpeningTestDriver.FinishDialogue(session);
+            AssertCrystalBridgeState(false);
+
+            yield return WalkRealFeet(new Vector2(94.85f, 31.75f), new Vector2(91f, 31.8f));
+            yield return TapNearby(Conduit);
+            Assert.That(session.DialogueText, Does.Contain("晶角蜗牛").And.Contain("随身队伍"));
+            yield return OpeningTestDriver.FinishDialogue(session);
+            AssertCrystalBridgeState(false);
+            Assert.That(Target(ConduitShards).CanInteract || session.NodeAvailable(ConduitShards), Is.False);
+            Assert.That(session.Progress.completedFieldIds, Is.Empty);
+            Assert.That(session.Progress.storyFlags, Is.EquivalentTo(initialFlags));
+            Assert.That(session.Progress.pendingStoryId, Is.EqualTo(pendingStory));
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(initialCoins));
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(initialCrystal));
+
+            Assert.That(session.Party.TryAdd(crystal), Is.True);
+            Assert.That(session.Party.Members.Select(member => member.bond), Is.EqualTo(initialBonds));
+            yield return TapNearby(Conduit);
+            Assert.That(pulse.gameObject.activeSelf, Is.True);
+            var eastRelays = Effect(eastRelayPath).gameObject;
+            var bridgeRelays = Effect(bridgeRelayPath).gameObject;
+            var groove = Effect("Archive conduit forecourt and east gallery/Dark inset silver channel around the east archive gallery")
+                .GetComponent<MeshFilter>();
+            Vector3[] grooveCorners = groove.sharedMesh.vertices;
+            Assert.That(eastRelays.activeSelf || bridgeRelays.activeSelf, Is.False,
+                "The crossing is usable while the surge is still traveling toward its landing.");
+            AssertCrystalBridgeState(true);
+            float deadline = Time.realtimeSinceStartup + 5f;
+            bool passedEastGallery = false;
+            while (pulse.gameObject.activeSelf && Time.realtimeSinceStartup < deadline)
+            {
+                Vector2 point = groove.transform.InverseTransformPoint(pulse.position);
+                if (point.y < 44f)
+                    Assert.That(DistanceToConduitGroove(point, grooveCorners), Is.LessThan(.025f), "The pulse left the drawn grooves.");
+                else
+                    Assert.That(point.x, Is.EqualTo(91f).Within(.025f), "The pulse left the bridge center.");
+                passedEastGallery |= point.x > 100f;
+                if (bridgeRelays.activeSelf) Assert.That(eastRelays.activeSelf, Is.True);
+                yield return null;
+            }
+            Assert.That(passedEastGallery, Is.True, "The pulse skipped the east gallery instead of rounding the archive.");
+            Assert.That(pulse.gameObject.activeSelf, Is.False);
+            Assert.That(pulse.position.y - origin.y, Is.GreaterThan(52f));
+            Assert.That(bridgeRelays.activeSelf, Is.True);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Progress.completedFieldIds, Is.EquivalentTo(new[] { Conduit }));
+            Assert.That(session.Progress.storyFlags.Except(initialFlags), Is.EquivalentTo(new[] { Conduit }));
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(initialCoins + 12));
+            Assert.That(Target(ConduitShards).CanInteract && session.NodeAvailable(ConduitShards), Is.True);
             Assert.That(ReachableFromArrival(), Does.Contain(new Vector2Int(91, 54)));
 
-            Vector2 savedOnBridge = origin + new Vector2(91.5f, 48.5f);
-            Move(savedOnBridge);
+            var archiveFacade = Effect("M03_CRYSTAL_ARCHIVE_Art").GetComponent<SpriteRenderer>();
+            Assert.That(archiveFacade.color.a, Is.EqualTo(1f).Within(.01f));
+            yield return WalkRealFeet(new Vector2(93.3f, 31.8f), new Vector2(95.55f, 33.45f),
+                new Vector2(99.15f, 35.25f), new Vector2(101.75f, 40f), new Vector2(99.2f, 43.8f),
+                new Vector2(91f, 44f));
+            yield return new WaitForSecondsRealtime(.22f);
+            Assert.That(archiveFacade.color.a, Is.LessThan(.4f), "The archive facade obscures the traveler at the south landing.");
+            yield return WalkRealFeet(new Vector2(91f, 53.45f));
+            yield return new WaitForSecondsRealtime(.22f);
+            Assert.That(archiveFacade.color.a, Is.EqualTo(1f).Within(.01f), "The archive facade stayed faded beyond the north landing.");
+            yield return WalkRealFeet(new Vector2(91f, 48.5f));
+            Vector2 savedOnBridge = session.PlayerTransform.position;
             session.Save(false);
             yield return Restart();
-            Assert.That(session.World.IsFieldOpen(Conduit), Is.True);
+            AssertCrystalBridgeState(true);
             Assert.That(Vector2.Distance(session.PlayerTransform.position, savedOnBridge), Is.LessThan(.01f));
-            Assert.That(ruins.GetComponentsInChildren<MeshRenderer>().Any(mesh => mesh.name == "Raised crystal causeway"), Is.True);
+            Assert.That(session.Progress.completedFieldIds, Is.EquivalentTo(new[] { Conduit }));
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(initialCoins + 12));
+            Assert.That(Effect(pulsePath).gameObject.activeSelf, Is.False, "Loading an already powered conduit should not replay the wake.");
+            Assert.That(Effect(bridgeRelayPath).gameObject.activeSelf, Is.True);
+            Assert.That(Target(ConduitShards).CanInteract, Is.True, "The old field ID should also expose the new harvest.");
+
+            yield return WalkRealFeet(new Vector2(91f, 43.75f), new Vector2(94.7f, 43.0f));
+            yield return TapNearby(ConduitShards);
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(initialCrystal + 1));
+            long readyAt = session.Progress.nodeRefreshStates.Single(state => state.id == ConduitShards).availableAtUtc;
+            Assert.That(readyAt - DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Is.InRange(176L, 180L));
+            yield return Restart();
+            AssertCrystalBridgeState(true);
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(initialCrystal + 1));
+            Assert.That(session.Progress.nodeRefreshStates.Single(state => state.id == ConduitShards).availableAtUtc, Is.EqualTo(readyAt));
+            Assert.That(Target(ConduitShards).CanInteract, Is.False);
+        }
+
+        private static float DistanceToConduitGroove(Vector2 point, Vector3[] corners)
+        {
+            float distance = float.PositiveInfinity;
+            for (int i = 0; i < corners.Length; i += 4)
+            {
+                Vector2 start = (corners[i] + corners[i + 3]) * .5f;
+                Vector2 end = (corners[i + 1] + corners[i + 2]) * .5f;
+                Vector2 direction = end - start;
+                float along = Mathf.Clamp01(Vector2.Dot(point - start, direction) / direction.sqrMagnitude);
+                distance = Mathf.Min(distance, Vector2.Distance(point, start + direction * along));
+            }
+            return distance;
+        }
+
+        private void AssertCrystalBridgeState(bool powered)
+        {
+            Assert.That(session.World.IsFieldOpen(Conduit), Is.EqualTo(powered));
+            Assert.That(session.World.IsFieldOpen(WaterGate) || session.World.IsFieldOpen(TwinSealCrossing)
+                || session.World.IsFieldOpen("C03_04"), Is.False);
+            Assert.That(session.Progress.seals.Count, Is.Zero);
+            Assert.That(ruins.GetComponentInChildren<DesignPackAtmosphere>().ConduitPowered, Is.EqualTo(powered));
+            var composition = ruins.GetComponentInChildren<DesignPackRuinsComposition>();
+            Assert.That(composition.transform.Find("Powered crystal bridge").gameObject.activeSelf, Is.EqualTo(powered));
+            var water = ruins.Find("Water").GetComponent<Tilemap>();
+            var collision = ruins.Find("Collision").GetComponent<Tilemap>();
+            for (int y = 45; y < 52; y++)
+            {
+                var center = new Vector3Int(91, y, 0);
+                Assert.That(water.HasTile(center), Is.True, $"The channel lost its water tile at {center}.");
+                Assert.That(collision.HasTile(center), Is.EqualTo(!powered), $"Unexpected bridge collision at {center}.");
+            }
+            foreach (int x in new[] { 88, 93 })
+            {
+                var bank = new Vector3Int(x, 48, 0);
+                Assert.That(water.HasTile(bank) && collision.HasTile(bank), Is.True, $"The bridge drained or unblocked adjacent water at {bank}.");
+            }
         }
 
         [UnityTest]
@@ -221,7 +364,7 @@ namespace MistIsle.Tests
 
             yield return WalkToWestQuay();
             yield return WalkRealFeet(new Vector2(48.3f, 43f));
-            yield return DriveAgainstDeepCanal();
+            yield return DriveAgainstDeepWater(Vector2.right);
             Assert.That(session.PlayerTransform.position.x - origin.x, Is.InRange(49.3f, 49.99f),
                 "Opening the sluice must leave a genuine deep canal for the ferry to cross.");
             yield return WalkRealFeet(new Vector2(48.3f, 43f));
@@ -271,7 +414,7 @@ namespace MistIsle.Tests
             new Vector2(44.15f, 47.1f), new Vector2(44.15f, 45.9f), new Vector2(46.2f, 45.9f),
             new Vector2(46.2f, 43.4f), new Vector2(48.3f, 43.4f));
 
-        private IEnumerator DriveAgainstDeepCanal()
+        private IEnumerator DriveAgainstDeepWater(Vector2 direction)
         {
             var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
             var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
@@ -282,7 +425,7 @@ namespace MistIsle.Tests
                 int steps = Mathf.CeilToInt(1.1f / Time.fixedDeltaTime);
                 for (int step = 0; step < steps; step++)
                 {
-                    body.linearVelocity = Vector2.right * 4.2f;
+                    body.linearVelocity = direction * 4.2f;
                     yield return new WaitForFixedUpdate();
                 }
             }

@@ -105,6 +105,7 @@ namespace MistIsle.World
 
         private void LateUpdate()
         {
+            UpdateConduitPresentation();
             if (sluiceProbe.gameObject.activeSelf) UpdateSluicePreview();
             if (sluiceDrain.gameObject.activeSelf)
             {
@@ -114,6 +115,7 @@ namespace MistIsle.World
             }
 
             if (tideTraveler == null) return;
+            UpdateArchiveOcclusion(tideTraveler.position);
             Vector2 position = transform.InverseTransformPoint(tideTraveler.position);
             if (!DesignPackRuinsGeometry.TideShallows.Contains(position)) { inShallows = false; return; }
             if (inShallows && (position - lastWaterStep).sqrMagnitude < .18f) return;

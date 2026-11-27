@@ -4,6 +4,7 @@ using System.Linq;
 using MistIsle.World;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.TestTools;
 using UnityEngine.Tilemaps;
 
@@ -80,6 +81,15 @@ namespace MistIsle.Tests
                 if (mechanism.LocalFootprint.Contains(new Vector2(cell.x + .5f, cell.y + .5f)) && water.HasTile(cell))
                     source[cell] = new[] { water.GetTile(cell), solid.GetTile(cell), ground.GetTile(cell) };
             Assert.That(source.Count, Is.EqualTo(mechanism.ControlledWaterCells));
+            var piers = map.GetComponentsInChildren<Collider2D>()
+                .Where(body => body.name == "Foundation-Load-bearing sluice pier").ToArray();
+            Assert.That(piers, Has.Length.EqualTo(4));
+            Collider2D[] BedBlockers(Vector3Int cell) => Physics2D.OverlapCircleAll(water.GetCellCenterWorld(cell), .18f)
+                .Where(body => !body.isTrigger && body.transform.IsChildOf(map)).ToArray();
+            var fixedBlockers = source.Keys.ToDictionary(cell => cell,
+                cell => BedBlockers(cell).Where(body => piers.Contains(body)).ToArray());
+            Assert.That(fixedBlockers.Values.Any(bodies => bodies.Length > 0), Is.True,
+                "This fixture must include cells next to the permanent sluice piers.");
             var outside = new Vector3Int(54, 20, 0); var outsideWater = water.GetTile(outside); var outsideCollision = solid.GetTile(outside);
             Assert.That(outsideWater, Is.Not.Null);
             int foamBefore = atmosphere.FoamSegmentCount;
@@ -90,7 +100,8 @@ namespace MistIsle.Tests
                 Assert.That(water.HasTile(pair.Key), Is.False, "Raised water remained visible at " + pair.Key);
                 Assert.That(solid.HasTile(pair.Key), Is.False, "The displayed dry bed still has deep-water collision at " + pair.Key);
                 Assert.That(ground.GetTile(pair.Key), Is.Not.SameAs(pair.Value[2]), "The lowered bed did not reveal its dry paving.");
-                Assert.That(Blocking(map, water.GetCellCenterWorld(pair.Key)), Is.False);
+                Assert.That(BedBlockers(pair.Key), Is.EquivalentTo(fixedBlockers[pair.Key]),
+                    "Only the original stone pier footprints may block the drained bed at " + pair.Key);
             }
             int foamOpen = atmosphere.FoamSegmentCount;
             Assert.That(water.GetTile(outside), Is.SameAs(outsideWater)); Assert.That(solid.GetTile(outside), Is.SameAs(outsideCollision));
@@ -139,20 +150,56 @@ namespace MistIsle.Tests
         [UnityTest]
         public IEnumerator PoweringTheConduitChangesTheRealLightAndFlowAndMapUnloadingDoesNotSolveIt()
         {
-            var map = Map("M03"); var atmosphere = map.GetComponentInChildren<DesignPackAtmosphere>();
-            var mechanism = Mechanism("M03_CONDUIT");
+            const string conduit = "M03_CONDUIT";
+            var map = Map("M03");
+            var atmosphere = map.GetComponentInChildren<DesignPackAtmosphere>();
+            var mechanism = Mechanism(conduit);
+            var composition = map.GetComponentInChildren<DesignPackRuinsComposition>();
+            var bridge = composition.transform.Find("Powered crystal bridge");
+            var gallery = composition.transform.Find("Archive conduit forecourt and east gallery");
+            var poweredLights = new[] { gallery.Find("Powered conduit receiver"), gallery.Find("Powered east gallery relays"),
+                    bridge.Find("Powered bridge landing relays") }
+                .SelectMany(stage => stage.GetComponentsInChildren<Light2D>(true)).ToArray();
+            var shelfLight = composition.transform.Find("Archive shelf light").GetComponent<Light2D>();
+            var water = Layer(map, "Water");
+            var solid = Layer(map, "Collision");
+            var deck = Layer(map, "Objects");
+            var span = new Vector3Int(91, 48, 0);
+            TileBase closedWater = water.GetTile(span);
+            TileBase closedSolid = solid.GetTile(span);
+            TileBase closedDeck = deck.GetTile(span);
+            Vector2 crossing = water.GetCellCenterWorld(span);
+            Assert.That(poweredLights.Length, Is.GreaterThanOrEqualTo(3));
+            Assert.That(poweredLights.Any(light => light.isActiveAndEnabled), Is.False);
+            Assert.That(Blocking(map, crossing), Is.True);
             Assert.That(atmosphere.ConduitPowered, Is.False);
+
             map.gameObject.SetActive(false);
             Assert.That(mechanism.IsOpen, Is.False, "Unloading a map falsely completed the conduit.");
             Assert.That(atmosphere.ConduitPowered, Is.False);
             map.gameObject.SetActive(true);
-            world.OpenField("M03_CONDUIT");
+            Assert.That(world.OpenField(conduit), Is.True);
             Assert.That(mechanism.IsOpen, Is.True); Assert.That(atmosphere.ConduitPowered, Is.True);
-            var poweredLight = map.GetComponentsInChildren<UnityEngine.Rendering.Universal.Light2D>(true)
-                .Single(light => light.name == "Crystal conduit glow");
-            Assert.That(poweredLight.enabled, Is.True);
-            world.SetFieldOpen("M03_CONDUIT", false);
-            Assert.That(atmosphere.ConduitPowered, Is.False); Assert.That(poweredLight.enabled, Is.False);
+            Assert.That(bridge.gameObject.activeInHierarchy, Is.True);
+            Assert.That(poweredLights.All(light => light.isActiveAndEnabled), Is.True);
+            Assert.That(shelfLight.isActiveAndEnabled, Is.True);
+            Assert.That(water.GetTile(span), Is.SameAs(closedWater));
+            Assert.That(deck.HasTile(span), Is.True);
+            Assert.That(Blocking(map, crossing), Is.False);
+
+            map.gameObject.SetActive(false);
+            Assert.That(mechanism.IsOpen, Is.True, "Unloading the active map closed its restored crossing.");
+            map.gameObject.SetActive(true);
+            Assert.That(poweredLights.All(light => light.isActiveAndEnabled), Is.True);
+            Assert.That(world.SetFieldOpen(conduit, false), Is.True);
+            Assert.That(atmosphere.ConduitPowered, Is.False);
+            Assert.That(bridge.gameObject.activeSelf, Is.False);
+            Assert.That(poweredLights.Any(light => light.isActiveAndEnabled), Is.False);
+            Assert.That(shelfLight.isActiveAndEnabled, Is.True);
+            Assert.That(water.GetTile(span), Is.SameAs(closedWater));
+            Assert.That(solid.GetTile(span), Is.SameAs(closedSolid));
+            Assert.That(deck.GetTile(span), Is.SameAs(closedDeck));
+            Assert.That(Blocking(map, crossing), Is.True);
             Object.Destroy(mechanism.gameObject);
             yield return null;
             Assert.That(atmosphere.ConduitPowered, Is.False, "Destroying a closed gate must not energize the map during teardown.");

@@ -285,10 +285,18 @@ namespace MistIsle.Editor
             Shot("ferry-quays-unpowered", new Vector2(55, 43.5f));
             camera.orthographicSize = 9.2f;
             Shot("conduit-bridge-before", new Vector2(91, 47));
+            camera.orthographicSize = 5.6f;
+            Shot("conduit-receiver-dormant", new Vector2(91, 34.15f));
+            Shot("conduit-east-gallery-dormant", new Vector2(100.15f, 40.25f));
+            Shot("conduit-south-abutment-dormant", new Vector2(91, 47.55f));
             layout.OpenField("M03_WATER_CHANNEL");
             layout.OpenField("M03_CONDUIT");
             layout.ResetCollected(id => id == "M03_TIDE_RESTORED_SHELLS" || DesignPackCatalog.TryGetInteraction(id, out var node)
                 && !string.IsNullOrEmpty(node.RequiredFieldId) && !layout.IsFieldOpen(node.RequiredFieldId));
+            Shot("conduit-receiver-powered", new Vector2(91, 34.15f));
+            Shot("conduit-east-gallery-powered", new Vector2(100.15f, 40.25f));
+            Shot("conduit-south-abutment-powered", new Vector2(91, 47.55f));
+            camera.orthographicSize = 9.2f;
             Shot("conduit-bridge-after", new Vector2(91, 47));
             camera.orthographicSize = 8.2f;
             Shot("sluice-after", new Vector2(38, 54f));

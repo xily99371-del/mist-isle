@@ -663,6 +663,14 @@
     "method": "Built-in ImageGen, transparent alpha crop and point-sampled sprite",
     "runtime_sprites": ["Assets/Resources/Art/UI/Items/resonance-sand.png"]
   },
+  "crystal_conduit_art": {
+    "source_record": "Docs/ArtProvenance/CRYSTAL_CONDUIT_ART.json",
+    "method": "Two independent ImageGen cutouts, alpha and matte cleanup, point sampling",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/CrystalConduitReceiverV1.png",
+      "Assets/Resources/Art/MapDesignAdditions/CrystalConduitBridgeV1.png"
+    ]
+  },
   "lighthouse_west_cloister_art": {
     "source_record": "Docs/ArtProvenance/LIGHTHOUSE_WEST_CLOISTER_ART.json",
     "method": "Three independently cropped pixel architecture sprites with transparent openings and point filtering",

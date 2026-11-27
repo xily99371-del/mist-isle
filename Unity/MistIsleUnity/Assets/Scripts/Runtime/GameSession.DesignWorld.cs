@@ -258,6 +258,15 @@ namespace MistIsle.Runtime
                         SayPages(DesignPackNarrative.SluiceTrialValveNotes(west, sluiceOpen));
                         return true;
                     }
+                    if (node.SourceId is DesignPackRuinsGeometry.ConduitArchiveTrial or DesignPackRuinsGeometry.ConduitTideTrial)
+                    {
+                        if (Progress.roomId != node.RoomId) return true;
+                        bool archiveBranch = node.SourceId == DesignPackRuinsGeometry.ConduitArchiveTrial;
+                        bool powered = World.IsFieldOpen(DesignPackRuinsGeometry.Conduit);
+                        if (!powered) GetComponentInChildren<DesignPackRuinsComposition>(true)?.PreviewConduitRoute(archiveBranch);
+                        SayPages(DesignPackNarrative.ConduitTrialNotes(archiveBranch, powered));
+                        return true;
+                    }
                     if (node.SourceId == DesignPackForestGeometry.SealGate && !World.IsFieldOpen(node.SourceId))
                     {
                         Say("森林封印门", "门下的细根干枯了。顺着它们回到古树环庭，让一位苔藓系伙伴把谷上的根重新接起来。");
@@ -300,6 +309,8 @@ namespace MistIsle.Runtime
             {
                 bool tide = Progress.seals.HasSeal("tidal-warden");
                 bool crystal = Progress.seals.HasSeal("crystal-warden");
+                if (!crystal && World.IsFieldOpen(DesignPackRuinsGeometry.Conduit))
+                    return "晶桥已升起。绕档案馆东侧的晶光走到桥头，北岸是棱晶蛇王的圆庭。";
                 if (!tide && !crystal) return "神殿水路和档案馆导能可任选先后，先看看两翼的巡路记录。";
                 if (!tide) return "前往潮汐神殿，顺着控水渠和浮台找到断潮蟹王。";
                 if (!crystal) return "前往晶簇档案馆，沿导能石路找到棱晶蛇王。";
@@ -353,12 +364,14 @@ namespace MistIsle.Runtime
             bool openedRootBridge = node.Id == DesignPackForestGeometry.RootBridge;
             if (openedRootBridge) RefreshForestPassages();
             bool openedSluice = node.Id == DesignPackRuinsGeometry.WaterGate;
-            if (openedRootBridge || openedSluice || node.Id == DesignPackTidewindGeometry.RockShortcut)
+            bool openedConduit = node.Id == DesignPackRuinsGeometry.Conduit;
+            if (openedRootBridge || openedSluice || openedConduit || node.Id == DesignPackTidewindGeometry.RockShortcut)
             {
                 nextNodeRefresh = 0f;
                 RefreshDesignNodes();
             }
             if (openedSluice) GetComponentInChildren<DesignPackRuinsComposition>(true)?.PlaySluiceDrain();
+            if (openedConduit) GetComponentInChildren<DesignPackRuinsComposition>(true)?.PlayConduitWake();
             foreach (var creature in Party.Members) creature.bond = Mathf.Min(100, creature.bond + 3);
             Inventory.Add(ShopCatalog.CurrencyItemId, 12);
             ObserveDesignStory(node.SourceId);
@@ -395,6 +408,16 @@ namespace MistIsle.Runtime
             {
                 Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;
                 framePage = page => FocusStory(origin + (page == 0 ? new Vector2(33f, 44.45f) : new Vector2(31.75f, 48.45f)));
+            }
+            if (id == DesignPackRuinsGeometry.Conduit && Progress.roomId == "tidal-0")
+            {
+                Vector2 origin = DesignPackCatalog.GetMap("M03").Origin;
+                framePage = page => FocusStory(origin + (page switch
+                {
+                    0 => new Vector2(91f, 34.15f),
+                    1 => new Vector2(100.15f, 40.25f),
+                    _ => new Vector2(91f, 48.15f)
+                }));
             }
             if (frameTwinBridge)
             {

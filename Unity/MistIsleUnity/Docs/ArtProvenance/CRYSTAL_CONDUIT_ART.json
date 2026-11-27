@@ -1,0 +1,32 @@
+{
+    "imported":  "2026-11-27",
+    "generator":  "Built-in image_gen with alpha",
+    "designReference":  "01_Maps/M03_TidalRuins/Blueprint.png, B: Crystal Archive and Conduit Device Props",
+    "import":  "Point-sampled independent transparent cutouts. A reviewed alpha and high-chroma matte filter, one-pixel alpha margin, bottom center pivots, 16 PPU, no compression or mipmaps.",
+    "assets":  [
+                   {
+                       "name":  "CrystalConduitReceiverV1",
+                       "prompt":  "A single new game environment sprite for original pixel-art RPG Mist Isle, matching the pale worn limestone crystal conduit device in an ancient coastal ruin. Draw one monumental anchored crystal energy receiver for front-facing 2D top-down RPG walkable courtyard. Approximately square wide silhouette 7:5. Orthographic straight-on, top surfaces visible from 30° high top down. Pale lavender-grey and cream carved ashlar, substantial layered slab plinth with two short low shoulders, masonry joints, beveled edges, sparse ochre moss in base cracks. Center an unusually tall faceted amethyst prism cradled by two stone jaws with a tiny inset bronze slot, flanked by small non-glowing socket faces at the ends. A few hand-placed teal patina accents. Dormant state with muted violet crystal so separate in-game lights can illuminate it. Ground base and step strongly readable at low resolution. Deliberate 16-bit / 32-bit era hand-painted pixel technique, crisp visible square clusters, confident stone volumes, restrained palettes, chunky highlights, no outline excessively dark, no texture blur. Intended active silhouette roughly 250×185 pixel sprite. Exactly one standalone full architecture cutout, centered with 5% transparent breathing room, genuine RGBA alpha all around and in any openings. No land, backdrop, text, cast shadow beyond base, glow, particle effects, multiple objects, tile grid, sheet, extra grass outside base, water, or framing. Straight camera, no rotated diagonals.",
+                       "source":  "Assets/Art/MapDesignAdditions/Source/CrystalConduitReceiverV1-source.png",
+                       "sourceSHA256":  "347e97f34207ae2c9290b94367877517ce06039f168828b6691c248cb7ab36b2",
+                       "output":  "Assets/Resources/Art/MapDesignAdditions/CrystalConduitReceiverV1.png",
+                       "outputSHA256":  "164096f4c3dfd4b5e692be286b13ff9c4748a7b8e245f9509ef7b575590fa4c4",
+                       "pixels":  [
+                                      306,
+                                      223
+                                  ]
+                   },
+                   {
+                       "name":  "CrystalConduitBridgeV1",
+                       "prompt":  "One standalone vertical bridge pixel sprite in original 2D coastal ruins RPG Mist Isle. Top-down 30-degree tilted overhead camera, orthographic, looking NORTH over a short north–south bridge, its top deck entirely walkable. Thin long silhouette, width about 0.6 of height; symmetric straight causeway, front/near end along bottom of image and far end along top. Use pale weathered limestone blocks in cool lilac greys, layered hewn stone sills, dry ground-congruent near and far threshold steps, with dark blue purple near-end fascia visible from below the upper surface. Two very low continuous raised curb stones with joint shadows and small dim amethyst conduits nestled in them, an open three-tile-wide flat slightly warm stone center separated by mortar, clear walkable deck. Side masonry visibly supports the crossing at each side and the footings taper down. A few subtle moss pixels at corners. Pixel-painted clusters with large legible outlines and seams, nostalgic handcrafted 32-bit pixel fantasy game assets. Keep naturally restrained blues and purples, matte top face and a richly shaded front step fascia, harmonize with pale coastal temple ashlar. Width target ~150 active pixels and height ~250 active pixels. Isolated RGBA genuine transparent background on all sides, no land, water, scenery, separate side objects, characters, overly tall rails, text, aura, glow or exterior shadow. Render exactly one complete bridge.",
+                       "source":  "Assets/Art/MapDesignAdditions/Source/CrystalConduitBridgeV1-source.png",
+                       "sourceSHA256":  "abc872280e04d5a9ce02740fd0cc759351ee717ca66bf8c520e9a36b6b2d744c",
+                       "output":  "Assets/Resources/Art/MapDesignAdditions/CrystalConduitBridgeV1.png",
+                       "outputSHA256":  "7ccea5023e7cf9300d2ac69d386a689ff225703f70596fe9e975097f47cd9be7",
+                       "pixels":  [
+                                      181,
+                                      386
+                                  ]
+                   }
+               ]
+}

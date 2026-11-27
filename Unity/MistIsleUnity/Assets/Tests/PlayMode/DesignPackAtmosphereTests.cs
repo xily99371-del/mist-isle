@@ -93,39 +93,30 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
-        public IEnumerator ConduitPowerControlsActualEffectsAndPulsesStayOnItsVisibleRoute()
+        public IEnumerator RestoringConduitFieldLightsItsMasonryWithoutChangingTheWaterBanks()
         {
-            var map = DesignPackCatalog.GetMap("M03");
-            var atmosphere = DesignPackAtmosphere.Attach(root.transform, map.Id, map.Bounds);
-            var line = root.GetComponentInChildren<LineRenderer>(true);
-            var conduitLamp = root.GetComponentsInChildren<Light2D>(true).Single(light => light.name == "Crystal conduit glow");
-            Assert.That(line.gameObject.activeSelf, Is.False);
-            Assert.That(conduitLamp.enabled, Is.False);
-            atmosphere.SetConduitPowered(true);
-            yield return null;
-            yield return null;
-            Assert.That(line.gameObject.activeInHierarchy, Is.True);
-            Assert.That(conduitLamp.enabled, Is.True);
-            var pulses = line.GetComponentsInChildren<SpriteRenderer>();
-            Assert.That(pulses.Length, Is.EqualTo(8));
-            foreach (var pulse in pulses)
-            {
-                Vector2 point = pulse.transform.position;
-                float distance = float.MaxValue;
-                for (int i = 1; i < line.positionCount; ++i)
-                    distance = Mathf.Min(distance, DistanceToSegment(point, line.GetPosition(i - 1), line.GetPosition(i)));
-                Assert.That(distance, Is.LessThan(.001f), pulse.name + " left the drawn conduit.");
-            }
-            atmosphere.SetConduitPowered(false);
-            Assert.That(line.gameObject.activeSelf, Is.False);
-            Assert.That(conduitLamp.enabled, Is.False);
-        }
+            var layout = DesignPackWorldBuilder.Build(root.transform, (_, __) => { });
+            var composition = root.GetComponentInChildren<DesignPackRuinsComposition>();
+            var atmosphere = composition.transform.parent.GetComponentInChildren<DesignPackAtmosphere>();
+            int foamSegments = atmosphere.FoamSegmentCount;
+            var gallery = composition.transform.Find("Archive conduit forecourt and east gallery");
+            var receiver = gallery.Find("Powered conduit receiver").gameObject;
+            var eastRelays = gallery.Find("Powered east gallery relays").gameObject;
+            var bridgeRelays = composition.transform.Find("Powered crystal bridge/Powered bridge landing relays").gameObject;
+            var surge = gallery.Find("Moving crystal surge").GetComponent<Light2D>();
+            Assert.That(receiver.activeSelf || eastRelays.activeSelf || bridgeRelays.activeSelf || surge.gameObject.activeSelf, Is.False);
 
-        private static float DistanceToSegment(Vector2 point, Vector2 from, Vector2 to)
-        {
-            Vector2 delta = to - from;
-            float along = delta.sqrMagnitude < .0001f ? 0f : Mathf.Clamp01(Vector2.Dot(point - from, delta) / delta.sqrMagnitude);
-            return Vector2.Distance(point, from + delta * along);
+            Assert.That(layout.OpenField("M03_CONDUIT"), Is.True);
+            yield return null;
+            Assert.That(receiver.activeInHierarchy && eastRelays.activeInHierarchy && bridgeRelays.activeInHierarchy, Is.True);
+            Assert.That(surge.gameObject.activeSelf, Is.False, "Restoring a field opens its completed presentation without replaying the surge.");
+            Assert.That(atmosphere.ConduitPowered, Is.True);
+            Assert.That(atmosphere.FoamSegmentCount, Is.EqualTo(foamSegments));
+
+            Assert.That(layout.SetFieldOpen("M03_CONDUIT", false), Is.True);
+            Assert.That(receiver.activeSelf || eastRelays.activeSelf || bridgeRelays.activeSelf || surge.gameObject.activeSelf, Is.False);
+            Assert.That(atmosphere.ConduitPowered, Is.False);
+            Assert.That(atmosphere.FoamSegmentCount, Is.EqualTo(foamSegments));
         }
 
         [UnityTest]

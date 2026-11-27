@@ -7,6 +7,9 @@ namespace MistIsle.World
     {
         internal const string WaterGate = "M03_WATER_CHANNEL";
         internal const string Conduit = "M03_CONDUIT";
+        internal const string ConduitArchiveTrial = "M03_CONDUIT_ARCHIVE_TEST";
+        internal const string ConduitTideTrial = "M03_CONDUIT_TIDE_TEST";
+        internal const string ConduitShards = "M03_CONDUIT_SHARDS";
         internal const string Ferry = "M03_FLOATING_PLATFORMS";
         internal const string EastLanding = "M03_FLOATING_PLATFORMS_EAST";
         internal const string CrystalHabitat = "M03_CRYSTAL_ENCOUNTER";

@@ -11,10 +11,6 @@ namespace MistIsle.World
     public sealed class DesignPackAtmosphere : MonoBehaviour
     {
         private const string ChildName = "DesignPackAtmosphere";
-        private const float InlayPulseDiameter = .18f;
-        private static readonly Color InlayStart = new Color(.58f, .75f, 1f, .48f);
-        private static readonly Color InlayEnd = new Color(.80f, .69f, 1f, .58f);
-        private static readonly Color InlayPulse = new Color(.75f, .83f, 1f, .54f);
         private readonly List<Mote> motes = new List<Mote>();
         private readonly List<Lamp> lamps = new List<Lamp>();
         private readonly List<UnityEngine.Object> ownedAssets = new List<UnityEngine.Object>();
@@ -33,8 +29,6 @@ namespace MistIsle.World
         private bool inView = true;
         private Light2D beacon;
         private bool animatedWater;
-        private Light2D conduitLight;
-        private readonly List<LineRenderer> conduitInlays = new List<LineRenderer>(2);
         private Transform sourceMapRoot;
         private bool authoredSurface;
         public string MapId { get; private set; }
@@ -101,12 +95,7 @@ namespace MistIsle.World
                 AddLamp("Ancient grove glow", Local(47, 42), new Color(.66f, 1f, .52f), 5.2f, .24f, false);
             }
             if (id == "M03")
-            {
-                AddConduitInlays();
                 AddLamp("Tide-channel reflection", Local(38, 56), new Color(.28f, .84f, 1f), 5.5f, .25f, false);
-                conduitLight = AddLamp("Crystal conduit glow", Local(91, 34), new Color(.68f, .52f, 1f), 4.5f, .34f, false);
-                SetConduitPowered(false);
-            }
             if (id == "M04")
             {
                 var host = new GameObject("Lighthouse sweeping beam");
@@ -147,11 +136,7 @@ namespace MistIsle.World
 
         public void SetConduitPowered(bool powered)
         {
-            if (MapId != "M03") return;
-            ConduitPowered = powered;
-            foreach (var inlay in conduitInlays)
-                if (inlay != null) inlay.gameObject.SetActive(powered);
-            if (conduitLight != null) conduitLight.enabled = powered;
+            if (MapId == "M03") ConduitPowered = powered;
         }
 
         internal void SetBeaconRestored(bool restored)
@@ -309,62 +294,6 @@ namespace MistIsle.World
             }
         }
 
-        private void AddConduitInlays()
-        {
-            Rect span = DesignPackRuinsGeometry.CrystalSpan;
-            // Keep the glow on the stone curbs between the lower and upper stair flights.
-            const float inset = .195f;
-            foreach (float x in new[] { span.xMin + inset, span.xMax - inset })
-            {
-                Vector2 near = Local(x, span.yMin + 1.99f);
-                Vector2 far = Local(x, span.yMax - 1.95f);
-                var line = new GameObject("Inlaid crystal bridge channel").AddComponent<LineRenderer>();
-                line.transform.SetParent(effects, false);
-                line.sharedMaterial = fxMaterial;
-                line.useWorldSpace = true;
-                line.positionCount = 2;
-                line.SetPosition(0, near);
-                line.SetPosition(1, far);
-                line.startWidth = .052f;
-                line.endWidth = .052f;
-                line.startColor = InlayStart;
-                line.endColor = InlayEnd;
-                line.numCapVertices = 2;
-                line.sortingOrder = -30933;
-                conduitInlays.Add(line);
-
-                AddLamp("Near bridge inlay glow", near, InlayStart, .65f, .24f, true, line.transform);
-                AddLamp("Far bridge inlay glow", far, InlayEnd, .65f, .24f, true, line.transform);
-                for (int i = 0; i < 8; i++)
-                {
-                    float seed = i / 8f + conduitInlays.Count * .054f;
-                    var pulse = new GameObject("Conduit pulse " + i).AddComponent<SpriteRenderer>();
-                    pulse.transform.SetParent(line.transform, false);
-                    pulse.transform.position = Vector2.Lerp(near, far, Mathf.Repeat(seed, 1f));
-                    pulse.transform.localScale = Vector3.one * InlayPulseDiameter;
-                    pulse.sprite = softSprite;
-                    pulse.color = InlayPulse;
-                    pulse.sharedMaterial = fxMaterial;
-                    pulse.sortingOrder = -30932;
-                    motes.Add(new Mote { Sprite = pulse, Center = near, Area = far - near, Seed = seed, Kind = MoteKind.Energy });
-                }
-            }
-        }
-
-        private void UpdateConduitInlays(float time)
-        {
-            for (int i = 0; i < conduitInlays.Count; ++i)
-            {
-                float breath = .89f + .11f * Mathf.Sin(time * 2.2f + i * 1.4f);
-                Color near = InlayStart;
-                Color far = InlayEnd;
-                near.a *= breath;
-                far.a *= breath;
-                conduitInlays[i].startColor = near;
-                conduitInlays[i].endColor = far;
-            }
-        }
-
         private void LateUpdate()
         {
             if (Time.unscaledTime >= nextVisibilityCheck)
@@ -381,15 +310,13 @@ namespace MistIsle.World
             }
             if (!inView) return;
             float time = Time.time;
-            if (ConduitPowered) UpdateConduitInlays(time);
             foreach (var shoreline in shorelines) shoreline.UpdateAt(time);
             foreach (var lamp in lamps)
                 if (lamp.Light != null && lamp.Flicker) lamp.Light.intensity = lamp.Intensity * (1f + .055f * Mathf.Sin(time * 8.3f + lamp.Phase) + .025f * Mathf.Sin(time * 13.7f));
             if (beacon != null && beacon.enabled) beacon.transform.rotation = Quaternion.Euler(0, 0, -90f + Mathf.Sin(time * .23f) * 110f);
             foreach (var mote in motes)
             {
-                if (mote.Kind == MoteKind.Energy && !ConduitPowered) continue;
-                float cycle = Mathf.Repeat(time * (mote.Kind == MoteKind.Ember ? .28f : mote.Kind == MoteKind.Energy ? .1f : .035f) + mote.Seed, 1f);
+                float cycle = Mathf.Repeat(time * (mote.Kind == MoteKind.Ember ? .28f : .035f) + mote.Seed, 1f);
                 Vector2 position; Color color; Vector2 size;
                 if (mote.Kind == MoteKind.Ember)
                 {
@@ -400,13 +327,6 @@ namespace MistIsle.World
                 {
                     position = mote.Center + new Vector2((cycle - .5f) * mote.Area.x, Mathf.Sin(mote.Phase) * mote.Area.y * .4f + Mathf.Sin(time * .2f + mote.Phase) * .25f);
                     color = new Color(.72f, .86f, .94f, Mathf.Sin(cycle * Mathf.PI) * .065f); size = new Vector2(3.8f + mote.Seed * 3, 1.2f + mote.Seed);
-                }
-                else if (mote.Kind == MoteKind.Energy)
-                {
-                    position = mote.Center + mote.Area * cycle;
-                    color = InlayPulse;
-                    color.a *= Mathf.Sin(cycle * Mathf.PI);
-                    size = Vector2.one * InlayPulseDiameter;
                 }
                 else
                 {
@@ -431,7 +351,7 @@ namespace MistIsle.World
         private static void Release(UnityEngine.Object asset)
         { if (Application.isPlaying) Destroy(asset); else DestroyImmediate(asset); }
 
-        private enum MoteKind { Ember, Pollen, Firefly, Mist, Energy }
+        private enum MoteKind { Ember, Pollen, Firefly, Mist }
         private sealed class Mote { public SpriteRenderer Sprite; public Vector2 Center; public Vector2 Area; public float Phase; public float Seed; public MoteKind Kind; }
         private sealed class Lamp { public Light2D Light; public float Intensity; public float Phase; public bool Flicker; }
         private sealed class WaterSurface { public TilemapRenderer Renderer; public Material Original; }

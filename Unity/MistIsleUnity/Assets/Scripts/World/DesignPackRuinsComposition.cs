@@ -85,7 +85,7 @@ namespace MistIsle.World
             BuildCrystalHabitat();
             BuildWaterworks();
             BuildFerryQuays();
-            BuildConduitBridge();
+            BuildCrystalConduitMasonry();
             BuildRecovery();
         }
 
@@ -402,6 +402,7 @@ namespace MistIsle.World
                 new Color(.16f, .12f, .24f, .52f));
 
             var front = SpriteProp(transform, "M03_CRYSTAL_ARCHIVE_Art", "MapDesignAdditions/CrystalArchiveFacadeV1", archiveFoot, 8.32f);
+            archiveFacade = front;
             // The central foundation keeps the original circulation; the two enlarged end supports sit away from the door and eastern path.
             Foundation("Archive masonry foundation", archiveFoot + Vector2.up * .65f, new Vector2(front.bounds.size.x * .79f, 1.16f));
             BuildArchiveAbutment(new Vector2(80.65f,38.24f), new Vector2(82.0f,40.45f), false, plinths, ledges, shade);
@@ -516,28 +517,6 @@ namespace MistIsle.World
             }
         }
 
-        private void BuildConduitBridge()
-        {
-            poweredBridge = Child(transform, "Powered crystal bridge").gameObject;
-            var deck = new SurfaceMesh();
-            deck.Rect(DesignPackRuinsGeometry.CrystalSpan, CrystalStone);
-            Render(poweredBridge.transform, "Raised crystal causeway", deck, 2, CourtOrder + 1);
-            AddSteps(poweredBridge.transform, new Vector2(91, 45.03f), 3.82f, 3.42f, CrystalStone);
-            AddSteps(poweredBridge.transform, new Vector2(91, 48.45f), 3.82f, 3.42f, CrystalStone);
-            var edge = new SurfaceMesh();
-            edge.Rect(new Rect(89, 45, .22f, 7), new Color(.68f, .57f, .94f));
-            edge.Rect(new Rect(92.78f, 45, .22f, 7), new Color(.68f, .57f, .94f));
-            Render(poweredBridge.transform, "Power traces along both rails", edge, 2, CourtOrder + 2);
-            foreach (var point in new[] { new Vector2(89.25f, 45.5f), new Vector2(92.75f, 45.5f), new Vector2(89.25f, 51.6f), new Vector2(92.75f, 51.6f) })
-                SpriteProp(poweredBridge.transform, "Charged bridge crystal", "MapDesignAdditions/CrystalClusterV1", point, 1.34f);
-            var pedestal = new SurfaceMesh();
-            pedestal.Disc(new Vector2(91f, 34.16f), new Vector2(1.26f,.61f), Color.Lerp(CrystalStone,Limestone,.41f));
-            Render(transform, "Dedicated stone bed beneath the conduit", pedestal, 2, CourtOrder - 3);
-            Pillar(transform, "Conduit control pedestal", new Vector2(91, 34), .93f, 1.45f, CrystalStone, false);
-            SpriteProp(transform, "Conduit core crystal", "MapDesignAdditions/CrystalClusterV1", new Vector2(91, 34.94f), 1.16f);
-            SetConduitPowered(false);
-        }
-
         private void BuildRecovery()
         {
             tideRecovery = Child(transform, "Tide Seal restored shallow habitat").gameObject;
@@ -563,8 +542,6 @@ namespace MistIsle.World
             sluiceDrain.gameObject.SetActive(false);
             sluiceLight.intensity = open ? .5f : .17f;
         }
-
-        internal void SetConduitPowered(bool powered) => poweredBridge.SetActive(powered);
 
         public void ApplyGuardianRecovery(bool tide, bool crystal)
         {
