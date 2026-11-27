@@ -69,12 +69,14 @@ namespace MistIsle.World
             if (interactionRoot == null || node == null || !node.IsNarrativeRecord) return;
             if (interactionRoot.Find("Readable world record") != null) return;
             bool sign = node.SourceId == "M04_ASCENT";
+            bool northPlaque = node.SourceId == DesignPackRuinsGeometry.NorthPassRecord;
             var record = new GameObject("Readable world record");
             record.transform.SetParent(interactionRoot, false);
             // StoneWall.png is a narrow ground strip in the existing import, not a readable upright tablet.
             AddProp(record.transform, sign ? "Old patrol sign" : "Island record board", "Signpost",
-                Vector2.up * .12f, 1.6f, Color.white);
-            if (!sign) AddProp(record.transform, "Record lamp", "Lantern", new Vector2(-1.4f, .15f), 1.4f, Color.white);
+                Vector2.up * .12f, northPlaque ? 1.16f : 1.6f, Color.white);
+            if (!sign && !northPlaque)
+                AddProp(record.transform, "Record lamp", "Lantern", new Vector2(-1.4f, .15f), 1.4f, Color.white);
         }
 
         private static void AddProp(Transform parent, string name, string asset, Vector2 point, float height, Color color)

@@ -156,12 +156,8 @@ namespace MistIsle.World
             BuildArenaTerraces("Tide", DesignPackRuinsGeometry.TideTerrace, DesignPackRuinsGeometry.TideTerraceRadii, TideStone);
             BuildArenaTerraces("Crystal", DesignPackRuinsGeometry.CrystalCourt, new Vector2(6.05f, 3.85f), CrystalStone);
             BuildSouthCauseway();
-            var paving = new SurfaceMesh();
-            paving.Rect(new Rect(54.45f, 70.9f, 3.1f, 6.6f), Limestone);
-            Render(transform, "North gate approach", paving, 2, CourtOrder - 5);
 
             AddSteps(transform, new Vector2(91, 42.45f), 3.6f, 2.16f, CrystalStone);
-            AddSteps(transform, new Vector2(56, 72), 3.05f, 3.6f, Limestone);
         }
 
         private void BuildTideTempleForecourt()

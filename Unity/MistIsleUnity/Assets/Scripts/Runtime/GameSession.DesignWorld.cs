@@ -61,7 +61,6 @@ namespace MistIsle.Runtime
                 target.SetAvailable(!Progress.openedChestIds.Contains(target.Id));
             World.ResetFields(id => Progress.completedFieldIds.Contains(id));
             lighthouse?.SetGateOpen(World.IsFieldOpen(DesignPackLighthouseGeometry.Gate));
-            SyncDesignExitGates();
             foreach (var target in World.Interactions.Where(value => value.Kind == "encounter"))
                 target.SetAvailable(NodeAvailable(target.Id));
             RefreshWaypointMarkers();
@@ -79,6 +78,7 @@ namespace MistIsle.Runtime
             foreach (var ruins in GetComponentsInChildren<DesignPackRuinsComposition>(true))
                 ruins.ApplyGuardianRecovery(tide, crystal);
             if (World == null) return;
+            SyncDesignExitGates();
             World.SetFieldOpen(DesignPackRuinsGeometry.TwinSealCrossingGate, tide && crystal);
             RefreshForestPassages();
             RefreshLighthouseProgress();
@@ -315,6 +315,8 @@ namespace MistIsle.Runtime
                 if (!tide) return "前往潮汐神殿，顺着控水渠和浮台找到断潮蟹王。";
                 if (!crystal) return "前往晶簇档案馆，沿导能石路找到棱晶蛇王。";
             }
+            if (!Progress.chapterCompleted && Progress.roomId == "tidal-0" && HasThreeSeals)
+                return "三印齐全。沿北岸折上石阶，穿过遗迹北门，从灯塔庭院的南入口登岛。";
             return Progress.chapterCompleted ? HomecomingObjective() : DesignPackNarrative.ChapterObjective(Progress.seals, false);
         }
 

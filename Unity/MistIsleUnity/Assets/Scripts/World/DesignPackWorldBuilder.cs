@@ -597,10 +597,17 @@ namespace MistIsle.World
                 if (inward.x > 0f) edge.x = .2f; else if (inward.x < 0f) edge.x = map.Width - .2f;
                 else if (inward.y > 0f) edge.y = .2f; else edge.y = map.Height - .2f;
                 Vector2 size = inward.x == 0f ? new Vector2(exit.TriggerRect.width, .4f) : new Vector2(.4f, exit.TriggerRect.height);
+                if (exit.Id == DesignPackRuinsGeometry.NorthExit)
+                {
+                    // The closed shutters stop the traveler in front of the travel trigger.
+                    edge.y = DesignPackRuinsGeometry.NorthExitGateY;
+                    size.y = .36f;
+                }
                 var barrier = Box(parent, "ExitBarrier-" + exit.Id, edge, size);
                 interaction.RegisterInteractionBody(barrier);
                 layout.RegisterBarrierOnly(exit.Id, barrier.gameObject);
-                Prop(parent, exit.Id + "_Signpost", art.Get("Environment/Signpost"), point + inward * 2.2f + new Vector2(inward.y, -inward.x) * 2f, 1.6f, art.Material);
+                if (exit.Id != DesignPackRuinsGeometry.NorthExit && exit.Id != DesignPackLighthouseGeometry.SouthExit)
+                    Prop(parent, exit.Id + "_Signpost", art.Get("Environment/Signpost"), point + inward * 2.2f + new Vector2(inward.y, -inward.x) * 2f, 1.6f, art.Material);
                 layout.AddLandmark(exit.Id, exit.TriggerRect.center);
             }
         }

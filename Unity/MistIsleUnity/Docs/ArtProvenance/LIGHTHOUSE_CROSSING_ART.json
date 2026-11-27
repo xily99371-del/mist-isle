@@ -1,0 +1,32 @@
+{
+    "imported":  "2026-11-28",
+    "generator":  "Built-in image_gen",
+    "designReference":  "地图设计包2 M03 Blueprint north road and M04 Blueprint south entry/stair kit",
+    "import":  "Split sprites with one pixel clear margins, clean alpha (including the opening of the M04 arch), bottom-center pivots, point sampling, no compression, no mipmaps.",
+    "assets":  [
+                   {
+                       "name":  "NorthSealProcessionalStairsV1",
+                       "source":  "Assets/Art/MapDesignAdditions/Source/NorthSealProcessionalStairsV1-source.png",
+                       "sourceSHA256":  "d53e05ae26783fb010127825a4d44603570c48600c637987ccb00a5cf8fb3175",
+                       "output":  "Assets/Resources/Art/MapDesignAdditions/NorthSealProcessionalStairsV1.png",
+                       "outputSHA256":  "3a60d6a9fcdaac0c790f9d3991d0a601635784e2433515bba2353cf058f402cd",
+                       "pixels":  [
+                                      321,
+                                      490
+                                  ],
+                       "prompt":  "Render one standalone pixel art sprite of a monumental ancient limestone processional stair approach for Mist Isle, an original top-down 2D coastal ruins RPG. The bright stone stairs climb due NORTH straight away from the viewer, viewed orthographically down from 35 degrees, near end at bottom, far end at top. Two connected broad robust squared ashlar stair flights with a substantial level stone intermediate landing at 55% length, dressed individual stone steps, clear middle traversal lane across the full piece, low broad stone retaining parapets and volumetric mossed footings, two substantial square buttress caps at the near end. Side outlines slightly asymmetrical worn age. Both joining ends horizontal and level to align with existing environment. Muted blue-grey limestone and occasional pale cream edge light, blue slate side shadows, very restrained moss. Strongly legible light/shadow and seams, pixel-cluster 16/32-bit game aesthetic at about 300 by 340 pixel active footprint. Near 0.90 width:height ratio. Exactly one freestanding stair unit cut out on genuine alpha transparent background, generous empty edges. No ground plate around it, gate, tree, waterfall, rock beyond its side masonry, light glow, scenery, lettering, background, tile sheet, or severe perspective."
+                   },
+                   {
+                       "name":  "LighthouseSouthLandingArchV1",
+                       "source":  "Assets/Art/MapDesignAdditions/Source/LighthouseSouthLandingArchV1-source.png",
+                       "sourceSHA256":  "fd4b55f07ae45795cf777f1ede9b757dbc0ee3e5b5973b27df04b6c4c2db79ce",
+                       "output":  "Assets/Resources/Art/MapDesignAdditions/LighthouseSouthLandingArchV1.png",
+                       "outputSHA256":  "56efbee5e70ee29e17c0c23a36b008dcaf017aa517385e3758822dbf4bc5d8fa",
+                       "pixels":  [
+                                      610,
+                                      318
+                                  ],
+                       "prompt":  "Design a single freestanding south landing gateway cutout sprite for an original top-down 2D pixel RPG, Mist Isle. Large pale cream-gray coastal limestone gateway with a central rounded lancet arch, transparent WALK-THROUGH OPENING in the entire middle from the inside crown to the bottom edge. Reference style western island ruins in 32-bit hand-painted pixel art. Front-facing straight north, overhead top-down terrain tilt 30 degrees, orthographic. The arch is supported by broad layered square piers visibly anchored in short ashlar wing walls, low wing-wall ends that can join coastal cliff terraces. One elegant dark blue sea-watch banner on the outer front face of each outer pier with a small light compass motif, modest yellow metal, sparse violet daisies in moss in the stone joints, carved beveled borders, blue-shadowed rear stone. No door, no grille, no stepping stones blocking the center, no backdrop behind the opening, no opaque floor, no extra objects, no cast shadow outside unit, no lettering, no island, no water or sky. Width about twice height. Render as intentional clear clustered pixels suitable for circa 340 by 185 game sprite, look volumetric and proportionate, crisp colors warm at upper faces cool on sidewalls. Isolate original genuine transparent alpha including center opening and generous surrounding edges."
+                   }
+               ]
+}

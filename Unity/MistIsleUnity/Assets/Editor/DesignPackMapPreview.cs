@@ -168,6 +168,8 @@ namespace MistIsle.Editor
             Shot("west-cloister", new Vector2(20.3f, 41.2f));
             var lighthouse = root.GetComponentInChildren<DesignPackLighthouseScene>();
             camera.orthographicSize = 5.6f;
+            Shot("south-landing-entry", new Vector2(39f, 6.6f));
+            Shot("south-landing-ascent", new Vector2(36.55f, 13.52f));
             Shot("west-cloister-ascent", new Vector2(25f, 39.10f));
             Shot("west-cloister-cache", new Vector2(16.7f, 41.30f));
             lighthouse.SetWestRelayRestored(true);
@@ -325,7 +327,15 @@ namespace MistIsle.Editor
             camera.orthographicSize = 10.8f;
             Shot("crystal-east-bluff", new Vector2(96.25f, 56.7f));
             Shot("central-canal", new Vector2(54.5f, 43));
+            var pass = root.GetComponentInChildren<DesignPackRuinsNorthPass>();
             Shot("north-three-seal-pass", new Vector2(56, 76.7f));
+            camera.orthographicSize = 5.6f;
+            Shot("north-pass-ascent", new Vector2(54.18f, 68.9f));
+            pass.ApplySealStatePreview(true, true, false, false);
+            Shot("north-gate-two-seals", new Vector2(56f, 79.22f));
+            layout.OpenField("C03_04");
+            pass.ApplySealStatePreview(true, true, true, true);
+            Shot("north-gate-open", new Vector2(56f, 79.22f));
             foreach (string roomId in new[] { "tidal-cistern", "tidal-index" })
             {
                 Rect room = layout.GetBounds(roomId);

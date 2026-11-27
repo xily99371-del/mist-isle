@@ -110,6 +110,8 @@ namespace MistIsle.Runtime
             bool twinSealCrossingOpen = revealed && selectedRegion.Id == "M03" && shownChamber == null
                 && Session.World.IsFieldOpen(DesignPackRuinsGeometry.TwinSealCrossingGate);
             bool ferryChart = readTideHabitat || sluiceOpen;
+            bool northPassChart = revealed && selectedRegion.Id == "M03" && shownChamber == null
+                && (Session.HasThreeSeals || Session.Progress.storyFlags.Contains(DesignPackRuinsGeometry.NorthPassRecord));
             bool ruinsCacheTaken = surveyedRuins && Session.Progress.openedChestIds.Contains(RuinsCausewayCache);
             var waypoints = revealed && !showCenterMap && shownChamber == null
                 ? DesignPackWaypoints.ForRoom(selectedRegion.RoomId) : null;
@@ -241,6 +243,7 @@ namespace MistIsle.Runtime
                         "两印石桥", TwinSealBridgeColor, -28f);
                 }
                 if (ferryChart) DrawTideFerryChart(mapRect, bounds, selectedRegion, sluiceOpen);
+                if (northPassChart) DrawNorthPassChart(mapRect, bounds, selectedRegion);
 
                 var exits = shownChamber != null ? DesignPackCatalog.TravelExits(shownChamber.Id)
                     : showCenterMap ? DesignPackCatalog.TravelExits(DesignPackCompanionCenter.RoomId) : selectedRegion.Exits;
@@ -416,6 +419,17 @@ namespace MistIsle.Runtime
                 bool available = Session.NodeAvailable(shards.Id);
                 MapDot(mapRect, bounds, shards.Position, available ? crystal : new Color(.68f, .69f, .74f), 7f);
             }
+        }
+
+        private void DrawNorthPassChart(Rect mapRect, Rect bounds, DesignPackMap region)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            bool open = Session.World.IsFieldOpen(DesignPackRuinsGeometry.NorthExit);
+            var bronze = open ? new Color(.97f, .81f, .51f) : new Color(.73f, .71f, .64f);
+            var route = DesignPackRuinsGeometry.NorthPass;
+            DrawChartPath(mapRect, bounds, region.Origin, route, bronze);
+            DrawNamedPin(mapRect, bounds, region.Origin + route[route.Length - 1],
+                open ? "遗迹北门 · 已通" : "遗迹北门 · 验印", bronze, 9f);
         }
 
         private void DrawTideFerryChart(Rect mapRect, Rect bounds, DesignPackMap region, bool sluiceOpen)
@@ -640,6 +654,17 @@ namespace MistIsle.Runtime
             Color camp = new Color(.54f, 1f, .63f);
             if (!Session.Progress.chapterCompleted)
                 DrawChartPath(mapRect, bounds, bounds.min, DesignPackLighthouseGeometry.HalfwayCampTrail, camp);
+            if (Session.Progress.storyFlags.Contains(DesignPackLighthouseGeometry.SouthEntry))
+            {
+                DrawChartPath(mapRect, bounds, bounds.min, DesignPackLighthouseGeometry.SouthLandingTrail, surveyed);
+                DrawChartLandmark(mapRect, bounds, "M04_ASCENT", surveyed);
+                if (DesignPackCatalog.TryGetInteraction(DesignPackLighthouseGeometry.LandingCache, out var supply))
+                {
+                    bool taken = Session.Progress.openedChestIds.Contains(supply.Id);
+                    DrawNamedPin(mapRect, bounds, supply.Position, taken ? "路边补给 · 已取" : "路边补给",
+                        taken ? new Color(.76f, .79f, .81f) : camp, 14f);
+                }
+            }
             if (Session.LighthouseWestRelayInscriptionRead)
             {
                 var galleryColor = new Color(.98f, .71f, .43f);

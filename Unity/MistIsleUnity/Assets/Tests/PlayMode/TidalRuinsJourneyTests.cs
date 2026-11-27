@@ -193,7 +193,7 @@ namespace MistIsle.Tests
             AssertCrystalBridgeState(false);
             Assert.That(Target(ConduitShards).CanInteract || session.NodeAvailable(ConduitShards), Is.False);
             Move(origin + new Vector2(91f, 43.75f));
-            yield return DriveAgainstDeepWater(Vector2.up);
+            yield return DriveRealFeet(Vector2.up);
             Assert.That(session.PlayerTransform.position.y - origin.y, Is.InRange(44.3f, 44.95f),
                 "The south bank should stop the actual traveler capsule until the bridge rises.");
 
@@ -364,7 +364,7 @@ namespace MistIsle.Tests
 
             yield return WalkToWestQuay();
             yield return WalkRealFeet(new Vector2(48.3f, 43f));
-            yield return DriveAgainstDeepWater(Vector2.right);
+            yield return DriveRealFeet(Vector2.right);
             Assert.That(session.PlayerTransform.position.x - origin.x, Is.InRange(49.3f, 49.99f),
                 "Opening the sluice must leave a genuine deep canal for the ferry to cross.");
             yield return WalkRealFeet(new Vector2(48.3f, 43f));
@@ -414,16 +414,17 @@ namespace MistIsle.Tests
             new Vector2(44.15f, 47.1f), new Vector2(44.15f, 45.9f), new Vector2(46.2f, 45.9f),
             new Vector2(46.2f, 43.4f), new Vector2(48.3f, 43.4f));
 
-        private IEnumerator DriveAgainstDeepWater(Vector2 direction)
+        private IEnumerator DriveRealFeet(Vector2 direction)
         {
             var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
             var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+            string startingRoom = session.Progress.roomId;
             bool wasEnabled = motor.enabled;
             motor.enabled = false;
             try
             {
                 int steps = Mathf.CeilToInt(1.1f / Time.fixedDeltaTime);
-                for (int step = 0; step < steps; step++)
+                for (int step = 0; step < steps && session.Progress.roomId == startingRoom; step++)
                 {
                     body.linearVelocity = direction * 4.2f;
                     yield return new WaitForFixedUpdate();
@@ -830,7 +831,7 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
-        public IEnumerator TideCourtColonnadeHasDryGroundFootprintsAndTheNorthGateFollowsTheThreeSeals()
+        public IEnumerator TideCourtColonnadeHasDryGroundFootprints()
         {
             var water = ruins.Find("Water").GetComponent<Tilemap>();
             var sprites = ruins.GetComponentsInChildren<SpriteRenderer>(true);
@@ -843,19 +844,125 @@ namespace MistIsle.Tests
                 Assert.That(water.HasTile(Vector3Int.FloorToInt(foot)), Is.False);
                 Assert.That(column.bounds.size.y, Is.GreaterThan(5));
             }
-            var gate = ruins.Find("North three-seal pass");
-            var shutter = gate.Find("West sliding bronze seal shutter");
-            Assert.That(shutter.gameObject.activeSelf, Is.True);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator NorthPassRequiresThreeEarnedSealsAndWalksToTheSouthLandingAndBack()
+        {
+            const string northExit = "C03_04";
+            const string northPlaque = "M03_NORTH_EXIT";
+            const string landingPlaque = "M04_SOUTH_ENTRY";
+            var lighthouse = DesignPackCatalog.GetMap("M04");
+            var outward = DesignPackCatalog.GetExit("tidal-0", "lighthouse-0");
+            var returnExit = DesignPackCatalog.GetExit("lighthouse-0", "tidal-0");
+            Assert.That(outward.Id, Is.EqualTo(northExit));
+            Assert.That(outward.SourceExitId, Is.EqualTo("NORTH_01"));
+            Assert.That(outward.TargetEntryId, Is.EqualTo("SOUTH_01"));
+            Assert.That(outward.Requires, Is.EquivalentTo(new[] { "forest_seal", "tide_seal", "crystal_seal" }));
+            Assert.That(outward.Spawn - lighthouse.Origin, Is.EqualTo(new Vector2(39f, 3f)));
+            Assert.That(returnExit.Spawn - origin, Is.EqualTo(new Vector2(56f, 74f)));
+            Assert.That(returnExit.Requires, Is.Empty);
+
+            session.Progress.openingStage = (int)OpeningStage.None;
+            session.Progress.completedFieldIds.AddRange(new[] { WaterGate, Conduit });
             session.Progress.seals.RecordGuardianVictory("tidal-warden");
             session.Progress.seals.RecordGuardianVictory("crystal-warden");
-            yield return new WaitForSecondsRealtime(1.08f);
-            Assert.That(session.World.IsFieldOpen("C03_04"), Is.False);
-            Assert.That(shutter.gameObject.activeSelf, Is.True);
+            session.RefreshDesignWorldConsequences();
+            Move(origin + new Vector2(40f, 64f));
+            yield return WalkRealFeet(new Vector2(52f, 66f), new Vector2(56f, 70f), new Vector2(56f, 77.3f));
+            Vector2 oldGateFoot = session.PlayerTransform.position;
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            Assert.That(PlayerFootprintSafety.IsClear(feet, origin + new Vector2(56f, 77.3f), session.World.GetBounds("tidal-0")),
+                Is.True, "Closing the new mouth must leave the original near-gate save position usable.");
+            session.Save(false);
+            yield return Restart();
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, oldGateFoot), Is.LessThan(.01f));
+            Assert.That(session.World.IsFieldOpen(TwinSealCrossing), Is.True);
+            Assert.That(session.World.IsFieldOpen(northExit), Is.False);
+            Assert.That(session.Progress.visitedMapIds, Does.Not.Contain("lighthouse-0"));
+            var shutter = ruins.Find("North three-seal pass/West sliding bronze seal shutter").gameObject;
+            Assert.That(shutter.activeSelf, Is.True);
+
+            yield return DriveRealFeet(Vector2.up);
+            feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            var foot = (Vector2)session.PlayerTransform.position;
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore), "The closed shutter let the traveler touch the transition trigger.");
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
+            Assert.That(PlayerFootprintSafety.BoundsAt(feet, foot).yMax, Is.LessThan(outward.TriggerRect.yMin));
+            Assert.That(foot.y - origin.y, Is.InRange(76.55f, 77.6f));
+            Assert.That(session.Progress.mapReturnPoints, Is.Empty);
+            yield return WalkRealFeet((Vector2)Target(northPlaque).transform.position - origin);
+            yield return TapNearby(northPlaque);
+            yield return FinishRoutePlaque("北门还缺森印。", "核验", "共鸣广场");
+            Assert.That(session.World.IsFieldOpen(northExit), Is.False);
+
             session.Progress.seals.RecordGuardianVictory("glowglade-warden");
-            float deadline = Time.realtimeSinceStartup + 3f;
-            while (shutter.gameObject.activeSelf && Time.realtimeSinceStartup < deadline) yield return null;
-            Assert.That(session.World.IsFieldOpen("C03_04"), Is.True);
-            Assert.That(shutter.gameObject.activeSelf, Is.False);
+            session.RefreshDesignWorldConsequences();
+            float deadline = Time.realtimeSinceStartup + 4f;
+            while (shutter.activeSelf && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(session.World.IsFieldOpen(northExit), Is.True);
+            Assert.That(shutter.activeSelf, Is.False);
+
+            yield return WalkRealFeet(new Vector2(56f, 76.4f));
+            yield return DriveRealFeet(Vector2.up);
+            Assert.That(session.Progress.roomId, Is.EqualTo("lighthouse-0"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, outward.Spawn), Is.LessThan(.01f));
+            Assert.That(session.PlayerTransform.GetComponent<TopDownPlayerMotor>().Facing, Is.EqualTo(Vector2.up));
+            Assert.That(session.Progress.visitedMapIds, Does.Contain("lighthouse-0"));
+            Assert.That(session.World.IsFieldOpen("M04_THREE_SEAL_GATE"), Is.False,
+                "The ruins pass must leave the actual seal sockets in the lighthouse plaza.");
+            Assert.That(session.Progress.storyFlags.Any(flag => flag.StartsWith("lighthouse-socket:", StringComparison.Ordinal)), Is.False);
+            var landingArch = root.GetComponentsInChildren<SpriteRenderer>()
+                .Single(renderer => renderer.name == "South landing passage arch");
+            Assert.That(landingArch.bounds.size.y, Is.GreaterThan(5f));
+            var departure = session.Progress.mapReturnPoints.Single(point => point.sourceExitId == "NORTH_01");
+            Assert.That(departure.roomId, Is.EqualTo("tidal-0"));
+
+            yield return WalkRealFeet(new Vector2(39f, 8.1f), new Vector2(36.45f, 8.1f));
+            yield return TapNearby(landingPlaque);
+            yield return FinishRoutePlaque("南门旧拱", "半山营地", "插印");
+            yield return WalkRealFeet(new Vector2(39f, 9.5f), new Vector2(39f, 12f), new Vector2(36.65f, 17.5f));
+            Vector2 savedAscentFoot = session.PlayerTransform.position;
+            session.Save(false);
+            yield return Restart();
+            Assert.That(session.Progress.roomId, Is.EqualTo("lighthouse-0"));
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, savedAscentFoot), Is.LessThan(.01f));
+            Assert.That(session.Progress.completedFieldIds, Is.EquivalentTo(new[] { WaterGate, Conduit }));
+            Assert.That(session.Progress.storyFlags, Does.Contain(landingPlaque));
+            Assert.That(session.World.IsFieldOpen("M04_THREE_SEAL_GATE"), Is.False);
+
+            yield return WalkRealFeet(new Vector2(39f, 12f), new Vector2(39f, 8.1f), new Vector2(39f, 3f));
+            yield return DriveRealFeet(Vector2.down);
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
+            Assert.That(session.PlayerTransform.GetComponent<TopDownPlayerMotor>().Facing, Is.EqualTo(Vector2.down));
+            Vector2 returned = session.PlayerTransform.position;
+            Assert.That(returned.x - origin.x, Is.EqualTo(departure.localX).Within(.05f));
+            Assert.That(returned.y - origin.y, Is.InRange(76f, 77.7f));
+            feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            Assert.That(PlayerFootprintSafety.IsClear(feet, returned, session.World.GetBounds("tidal-0")), Is.True);
+            Assert.That(PlayerFootprintSafety.BoundsAt(feet, returned).Overlaps(outward.TriggerRect), Is.False,
+                "Return must land clear of the automatic return trigger.");
+            yield return WalkRealFeet(new Vector2(56f, 74f));
+            Assert.That(session.Progress.seals.Count, Is.EqualTo(3));
+            Assert.That(session.World.IsFieldOpen(northExit), Is.True);
+            Assert.That(session.World.IsFieldOpen("M04_THREE_SEAL_GATE"), Is.False);
+        }
+
+        private IEnumerator FinishRoutePlaque(params string[] phrases)
+        {
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            string dialogue = string.Empty;
+            for (int page = 0; page < 10 && session.Panel == GamePanel.Dialogue; page++)
+            {
+                dialogue += session.DialogueText + "\n";
+                yield return new WaitForSecondsRealtime(.18f);
+                session.AdvanceDialogue();
+            }
+            foreach (string phrase in phrases) Assert.That(dialogue, Does.Contain(phrase));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
         }
 
         private IEnumerator WalkRealFeet(params Vector2[] localPoints)

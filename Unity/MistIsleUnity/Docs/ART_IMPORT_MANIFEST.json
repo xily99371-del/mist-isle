@@ -671,6 +671,14 @@
       "Assets/Resources/Art/MapDesignAdditions/CrystalConduitBridgeV1.png"
     ]
   },
+  "lighthouse_crossing_art": {
+    "source_record": "Docs/ArtProvenance/LIGHTHOUSE_CROSSING_ART.json",
+    "method": "Two independent ImageGen cutouts with clean alpha and point sampling",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/NorthSealProcessionalStairsV1.png",
+      "Assets/Resources/Art/MapDesignAdditions/LighthouseSouthLandingArchV1.png"
+    ]
+  },
   "lighthouse_west_cloister_art": {
     "source_record": "Docs/ArtProvenance/LIGHTHOUSE_WEST_CLOISTER_ART.json",
     "method": "Three independently cropped pixel architecture sprites with transparent openings and point filtering",

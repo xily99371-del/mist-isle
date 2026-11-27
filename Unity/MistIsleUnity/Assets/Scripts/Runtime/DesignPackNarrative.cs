@@ -278,11 +278,10 @@ namespace MistIsle.Runtime
                 case "M03_CRYSTAL_GUARDIAN": return BeforeGuardian("crystal-warden");
                 case "M03_CAUSEWAY_CACHE": return Lines(
                     L("narrator", "石桥下的旧巡路补给箱还封着。盖内写着：‘走南桥的请取所需，留一份给下一位。’"));
-                case "M03_NORTH_EXIT": return Lines(
-                    L("narrator", "通往灯塔庭院的石门留着森、潮、晶三道印槽。旁边的文字说明：只有各处守护都愿意作证，复航请求才能送到灯芯。"),
-                    L("traveler", "还没有集齐，就先回分路口补足。每一枚印记，都对应着仍在等回应的地方。"));
-                case "M04_SOUTH_ENTRY": return Lines(
-                    L("narrator", "上山石阶的来路仍然敞开。身后是水道与林地，前方的灯塔终于显露出完整的轮廓。"));
+                case DesignPackRuinsGeometry.NorthPassRecord: return NorthPassNotes(null);
+                case DesignPackLighthouseGeometry.SouthEntry: return Lines(
+                    L("narrator", "穿过南门旧拱，沿石阶上行，第一处转角的西侧留着巡路补给。高处路口往西可到半山营地，继续往上就是共鸣广场。"),
+                    L("traveler", "先让伙伴歇歇。守卫的见证已经带来了，到广场插印，才能打开灯塔前庭的三印之门。"));
                 case "M04_ASCENT": return Lines(
                     L("narrator", "阶道边刻着灯塔最早的值守记录：‘记下风浪，照见归路。靠岸之后，继续听见岸上的人。’"),
                     L("traveler", "这本来就是它答应做的事。我们把那些一直没回音的话，带到它面前。"));
@@ -315,6 +314,7 @@ namespace MistIsle.Runtime
             bool westRelayRestored = false)
         {
             if (stablePoiId == "M00_NOTICE") return Notice(seals, completed, replySent);
+            if (stablePoiId == DesignPackRuinsGeometry.NorthPassRecord) return NorthPassNotes(seals);
             if (stablePoiId == "M04_FORECOURT" && westRelayRestored) return LighthouseWestInscription(true);
             if (stablePoiId == DesignPackLighthouseGeometry.WestRelay) return WestRelayNotes(completed, replySent);
             if (stablePoiId == HomecomingReply) return Lines(
@@ -356,6 +356,19 @@ namespace MistIsle.Runtime
                     ? "东阶重新接合了。顺着石阶和暖灯往下走，可以绕过共鸣广场，回到前庭回廊与南入口。"
                     : "东阶的接合处被锁住了。值守记录说，只有灯火回应岛上的请求，回程阶梯才会重新靠合。"));
             return Observe(stablePoiId);
+        }
+
+        private static StoryLine[] NorthPassNotes(SealProgression seals)
+        {
+            var missing = new List<string>(3);
+            if (seals?.HasSeal("glowglade-warden") != true) missing.Add("森印");
+            if (seals?.HasSeal("tidal-warden") != true) missing.Add("潮印");
+            if (seals?.HasSeal("crystal-warden") != true) missing.Add("晶印");
+            string status = missing.Count == 0 ? "三盏验印灯已经亮齐，去灯塔岛的路通了。"
+                : "北门还缺" + string.Join("、", missing) + "。";
+            return Lines(
+                L("narrator", "北门只核验守卫已经授予的三印。" + status),
+                L("traveler", "把各处的见证带过北门。进岛后到共鸣广场插印，才会开启通往灯塔前庭的门。"));
         }
 
         internal static StoryLine[] ForestWaterfallNotes(bool shortcutOpen) => Lines(

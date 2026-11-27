@@ -46,6 +46,7 @@ namespace MistIsle.Editor
             ImportTwinSealCauseway();
             ImportTideSluiceHeadwall();
             ImportCrystalConduit();
+            ImportLighthouseCrossing();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -123,6 +124,19 @@ namespace MistIsle.Editor
         {
             Validate("CrystalConduitReceiverV1");
             Validate("CrystalConduitBridgeV1");
+        }
+
+        public static void ImportLighthouseCrossing()
+        {
+            Import(Source + "NorthSealProcessionalStairsV1-source.png", null, "NorthSealProcessionalStairsV1", cutoutLongSide: 488);
+            Import(Source + "LighthouseSouthLandingArchV1-source.png", null, "LighthouseSouthLandingArchV1", cutoutLongSide: 608);
+            ValidateLighthouseCrossing();
+        }
+
+        private static void ValidateLighthouseCrossing()
+        {
+            Validate("NorthSealProcessionalStairsV1");
+            Validate("LighthouseSouthLandingArchV1");
         }
 
         private static void ValidateForestWaterfall()
@@ -316,7 +330,7 @@ namespace MistIsle.Editor
                 Color32[] all = source.GetPixels32();
                 bool KeepPixel(Color32 pixel)
                 {
-                    if (cutoutLongSide > 0) return ConduitCutoutPixel(pixel);
+                    if (cutoutLongSide > 0) return SolidCutoutPixel(pixel);
                     return pixel.a >= 16 && !(cleanForestMatte && ForestSheetMatte(pixel));
                 }
                 int left = rect.width, right = -1, bottom = rect.height, top = -1;
@@ -375,8 +389,8 @@ namespace MistIsle.Editor
             => pixel.r >= 45 && pixel.r <= 92 && pixel.g <= 86 && pixel.g <= pixel.r + 1 &&
                 pixel.b >= pixel.g - 1 && Mathf.Abs(pixel.r - pixel.b) <= 9 && pixel.r - pixel.g <= 13;
 
-        // The two new cutouts have saturated violet and blue remnants only in their matte.
-        private static bool ConduitCutoutPixel(Color32 pixel)
+        // Filter saturated remnants of the generated matte from opaque stone cutouts.
+        private static bool SolidCutoutPixel(Color32 pixel)
             => pixel.a >= 128
                 && !(pixel.r >= 175 && pixel.b >= 165 && pixel.g * 1.7f < Mathf.Min(pixel.r, pixel.b))
                 && !(pixel.b > 190 && pixel.r < 48 && pixel.g < 72);
@@ -385,6 +399,7 @@ namespace MistIsle.Editor
         public static void ValidateAdditions()
         {
             ValidateCrystalConduit();
+            ValidateLighthouseCrossing();
             Validate("TideSluiceHeadwallV1");
             Validate("TwinSealCausewayV1");
             ValidateForestWaterfall();

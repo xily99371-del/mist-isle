@@ -6,6 +6,9 @@ namespace MistIsle.World
     internal static class DesignPackLighthouseGeometry
     {
         internal const string Gate = "M04_THREE_SEAL_GATE";
+        internal const string SouthExit = "C04_03";
+        internal const string SouthEntry = "M04_SOUTH_ENTRY";
+        internal const string LandingCache = "M04_LANDING_CACHE";
         internal const string HalfwayCamp = "M04_CAMP";
         internal const string Threshold = "M04_FINAL_THRESHOLD";
         internal const string Shortcut = "M04_RETURN_STAIRS";
@@ -17,6 +20,11 @@ namespace MistIsle.World
         internal static readonly Rect ShortcutOpening = new Rect(56, 48, 5, 2);
         internal static readonly Rect FinalOpening = new Rect(36, 57, 8, 1);
         internal static readonly Vector2 HalfwayCampReturn = new Vector2(19.1f, 27.72f);
+        internal static readonly Vector2[] SouthLandingTrail = {
+            new Vector2(39, 3), new Vector2(39, 8.05f), new Vector2(39, 12),
+            new Vector2(36.65f, 14.03f), new Vector2(36.65f, 17.7f),
+            new Vector2(32f, 19.25f), new Vector2(29f, 21.9f)
+        };
         internal static readonly Vector2[] HalfwayCampTrail = {
             new Vector2(38.85f, 21.6f), new Vector2(26f, 22f), new Vector2(20.7f, 26.8f), HalfwayCampReturn,
             new Vector2(21.5f, 28.3f), new Vector2(22.1f, 32.15f), new Vector2(30.3f, 33.1f), new Vector2(39.2f, 33.65f)

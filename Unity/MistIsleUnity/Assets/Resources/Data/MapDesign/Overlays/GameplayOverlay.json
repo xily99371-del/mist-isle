@@ -23,6 +23,7 @@
     "M03_TIDE_TEMPLE": { "kind": "story", "narrative_record": true, "approach_xy": [28.5, 56.5] },
     "M03_FLOATING_PLATFORMS": { "kind": "ferry" },
     "M03_CRYSTAL_ARCHIVE": { "kind": "story", "narrative_record": true, "approach_xy": [88, 33] },
+    "M03_NORTH_EXIT": { "kind": "story", "narrative_record": true, "approach_xy": [53.7, 76.1] },
     "M04_ASCENT": { "kind": "story", "narrative_record": true },
     "M04_FORECOURT": { "kind": "story", "narrative_record": true },
     "M04_SOUTH_ENTRY": { "kind": "story", "narrative_record": true, "approach_xy": [35.65, 8.1] },

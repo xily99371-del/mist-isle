@@ -9,7 +9,7 @@ namespace MistIsle.World
 {
     /// <summary>Stone terraces and seal gate on the north road out of M03.</summary>
     [DisallowMultipleComponent]
-    internal sealed class DesignPackRuinsNorthPass : MonoBehaviour
+    public sealed partial class DesignPackRuinsNorthPass : MonoBehaviour
     {
         private const string HostName = "North three-seal pass";
         private const float GateCenter = 56f;
@@ -22,7 +22,7 @@ namespace MistIsle.World
             new Color(.44f, .88f, 1f), new Color(.77f, .59f, 1f), new Color(1f, .84f, .48f)
         };
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
-        private readonly SpriteRenderer[] emblems = new SpriteRenderer[3];
+        private readonly GameObject[] awakenedSeals = new GameObject[3];
         private readonly Light2D[] sealLamps = new Light2D[3];
         private GameObject exitBarrier;
         private GameSession session;
@@ -42,75 +42,23 @@ namespace MistIsle.World
             pass.exitBarrier = mapRoot.Find("Triggers/ExitBarrier-C03_04").gameObject;
             pass.water = mapRoot.Find("Water").GetComponent<Tilemap>();
             pass.BuildCascadeTerraces();
+            pass.BuildNorthClimb();
             pass.BuildGateApproach(mapRoot.Find("Collision"));
             pass.RefreshGateVisual(true);
         }
 
-        private void BuildCascadeTerraces()
-        {
-            // Back layers are on either side of the reach to C03_04. The original trigger stays twelve tiles wide.
-            var westCrest = Art("West terraced headland", "CoastalSlateFaceV1", new Rect(28.8f, 74.1f, 24.1f, 5.3f), -31010);
-            var eastCrest = Art("East terraced headland", "CoastalSlateFaceV1", new Rect(59.2f, 74.7f, 25.8f, 5.5f), -31011);
-            westCrest.color = new Color(.79f, .89f, .99f);
-            eastCrest.color = new Color(.82f, .89f, 1f);
-            eastCrest.flipX = true;
-
-            var stone = Resources.Load<Texture2D>("Art/MapDesignAdditions/CoastalSlateFaceV1");
-            var shader = Resources.Load<Shader>("Art/MapDesignAdditions/RuinsMasonry");
-            if (stone == null || shader == null) throw new InvalidOperationException("M03 north pass needs authored slate and the ruins shader.");
-            var faces = new DesignPackSurfaceMesh();
-            faces.Quad(new Vector2(31.8f, 71.05f), new Vector2(48.95f, 70.7f),
-                new Vector2(49.45f, 75.0f), new Vector2(32f, 74.45f), new Color(.78f, .9f, 1f));
-            faces.Quad(new Vector2(63.55f, 69.1f), new Vector2(84.8f, 70.35f),
-                new Vector2(85f, 75.3f), new Vector2(63.15f, 74.9f), new Color(.81f, .9f, 1f));
-            Surface("Deep undercuts beneath the upper ledges", faces, shader, stone, 6, -31015);
-            var drops = new DesignPackSurfaceMesh();
-            var basins = new DesignPackSurfaceMesh();
-            AddCascade(new Vector2(45.2f, 70.32f), 1.55f, 4.3f, drops, basins);
-            AddCascade(new Vector2(67.05f, 65.52f), 2.33f, 7.95f, drops, basins);
-            AddCascade(new Vector2(77.45f, 68.2f), 1.4f, 5.5f, drops, basins);
-            Surface("Ceaseless spill from the north rock basins", drops, shader, stone, 4, -31013);
-            Surface("Foam lit beneath the falling water", basins, shader, stone, 13, -31014);
-
-            // The overgrowth sits against the rear rock so the player's central stair has a clear silhouette.
-            Prop("Western cliff oak", "MapDesignAdditions/ForestOak", new Vector2(35.1f, 76.8f), 5.1f, -31017,
-                new Color(.79f, .87f, .97f));
-            Prop("Eastern cliff oak", "MapDesignAdditions/ForestAmberOak", new Vector2(72.3f, 77.55f), 4.85f, -31018,
-                new Color(.78f, .88f, .99f));
-            Prop("Pine over the far falls", "MapDesignAdditions/ForestFir", new Vector2(81f, 76.7f), 4.55f, -31016,
-                new Color(.75f, .85f, 1f));
-            Prop("Flowers beside the western spill", "MapDesignAdditions/ForestGlowFlowers", new Vector2(44.06f, 74.64f), .92f,
-                -31009, Color.white);
-            Prop("Eastern cliff fern", "MapDesignAdditions/ForestShrub", new Vector2(69.5f, 74.75f), 1.15f,
-                -31008, new Color(.85f, .94f, 1f));
-        }
-
-        private void AddCascade(Vector2 basin, float width, float fall, DesignPackSurfaceMesh drops, DesignPackSurfaceMesh basins)
-        {
-            // Basins are actual water cells, so animated spray never marks an accessible route as a pool.
-            if (!water.HasTile(Vector3Int.FloorToInt(basin))) return;
-
-            Vector2 top = basin + new Vector2(.13f, fall);
-            drops.Quad(basin + new Vector2(-width * .56f, -.55f), basin + new Vector2(width * .6f, -.55f),
-                top + new Vector2(width * .36f, 0), top + new Vector2(-width * .36f, 0), new Color(1, 1, 1, .94f));
-            basins.Disc(basin + Vector2.down * .17f, new Vector2(width * 1.12f, .76f), new Color(.32f, .78f, .98f, .69f));
-            Art("Mossed spillway head", "IslandStoneColumnV1", new Rect(top.x - width * .65f, top.y - .04f, .62f, 2.65f), -31008);
-            Art("Mossed spillway head", "IslandStoneColumnV1", new Rect(top.x + width * .36f, top.y - .04f, .62f, 2.65f), -31008);
-        }
-
         private void BuildGateApproach(Transform solids)
         {
-            Art("Long flight up to the seal gate", "IslandStoneSteps", new Rect(53.48f, 71.3f, 5.05f, 6.38f), StairOrder);
-            BuildRecess("West", 50.8f, new Color(.75f, .86f, 1f));
-            BuildRecess("East", 61.2f, new Color(.86f, .9f, 1f));
+            BuildRecess("West", 49.55f, new Color(.81f, .90f, .99f));
+            BuildRecess("East", 62.45f, new Color(.89f, .92f, 1f));
             gateFrame = Art("Great north arch with lighthouse crest", "ThreeSealArchV1",
-                new Rect(49.3f, GateFoot, 13.4f, 7.18f), GateOrder);
+                new Rect(48.75f, GateFoot, 14.5f, 8.18f), GateOrder);
             var bronze = new Color(.84f, .9f, 1f);
             westShutter = Art("West sliding bronze seal shutter", "ThreeSealGateLeafV1",
-                new Rect(53.82f, GateFoot + .1f, 2.2f, 4.75f), GateOrder - 1).transform;
+                new Rect(53.82f, GateFoot + .1f, 2.2f, 5.50f), GateOrder - 1).transform;
             westShutter.GetComponent<SpriteRenderer>().color = bronze;
             eastShutter = Art("East sliding bronze seal shutter", "ThreeSealGateLeafV1",
-                new Rect(56.02f, GateFoot + .1f, 2.2f, 4.75f), GateOrder - 1).transform;
+                new Rect(56.02f, GateFoot + .1f, 2.2f, 5.50f), GateOrder - 1).transform;
             var east = eastShutter.GetComponent<SpriteRenderer>();
             east.color = bronze;
             east.flipX = true;
@@ -118,42 +66,70 @@ namespace MistIsle.World
             // Permanent jambs stop outside x=53.85 and x=58.15. The walk to the exit trigger stays down the axis.
             DesignPackWorldBuilder.Box(solids, "Foundation-West north gate jamb", new Vector2(51.6f, 78.01f), new Vector2(4.5f, .7f));
             DesignPackWorldBuilder.Box(solids, "Foundation-East north gate jamb", new Vector2(60.4f, 78.01f), new Vector2(4.5f, .7f));
-            Prop("Lantern at the west stair landing", "Environment/Lantern", new Vector2(52.95f, 74.6f), 1.55f, -7460, Color.white);
-            Prop("Lantern at the east stair landing", "Environment/Lantern", new Vector2(59.05f, 74.85f), 1.57f, -7485, Color.white);
-            Lamp("Warm light across the first steps", new Vector2(53.18f, 75.47f), new Color(1f, .77f, .41f), 3.95f, .23f);
-            Lamp("Warm light across the top steps", new Vector2(58.83f, 75.72f), new Color(1f, .77f, .41f), 3.95f, .23f);
+            Lamp("Warm light across the first steps", new Vector2(51.48f, 76.23f), new Color(1f, .77f, .41f), 4.30f, .27f);
+            Lamp("Warm light across the top steps", new Vector2(60.52f, 76.14f), new Color(1f, .77f, .41f), 4.30f, .26f);
             BuildEmblems(westShutter.GetComponent<SpriteRenderer>().sprite);
         }
 
         private void BuildRecess(string side, float x, Color stoneTint)
         {
-            Art(side + " sealed bronze niche", "ThreeSealGateLeafV1", new Rect(x - 1f, 76.55f, 2f, 3.6f), GateOrder - 4)
-                .color = new Color(.46f, .57f, .72f);
-            Art(side + " recessed gate vault", "LighthouseCloisterArchV1", new Rect(x - 2.32f, 76.45f, 4.64f, 4.82f),
+            Art(side + " sealed bronze niche", "ThreeSealGateLeafV1", new Rect(x - 1.05f, 76.67f, 2.1f, 3.66f), GateOrder - 4)
+                .color = new Color(.36f, .43f, .52f);
+            Art(side + " recessed gate vault", "LighthouseCloisterArchV1", new Rect(x - 2.51f, 76.45f, 5.02f, 5.15f),
                 GateOrder - 3).color = stoneTint;
         }
 
         private void BuildEmblems(Sprite door)
         {
-            // These plaques crop the actual carved symbols in the approved door art.
-            var windows = new[] { new Vector2(51.07f, 78.8f), new Vector2(56f, 82.45f), new Vector2(60.95f, 78.8f) };
-            var sourceRows = new[] { .473f, .312f, .916f };
-            Rect source = door.rect;
+            var windows = new[] { new Vector2(49.55f, 80.58f), new Vector2(56f, 84.29f), new Vector2(62.45f, 80.58f) };
+            var reliefs = new[] { new Rect(.326f, .396f, .352f, .1215f), new Rect(.326f, .539f, .352f, .1215f),
+                new Rect(.434f, .050f, .132f, .132f) };
+            Sprite forest = Resources.Load<Sprite>("Art/MapDesignAdditions/ForestSealGateV1");
+            Shader shader = Resources.Load<Shader>("Art/MapDesignAdditions/ResonanceCarving");
+            if (forest == null || shader == null) throw new InvalidOperationException("Missing authored north gate seal carvings.");
             for (int index = 0; index < windows.Length; index++)
             {
-                float width = source.width * .47f;
-                float height = source.height * .122f;
-                Rect artwork = new Rect(source.center.x - width * .5f, source.y + source.height * sourceRows[index] - height * .5f,
-                    width, height);
-                var plaque = Sprite.Create(door.texture, artwork, new Vector2(.5f, .5f), door.pixelsPerUnit, 0, SpriteMeshType.FullRect);
-                plaque.name = GuardianIds[index] + " carved seal";
-                owned.Add(plaque);
-                var renderer = DesignPackWorldBuilder.Prop(transform, plaque.name, plaque, windows[index], 1.25f, spriteLit)
-                    .GetComponent<SpriteRenderer>();
-                renderer.sortingOrder = GateOrder + 3;
-                emblems[index] = renderer;
-                sealLamps[index] = Lamp(plaque.name + " reflected glow", windows[index] + Vector2.up * .56f, SealColors[index], 2.7f, .32f);
+                string name = GuardianIds[index] + " carved seal";
+                Sprite source = index == 2 ? forest : door;
+                float diameter = index == 1 ? 1.42f : 1.09f;
+                PlaceRelief(name, source, reliefs[index], windows[index], diameter, new Color(.61f, .63f, .69f), shader, 0f);
+                awakenedSeals[index] = PlaceRelief(name + " awakened", source, reliefs[index], windows[index], diameter,
+                    SealColors[index], shader, .34f);
+                sealLamps[index] = Lamp(name + " reflected glow", windows[index], SealColors[index], 3.15f, .47f);
             }
+        }
+
+        private GameObject PlaceRelief(string name, Sprite source, Rect crop, Vector2 centre, float diameter,
+            Color tint, Shader shader, float emission)
+        {
+            Rect artwork = source.rect;
+            Vector2 start = new Vector2(artwork.xMin + artwork.width * crop.xMin, artwork.yMax - artwork.height * crop.yMax);
+            Vector2 end = new Vector2(artwork.xMin + artwork.width * crop.xMax, artwork.yMax - artwork.height * crop.yMin);
+            var textureSize = new Vector2(source.texture.width, source.texture.height);
+            start /= textureSize;
+            end /= textureSize;
+            float edge = diameter * .5f;
+            var mesh = new Mesh { name = name };
+            mesh.vertices = new[] { new Vector3(-edge, -edge), new Vector3(edge, -edge), new Vector3(edge, edge), new Vector3(-edge, edge) };
+            mesh.uv = new[] { start, new Vector2(end.x, start.y), end, new Vector2(start.x, end.y) };
+            mesh.uv2 = new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up };
+            mesh.colors = new[] { tint, tint, tint, tint };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            var material = new Material(shader) { name = name };
+            material.SetTexture("_Stone", source.texture);
+            material.SetFloat("_Circular", 1f);
+            material.SetFloat("_Recolor", emission > 0f ? 1f : .56f);
+            material.SetFloat("_Emission", emission);
+            owned.Add(mesh);
+            owned.Add(material);
+            var host = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            host.transform.SetParent(transform, false);
+            host.transform.localPosition = centre;
+            host.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = host.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.sortingOrder = GateOrder + (emission > 0f ? 4 : 3);
+            return host;
         }
 
         private void LateUpdate()
@@ -164,7 +140,30 @@ namespace MistIsle.World
         private void RefreshGateVisual(bool immediate)
         {
             bool open = !exitBarrier.activeSelf;
-            float travel = immediate ? (open ? 1f : 0f) : Mathf.MoveTowards(gateTravel, open ? 1f : 0f, Time.deltaTime / .78f);
+            MoveShutters(open, immediate);
+            Vector2? feet = session != null && session.PlayerTransform != null
+                ? (Vector2)transform.InverseTransformPoint(session.PlayerTransform.position) : null;
+            bool behind = open && feet.HasValue && Mathf.Abs(feet.Value.x - GateCenter) < 2.3f
+                && feet.Value.y > GateFoot + .18f && feet.Value.y < 80.1f;
+            Color frame = gateFrame.color;
+            frame.a = immediate ? 1f : Mathf.MoveTowards(frame.a, behind ? .54f : 1f, Time.deltaTime * 6f);
+            gateFrame.color = frame;
+            for (int index = 0; index < GuardianIds.Length; index++)
+                SetSealRelief(index, open || session != null && session.Progress.seals.HasSeal(GuardianIds[index]));
+        }
+
+        public void ApplySealStatePreview(bool tide, bool crystal, bool forest, bool open)
+        {
+            MoveShutters(open, true);
+            SetSealRelief(0, open || tide);
+            SetSealRelief(1, open || crystal);
+            SetSealRelief(2, open || forest);
+        }
+
+        private void MoveShutters(bool open, bool immediate)
+        {
+            float target = open ? 1f : 0f;
+            float travel = immediate ? target : Mathf.MoveTowards(gateTravel, target, Time.deltaTime / .78f);
             if (immediate || travel != gateTravel)
             {
                 float delta = (Mathf.SmoothStep(0f, 1f, travel) - Mathf.SmoothStep(0f, 1f, gateTravel)) * 2.4f;
@@ -174,20 +173,12 @@ namespace MistIsle.World
                 eastShutter.gameObject.SetActive(travel < .999f);
                 gateTravel = travel;
             }
+        }
 
-            Vector2? feet = session != null && session.PlayerTransform != null
-                ? (Vector2)transform.InverseTransformPoint(session.PlayerTransform.position) : null;
-            bool behind = open && feet.HasValue && Mathf.Abs(feet.Value.x - GateCenter) < 2.3f
-                && feet.Value.y > GateFoot + .18f && feet.Value.y < 80.1f;
-            Color frame = gateFrame.color;
-            frame.a = immediate ? 1f : Mathf.MoveTowards(frame.a, behind ? .54f : 1f, Time.deltaTime * 6f);
-            gateFrame.color = frame;
-            for (int index = 0; index < emblems.Length; index++)
-            {
-                bool earned = open || session != null && session.Progress.seals.HasSeal(GuardianIds[index]);
-                emblems[index].color = earned ? SealColors[index] : Color.Lerp(SealColors[index], new Color(.44f, .46f, .52f), .7f);
-                sealLamps[index].enabled = earned;
-            }
+        private void SetSealRelief(int index, bool lit)
+        {
+            if (awakenedSeals[index].activeSelf != lit) awakenedSeals[index].SetActive(lit);
+            sealLamps[index].enabled = lit;
         }
 
         private SpriteRenderer Art(string name, string key, Rect area, int order)

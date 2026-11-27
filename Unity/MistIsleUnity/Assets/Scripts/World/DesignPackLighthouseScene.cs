@@ -26,6 +26,7 @@ namespace MistIsle.World
         private Transform leftLeaf;
         private Transform rightLeaf;
         private SpriteRenderer gateFrame;
+        private SpriteRenderer southLandingArch;
         private Transform traveler;
         private bool gateOpen;
         private Light2D lampRoom;
@@ -84,6 +85,7 @@ namespace MistIsle.World
 
             BuildCliffs();
             DesignPackLighthouseHeadlands.Build(this);
+            southLandingArch = DesignPackLighthouseSouthLanding.Build(this, spriteLit);
             BuildWalkableFeatures(layout);
             westRelaySignal = DesignPackLighthouseCloister.Build(this);
             westRelayInteraction = DesignPackWorldBuilder.Interaction(transform.parent.Find("Triggers"), layout,
@@ -182,8 +184,6 @@ namespace MistIsle.World
             AddCourt("Observer fourth trial court", new Vector2(40, 54.1f), new Vector2(9.85f, 3.68f), Ivory, .62f);
             AddCourt("Lantern summit arena", new Vector2(40, 60.57f), new Vector2(10.35f, 3.06f), Lavender, .81f);
             BuildObservatoryCourt();
-            Stair(transform, 39, 4, 9, 4.4f, Ivory);
-            Stair(transform, 36.65f, 13.55f, 17.8f, 6.3f, Ivory);
             Stair(transform, 35.2f, 26.85f, 31.25f, 6.32f, Ivory);
             Stair(transform, 52.05f, 27.2f, 31.45f, 3.9f, Ivory);
             Stair(transform, 40, 45.6f, 51.2f, 5.5f, Ivory);
@@ -300,7 +300,6 @@ namespace MistIsle.World
                 SpriteProp("Violet clifftop flowers", "Environment/BushPink", p + new Vector2(1.25f, -.2f), 1.09f);
                 SpriteProp("Pale clifftop flowers", "Environment/FlowerWhite", p + new Vector2(-1.05f, .25f), .89f);
             }
-            AddArch("South landing arch", new Vector2(39, 6), 6.55f);
             AddArch("Pillars at the lighthouse forecourt", new Vector2(31, 55.2f), 4.3f);
             foreach (Vector2 p in new[] { new Vector2(34, 12), new Vector2(41.8f, 14.8f), new Vector2(21, 34.5f),
                 new Vector2(26.5f, 35), new Vector2(49.2f, 40.5f), new Vector2(56.1f, 42.45f), new Vector2(32, 53.35f),
@@ -474,6 +473,11 @@ namespace MistIsle.World
                 Color tint = gateFrame.color;
                 tint.a = Mathf.MoveTowards(tint.a, behindArch ? .42f : 1f, Time.deltaTime * 5f);
                 if (tint.a != gateFrame.color.a) gateFrame.color = tint;
+                // The south opening is real alpha; its lintel only fades as the traveler climbs behind it.
+                bool behindLandingLintel = Mathf.Abs(player.x - 39f) < 5.2f && player.y > 7.2f && player.y < 11.4f;
+                Color arch = southLandingArch.color;
+                arch.a = Mathf.MoveTowards(arch.a, behindLandingLintel ? .43f : 1f, Time.deltaTime * 6f);
+                if (!Mathf.Approximately(arch.a, southLandingArch.color.a)) southLandingArch.color = arch;
             }
             if (BeaconRelit)
                 beam.localRotation = Quaternion.Euler(0, 0, -90f + Mathf.Sin(Time.time * .23f) * 110f);
