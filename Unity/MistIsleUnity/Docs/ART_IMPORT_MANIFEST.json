@@ -658,6 +658,11 @@
       "Assets/Resources/Art/UI/Items/sprout-compost.png"
     ]
   },
+  "resonance_sand_icon_art": {
+    "source_record": "Docs/ArtProvenance/RESONANCE_SAND_ICON_ART.json",
+    "method": "Built-in ImageGen, transparent alpha crop and point-sampled sprite",
+    "runtime_sprites": ["Assets/Resources/Art/UI/Items/resonance-sand.png"]
+  },
   "lighthouse_west_cloister_art": {
     "source_record": "Docs/ArtProvenance/LIGHTHOUSE_WEST_CLOISTER_ART.json",
     "method": "Three independently cropped pixel architecture sprites with transparent openings and point filtering",
@@ -717,6 +722,13 @@
     "method": "One independent limestone bridge with transparent arch openings and separate deck geometry",
     "runtime_sprites": [
       "Assets/Resources/Art/MapDesignAdditions/TwinSealCausewayV1.png"
+    ]
+  },
+  "tidal_sluice_headwall_art": {
+    "source_record": "Docs/ArtProvenance/TIDAL_SLUICE_HEADWALL_ART.json",
+    "method": "One independent weathered limestone headwall with three transparent arch openings, separate spill layers, and physical pier footings",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/TideSluiceHeadwallV1.png"
     ]
   },
   "production_limitations": [

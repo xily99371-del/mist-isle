@@ -15,6 +15,8 @@ namespace MistIsle.Runtime
         internal const string ForestWaterfallLookout = "M02_WATERFALL_LOOKOUT";
         internal const string ForestHiddenClearing = "M02_HIDDEN_CLEARING";
         internal const string ForestHiddenCache = "M02_HIDDEN_CACHE";
+        internal const string WestSluiceTrialValve = "M03_SLUICE_WEST_VALVE";
+        internal const string EastSluiceTrialValve = "M03_SLUICE_EAST_VALVE";
 
         public static OpeningStory CreateOpeningStory()
         {
@@ -58,6 +60,7 @@ namespace MistIsle.Runtime
                 L("watcher", "想在见守卫前练练手，可以让{partner}在小径北路的高草里试试技能。只要它出战，再赢一场或结识一位新伙伴，就能达到四级。你们攒下的亲密也够它进化了。"),
                 L("traveler", "那就由我们自己选第一条路。每打开一段，都让需要它的人和伙伴也能回来。"),
                 L("shiguang", "离开前记下篝火东边的巡路锚点吧。旧巡路员沿途留了几处石座，走到跟前点亮，就能从航图回去。需要补给，Watcher 和我都在营地。"),
+                L("watcher", "路上采回来的材料，也可以到篝火自己搭配。试出新东西，就把用量记进手记，下次还能照着做。"),
                 L("watcher", "西边补给铺收多余的材料，也卖莓果团和共鸣捕获器。储物棚后是伙伴中心。野莓可育苗，露水用来浇灌，花粉可用来训练，想歇歇的伙伴也能留下。"));
             return story;
         }
@@ -239,11 +242,13 @@ namespace MistIsle.Runtime
                     L("narrator", "巡路人的木牌指向东边几步外的石地：‘晶角蜗牛会来这里晒壳，喜欢莓果团。靠近后等它把触角伸出来。’"),
                     L("traveler", "晶能系伙伴能接通档案馆的导能机关。要是它今天躲起来了，先去看看前庭，过一会儿再回来。"));
                 case "M03_TIDE_TEMPLE": return Lines(
-                    L("narrator", "神殿的水位刻度旁，旧维护者反复标着高低潮：‘留浅湾，缓急流。不可为一条近路放空整段水道。’"),
-                    L("traveler", "沿西侧浅湾缓步，能遇见野生伙伴。中间石阶进神殿，阶脚往东是控水台。水路恢复后，可以从东南的西码头搭浮台去见蟹王。"));
+                    L("narrator", "神殿的水位尺旁刻着三种走水方式：西槽直泄，东槽回蓄，中槽分流。下面是巡路人的提醒：‘留浅湾的缓水，也留出浮台的靠泊线。’"),
+                    L("traveler", "沿西侧浅湾能遇见野生伙伴。分辨水路，可以看神殿里的水位刻度，也可以到石阶东边试阀。水路恢复后去西码头乘浮台，就能见到蟹王。"));
                 case "M03_CISTERN_RECORD": return Lines(
-                    L("narrator", "水位尺边画着三段水路。急流引到闸下，平缓的水留下给贝床和卵。巡路人在背面写了交接的话：东边的控水台，需要懂潮水的伙伴一起操作。"),
+                    L("narrator", "西槽直泄会冲过浅湾贝床，东槽蓄水会淹过浮台的靠泊线。要把急流分进中间的深槽，把缓水留给浅湾。正式开闸还得请懂潮水的伙伴帮忙。"),
                     L("traveler", "水位尺还画着巡路人面向浪头的站法。等浪退了才起身，是为了让岸上的人和水里的伙伴都能安稳通过。"));
+                case WestSluiceTrialValve: return SluiceTrialValveNotes(true, false);
+                case EastSluiceTrialValve: return SluiceTrialValveNotes(false, false);
                 case DesignPackRuinsInterior.ReadingLedger: return Lines(
                     L("narrator", "西架的册子收着各段水道的巡路日志。这张桌子留给来抄航单的人，借阅簿上还有几个未划掉的名字。"),
                     L("traveler", "借阅簿最后写着：导能图原件与返航记录都存放在楼上的总索引。我要去那里查。"));
@@ -254,7 +259,7 @@ namespace MistIsle.Runtime
                     L("narrator", "总索引后夹着一本古守灯簿。巡路图标了室外东侧的导能台，画着两种交替送过断桥的晶光。翻到末页，三枚印记围着灯塔广场的一格暗槽。"),
                     L("narrator", "题记写着：‘三印归位，暗槽会交出无焰灯芯。灯塔静下来时，灯芯能传出同行者的呼唤。伙伴若愿意以新的形态回应，守灯人称那一刻为超进化。’"));
                 case "M03_WATER_CHANNEL": return Lines(
-                    L("narrator", "控水机关回应了伙伴，旧石槽间重新响起连续的水声。渠道把急流引向深处，也让较平缓的一段留给通行与栖息。"),
+                    L("narrator", "潮汐伙伴转动了中央分流闸。急流沿深槽退去，西侧浅湾仍有缓水，东边的浮台降到靠泊刻度，渠底石阶露了出来。"),
                     L("traveler", "闸道中段的台阶通往贝屑。沿东南石路到西码头，可以乘浮台去见蟹王。浮台若在对岸，靠近石柱按 E 召回，等它靠岸再按 E 登台。"));
                 case "M03_FLOATING_PLATFORMS": return Lines(
                     L("narrator", "平台边缘刻着随着水位移动的标记。旧巡检记录说：‘岸可以固定，潮水不行。让通道随着它调整。’"),
@@ -355,6 +360,17 @@ namespace MistIsle.Runtime
             L("traveler", shortcutOpen
                 ? "沿观景台东侧的新根径就能回古树。学会育苗后，栏边一簇瀑雾孢粉加一份露水，正好播一槽森息药草。"
                 : "东侧根径还断着，回去要走西崖石阶。栏边一簇瀑雾孢粉有两份花粉，学会育苗后，再加一份露水就能播一槽森息药草。"));
+
+        internal static StoryLine[] SluiceTrialValveNotes(bool west, bool sluiceOpen)
+        {
+            if (west)
+                return Lines(L("narrator", sluiceOpen
+                    ? "西侧直泄阀锁在关闭刻度。分流留下了浅湾的缓水，贝床和幼生都安全。"
+                    : "西槽的一股试水冲向浅湾，越过贝床的刻线。急水会冲散幼生，试阀随即回位。"));
+            return Lines(L("narrator", sluiceOpen
+                ? "东侧回蓄阀锁在关闭刻度。水线已回到码头的靠泊刻度，浮台可以正常停靠。"
+                : "试水积在东槽，转眼高过浮台的靠泊线。涨到这里就无法贴岸，试阀随即回位。"));
+        }
 
         private static StoryLine[] LighthouseWestInscription(bool relayRestored) => Lines(
             L("narrator", "前庭回廊陈列着旧航路铭文。保护协议最初要求不断听取各地回报。后来，‘暂缓出入’的批注越来越密，回报却越来越少。旁边的灯号指向共鸣广场以东的瞭望台。"),

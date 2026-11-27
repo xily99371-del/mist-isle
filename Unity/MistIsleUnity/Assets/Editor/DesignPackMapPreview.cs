@@ -275,7 +275,11 @@ namespace MistIsle.Editor
             camera.orthographicSize = 8.2f;
             Shot("archive-crystal-habitat", new Vector2(96.05f, 28.95f));
             Shot("western-snail-habitat", new Vector2(21.9f, 42.9f));
+            layout.SetCollected("M03_SLUICE_SHELLS");
             Shot("sluice-before", new Vector2(38, 54f));
+            camera.orthographicSize = 6.65f;
+            Shot("waterworks-routing-before", new Vector2(38, 55.45f));
+            camera.orthographicSize = 8.2f;
             Shot("crystal-court-before", new Vector2(91, 52));
             layout.SetCollected("M03_TIDE_RESTORED_SHELLS");
             Shot("ferry-quays-unpowered", new Vector2(55, 43.5f));
@@ -288,6 +292,9 @@ namespace MistIsle.Editor
             Shot("conduit-bridge-after", new Vector2(91, 47));
             camera.orthographicSize = 8.2f;
             Shot("sluice-after", new Vector2(38, 54f));
+            camera.orthographicSize = 6.65f;
+            Shot("waterworks-routing-after", new Vector2(38, 55.45f));
+            camera.orthographicSize = 8.2f;
             Shot("crystal-court-after", new Vector2(91, 52));
             Shot("ferry-quays-open", new Vector2(55, 43.5f));
             root.GetComponentInChildren<DesignPackRuinsComposition>().ApplyGuardianRecovery(true, false);

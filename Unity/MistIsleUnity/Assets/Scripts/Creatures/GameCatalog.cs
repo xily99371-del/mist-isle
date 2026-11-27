@@ -120,6 +120,7 @@ namespace MistIsle.Creatures
                 case CampfireExperiments.BerryGlaze: return "莓露蜜";
                 case CampfireExperiments.TideSalt: return "潮纹盐";
                 case CampfireExperiments.SproutCompost: return "森芽培土";
+                case CampfireExperiments.ResonanceSand: return "共鸣砂";
                 default: return itemId ?? "未知物品";
             }
         }

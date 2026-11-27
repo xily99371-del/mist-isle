@@ -44,6 +44,7 @@ namespace MistIsle.Editor
             ImportForestGroveTerrace();
             ImportForestWaterfall();
             ImportTwinSealCauseway();
+            ImportTideSluiceHeadwall();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -102,6 +103,12 @@ namespace MistIsle.Editor
         {
             Import(Source + "TwinSealCausewayV1-source.png", null, "TwinSealCausewayV1");
             Validate("TwinSealCausewayV1");
+        }
+
+        public static void ImportTideSluiceHeadwall()
+        {
+            Import(Source + "TideSluiceHeadwallV1-source.png", null, "TideSluiceHeadwallV1");
+            Validate("TideSluiceHeadwallV1");
         }
 
         private static void ValidateForestWaterfall()
@@ -346,6 +353,7 @@ namespace MistIsle.Editor
         [MenuItem("Mist Isle/Design Pack/Validate Art Additions")]
         public static void ValidateAdditions()
         {
+            Validate("TideSluiceHeadwallV1");
             Validate("TwinSealCausewayV1");
             ValidateForestWaterfall();
             Validate("ForestGroveTerraceV1");

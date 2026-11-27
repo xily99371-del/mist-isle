@@ -18,8 +18,10 @@ namespace MistIsle.Items
         public const string BerryGlaze = "berry-glaze";
         public const string TideSalt = "tide-salt";
         public const string SproutCompost = "sprout-compost";
+        public const string ResonanceSand = "resonance-sand";
         public const int MinMaterials = 2;
         public const int MaxMaterials = 3;
+        public const int RawMaterialCount = 5;
         private const string ExperimentPrefix = "campfire-experiment-";
         private const int PackedQuantities = 1 << 30;
         private const int QuantityBits = 2;
@@ -27,8 +29,8 @@ namespace MistIsle.Items
 
         // Bit positions are part of the notebook save. Keep existing inputs in this order.
         public static IReadOnlyList<string> Materials { get; } =
-            Array.AsReadOnly(new[] { "berry", "dew", "shell", "pollen", "crystal" });
-        private static readonly string[] Outputs = { BerryGlaze, TideSalt, SproutCompost };
+            Array.AsReadOnly(new[] { "berry", "dew", "shell", "pollen", "crystal", BerryGlaze, TideSalt, SproutCompost });
+        private static readonly string[] Outputs = { BerryGlaze, TideSalt, SproutCompost, ResonanceSand };
 
         public static bool IsNotebookRecipe(CampfireRecipe recipe)
             => recipe?.recipeId?.StartsWith(ExperimentPrefix, StringComparison.Ordinal) == true;
@@ -86,22 +88,23 @@ namespace MistIsle.Items
             return count is >= MinMaterials and <= MaxMaterials && (!packed || repeated);
         }
 
-        public static bool HasRoomForOutput(Inventory inventory)
-            => Outputs.Any(id => inventory.GetCount(id) < int.MaxValue);
+        public static bool HasRoomForOutput(int selection, Inventory inventory)
+            => AvailableOutputs(selection, inventory).Any();
 
         public static List<CampfireDiscovery> Normalize(List<CampfireDiscovery> discoveries)
         {
             discoveries ??= new List<CampfireDiscovery>();
             var combinations = new HashSet<int>();
             discoveries.RemoveAll(entry => entry == null || !IsValidCombination(entry.materialMask)
-                || Array.IndexOf(Outputs, entry.outputItemId) < 0 || !combinations.Add(entry.materialMask));
+                || !Outputs.Contains(entry.outputItemId) || !CanProduce(entry.materialMask, entry.outputItemId)
+                || !combinations.Add(entry.materialMask));
             return discoveries;
         }
 
         public static string PickOutput(int mask, Inventory inventory, IReadOnlyList<CampfireDiscovery> discoveries,
             Func<int, int> draw)
         {
-            var available = Outputs.Where(id => inventory.GetCount(id) < int.MaxValue).ToArray();
+            var available = AvailableOutputs(mask, inventory).ToArray();
             var unseen = available.Where(id => !discoveries.Any(entry => entry.outputItemId == id)).ToArray();
             var pool = unseen.Length > 0 ? unseen : available;
             if (pool.Length == 0) return null;
@@ -115,13 +118,28 @@ namespace MistIsle.Items
             throw new ArgumentOutOfRangeException(nameof(draw));
         }
 
+        private static IEnumerable<string> AvailableOutputs(int selection, Inventory inventory)
+            => Outputs.Where(id => CanProduce(selection, id) && inventory.GetCount(id) < int.MaxValue);
+
+        private static bool CanProduce(int selection, string output)
+        {
+            for (int i = RawMaterialCount; i < Materials.Count; i++)
+            {
+                if (MaterialQuantity(selection, i) == 0) continue;
+                if (output == ResonanceSand) return true;
+                if (Materials[i] == output) return false;
+            }
+            return output != ResonanceSand;
+        }
+
         private static int Weight(string id, int selection)
         {
             int affinity = id switch
             {
-                BerryGlaze => (1 << 0) | (1 << 1),
-                TideSalt => (1 << 2) | (1 << 4),
-                _ => 1 << 3
+                BerryGlaze => (1 << 0) | (1 << 1) | (1 << 7),
+                TideSalt => (1 << 2) | (1 << 4) | (1 << 5),
+                SproutCompost => (1 << 3) | (1 << 6),
+                _ => (1 << 5) | (1 << 6) | (1 << 7)
             };
             int matchingPortions = 0;
             for (int index = 0; index < Materials.Count; index++)
@@ -142,12 +160,17 @@ namespace MistIsle.Items
 
         public static CampfireRecipe CreateRefinement(string material)
         {
-            bool glaze = material == BerryGlaze;
-            return MakeRecipe(material, glaze ? "berry-treat" : "resonance-capsule", glaze ? 2 : 1,
+            var (output, reagent, amount) = material switch
+            {
+                BerryGlaze => ("berry-treat", "berry", 2),
+                ResonanceSand => ("resonance-capsule", "crystal", 2),
+                _ => ("resonance-capsule", "crystal", 1)
+            };
+            return MakeRecipe(material, output, amount,
                 new List<RecipeIngredient>
                 {
                     new RecipeIngredient { itemId = material, amount = 1 },
-                    new RecipeIngredient { itemId = glaze ? "berry" : "crystal", amount = 1 }
+                    new RecipeIngredient { itemId = reagent, amount = 1 }
                 });
         }
 
@@ -156,6 +179,7 @@ namespace MistIsle.Items
             BerryGlaze => "与一份野莓合成两个莓果团，也可卖给补给铺。",
             TideSalt => "与一份晶尘合成一个共鸣捕获器，也可卖给补给铺。",
             SproutCompost => "在已解锁的森息药草苗圃替代一份花粉，并加快成熟。也可卖给补给铺。",
+            ResonanceSand => "与一份晶尘合成两个共鸣捕获器，也可卖给补给铺。",
             _ => null
         };
 

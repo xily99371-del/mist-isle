@@ -1,0 +1,24 @@
+{
+    "date":  "2026-11-27",
+    "generator":  "Built-in image_gen with alpha",
+    "source":  {
+                   "path":  "Assets/Art/MapDesignAdditions/Source/ResonanceSandIconV1-source.png",
+                   "sha256":  "24f2e7bafb40ceaba7024f64202b4e2e2118cde955853926fdb4c03d9a102f75"
+               },
+    "output":  {
+                   "path":  "Assets/Resources/Art/UI/Items/resonance-sand.png",
+                   "sha256":  "e07b5a820980e6c1da945ae523a4360abb286863f5fa0c913125bd6c23136434",
+                   "alphaBoundsTopLeft":  [
+                                              281,
+                                              418,
+                                              853,
+                                              407
+                                          ],
+                   "pixels":  [
+                                  46,
+                                  23
+                              ]
+               },
+    "import":  "Aligned alpha crop, nearest-neighbor sampling, transparent one-pixel border. Point sampling; no mipmaps or compression.",
+    "prompt":  "Create a single small inventory icon for original 2D pixel art RPG Mist Isle: 共鸣砂 (resonance sand). A low loose mound of sea-glass turquoise and pale gold coarse sand, with three or four clearly faceted small luminous cyan grains embedded in it. Orthographic three-quarter top-down view. Designed on a low resolution ~36x28 active pixel footprint with intentional crisp nearest-neighbor square pixel clusters and a restrained hand-placed palette, dark teal outline, bright cream accents. Clear readable silhouette at 32 pixels, compact shape wider than tall. Exactly one icon centered with generous transparent margin. Real alpha transparent isolated background including margin. No pedestal, no bag, no lettering, no backdrop, no outside glow or drop shadow. Keep it visually distinct from loose opaque white salt or tall purple crystals."
+}

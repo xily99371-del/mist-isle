@@ -43,7 +43,8 @@ namespace MistIsle.Items
             new ShopOffer("crystal", "晶尘", 0, 3),
             new ShopOffer(CampfireExperiments.BerryGlaze, "莓露蜜", 0, 2),
             new ShopOffer(CampfireExperiments.TideSalt, "潮纹盐", 0, 2),
-            new ShopOffer(CampfireExperiments.SproutCompost, "森芽培土", 0, 2)
+            new ShopOffer(CampfireExperiments.SproutCompost, "森芽培土", 0, 2),
+            new ShopOffer(CampfireExperiments.ResonanceSand, "共鸣砂", 0, 4)
         });
 
         public static bool TryGetOffer(string id, out ShopOffer offer)

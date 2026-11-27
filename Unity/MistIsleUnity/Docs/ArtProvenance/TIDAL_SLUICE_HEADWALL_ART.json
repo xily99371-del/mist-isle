@@ -1,0 +1,30 @@
+{
+    "date":  "2026-11-21",
+    "generator":  "built-in image_gen.imagegen transparent RGBA",
+    "source":  {
+                   "path":  "Assets/Art/MapDesignAdditions/Source/TideSluiceHeadwallV1-source.png",
+                   "generatedFilename":  "exec-24a77cfd-1bb5-407f-a58e-255a637143d5.png",
+                   "size":  [
+                                1860,
+                                846
+                            ],
+                   "sha256":  "70127dda1a2e5c2937a5314f3048f50a41edabbb4a80a50f4d54741b9315f29c"
+               },
+    "outputs":  [
+                    {
+                        "path":  "Assets/Resources/Art/MapDesignAdditions/TideSluiceHeadwallV1.png",
+                        "size":  [
+                                     1824,
+                                     780
+                                 ],
+                        "sha256":  "6127670b71cc34fb5c3ae45d65aabe8db0f1f93f3506ae23aa83e93e44752ae8"
+                    }
+                ],
+    "references":  [
+                       "Docs/MapDesignSource/v01/01_Maps/M03_TidalRuins/Blueprint.png",
+                       "Builds/Verification/20261121-design-0449/M03-high-water-048.png (unaltered 0.4.48 Unity preview)"
+                   ],
+    "import":  "DesignPackArtAdditionsImporter.ImportTideSluiceHeadwall trims one transparent sprite to its alpha bounds plus a one-pixel clear border without resampling. Runtime point sampling, 16 PPU, bottom-center pivot, no compression or mipmaps.",
+    "use":  "Independent three-bay stonework over the real sluice bed. Open arch holes let individually animated spills and dark recesses show through. Apron, lower stone steps, route valves, splash and ground-contact collision are independent scene elements.",
+    "prompt":  "Use case: stylized-concept. Asset type: one isolated transparent three-bay ancient limestone sluice headwall sprite, for the M03 Tidal Ruins of the original Mist Isle pixel RPG. Reference 1 is the M03 approved blueprint, selectively use the three arched stone openings directly below the symbol 控水渠道 at the center of the blue waterworks. Reference 2 is the actual Unity player-scale M03 current sluice scene to match its pale limestone, light teal touches and mild top-down 3/4 looking north camera. Show a coherent monumental broad old stone headwall, straight roughly horizontal across the screen, about 12 world units wide and 6 units high. Four substantial connected stone piers support a stone coping and a narrow platform lip above. Three LARGE clearly open distinct semicircular arch openings in a row, equal spacing, preserve actual transparency in the full black open holes under each arch so separately animated water and shutter sprites can be composited behind them. The holes should reach the bottom ground line, with little stone obstruction between the arch and lower edge. A thin dark bronze vertical shutter track at both sides of each opening, visible moulded voussoirs and wet water-mark stone near the lower edge. The lintel has an understated cyan enamel inlay, no glyphs or text. Weathered light blue-gray stone, slightly warm highlights, restrained moss mainly at corners and moss trails attached to pillars. Grounded stonework with depth at upper/tapered side edges, scale substantial relative to a 1.6 unit character. Clean confident coarse-to-fine clustered pixel textures, no soft painterly blur or perspective vanishing point. Water effects rendered separately: no actual water, columns standing alone, trees, characters, back wall filling holes, floor plane, backdrop, checkerboard, logo, border or captions. Wide 2.2:1. Whole isolated subject visible and genuinely transparent RGBA around it and in all three bays."
+}

@@ -41,7 +41,7 @@ namespace MistIsle.Runtime
                     return "原料不足";
             }
             CampfireRecipe known = FindCampfireMixture(materialMask);
-            if (known == null) return CampfireExperiments.HasRoomForOutput(Inventory) ? null : "试制材料已装满";
+            if (known == null) return CampfireExperiments.HasRoomForOutput(materialMask, Inventory) ? null : "可产出的材料已满";
             if (!CraftingService.CanCraft(Inventory, known, out string reason)) return reason.TrimEnd('。');
             return null;
         }
@@ -60,7 +60,7 @@ namespace MistIsle.Runtime
 
             string outputId = CampfireExperiments.PickOutput(materialMask, Inventory, Progress.campfireDiscoveries,
                 size => Random.Range(0, size));
-            if (outputId == null) { Notify("试制材料已装满。"); return null; }
+            if (outputId == null) { Notify("可产出的材料已满。"); return null; }
             var discovery = new CampfireDiscovery { materialMask = materialMask, outputItemId = outputId };
             CampfireRecipe recipe = CampfireExperiments.CreateDiscoveredRecipe(discovery);
             if (!CraftingService.TryCraft(Inventory, recipe, out string reason))

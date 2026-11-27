@@ -109,6 +109,20 @@ Shader "MistIsle/Tidal Ruins Masonry"
                     half haze = (1 - smoothstep(.28, 1, input.uv.x)) * (.53 + .47 * (1 - input.uv.x));
                     return half4(1, .84, .48, width * haze * .27);
                 }
+                if (_Mode > 15.5)
+                {
+                    half4 water = SAMPLE_TEXTURE2D(_Stone, sampler_Stone, input.uv);
+                    float descent = input.uv.y * 5.0 + _Time.y * 1.01;
+                    float flow = Weather(float2(input.uv.x * 12.6, descent));
+                    half luminance = dot(water.rgb, half3(.22, .62, .16));
+                    half glint = smoothstep(.31, .75, flow) * smoothstep(.31, .79, luminance);
+                    half3 material = (water.rgb * (.77 + .40 * glint) + half3(.06, .075, .094) * glint) * input.color.rgb;
+                    SurfaceData2D surfaceWater;
+                    InputData2D lightWater;
+                    InitializeSurfaceData(material, water.a * input.color.a, half4(1, 1, 1, 1), half3(0, 0, 1), surfaceWater);
+                    InitializeInputData(input.uv, input.lightUV, lightWater);
+                    return CombinedShapeLightShared(surfaceWater, lightWater);
+                }
                 if (_Mode > 14.5)
                 {
                     float2 uv = floor(input.uv * float2(130, 74)) / float2(130, 74);

@@ -156,6 +156,60 @@ namespace MistIsle.Tests
             if (saveDirectory != null && Directory.Exists(saveDirectory)) Directory.Delete(saveDirectory, true);
         }
 
+        [UnityTest]
+        public IEnumerator RefinedMaterialsCanBeMixedAcrossStocksToUnlockResonanceSand()
+        {
+            const int berryAndGlaze = (1 << 0) | (1 << 5);
+            const int allRefined = (1 << 5) | (1 << 6) | (1 << 7);
+            var oldSave = new WorldSaveData
+            {
+                openingStage = (int)OpeningStage.Complete,
+                captureTutorialCompleted = true,
+                selectedStarterSpeciesId = "moss-lumi"
+            };
+            oldSave.roster.Add(new CreatureInstance(session.Catalog["moss-lumi"], 4, true));
+            oldSave.inventoryItemIds.AddRange(new[] { "berry", "crystal", "berry-glaze", "tide-salt", "sprout-compost" });
+            oldSave.inventoryCounts.AddRange(new[] { 2, 1, 2, 1, 1 });
+            oldSave.campfireDiscoveries.Add(new CampfireDiscovery { materialMask = 3, outputItemId = "berry-glaze" });
+            oldSave.campfireDiscoveries.Add(new CampfireDiscovery { materialMask = 5, outputItemId = "tide-salt" });
+            oldSave.campfireDiscoveries.Add(new CampfireDiscovery { materialMask = 9, outputItemId = "sprout-compost" });
+            Assert.That(session.Saves.Save(oldSave, out var error), Is.True, error);
+            session.ContinueJourney();
+            session.World.Interactions.Single(target => target.Kind == "campfire" && target.Id == "M00_CAMPFIRE").Interact();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Campfire));
+
+            var result = session.TryCampfireExperiment(berryAndGlaze);
+            Assert.That(result?.outputItemId, Is.EqualTo("resonance-sand"), "The only unseen eligible product takes priority.");
+            Assert.That(session.Inventory.GetCount("berry"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("berry-glaze"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("resonance-sand"), Is.EqualTo(1));
+            Assert.That(session.Progress.campfireDiscoveries.Count, Is.EqualTo(4));
+
+            session.Inventory.Add("resonance-sand", int.MaxValue - 1);
+            Assert.That(session.TryCampfireExperiment(allRefined), Is.Null, "A saturated output must leave every input intact.");
+            Assert.That(session.Inventory.GetCount("berry-glaze"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("tide-salt"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("sprout-compost"), Is.EqualTo(1));
+
+            // Restart from the discovery save, omitting the unsaved capacity setup.
+            yield return StopSession();
+            yield return StartSession();
+            session.ContinueJourney();
+            session.World.Interactions.Single(target => target.Kind == "campfire" && target.Id == "M00_CAMPFIRE").Interact();
+            var recipe = session.FindCampfireMixture(berryAndGlaze);
+            Assert.That(recipe?.outputItemId, Is.EqualTo("resonance-sand"));
+            Assert.That(session.FindCampfireMixture(3).recipeId, Is.EqualTo("campfire-experiment-3"));
+            Assert.That(session.TryCampfireExperiment(berryAndGlaze), Is.SameAs(recipe));
+            Assert.That(session.Inventory.GetCount("resonance-sand"), Is.EqualTo(2));
+            var refinement = session.CampfireNotebook.Single(candidate => candidate.recipeId == "campfire-experiment-resonance-sand");
+            int capsules = session.Inventory.GetCount("resonance-capsule");
+            session.Craft(refinement);
+            Assert.That(session.Inventory.GetCount("resonance-capsule"), Is.EqualTo(capsules + 2));
+            Assert.That(session.Inventory.GetCount("crystal"), Is.Zero);
+            Assert.That(session.Inventory.GetCount("resonance-sand"), Is.EqualTo(1));
+        }
+
+
         private IEnumerator StartSession()
         {
             root = new GameObject("Campfire Experiment Test");

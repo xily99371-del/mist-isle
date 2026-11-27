@@ -213,8 +213,8 @@ namespace MistIsle.World
             TempleBorder("Salt-stained slate on the western apron", "Environment/RockLarge", new Vector2(23.43f, 56.91f), 1.16f);
             TempleBorder("West court blooms between flagstones", "Environment/FlowerBlue", new Vector2(24.31f, 56.63f), .66f);
             TempleBorder("White flowers below the western podium", "Environment/FlowerWhite", new Vector2(21.18f, 59.15f), .71f);
-            TempleBorder("East remnant of the temple foundation", "Environment/RockLarge", new Vector2(33.34f, 58.12f), 1.26f);
-            TempleBorder("Temple east foundation flowers", "MapDesignAdditions/ForestGlowFlowers", new Vector2(33.92f, 57.75f), .75f);
+            TempleBorder("East remnant of the temple foundation", "Environment/RockLarge", new Vector2(30.77f, 58.13f), 1.26f);
+            TempleBorder("Temple east foundation flowers", "MapDesignAdditions/ForestGlowFlowers", new Vector2(31.12f, 57.67f), .75f);
             TempleBorder("Loose stones where the court meets the sluice path", "Environment/RockSmall", new Vector2(32.93f, 53.62f), .64f);
             TempleBorder("Shells along the tidal flags", "MapDesignAdditions/ShellBankV1", new Vector2(31.99f, 54.18f), .83f);
         }
@@ -373,7 +373,7 @@ namespace MistIsle.World
                 Pillar(transform, "Weathered pillar", point, .57f, 2.4f + .8f * Mathf.Abs(Mathf.Sin(point.x)), point.x > 80 ? CrystalStone : Limestone, true);
             }
             foreach (var point in new[] { new Vector2(13, 34), new Vector2(11, 43), new Vector2(20, 35), new Vector2(21, 62),
-                new Vector2(35, 64), new Vector2(44, 56.9f), new Vector2(36, 32), new Vector2(44, 24), new Vector2(68, 28),
+                new Vector2(35, 64), new Vector2(44.8f, 55.25f), new Vector2(36, 32), new Vector2(44, 24), new Vector2(68, 28),
                 new Vector2(63, 46.9f), new Vector2(69, 42), new Vector2(73, 48), new Vector2(80, 31), new Vector2(84, 42),
                 new Vector2(105, 37), new Vector2(85.5f, 54), new Vector2(97, 57), new Vector2(101, 61) })
             {
@@ -514,69 +514,6 @@ namespace MistIsle.World
                 SpriteProp(transform, "Crystal court geode", "MapDesignAdditions/CrystalClusterV1", facet, 3.45f);
                 Light(transform, "Crystal court prism light", point + Vector2.up * .95f, new Color(.75f, .56f, 1f), 6.3f, .28f);
             }
-        }
-
-        private void BuildWaterworks()
-        {
-            highWater = Child(transform, "Raised sluice water and closed weir").gameObject;
-            lowBed = Child(transform, "Exposed walkable sluice bed").gameObject;
-            var curtain = new SurfaceMesh();
-            curtain.Quad(new Vector2(34.17f,52.10f), new Vector2(36.51f,52.16f),
-                new Vector2(36.47f,56.27f), new Vector2(34.28f,56.23f), Color.white);
-            curtain.Quad(new Vector2(36.52f,52.15f), new Vector2(39.47f,51.97f),
-                new Vector2(39.40f,56.33f), new Vector2(36.61f,56.27f), Color.white);
-            curtain.Quad(new Vector2(39.47f,51.99f), new Vector2(41.83f,52.12f),
-                new Vector2(41.67f,56.24f), new Vector2(39.57f,56.31f), Color.white);
-            Render(highWater.transform, "Sluice spill curtain", curtain, 4, -31885);
-            var grating = new SurfaceMesh();
-            var weirHeader = new SurfaceMesh();
-            var shoulders = new SurfaceMesh();
-            var banks = new SurfaceMesh();
-            var fallingFoam = new SurfaceMesh();
-            Color soaked = new Color(.57f, .65f, .71f);
-            foreach (float side in new[] { -1f, 1f })
-            {
-                float edge = 38 + side * 4f;
-                float land = edge + side * 1.22f;
-                shoulders.Quad(new Vector2(edge, 52.25f), new Vector2(land, 52.44f),
-                    new Vector2(land - side * .17f, 57.33f), new Vector2(edge, 57.46f), Limestone);
-                banks.Quad(new Vector2(edge - side * .34f, 51.91f), new Vector2(edge, 52.25f),
-                    new Vector2(edge, 56.58f), new Vector2(edge - side * .43f, 56.33f), soaked);
-                banks.Quad(new Vector2(edge - side * .31f, 51.35f), new Vector2(land + side * .21f, 51.65f),
-                    new Vector2(land, 52.44f), new Vector2(edge, 52.25f), TideStone);
-                var coping = new Vector2(edge + side * .08f, 52.48f);
-                weirHeader.Rect(new Rect(coping.x - .18f, coping.y, .36f, 4.84f), TideStone);
-            }
-            var darkSlots = new SurfaceMesh();
-            darkSlots.Rect(new Rect(34.09f, 55.88f, 7.82f, .72f), soaked * .67f);
-            foreach (float x in new[] { 34.35f, 36.53f, 39.47f, 41.33f })
-                grating.Rect(new Rect(x, 55.61f, .28f, 1.24f), soaked);
-            weirHeader.Rect(new Rect(33.62f, 56.48f, 8.76f, .43f), new Color(.70f, .77f, .85f));
-            weirHeader.Rect(new Rect(33.64f, 56.91f, 8.72f, .29f), Limestone);
-            fallingFoam.Disc(new Vector2(35.43f, 52.12f), new Vector2(1.44f,.55f), new Color(.57f,.86f,.92f,.76f));
-            fallingFoam.Disc(new Vector2(38.21f, 52.00f), new Vector2(1.60f,.46f), new Color(.54f,.86f,.94f,.72f));
-            fallingFoam.Disc(new Vector2(40.64f, 52.12f), new Vector2(1.30f,.48f), new Color(.57f,.83f,.91f,.70f));
-            Render(transform, "Wet retaining foundations on both sides of the weir", banks, 6, CourtOrder - 5);
-            Render(transform, "Continuous dry stone shoulders along the waterworks", shoulders, 2, CourtOrder - 4);
-            Render(transform, "Shadow beneath the sluice lintel", darkSlots, 2, CourtOrder - 3);
-            Render(transform, "Stone partitions above the spill slots", grating, 2, CourtOrder - 1);
-            Render(transform, "Sluice coping and heavy lintel", weirHeader, 2, CourtOrder);
-            Render(highWater.transform, "Whitewater dispersing at the sluice foot", fallingFoam, contactShade, CourtOrder - 7);
-            var exposed = new SurfaceMesh();
-            exposed.Rect(DesignPackRuinsGeometry.SluiceBed, Color.Lerp(TideStone, Limestone, .32f));
-            Render(lowBed.transform, "Unearthed cross-channel paving", exposed, 2, CourtOrder + 1);
-            AddSteps(lowBed.transform, new Vector2(38, 51.69f), 2.82f, 2.12f, Limestone);
-            var runoff = new SurfaceMesh();
-            runoff.Rect(new Rect(34.09f, 53.55f, .32f, 2.24f), new Color(.67f,.82f,.94f,.60f));
-            runoff.Rect(new Rect(41.63f, 53.21f, .25f, 2.6f), new Color(.61f,.80f,.96f,.63f));
-            Render(lowBed.transform, "Residual runoff along the sides of the lowered bed", runoff, 4, CourtOrder + 3);
-            BuildSluiceDrain();
-            Pillar(transform, "Western water gate pier", new Vector2(33.48f, 55.99f), .74f, 3.84f, Limestone, true);
-            Pillar(transform, "Eastern water gate pier", new Vector2(42.58f, 55.96f), .74f, 3.85f, Limestone, true);
-            Pillar(transform, "Water level switch", new Vector2(38, 51.5f), .54f, 1.25f, TideStone, false);
-            sluiceLight = Light(transform, "Sluice indicator", new Vector2(38, 52.5f), new Color(.28f, .76f, 1f), 3f, .17f);
-            SetSluiceOpen(false);
-
         }
 
         private void BuildConduitBridge()

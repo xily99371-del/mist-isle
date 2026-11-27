@@ -24,6 +24,8 @@ namespace MistIsle.Tests
         private const string EastPier = "M03_FLOATING_PLATFORMS_EAST";
         private const string Shells = "M03_TIDE_RESTORED_SHELLS";
         private const string SluiceShells = "M03_SLUICE_SHELLS";
+        private const string WestSluiceValve = "M03_SLUICE_WEST_VALVE";
+        private const string EastSluiceValve = "M03_SLUICE_EAST_VALVE";
         private const string Prism = "M03_CRYSTAL_RESTORED_PRISM";
         private const string TwinSealCrossing = "M03_TWIN_SEAL_CROSSING";
         private GameObject root;
@@ -355,17 +357,51 @@ namespace MistIsle.Tests
             var collision = ruins.Find("Collision").GetComponent<Tilemap>();
             var cell = new Vector3Int(39, 54, 0);
             int originalShells = session.Inventory.GetCount("shell");
+            int originalCoins = session.Inventory.GetCount(ShopCatalog.CurrencyItemId);
+            int[] originalBonds = session.Party.Members.Select(companion => companion.bond).ToArray();
+            string originalPendingStory = session.Progress.pendingStoryId;
+            string lockedFerryPrompt = Target(WestPier).Prompt;
+            var composition = ruins.GetComponentInChildren<DesignPackRuinsComposition>();
+            var trialReflection = composition.transform.Find("Moving reflection from the temporary sluice test");
             Assert.That(water.HasTile(cell) && collision.HasTile(cell), Is.True);
             Assert.That(Target(SluiceShells).CanInteract || session.NodeAvailable(SluiceShells), Is.False);
             session.HandleWorldAction("resource", SluiceShells);
             Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(originalShells));
 
-            yield return Interact(WaterGate);
-            var composition = ruins.GetComponentInChildren<DesignPackRuinsComposition>();
+            var trials = new[] {
+                (Id: WestSluiceValve, Foot: new Vector2(35.1f, 50f), WrongFlow: "贝床的刻线", RestoredFlow: "浅湾的缓水"),
+                (Id: EastSluiceValve, Foot: new Vector2(40.9f, 50f), WrongFlow: "浮台的靠泊线", RestoredFlow: "浮台可以正常停靠")
+            };
+            Move(origin + new Vector2(35.1f, 49.6f));
+            session.PlayerTransform.GetComponent<TopDownPlayerMotor>().SetFacing(Vector2.up);
+            foreach (var trial in trials)
+            {
+                yield return WalkRealFeet(trial.Foot);
+                yield return TapNearby(trial.Id);
+                Assert.That(session.DialogueText, Does.Contain(trial.WrongFlow).And.Contain("试阀随即回位"));
+                Assert.That(trialReflection.gameObject.activeSelf, Is.True);
+                yield return OpeningTestDriver.FinishDialogue(session);
+                Assert.That(session.World.IsFieldOpen(WaterGate), Is.False);
+                Assert.That(water.HasTile(cell) && collision.HasTile(cell), Is.True);
+                Assert.That(Target(WestPier).Prompt, Is.EqualTo(lockedFerryPrompt));
+                Assert.That(session.NodeAvailable(SluiceShells), Is.False);
+                Assert.That(session.Progress.completedFieldIds, Is.Empty);
+                Assert.That(session.Progress.storyFlags, Does.Not.Contain(trial.Id));
+                Assert.That(session.Progress.pendingStoryId, Is.EqualTo(originalPendingStory));
+                Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(originalCoins));
+                Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(originalShells));
+                Assert.That(session.Party.Members.Select(companion => companion.bond), Is.EqualTo(originalBonds));
+            }
+
+            yield return WalkRealFeet(new Vector2(38f, 49.95f));
+            yield return TapNearby(WaterGate);
             var drain = composition.transform.Find("Moving waterline as the sluice drains");
             Assert.That(drain.gameObject.activeSelf, Is.True);
+            Assert.That(trialReflection.gameObject.activeSelf, Is.False);
             Assert.That(water.HasTile(cell) || collision.HasTile(cell), Is.False);
             Assert.That(Target(SluiceShells).CanInteract && session.NodeAvailable(SluiceShells), Is.True);
+            Assert.That(Target(WestPier).Prompt, Is.Not.EqualTo(lockedFerryPrompt));
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(originalCoins + 12));
             yield return OpeningTestDriver.FinishDialogue(session);
             session.Save(false);
             yield return Restart();
@@ -373,6 +409,16 @@ namespace MistIsle.Tests
             composition = ruins.GetComponentInChildren<DesignPackRuinsComposition>();
             Assert.That(composition.transform.Find("Moving waterline as the sluice drains").gameObject.activeSelf, Is.False);
             Assert.That(Target(SluiceShells).CanInteract, Is.True, "An old open sluice save needs no new flag for the harvest.");
+            foreach (var trial in trials)
+            {
+                yield return Interact(trial.Id);
+                Assert.That(session.DialogueText, Does.Contain("锁在关闭刻度").And.Contain(trial.RestoredFlow));
+                yield return OpeningTestDriver.FinishDialogue(session);
+                Assert.That(session.Progress.storyFlags, Does.Not.Contain(trial.Id));
+                Assert.That(session.World.IsFieldOpen(WaterGate), Is.True);
+            }
+            Assert.That(session.Progress.completedFieldIds, Is.EquivalentTo(new[] { WaterGate }));
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(originalCoins + 12));
             Move(origin + new Vector2(38f, 51.0f));
             yield return WalkRealFeet(new Vector2(38f, 53.8f), new Vector2(39.15f, 54.09f));
             var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
