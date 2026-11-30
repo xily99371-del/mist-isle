@@ -285,6 +285,9 @@ namespace MistIsle.Editor
             Shot("arrival-north-and-south-fork", new Vector2(19.4f, 41.27f));
             Shot("arrival-south-branch", new Vector2(24.2f, 36.95f));
             Shot("south-causeway-east-arch", new Vector2(68.85f, 30.6f));
+            Shot("south-causeway-crossing", new Vector2(55.1f, 25.6f));
+            Shot("south-causeway-west-landing", new Vector2(46.30f, 24.4f));
+            Shot("south-causeway-east-landing", new Vector2(64.25f, 26.15f));
             camera.orthographicSize = 8.2f;
             Shot("south-causeway", new Vector2(55, 25.25f));
             Shot("south-causeway-cache-spur", new Vector2(44, 24.9f));

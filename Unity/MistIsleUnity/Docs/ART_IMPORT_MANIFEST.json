@@ -717,6 +717,11 @@
       "Assets/Resources/Art/MapDesignAdditions/RuinsArrivalTabletV1.png"
     ]
   },
+  "tidal_ruins_south_causeway_art": {
+    "source_record": "Docs/ArtProvenance/TIDAL_RUINS_SOUTH_CAUSEWAY_ART.json",
+    "method": "Independent ImageGen three-span masonry cutout, alpha cleanup and point sampling",
+    "runtime_sprites": ["Assets/Resources/Art/MapDesignAdditions/RuinsSouthCausewayV1.png"]
+  },
   "coastal_harbor_market_art": {
     "source_record": "Docs/ArtProvenance/COASTAL_HARBOR_MARKET_ART.json",
     "method": "Four independent transparent pixel props composed around the original market and exit coordinates",

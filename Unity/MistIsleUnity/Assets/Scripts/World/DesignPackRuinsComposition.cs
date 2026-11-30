@@ -157,6 +157,8 @@ namespace MistIsle.World
             BuildArenaTerraces("Tide", DesignPackRuinsGeometry.TideTerrace, DesignPackRuinsGeometry.TideTerraceRadii, TideStone);
             BuildArenaTerraces("Crystal", DesignPackRuinsGeometry.CrystalCourt, new Vector2(6.05f, 3.85f), CrystalStone);
             BuildSouthCauseway();
+            BuildSouthCausewayBanks();
+            BuildSouthCausewayWater();
 
             AddSteps(transform, new Vector2(91, 42.45f), 3.6f, 2.16f, CrystalStone);
         }
@@ -370,7 +372,7 @@ namespace MistIsle.World
                 Pillar(transform, "Weathered pillar", point, .57f, 2.4f + .8f * Mathf.Abs(Mathf.Sin(point.x)), point.x > 80 ? CrystalStone : Limestone, true);
             }
             foreach (var point in new[] { new Vector2(13, 34), new Vector2(11, 43), new Vector2(20, 35), new Vector2(21, 62),
-                new Vector2(35, 64), new Vector2(44.8f, 55.25f), new Vector2(36, 32), new Vector2(44, 24), new Vector2(68, 28),
+                new Vector2(35, 64), new Vector2(44.8f, 55.25f), new Vector2(36, 32), new Vector2(41.03f, 24.16f), new Vector2(68, 28),
                 new Vector2(63, 46.9f), new Vector2(69, 42), new Vector2(73, 48), new Vector2(80, 31), new Vector2(84, 42),
                 new Vector2(105, 37), new Vector2(85.5f, 54), new Vector2(97, 57), new Vector2(101, 61) })
             {

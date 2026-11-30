@@ -1,0 +1,19 @@
+{
+  "imported": "2026-12-01",
+  "generator": "Built-in image_gen",
+  "designReference": "地图设计包2 M03 潮汐遗迹南侧石桥与两岸桥台。",
+  "source": "Assets/Art/MapDesignAdditions/Source/RuinsSouthCausewayV1-source.png",
+  "sourcePixels": [
+    1906,
+    825
+  ],
+  "sourceSHA256": "945eca84a6cbad306ca5334b228292a4f062de763390b343ac1f93520f497c88",
+  "output": "Assets/Resources/Art/MapDesignAdditions/RuinsSouthCausewayV1.png",
+  "pixels": [
+    1042,
+    295
+  ],
+  "outputSHA256": "43353b73ff6a08a1b8fd302cc6f954cf842b5e9f63e93acaa51601b0f67c5fb5",
+  "import": "RGBA alpha and matte cleanup, point sampling, bottom-center pivot, uncompressed 16 PPU, no mipmaps. Water and dry approach stay separate from the three open masonry spans.",
+  "prompt": "Create one independent transparent environment sprite for Mist Isle, an original 2D pixel RPG. This is a low, substantial ancient south causeway across a saltwater channel in the Tidal Ruins. The broad standing stone deck is uninterrupted and walkable from LEFT to RIGHT in a perfectly straight horizontal line, as seen by a high 3/4 overhead camera with no diagonal isometry. ONE main sprite, about 2.31 times as wide as it is tall when cropped. Upper 45 percent of the height visibly shows the top: pale cool lavender-gray salt-worn limestone flagstones with wide empty continuous center for the player to cross, subtle course texture. Low carved coping follows the front and rear long edges, tapering to the deck surface at both ends, keep both ends open. The lowest 55 percent is the substantial SOUTH-facing masonry elevation: EXACTLY THREE broad open semicircular arches, four structural piers at approximate horizontal fractions 0.06, 0.35, 0.65 and 0.94, with stepped hard feet and carved stone ring courses around the holes. Three arched openings have actual transparent pixels so the game water shows through from below and between the piers. No water drawn in the holes. Distinct slate shadows below the arch crowns, pale upper blocks and few well-placed moss pixels along the low coping and feet. Visible stone mass, distinctly aged, tight hand-placed 16-bit pixel clusters and crisp small scale edges, neither flat vector art nor painterly or blurry. Neutral blue-gray and very pale warm gray limestone, light from upper left. Entire one bridge visible with real RGBA transparent background and breathing room around it. No tall poles, railings or walls over the deck, no steps, logs, flags, lamps, people, text, sky, water, islands, background of any kind, composite scene or sprite sheet frames."
+}

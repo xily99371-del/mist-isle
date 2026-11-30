@@ -38,6 +38,7 @@ namespace MistIsle.World
         internal static readonly Rect TideShallows = new Rect(24, 49, 2, 7);
         internal static readonly Rect CrystalSpan = new Rect(89, 45, 4, 7);
         internal static readonly Rect CrystalShoreCanopyGap = Rect.MinMaxRect(101.5f, 24.25f, 111f, 34.15f);
+        internal static readonly Rect DressedSouthCausewayWater = Rect.MinMaxRect(42f, 19f, 73.75f, 34f);
         internal static readonly RectInt TwinSealCrossingTiles = new RectInt(71, 45, 15, 11);
         internal static readonly Vector2[] TwinSealCrossing = {
             new Vector2(70.60f, 46.80f), new Vector2(72f, 47.28f), new Vector2(75.3f, 48.83f),

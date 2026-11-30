@@ -6,6 +6,7 @@ Shader "MistIsle/Lighthouse Sea"
         _CliffFeet("Cliff feet by row", 2D) = "black" {}
         _FoamArt("Painted breaking surf", 2D) = "black" {}
         _BeachBreakers("Render breakers", Float) = 0
+        _BreakerWaterExtent("Clip breakers to a mapped water surface", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -40,6 +41,7 @@ Shader "MistIsle/Lighthouse Sea"
             TEXTURE2D(_FoamArt); SAMPLER(sampler_FoamArt);
             CBUFFER_START(UnityPerMaterial)
                 half _BeachBreakers;
+                float4 _BreakerWaterExtent;
             CBUFFER_END
 
             Output Vert(Input input)
@@ -74,6 +76,11 @@ Shader "MistIsle/Lighthouse Sea"
                 half4 foam = SAMPLE_TEXTURE2D(_FoamArt, sampler_FoamArt, float2(frac(u + drift), saturate(v)));
                 half join = smoothstep(0, .055, v) * smoothstep(0, .055, 1 - v);
                 half height = .66 + swell * .19 + .17 * sin(u * 9.1 + time * 1.49);
+                if (_BreakerWaterExtent.x > 0)
+                {
+                    half wet = SAMPLE_TEXTURE2D(_TerrainMask, sampler_TerrainMask, input.local / _BreakerWaterExtent.xy).b;
+                    join *= smoothstep(.47, .75, wet);
+                }
                 return half4(foam.rgb * input.tint.rgb, foam.a * input.tint.a * join * saturate(height));
             }
 

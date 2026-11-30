@@ -7,67 +7,31 @@ namespace MistIsle.World
     {
         private void BuildSouthCauseway()
         {
-            const float southEdge = 25.46f;
-            const float northEdge = 28.47f;
-            var masonry = new SurfaceMesh();
-            var archRings = new SurfaceMesh();
-            var deck = new SurfaceMesh();
-            var rails = new SurfaceMesh();
-            var banks = new SurfaceMesh();
-            var shadows = new SurfaceMesh();
-            var shadedStone = new Color(.64f, .72f, .81f);
+            var approaches = new SurfaceMesh();
+            var westStone = new Color(.90f, .91f, .96f);
+            var eastStone = new Color(.91f, .88f, .95f);
+            approaches.Quad(new Vector2(41.94f, 28.5f), new Vector2(47.38f, 25.34f),
+                new Vector2(49.11f, 28.38f), new Vector2(42.36f, 31.35f), westStone);
+            approaches.Quad(new Vector2(61.81f, 25.55f), new Vector2(68.93f, 27.28f),
+                new Vector2(68.17f, 30.2f), new Vector2(62.65f, 28.89f), eastStone);
+            approaches.Quad(new Vector2(42.28f, 22.06f), new Vector2(45.66f, 21.91f),
+                new Vector2(46.52f, 27.48f), new Vector2(43.56f, 28.32f), westStone);
+            var landing = new Material(surfaces[2]) { name = "Worn limestone on either bank of the southern bridge" };
+            landing.SetFloat("_Mode", 18f);
+            owned.Add(landing);
+            Render(transform, "Southern bridge approaches and the path to the old cache", approaches, landing, CourtOrder - 9);
 
-            deck.Rect(Rect.MinMaxRect(47.35f, southEdge, 62.78f, northEdge), Limestone);
-            deck.Quad(new Vector2(42f, 28.53f), new Vector2(47.35f, southEdge),
-                new Vector2(48.3f, northEdge), new Vector2(42.29f, 31.18f), Limestone);
-            deck.Quad(new Vector2(61.98f, southEdge), new Vector2(68.15f, 27.31f),
-                new Vector2(67.8f, 30.1f), new Vector2(62.78f, northEdge), Limestone);
-            rails.Rect(new Rect(47.35f, southEdge - .1f, 15.43f, .39f), Limestone);
-            rails.Rect(new Rect(48.15f, northEdge - .25f, 13.99f, .26f), Limestone * .87f);
+            BuildCausewayFootings();
+            DesignPackWorldBuilder.PlaceArt(transform, "South causeway with three open masonry spans",
+                "MapDesignAdditions/RuinsSouthCausewayV1", new Rect(46.72f, 21.55f, 16.56f, 7.17f), spriteLit, CourtOrder - 4);
 
-            foreach (float pier in new[] { 47.73f, 52.55f, 57.45f, 62.36f })
-            {
-                float width = pier < 48f || pier > 62f ? 1.54f : 1.26f;
-                masonry.Quad(new Vector2(pier - width * .65f, 21.86f), new Vector2(pier + width * .65f, 21.9f),
-                    new Vector2(pier + width * .5f, southEdge), new Vector2(pier - width * .5f, southEdge), shadedStone);
-                archRings.Rect(new Rect(pier - width * .67f, 22.08f, width * 1.34f, .34f), TideStone * .82f);
-                shadows.Disc(new Vector2(pier, 22.29f), new Vector2(width * 1.22f, .58f), new Color(.07f, .18f, .23f, .61f));
-            }
+            var terrace = DesignPackWorldBuilder.PlaceArt(transform, "Dressed retaining stones beneath the old supply cache",
+                "MapDesignAdditions/TidewindCacheTerraceV1", new Rect(41.54f, 18.93f, 4.96f, 3.92f), spriteLit, CourtOrder - 8);
+            terrace.color = new Color(.87f, .90f, .99f);
+            ArrivalStair("Stone stair down to the old supply cache", new Rect(42.40f, 22.69f, 3.32f, 2.57f), CourtOrder + 1);
 
-            foreach (float crossing in new[] { 50.14f, 55f, 59.91f })
-            {
-                const float spring = 22.64f;
-                const float innerRun = 1.88f;
-                const float lift = 2.12f;
-                const int joints = 12;
-                var previous = new Vector2(crossing - innerRun, spring);
-                for (int joint = 1; joint <= joints; ++joint)
-                {
-                    float angle = Mathf.PI * (1f - joint / (float)joints);
-                    var next = new Vector2(crossing + Mathf.Cos(angle) * innerRun, spring + Mathf.Sin(angle) * lift);
-                    masonry.Quad(previous, next, new Vector2(next.x, southEdge), new Vector2(previous.x, southEdge), shadedStone);
-                    archRings.Quad(previous, next, next + Vector2.up * .38f, previous + Vector2.up * .38f,
-                        Color.Lerp(Limestone, TideStone, .34f * (joint % 2)));
-                    previous = next;
-                }
-            }
-
-            // The original supply spur rests on a small bluff beneath the west approach. Its walking notch is open.
-            deck.Quad(new Vector2(42.5f, 23.69f), new Vector2(45.31f, 23.61f),
-                new Vector2(46.28f, 27.27f), new Vector2(43.78f, 28.11f), Limestone * .93f);
-            deck.Quad(new Vector2(41.81f, 19.73f), new Vector2(46.18f, 19.92f),
-                new Vector2(45.41f, 24.34f), new Vector2(42.43f, 24.39f), Limestone * .89f);
-            ArcFace(banks, new Vector2(44, 20.72f), new Vector2(2.32f, 1.08f), 1.52f, TideStone * .84f);
-            Render(transform, "South causeway rock tied into the west supply bluff", banks, 6, CourtOrder - 9);
-            Render(transform, "South causeway under-pier contact shadow", shadows, contactShade, CourtOrder - 8);
-            Render(transform, "South causeway three open masonry spans", masonry, 2, CourtOrder - 7);
-            Render(transform, "South causeway dressed arch ring and stone pier inset", archRings, 2, CourtOrder - 6);
-            Render(transform, "South causeway continuous stone deck and supply spur", deck, 2, CourtOrder - 5);
-            Render(transform, "South causeway exposed coping", rails, 2, CourtOrder - 4);
-
-            AddSteps(transform, new Vector2(44.06f, 23.18f), 2.54f, 2.25f, TideStone);
             BuildOpenRuinsArch("Broken causeway arch", new Vector2(68.5f, 29.1f), 4.7f);
-            BuildArchiveLandingTurn();
+            BuildArchiveLandingTurn(landing);
             Pillar(transform, "West bridge threshold pier", new Vector2(47.7f, 28.76f), .79f, 3.68f, Limestone, false);
             Pillar(transform, "East bridge threshold pier", new Vector2(62.19f, 28.68f), .83f, 3.88f, Limestone, false);
             SpriteProp(transform, "Old supplies lantern", "Environment/Lantern", new Vector2(45.36f, 21.38f), 1.59f);
@@ -75,7 +39,21 @@ namespace MistIsle.World
             ForecourtBorder("Shells below the old stone steps", "MapDesignAdditions/ShellBankV1", new Vector2(45.17f, 20.17f), .72f);
         }
 
-        private void BuildArchiveLandingTurn()
+        private void BuildCausewayFootings()
+        {
+            var underwash = new SurfaceMesh();
+            foreach (float pier in new[] { 47.71f, 52.57f, 57.45f, 62.29f })
+                underwash.Disc(new Vector2(pier, 21.75f), new Vector2(1.30f, .51f), new Color(.02f, .10f, .18f, .57f));
+            Render(transform, "Contact shadows where the dressed piers meet the channel", underwash, contactShade, CourtOrder - 12);
+
+            var west = DesignPackWorldBuilder.PlaceArt(transform, "Western pier bonded into the natural bank",
+                "MapDesignAdditions/TidewindHeadwaterLowerWestV1", new Rect(45.1f, 21.25f, 4.36f, 4.55f), spriteLit, CourtOrder - 10);
+            var east = DesignPackWorldBuilder.PlaceArt(transform, "Eastern pier bonded into the natural bank",
+                "MapDesignAdditions/TidewindHeadwaterLowerEastV1", new Rect(61.67f, 21.22f, 4.60f, 4.88f), spriteLit, CourtOrder - 10);
+            west.color = east.color = new Color(.83f, .91f, 1f);
+        }
+
+        private void BuildArchiveLandingTurn(Material landing)
         {
             var flags = new SurfaceMesh();
             var weathered = new Color(.89f, .87f, 1f);
@@ -85,9 +63,6 @@ namespace MistIsle.World
                 new Vector2(69.72f, 31.56f), new Vector2(67.21f, 31.76f), weathered);
             flags.Quad(new Vector2(67.85f, 30.43f), new Vector2(70.89f, 30.12f),
                 new Vector2(74.22f, 33.39f), new Vector2(72.72f, 34.16f), weathered);
-            var landing = new Material(surfaces[2]) { name = "Weathered path through the causeway arch" };
-            landing.SetFloat("_Mode", 18f);
-            owned.Add(landing);
             Render(transform, "Archive approach turns through the stone arch's real opening", flags, landing, CourtOrder - 3);
             ForecourtBorder("Lilac quartz on the way up from the southern bridge", "MapDesignAdditions/CrystalClusterV1",
                 new Vector2(66.97f, 28.72f), .83f);

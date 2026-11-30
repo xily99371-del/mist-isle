@@ -141,8 +141,11 @@ namespace MistIsle.Tests
                 new Vector2(26.95f,46.7f), new Vector2(26.9f,43.4f),
                 new Vector2(20.7f,41.4f), new Vector2(15f,39.05f),
                 new Vector2(22f,36f), new Vector2(28f,35f), new Vector2(34f,31f),
-                new Vector2(42f,30f), new Vector2(48f,27f), new Vector2(55f,27f),
-                new Vector2(62f,27f), new Vector2(63f,27.35f), new Vector2(68.5f,28.1f),
+                new Vector2(42f,30f), new Vector2(48f,27f), new Vector2(55f,27f));
+            yield return DriveRealFeet(Vector2.up);
+            Assert.That(session.PlayerTransform.position.y - origin.y, Is.InRange(28.15f, 29.05f),
+                "The deck's north edge must stop the traveler before the deeper channel.");
+            yield return WalkRealFeet(new Vector2(55f,27f), new Vector2(62f,27f), new Vector2(63f,27.35f), new Vector2(68.5f,28.1f),
                 new Vector2(68.5f,30.7f), new Vector2(71f,31f), new Vector2(77f,36f),
                 new Vector2(85f,33f), new Vector2(91f,32.0f));
             Assert.That(session.World.IsFieldOpen(WaterGate) || session.World.IsFieldOpen(Conduit), Is.False);
