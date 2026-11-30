@@ -684,6 +684,14 @@
     "method": "Independent ImageGen limestone court with clean alpha and point sampling",
     "runtime_sprites": ["Assets/Resources/Art/MapDesignAdditions/LighthouseResonanceTerraceV1.png"]
   },
+  "lighthouse_summit_art": {
+    "source_record": "Docs/ArtProvenance/LIGHTHOUSE_SUMMIT_ART.json",
+    "method": "Independent ImageGen limestone summit ring and stairs, alpha cutout and point sampling",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/LighthouseSummitDaisV1.png",
+      "Assets/Resources/Art/MapDesignAdditions/LighthouseAshlarStairV1.png"
+    ]
+  },
   "lighthouse_west_cloister_art": {
     "source_record": "Docs/ArtProvenance/LIGHTHOUSE_WEST_CLOISTER_ART.json",
     "method": "Three independently cropped pixel architecture sprites with transparent openings and point filtering",

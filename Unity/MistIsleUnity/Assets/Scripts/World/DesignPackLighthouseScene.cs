@@ -59,7 +59,7 @@ namespace MistIsle.World
             var stone = Resources.Load<Texture2D>("Art/DesignPack/Tiles/Lighthouse/Tile_026");
             var cliff = Resources.Load<Texture2D>("Art/MapDesignAdditions/CoastalSlateFaceV1");
             var mask = Shoreline();
-            surfaces = new Material[14];
+            surfaces = new Material[19];
             for (int mode = 0; mode < surfaces.Length; mode++)
             {
                 var material = new Material(shader) { name = "Lighthouse surface " + mode };
@@ -168,6 +168,7 @@ namespace MistIsle.World
 
         private bool WallFoot(int x, int y)
             => !DesignPackLighthouseMiddleTerrace.HasDressedCliffFace(x, y)
+                && !DesignPackLighthouseSummit.HasDressedCliffFace(x, y)
                 && !Wet(x, y) && DesignPackLighthouseGeometry.IsTierWall(new Vector2(x + .5f, y + .5f));
 
         private static void AddRockFace(DesignPackSurfaceMesh mesh, float from, float to, float y, float height)
@@ -183,33 +184,28 @@ namespace MistIsle.World
         private void BuildWalkableFeatures(CoastalWorldLayout layout)
         {
             DesignPackLighthouseMiddleTerrace.Build(this, spriteLit);
-            AddCourt("Observer fourth trial court", new Vector2(40, 54.1f), new Vector2(9.85f, 3.68f), Ivory, .62f);
-            AddCourt("Lantern summit arena", new Vector2(40, 60.57f), new Vector2(10.35f, 3.06f), Lavender, .81f);
+            DesignPackLighthouseSummit.Build(this, spriteLit);
             BuildObservatoryCourt();
-            Stair(transform, 40, 56.35f, 58.85f, 5.4f, Ivory);
 
             var threshold = Barrier("Final arena veiled threshold", DesignPackLighthouseGeometry.FinalOpening);
-            var mist = new DesignPackSurfaceMesh();
-            mist.Rect(new Rect(36, 57.24f, 8f, 1.55f), new Color(.62f, .58f, 1f, .62f));
-            Draw(threshold, "Observer's sealed veil", mist, 7, -5710);
-            layout.RegisterBarrierOnly(DesignPackLighthouseGeometry.Threshold, threshold.gameObject);
+            var revealed = Child(transform, "Summit path revealed by the fourth trial");
+            DesignPackLighthouseEffects.BuildThreshold(this, threshold, revealed, spriteLit);
+            revealed.gameObject.SetActive(false);
+            layout.RegisterField(DesignPackLighthouseGeometry.Threshold, threshold.gameObject, null, revealed.gameObject);
 
             var broken = Barrier("Collapsed eastern return flight", DesignPackLighthouseGeometry.ShortcutOpening);
             var rock = new DesignPackSurfaceMesh();
             AddRockFace(rock, 56, 61, 47.86f, 2.85f);
             Draw(broken, "Unopened east shelf", rock, 6, FloorOrder + 21);
             var shortcut = Child(transform, "Opened eastern return stairs");
-            Stair(shortcut, 58.5f, 45.6f, 51.75f, 4.45f, Lavender);
-            var cheeks = new DesignPackSurfaceMesh();
-            cheeks.Rect(new Rect(55.95f, 45.5f, .58f, 6.42f), Lavender);
-            cheeks.Rect(new Rect(60.46f, 45.5f, .58f, 6.42f), Lavender);
-            Draw(shortcut, "Ashlar retaining cheeks of the return stairs", cheeks, 2, FloorOrder + 6);
-            DesignPackLighthouseEastLookout.BuildReturnLandings(this, shortcut);
+            DesignPackLighthouseEastLookout.BuildReturnLandings(this, shortcut, spriteLit);
+            DesignPackWorldBuilder.PlaceArt(shortcut, "Long east return stair with bound ashlar cheeks",
+                "MapDesignAdditions/LighthouseAshlarStairV1", new Rect(55.83f, 45.13f, 5.33f, 6.88f), spriteLit, FloorOrder + 24);
             shortcut.gameObject.SetActive(false);
             layout.RegisterField(DesignPackLighthouseGeometry.Shortcut, broken.gameObject, null, shortcut.gameObject);
             returnGuides = Child(transform, "Restored path lamps").gameObject;
             var guideLantern = Resources.Load<Sprite>("Art/Environment/Lantern");
-            foreach (Vector2 location in new[] { new Vector2(55.6f, 52), new Vector2(60.8f, 46.15f),
+            foreach (Vector2 location in new[] { new Vector2(55.98f, 52.82f), new Vector2(61.35f, 45.35f),
                 new Vector2(54.7f, 39), new Vector2(49.8f, 32.45f), new Vector2(49.25f, 24.45f), new Vector2(43, 19.65f) })
             {
                 DesignPackWorldBuilder.Prop(returnGuides.transform, "Relit east return lantern", guideLantern, location, 1.66f, spriteLit);
@@ -229,9 +225,6 @@ namespace MistIsle.World
                 stone.color = Color.Lerp(Lavender, Ivory, .54f);
                 Vector2 foundation = pillar + Vector2.up * .27f;
                 Foundation("Summit colonnade pedestal", foundation, new Vector2(1.46f, .8f));
-                var baseCourse = new DesignPackSurfaceMesh();
-                baseCourse.Rect(new Rect(vault.x - 3.8f, 60.07f, 7.6f, 2.05f), Ivory);
-                Draw(transform, "Continuous ashlar footing under the summit cloister", baseCourse, 2, FloorOrder + 2);
                 PointLight(transform, "Gold glow inside the summit vault", vault + Vector2.up * 2.8f, Gold, 6f, .31f);
                 SpriteProp("Violet heather at the colonnade base", "MapDesignAdditions/ForestGlowFlowers",
                     new Vector2(40f + side * 10.1f, 59.27f), 1.1f);
@@ -273,14 +266,15 @@ namespace MistIsle.World
             var tower = SpriteProp("M04 lighthouse tower", "MapDesignAdditions/LighthouseTowerUnlitV2", feet, towerHeight);
             tower.sortingOrder = -6210;
             Vector2 glass = feet + Vector2.up * (7.92f * towerHeight / 10.6f);
-            lampRoom = PointLight(transform, "Restored lantern room", glass, Gold, 5.1f, .81f);
+            lampRoom = PointLight(transform, "Restored lantern room", glass, Gold, 5.8f, .95f);
             relitWindows = Child(transform, "Warm glass as routes reopen").gameObject;
             var panes = new DesignPackSurfaceMesh();
-            panes.Rect(new Rect(38.95f, glass.y - .39f, 2.1f, .93f), new Color(1, .73f, .27f, .72f));
-            Draw(relitWindows.transform, "Golden lamphouse illumination", panes, 7, -6209);
+            panes.Disc(glass + Vector2.up * .04f, new Vector2(1.22f, 1.06f), new Color(1, .80f, .37f, .78f));
+            Draw(relitWindows.transform, "Amber light through the original lantern panes", panes, 13, -6209);
+            DesignPackLighthouseEffects.BuildBeaconSpill(this, relitWindows.transform);
             beam = Child(relitWindows.transform, "Sweeping light through sea air");
             beam.localPosition = glass;
-            beam.localRotation = Quaternion.Euler(0, 0, -90);
+            beam.localRotation = Quaternion.Euler(0, 0, -14f);
             var cone = new DesignPackSurfaceMesh();
             cone.Quad(new Vector2(0, -.11f), new Vector2(30, -5.6f), new Vector2(30, 5.6f), new Vector2(0, .11f), Gold);
             Draw(beam, "Volumetric beacon cone", cone, 9, FloorOrder + 32);
@@ -319,33 +313,6 @@ namespace MistIsle.World
                 if (Wet(Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.y))) continue;
                 SpriteProp("Coastal heather", "Environment/BushPink", p, 1.3f + Mathf.Abs(Mathf.Sin(p.x)) * .5f);
                 SpriteProp("Cream flowers between rocks", "Environment/FlowerWhite", p + new Vector2(.88f, -.31f), .93f);
-            }
-        }
-
-        private void AddCourt(string name, Vector2 centre, Vector2 radii, Color tint, float height, bool compass = true)
-        {
-            var foundation = new DesignPackSurfaceMesh();
-            const int segments = 32;
-            Vector2 previous = centre - Vector2.right * radii.x;
-            for (int i = 1; i <= segments; i++)
-            {
-                float angle = Mathf.PI + i * Mathf.PI / segments;
-                Vector2 next = centre + new Vector2(Mathf.Cos(angle) * radii.x, Mathf.Sin(angle) * radii.y);
-                foundation.Quad(previous - Vector2.up * height, next - Vector2.up * height, next, previous, tint * .76f);
-                previous = next;
-            }
-            Draw(transform, name + " raised dressed stone foundation", foundation, 2, FloorOrder - 1);
-            var apron = new DesignPackSurfaceMesh();
-            apron.Disc(centre, radii, tint * .80f);
-            Draw(transform, name + " ring of laid limestone", apron, 2, FloorOrder);
-            var court = new DesignPackSurfaceMesh();
-            court.Disc(centre + Vector2.up * .06f, radii - new Vector2(.56f, .31f), tint);
-            Draw(transform, name + " court flagstones", court, 2, FloorOrder + 1);
-            if (compass)
-            {
-                var emblem = new DesignPackSurfaceMesh();
-                emblem.Disc(centre, Vector2.Scale(radii, new Vector2(.79f,.74f)), tint * .95f);
-                Draw(transform, name + " inlaid compass stone", emblem, 3, FloorOrder + 2);
             }
         }
 
@@ -487,7 +454,7 @@ namespace MistIsle.World
                 if (!Mathf.Approximately(arch.a, southLandingArch.color.a)) southLandingArch.color = arch;
             }
             if (BeaconRelit)
-                beam.localRotation = Quaternion.Euler(0, 0, -90f + Mathf.Sin(Time.time * .23f) * 110f);
+                beam.localRotation = Quaternion.Euler(0, 0, -14f + Mathf.Sin(Time.time * .29f) * 75f);
             if (!IsGateOpening) return;
             openTime += Time.deltaTime;
             float t = Mathf.Clamp01(openTime / .9f);

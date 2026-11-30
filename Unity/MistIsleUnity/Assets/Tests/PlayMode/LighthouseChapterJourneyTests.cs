@@ -19,6 +19,7 @@ namespace MistIsle.Tests
     {
         private const string Gate = "M04_THREE_SEAL_GATE";
         private const string Plaza = "M04_RESONANCE_PLAZA";
+        private const string SummitThreshold = "M04_FINAL_THRESHOLD";
         private const string Return = "M04_RETURN_STAIRS";
         private const string HalfwayCamp = "M04_CAMP";
         private const string EastLookout = "M04_EAST_LOOKOUT";
@@ -306,9 +307,17 @@ namespace MistIsle.Tests
             yield return TapWorld(Gate);
             yield return WaitForOpen();
             yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.World.IsFieldOpen(SummitThreshold), Is.False);
             Assert.That(IsSolid(new Vector2(40, 57.5f)), Is.True);
             Assert.That(session.World.GetActor("final-boss").gameObject.activeSelf, Is.False);
-            yield return TapWorld("lighthouse-warden");
+            yield return WalkLocal(new Vector2(40f, 53f), new Vector2(38.35f, 54f), new Vector2(38.35f, 56.2f));
+            yield return PressNorth();
+            float closedThresholdFoot = session.PlayerTransform.position.y - LighthousePoint(Vector2.zero).y;
+            Assert.That(closedThresholdFoot, Is.GreaterThan(56.2f).And.LessThan(57f),
+                "The summit threshold must stop the traveler even when they can walk around the Observer.");
+
+            yield return WalkLocal(new Vector2(38.35f, 54.2f), new Vector2(40f, 54.2f));
+            yield return TapNearby("lighthouse-warden");
             yield return OpeningTestDriver.FinishDialogue(session);
             Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.Guardian));
             string starterName = session.Party.Members.Single(creature => creature.isStarter).nickname;
@@ -320,8 +329,27 @@ namespace MistIsle.Tests
             Assert.That(session.World.GetActor("lighthouse-warden").gameObject.activeSelf, Is.False);
             Assert.That(session.World.GetActor("final-boss").gameObject.activeSelf, Is.True);
             Assert.That(IsSolid(new Vector2(40, 57.5f)), Is.False);
+            Assert.That(session.Progress.chapterCompleted || stage.BeaconRelit || session.World.IsFieldOpen(Return), Is.False);
+            Assert.That(session.Inventory.GetCount("observer-core"), Is.Zero);
 
-            yield return TapWorld("final-boss");
+            Vector2 savedForecourtFoot = session.PlayerTransform.position;
+            session.Save(false);
+            yield return Restart();
+            Assert.That(session.Progress.seals.Count, Is.EqualTo(4));
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, savedForecourtFoot), Is.LessThan(.01f));
+            Assert.That(session.World.IsFieldOpen(SummitThreshold), Is.True);
+            Assert.That(session.Progress.chapterCompleted || stage.BeaconRelit || session.World.IsFieldOpen(Return), Is.False,
+                "A saved fourth seal must restore the summit path without completing the chapter.");
+            Assert.That(session.World.GetActor("final-boss").gameObject.activeSelf, Is.True);
+            Assert.That(session.Party.Members.Single(creature => creature.isStarter).awakened, Is.False);
+
+            yield return WalkLocal(new Vector2(40f, 56.35f), new Vector2(40f, 59.2f), new Vector2(37.45f, 59.9f));
+            yield return TapNearby("M04_FINAL_ARENA");
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.Battle, Is.Null, "The summit record must be readable separately from the Observer.");
+            yield return OpeningTestDriver.FinishDialogue(session);
+            yield return WalkLocal(new Vector2(40f, 59.9f), new Vector2(40f, 60.2f));
+            yield return TapNearby("final-boss");
             yield return OpeningTestDriver.FinishDialogue(session);
             Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.FinalBoss));
             bool sawCharge = false;
@@ -363,11 +391,28 @@ namespace MistIsle.Tests
             Assert.That(view.FocusPoint.HasValue, Is.False);
             Assert.That(session.PlayerTransform.GetComponent<TopDownPlayerMotor>().InputEnabled, Is.True);
             Assert.That(session.Progress.roomId, Is.EqualTo("lighthouse-0"));
+            Vector2 savedSummitFoot = session.PlayerTransform.position;
             yield return Restart();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore), "A completed save should not replay the ending.");
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, savedSummitFoot), Is.LessThan(.01f));
             Assert.That(stage.BeaconRelit && session.World.IsFieldOpen(Return), Is.True);
+            Assert.That(session.World.IsFieldOpen(SummitThreshold), Is.True);
+            Assert.That(session.World.GetActor("final-boss").gameObject.activeSelf, Is.False);
             Assert.That(session.Party.Members.Single(creature => creature.isStarter).awakened, Is.True);
             Assert.That(session.Inventory.GetCount("observer-core"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("resonance-crystal"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("lighthouse-relic"), Is.EqualTo(3));
+            Assert.That(session.Progress.completedFieldIds, Is.EquivalentTo(new[] { Gate }),
+                "The summit threshold and east stairs are restored from the fourth seal and chapter completion.");
             Assert.That(IsSolid(new Vector2(58.5f, 49)), Is.False);
+
+            yield return WalkLocal(new Vector2(40f, 58f), new Vector2(40f, 56f), new Vector2(45f, 55f),
+                new Vector2(53f, 53.65f), new Vector2(58.5f, 51f), new Vector2(58.5f, 46f),
+                new Vector2(57f, 39f), new Vector2(52f, 34f), new Vector2(52f, 29f), new Vector2(48f, 23f),
+                new Vector2(43f, 19f), new Vector2(38f, 16f), new Vector2(39f, 12f),
+                new Vector2(39f, 8.05f), new Vector2(39f, 3.4f));
+            Assert.That(session.Progress.roomId, Is.EqualTo("lighthouse-0"));
+            Assert.That(stage.BeaconRelit && session.World.IsFieldOpen(Return), Is.True);
         }
 
         [UnityTest]
@@ -442,6 +487,8 @@ namespace MistIsle.Tests
             yield return Restart();
 
             Assert.That(session.World.IsFieldOpen(Return), Is.True);
+            Assert.That(stage.BeaconRelit && session.World.IsFieldOpen(SummitThreshold), Is.True,
+                "An older completed save must restore the summit and relight the tower using its existing completion state.");
             Assert.That(session.Progress.storyFlags, Does.Contain(EastLookout));
             Assert.That(session.Progress.openedChestIds, Does.Contain(EastCache));
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(previousPollen + 3));

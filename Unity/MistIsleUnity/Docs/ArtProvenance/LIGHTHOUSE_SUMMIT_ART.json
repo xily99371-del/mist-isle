@@ -1,0 +1,32 @@
+{
+  "imported": "2026-11-28",
+  "generator": "Built-in image_gen",
+  "designReference": "地图设计包2 M04 Lighthouse Courtyard Blueprint, final arena ring and return stair on the eastern cliff. The canonical sheet is mirrored in Docs/MapDesignSource/v01/01_Maps/M04_LighthouseCourtyard/Blueprint.png.",
+  "import": "Unity alpha cutout and matte cleanup, point sampling, bottom-center pivot, 16 PPU, uncompressed, no mipmaps.",
+  "assets": [
+    {
+      "role": "Limestone summit ring",
+      "source": "Assets/Art/MapDesignAdditions/Source/LighthouseSummitDaisV1-source.png",
+      "sourceSHA256": "79d630d9d040d9da6fe61d17f44713bac63aa3cdbaa32326840c63683329e9ce",
+      "output": "Assets/Resources/Art/MapDesignAdditions/LighthouseSummitDaisV1.png",
+      "outputSHA256": "98dc240cda147f07035a2268c70e15cd2167357f51e07f6001dd6ae4c4b23d1e",
+      "pixels": [
+        1058,
+        395
+      ],
+      "prompt": "An individual transparent game-world environment sprite for an original 2D top-down three-quarter view hand-drawn pixel RPG called Mist Isle. A monumental round walkable lighthouse summit paved with aged ivory-lavender limestone. Broad very shallow overhead ellipse overall roughly 2.65 times wider than high. The almost flat upper floor takes 76% of art height and is a pale quiet mosaic of long radial cut stone flagstones with a delicate tarnished WARM bronze double circular inlay and a subtle four-way navigation compass flush into the stone; prioritize empty unobstructed standing space for large combatants, no raised center, no pedestals. Visible below the front edge is a substantial cut-stone drum retaining wall roughly 24% of art height, with two to three masonry courses, cold slate-indigo shadow cast downward, material-specific worn edges. The front face has a precise wide opening in the middle flanked by matching stone cheeks, shallow landing behind the edge and no projecting staircase, so an independent long straight southern stair sprite can dock into that recess. Stone detailing softened at the rear lip, small moss accents at base and edges only where supported, no turf floor. Architectural scale suitable for surrounding four-metre marble columns and a high lighthouse to be separate objects in Unity. Coastal sun from upper left, crisp hand-clustered 16-bit pixel-art paving edges and shadows with muted warm grey, slate violet and subtle brass as drawn in the provided completed M04 map design, airy salt-weathered stone. Entire single circle visible in generous true alpha padding. NO ocean, backdrop, clouds, torches, columns, tower, railings, cast ground shadow, characters, floating parts, outlines at the page boundary, gradients, speech, numbers, labels, UI or text. A studio isolated sprite entirely within a wide landscape canvas, actual transparent background with real alpha, sharp hard pixel edges, no painterly blur."
+    },
+    {
+      "role": "Front-facing limestone stairs",
+      "source": "Assets/Art/MapDesignAdditions/Source/LighthouseAshlarStairV1-source.png",
+      "sourceSHA256": "bd8fb4e9d69ebaf2038dc2fc457e47947aa5cad6b6b683753e7cc8b86edbe36b",
+      "output": "Assets/Resources/Art/MapDesignAdditions/LighthouseAshlarStairV1.png",
+      "outputSHA256": "7de714e2a4a8d8e858d1f68159349dbad486094398fdf4d2e799ec8d396b65e7",
+      "pixels": [
+        490,
+        401
+      ],
+      "prompt": "Single isolated painted pixel-art architectural prop for an original 2D highland coastal RPG environment, open southern stairs of Mist Isle lighthouse. True transparent background and wide transparent margin around entire silhouette. Strict centered symmetrical axis, direct front-facing top-down three-quarter camera (do not turn the stair to a left or right isometric angle). Long ancient cut ivory-lavender limestone stairs climb AWAY toward the top of the PNG, clearly showing the flat pale treads and 8–12 shadowed vertical risers. Broad uncluttered central walking lane, at least 83% of the total width, widened slightly at the front by perspective; extremely low slim built stone cheeks to each side with top edges following the incline. The bottom must connect flat to a lower courtyard, the top is even with an upper landing and has no obstructing wall or raised step lip across the opening. Stone courses bond down into the darker bottom at the sides, use subtle slate violet and warm ivory with a few moss pixels caught at edges only. Landscape game sprite should fill a straight shape about 0.86 of its own height in width if cropped tightly. Crisp clustered 16-bit pixel art, readable individual clean pixels, sun from upper left, desaturated limestone with darker visible depth, no outline around full silhouette. Entire grounded structure shown, actual alpha background. No pillars, no doors, no fences, no arches, no trees, no ocean, no text, no UI, no ground plate beyond its footprint, no cast ground shadow, no detached parts, no gradients."
+    }
+  ]
+}

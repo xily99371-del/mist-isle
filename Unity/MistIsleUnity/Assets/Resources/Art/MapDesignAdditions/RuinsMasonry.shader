@@ -109,7 +109,20 @@ Shader "MistIsle/Tidal Ruins Masonry"
                     half haze = (1 - smoothstep(.28, 1, input.uv.x)) * (.53 + .47 * (1 - input.uv.x));
                     return half4(1, .84, .48, width * haze * .27);
                 }
-                if (_Mode > 15.5)
+                if (_Mode > 16.5 && _Mode < 17.5)
+                {
+                    float2 uv = floor(input.uv * float2(230, 90)) / float2(230, 90);
+                    float time = _Time.y;
+                    float roll = Weather(float2(uv.x * 11 - time * .53, uv.y * 4 + time * .28));
+                    float grain = Weather(float2(uv.x * 31 + time * .38, uv.y * 15 - time * .55));
+                    float ridge = uv.y - (.42 + (roll - .5) * .29);
+                    half crest = 1 - smoothstep(.029, .14, abs(ridge));
+                    half wisps = (1 - smoothstep(.14, .41, abs(ridge))) * smoothstep(.24, .86, grain);
+                    half edge = smoothstep(0, .15, uv.x) * smoothstep(0, .15, 1 - uv.x);
+                    half3 tint = lerp(input.color.rgb, half3(.90, .85, 1), crest * .82);
+                    return half4(tint, saturate(crest * .78 + wisps * .61) * edge * input.color.a);
+                }
+                if (_Mode > 15.5 && _Mode < 16.5)
                 {
                     half4 water = SAMPLE_TEXTURE2D(_Stone, sampler_Stone, input.uv);
                     float descent = input.uv.y * 5.0 + _Time.y * 1.01;
@@ -123,7 +136,7 @@ Shader "MistIsle/Tidal Ruins Masonry"
                     InitializeInputData(input.uv, input.lightUV, lightWater);
                     return CombinedShapeLightShared(surfaceWater, lightWater);
                 }
-                if (_Mode > 14.5)
+                if (_Mode > 14.5 && _Mode < 15.5)
                 {
                     float2 uv = floor(input.uv * float2(130, 74)) / float2(130, 74);
                     float turbulence = Weather(float2(uv.x * 16 + _Time.y * 3, uv.y * 10));
@@ -135,7 +148,7 @@ Shader "MistIsle/Tidal Ruins Masonry"
                     half fade = smoothstep(.03, .43, uv.x) * (1 - smoothstep(.91, 1, uv.x));
                     return half4(input.color.rgb, saturate(crest + drift) * fade * input.color.a);
                 }
-                if (_Mode > 13.5)
+                if (_Mode > 13.5 && _Mode < 14.5)
                 {
                     half4 cutout = SAMPLE_TEXTURE2D(_Stone, sampler_Stone, input.uv);
                     half gray = dot(cutout.rgb, half3(.213, .715, .072));
@@ -149,7 +162,14 @@ Shader "MistIsle/Tidal Ruins Masonry"
                 float2 p = floor(input.local * 24) / 24;
                 half3 albedo = Flagstone(p) * input.color.rgb;
                 half alpha = 1;
-                if (_Mode > 12.5)
+                if (_Mode > 17.5)
+                {
+                    float2 rim = min(input.uv, 1 - input.uv);
+                    float edge = min(rim.x, rim.y);
+                    float raggedJoint = (Weather(p * 2.3) - .5) * .10;
+                    alpha = smoothstep(.007, .20, edge + raggedJoint) * input.color.a;
+                }
+                else if (_Mode > 12.5)
                 {
                     float2 q = input.uv * 2 - 1;
                     albedo = input.color.rgb;

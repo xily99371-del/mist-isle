@@ -73,14 +73,26 @@ namespace MistIsle.World
                 railing + new Vector2(-1.5f, 1.75f), new Color(1f, .79f, .47f), 4.4f, .48f);
         }
 
-        internal static void BuildReturnLandings(DesignPackLighthouseScene scene, Transform shortcut)
+        internal static void BuildReturnLandings(DesignPackLighthouseScene scene, Transform shortcut, Material spriteLit)
         {
+            var westCut = DesignPackWorldBuilder.PlaceArt(shortcut, "West bedrock carrying the return stair",
+                "MapDesignAdditions/TidewindHeadwaterUpperWestV1", new Rect(53.83f, 45.62f, 4.1f, 5.58f), spriteLit, -30980);
+            westCut.color = DeepCourse;
+            var eastCut = DesignPackWorldBuilder.PlaceArt(shortcut, "East bedrock carrying the return stair",
+                "MapDesignAdditions/TidewindHeadwaterUpperEastV1", new Rect(59.24f, 45.45f, 4.08f, 5.69f), spriteLit, -30980);
+            eastCut.color = DeepCourse;
+
             var landings = new DesignPackSurfaceMesh();
-            landings.Quad(new Vector2(56.12f, 45.8f), new Vector2(60.76f, 45.8f),
-                new Vector2(60.07f, 43.61f), new Vector2(57.34f, 44.01f), Stone);
-            landings.Quad(new Vector2(56.21f, 51.50f), new Vector2(60.81f, 51.50f),
-                new Vector2(59.57f, 53.58f), new Vector2(54.53f, 53.96f), Tread);
-            scene.Draw(shortcut, "Stone landings continuing the eastern return flight", landings, 2, -30998);
+            landings.Quad(new Vector2(56.60f, 43.52f), new Vector2(60.24f, 43.38f),
+                new Vector2(61.43f, 45.84f), new Vector2(55.65f, 45.84f), Tread);
+            landings.Quad(new Vector2(56.60f, 51.49f), new Vector2(60.45f, 51.55f),
+                new Vector2(60.0f, 53.86f), new Vector2(53.90f, 54.16f), Tread);
+            scene.Draw(shortcut, "Weathered stone landings merging with the east cliff paths", landings, 18, -30981);
+
+            var joints = new DesignPackSurfaceMesh();
+            joints.Disc(new Vector2(58.49f, 45.08f), new Vector2(3.03f, .74f), new Color(.27f, .27f, .38f, .55f));
+            joints.Disc(new Vector2(58.50f, 51.84f), new Vector2(1.95f, .47f), new Color(.31f, .28f, .35f, .36f));
+            scene.Draw(shortcut, "Contact shade along the east stair's upper and lower stone joints", joints, 13, -30977);
         }
 
         private static void PlantFooting(DesignPackLighthouseScene scene, Vector2 point)
