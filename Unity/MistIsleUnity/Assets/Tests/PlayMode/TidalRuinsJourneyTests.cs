@@ -10,6 +10,7 @@ using MistIsle.Runtime;
 using MistIsle.World;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.TestTools;
 using UnityEngine.Tilemaps;
 using Object = UnityEngine.Object;
@@ -361,15 +362,27 @@ namespace MistIsle.Tests
         public IEnumerator SluiceUnlocksTheWalkedQuaysAndFerryRoundTripAndTheRestoredBedSurvivesReload()
         {
             var ferry = root.GetComponentInChildren<DesignPackTideFerry>();
+            Assert.That(FerryLamp("West").intensity, Is.Zero);
+            Assert.That(FerryLamp("East").intensity, Is.Zero);
+            var stonework = ferry.GetComponentInChildren<SpriteRenderer>();
+            Assert.That(stonework.color.grayscale, Is.LessThan(.8f), "The deck should read as grounded before repair.");
+            var westFooting = new Vector3Int(45, 49, 0);
+            Assert.That(ruins.Find("Collision").GetComponent<Tilemap>().HasTile(westFooting), Is.True);
+            Assert.That(ruins.Find("TerrainBack").GetComponent<Tilemap>().HasTile(westFooting), Is.False,
+                "The authored buttress should replace the checker tile while preserving its physical footprint.");
             Move(origin + new Vector2(44.126f, 50.005f));
             yield return WalkToWestQuay();
+            Assert.That(Target(WestPier).Prompt, Does.Contain("水位过高"));
             yield return TapNearby(WestPier);
             Assert.That(ferry.IsMoving, Is.False);
-            Assert.That(session.Toast, Does.Contain("搁浅"));
+            Assert.That(session.Toast, Does.Contain("搁浅").And.Contain("控水台").And.Contain("潮汐伙伴"));
             yield return Interact(WaterGate);
             yield return OpeningTestDriver.FinishDialogue(session);
             Assert.That(session.World.IsFieldOpen(WaterGate), Is.True);
             Assert.That(session.World.IsFieldOpen(Conduit), Is.False);
+            Assert.That(FerryLamp("West").intensity, Is.GreaterThan(.8f));
+            Assert.That(FerryLamp("East").intensity, Is.InRange(.1f, .4f));
+            Assert.That(stonework.color, Is.EqualTo(Color.white));
 
             yield return WalkToWestQuay();
             yield return WalkRealFeet(new Vector2(48.3f, 43f));
@@ -385,6 +398,8 @@ namespace MistIsle.Tests
             Assert.That(aboard.x - origin.x, Is.InRange(50f, 59.5f));
             Assert.That(Vector2.Distance(aboard, ferry.transform.position), Is.LessThan(.04f));
             Assert.That(session.PlayerTransform.GetComponent<Rigidbody2D>().simulated, Is.False);
+            Assert.That(FerryLamp("West").intensity, Is.InRange(.37f, .73f));
+            Assert.That(FerryLamp("East").intensity, Is.InRange(.37f, .73f));
             session.Save(false);
             Assert.That(session.Saves.TryLoad(session.Catalog, out var midway, out var error), Is.True, error);
             Assert.That(Vector2.Distance(departure, new Vector2(midway.playerX, midway.playerY)), Is.LessThan(.01f));
@@ -392,6 +407,8 @@ namespace MistIsle.Tests
             Assert.That(session.PlayerTransform.GetComponent<Rigidbody2D>().simulated, Is.True);
             Assert.That(Vector2.Distance(session.PlayerTransform.position, Target(EastPier).transform.position), Is.LessThan(.025f));
             Assert.That(session.PlayerTransform.GetComponent<TopDownPlayerMotor>().InputEnabled, Is.True);
+            Assert.That(FerryLamp("West").intensity, Is.InRange(.1f, .4f));
+            Assert.That(FerryLamp("East").intensity, Is.GreaterThan(.8f));
 
             Assert.That(Target(Shells).CanInteract, Is.False);
             yield return WalkRealFeet(new Vector2(62.65f, 42.55f), new Vector2(65.55f, 43.65f));
@@ -408,6 +425,7 @@ namespace MistIsle.Tests
             Assert.That(session.Progress.nodeRefreshStates.Single(value => value.id == Shells).availableAtUtc, Is.EqualTo(ready));
             ferry = root.GetComponentInChildren<DesignPackTideFerry>();
             Assert.That(Target(EastPier).Prompt, Does.Contain("召回"));
+            Assert.That(FerryLamp("West").intensity, Is.GreaterThan(.8f));
             yield return WalkRealFeet(new Vector2(63.45f, 42.1f), new Vector2(62.15f, 42.6f));
             yield return TapNearby(EastPier);
             Assert.That(ferry.IsMoving, Is.True);
@@ -418,6 +436,9 @@ namespace MistIsle.Tests
             yield return WaitForDock(ferry);
             Assert.That(Vector2.Distance(session.PlayerTransform.position, Target(WestPier).transform.position), Is.LessThan(.025f));
         }
+
+        private Light2D FerryLamp(string bank) => ruins.GetComponentInChildren<DesignPackRuinsComposition>()
+            .transform.Find(bank + " mooring signal").GetComponent<Light2D>();
 
         private IEnumerator WalkToWestQuay() => WalkRealFeet(new Vector2(42.25f, 50.2f), new Vector2(42.25f, 48.45f),
             new Vector2(44.15f, 47.1f), new Vector2(44.15f, 45.9f), new Vector2(46.2f, 45.9f),

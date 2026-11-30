@@ -7,14 +7,6 @@ namespace MistIsle.World
     {
         private void BuildSouthCausewayWater()
         {
-            var shader = Resources.Load<Shader>("Art/MapDesignAdditions/LighthouseSea");
-            var current = new Material(shader) { name = "Salt current beneath the southern ruins bridge" };
-            current.SetTexture("_TerrainMask", shoreline);
-            current.SetTexture("_FoamArt", Resources.Load<Texture2D>("Art/MapDesignAdditions/LighthouseBreakerFoamV1"));
-            current.SetFloat("_BeachBreakers", 1f);
-            current.SetVector("_BreakerWaterExtent", new Vector4(shoreline.width, shoreline.height, 0f, 0f));
-            owned.Add(current);
-
             var waterGlow = new SurfaceMesh();
             var flow = new SurfaceMesh();
             AddCausewayCurrent(waterGlow, flow, new Vector2(50.90f, 23.24f), 3.68f, .12f);
@@ -32,7 +24,20 @@ namespace MistIsle.World
                 new Vector2(61.60f, 29.74f), new Vector2(55.72f, 29.48f), wash, .8f, 1.48f);
 
             Render(transform, "Soft water reflections cast through the three arches", waterGlow, contactShade, CourtOrder - 16);
-            Render(transform, "Moving foam in the arch openings and against the banks", flow, current, CourtOrder - 15);
+            Render(transform, "Moving foam in the arch openings and against the banks", flow,
+                CreateRuinsFoam("Salt current beneath the southern ruins bridge"), CourtOrder - 15);
+        }
+
+        private Material CreateRuinsFoam(string name)
+        {
+            var shader = Resources.Load<Shader>("Art/MapDesignAdditions/LighthouseSea");
+            var current = new Material(shader) { name = name };
+            current.SetTexture("_TerrainMask", shoreline);
+            current.SetTexture("_FoamArt", Resources.Load<Texture2D>("Art/MapDesignAdditions/LighthouseBreakerFoamV1"));
+            current.SetFloat("_BeachBreakers", 1f);
+            current.SetVector("_BreakerWaterExtent", new Vector4(shoreline.width, shoreline.height, 0f, 0f));
+            owned.Add(current);
+            return current;
         }
 
         private static void AddCausewayCurrent(SurfaceMesh reflections, SurfaceMesh foam, Vector2 mouth,

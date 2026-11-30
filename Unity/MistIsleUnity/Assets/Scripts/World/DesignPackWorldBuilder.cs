@@ -160,7 +160,9 @@ namespace MistIsle.World
                     if (!twinSealDeck && (rootValley || ruinsDeepWater || lighthouseSea || plan.Blocked(point)))
                     {
                         collision[index] = collider;
-                        if (!wet && !tidewind && map.Id != "M04") cliff[index] = tiles[6 * 8 + variant];
+                        if (!wet && !tidewind && map.Id != "M04" &&
+                            (map.Id != "M03" || !DesignPackRuinsGeometry.HasAuthoredCanalFooting(x, y)))
+                            cliff[index] = tiles[6 * 8 + variant];
                     }
                 }
             var bounds = new BoundsInt(0, 0, 0, map.Width, map.Height, 1);

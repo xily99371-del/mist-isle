@@ -307,6 +307,8 @@ namespace MistIsle.Editor
             Shot("crystal-court-before", new Vector2(91, 52));
             layout.SetCollected("M03_TIDE_RESTORED_SHELLS");
             Shot("ferry-quays-unpowered", new Vector2(55, 43.5f));
+            camera.orthographicSize = 5.6f;
+            Shot("ferry-west-approach-unpowered", new Vector2(46.9f, 43.15f));
             camera.orthographicSize = 9.2f;
             Shot("conduit-bridge-before", new Vector2(91, 47));
             camera.orthographicSize = 5.6f;
@@ -329,6 +331,8 @@ namespace MistIsle.Editor
             camera.orthographicSize = 8.2f;
             Shot("crystal-court-after", new Vector2(91, 52));
             Shot("ferry-quays-open", new Vector2(55, 43.5f));
+            camera.orthographicSize = 5.6f;
+            Shot("ferry-west-approach-open", new Vector2(46.9f, 43.15f));
             root.GetComponentInChildren<DesignPackRuinsComposition>().ApplyGuardianRecovery(true, false);
             layout.ResetCollected(id => DesignPackCatalog.TryGetInteraction(id, out var node)
                 && !string.IsNullOrEmpty(node.RequiredFieldId) && !layout.IsFieldOpen(node.RequiredFieldId));

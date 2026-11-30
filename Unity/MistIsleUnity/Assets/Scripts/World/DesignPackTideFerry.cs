@@ -72,7 +72,7 @@ namespace MistIsle.World
             bool fromWest = landingId == west.Id;
             Vector2 landing = fromWest ? west.transform.position : east.transform.position;
             if (Vector2.Distance(motor.transform.position, landing) > 2.35f) return "靠近岸边的浮台石柱再操作。";
-            if (!powered) return "浮台搁浅在旧轨道上。走到潮汐神殿，让潮汐伙伴先恢复控水渠道。";
+            if (!powered) return "浮台搁浅，水位高过靠泊刻度。往西北找控水台，请潮汐伙伴调水。";
             if (moving) return "浮台正在靠岸，稍等片刻。";
 
             bool calling = westDocked != fromWest;
@@ -155,7 +155,7 @@ namespace MistIsle.World
             scenery.ShowFerrySignal(powered, moving, westDocked);
             if (!powered || moving)
             {
-                string prompt = powered ? "等待浮台靠岸" : "漂浮平台 · 水路未恢复";
+                string prompt = powered ? "等待浮台靠岸" : "漂浮平台 · 水位过高";
                 west.SetPrompt(prompt);
                 east.SetPrompt(prompt);
                 return;

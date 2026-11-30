@@ -722,6 +722,11 @@
     "method": "Independent ImageGen three-span masonry cutout, alpha cleanup and point sampling",
     "runtime_sprites": ["Assets/Resources/Art/MapDesignAdditions/RuinsSouthCausewayV1.png"]
   },
+  "tidal_ruins_canal_bank_art": {
+    "source_record": "Docs/ArtProvenance/TIDAL_RUINS_CANAL_BANK_ART.json",
+    "method": "Independent ImageGen retaining-bank cutout, alpha cleanup and point sampling",
+    "runtime_sprites": ["Assets/Resources/Art/MapDesignAdditions/RuinsCanalBankV1.png"]
+  },
   "coastal_harbor_market_art": {
     "source_record": "Docs/ArtProvenance/COASTAL_HARBOR_MARKET_ART.json",
     "method": "Four independent transparent pixel props composed around the original market and exit coordinates",

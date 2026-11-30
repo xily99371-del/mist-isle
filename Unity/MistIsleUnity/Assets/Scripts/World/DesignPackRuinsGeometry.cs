@@ -39,6 +39,7 @@ namespace MistIsle.World
         internal static readonly Rect CrystalSpan = new Rect(89, 45, 4, 7);
         internal static readonly Rect CrystalShoreCanopyGap = Rect.MinMaxRect(101.5f, 24.25f, 111f, 34.15f);
         internal static readonly Rect DressedSouthCausewayWater = Rect.MinMaxRect(42f, 19f, 73.75f, 34f);
+        internal static readonly Rect DressedCentralCanalWater = Rect.MinMaxRect(39f, 34f, 63.5f, 48.5f);
         internal static readonly RectInt TwinSealCrossingTiles = new RectInt(71, 45, 15, 11);
         internal static readonly Vector2[] TwinSealCrossing = {
             new Vector2(70.60f, 46.80f), new Vector2(72f, 47.28f), new Vector2(75.3f, 48.83f),
@@ -107,6 +108,9 @@ namespace MistIsle.World
             Vector2 d = p - centre;
             return d.x * d.x / (radiusX * radiusX) + d.y * d.y / (radiusY * radiusY) < 1f;
         }
+
+        internal static bool HasAuthoredCanalFooting(int x, int y) =>
+            (x >= 44 && x < 48 && y >= 47 && y < 50) || (x == 44 && y == 43) || (x == 45 && y == 40);
 
         internal static bool Along(Vector2 p, Vector2[] path, float radius)
         {

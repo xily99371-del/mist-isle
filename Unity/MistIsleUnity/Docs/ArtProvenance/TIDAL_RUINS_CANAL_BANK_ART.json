@@ -1,0 +1,19 @@
+{
+  "imported": "2026-12-01",
+  "generator": "Built-in image_gen",
+  "designReference": "地图设计包2 M03 潮汐遗迹中央水渠、漂浮平台、两岸低挡墙与潮湿砌石。",
+  "source": "Assets/Art/MapDesignAdditions/Source/RuinsCanalBankV1-source.png",
+  "sourcePixels": [
+    836,
+    1881
+  ],
+  "sourceSHA256": "6115c240b2827513dc86708943d2d1e6a1d73b728f83212c5d9dce71cbaf78cf",
+  "output": "Assets/Resources/Art/MapDesignAdditions/RuinsCanalBankV1.png",
+  "pixels": [
+    153,
+    562
+  ],
+  "outputSHA256": "3bfae4e3e7355c6061f211f5b4fe00685cb70acfd5ed132eebd01da60c54b885",
+  "import": "Transparent matte cleanup; uncompressed 16 PPU; point filtering; bottom-center pivot; no mipmaps. The independent bank sprites follow the dry approach and water boundary in Unity.",
+  "prompt": "Create ONE isolated transparent-background pixel-art environment sprite cutout for original game Mist Isle, matching the M03 Tidal Ruins blueprint limestone and indigo slate canal quays. Subject is a north-south length of ancient mixed ashlar-and-natural-shale CANAL RETAINING BANK in 2D elevated three-quarter camera, running vertically from top to bottom of the canvas. It will sit along the boundary of a walkable cool pale gray-blue flagstone floor to the LEFT, and the dark turquoise deep canal to the RIGHT. Keep the walkable upper coping along its LEFT edge, splitting naturally into irregular cool pale limestone blocks, sea-worn treads and a few low rocky breaks. Visible wall descends diagonally slightly down and RIGHT in the established RPG camera perspective: horizontal courses under the coping, blue-lavender submerged slabs shaded darker at the RIGHT toe, small moss in cracks, and 3 very restrained tiny blue-violet coral sprigs at its wet foot. Four or five individual staggered stone bays naturally share one bank. Silhouette slopes gently, no free columns, no trees, no flowers growing on dry walkway, no gates, no railings, no buildings, no characters, no jetty deck or path beyond coping, no water surface backdrop, no drop shadow outside the silhouette, no labels, no text. Perspective 70-degree top-down 2D fantasy pixel RPG, front-face individual chunky stones with concise stepped contour and controlled high-resolution pixel clusters, gentle lighting from upper left. Weathered lavender-gray limestone, restrained blue slate cool shadow, olive yellow-green lichen, tiny warm cream edge highlights. Balanced crisp pixels, no outline around entire asset, no rendered volumetric glow. Tall narrow banking cutout with natural tapered ends for overlapping and mirroring. Fill about 88% of the canvas height and 37% width with this single connected asset; clean genuine alpha on all sides. Integration: object will be flipped horizontally for matching opposite bank, and laid at about two world units across by four units long."
+}

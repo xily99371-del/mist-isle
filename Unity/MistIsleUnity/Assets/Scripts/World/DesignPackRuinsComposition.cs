@@ -86,6 +86,7 @@ namespace MistIsle.World
             BuildCrystalHabitat();
             BuildWaterworks();
             BuildFerryQuays();
+            BuildCanalWestApproach();
             BuildCrystalConduitMasonry();
             BuildRecovery();
         }
@@ -145,6 +146,9 @@ namespace MistIsle.World
         {
             // The bridge has its own open, load-bearing bays instead of a filled shoreline face.
             if (y == 25 && x >= 48 && x < 62) return false;
+            // The ferry approaches have their own inlet head and retaining-bank sprites.
+            if (x >= 39 && x < 47 && y >= 41 && y <= 44) return false;
+            if (x >= 60 && x < 66 && y >= 39 && y <= 42) return false;
             var wetNeighbour = new Vector2(x + .5f, y - .5f);
             return !Wet(x, y) && Wet(x, y - 1) && !DesignPackRuinsGeometry.SluiceBed.Contains(wetNeighbour)
                 && !DesignPackRuinsGeometry.TideShallows.Contains(wetNeighbour);
@@ -245,7 +249,9 @@ namespace MistIsle.World
             Render(transform, name + " arena raised upper front", innerWall, 6, -30949);
             Render(transform, name + " arena upper paving", innerPaving, 2, -30948);
             Render(transform, name + " arena inlaid ring", inlay, 3, -30946);
-            DrawCourtStairs(name, centre - new Vector2(0, radii.y - 1.04f), tide ? 3.25f : 2.95f, tint);
+            var stairFoot = centre - new Vector2(0, radii.y - 1.04f);
+            if (tide) BuildTideCourtSteps(stairFoot);
+            else DrawCourtStairs(name, stairFoot, 2.95f, tint);
         }
 
         private struct FoundationProfile

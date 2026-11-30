@@ -44,6 +44,11 @@ namespace MistIsle.Runtime
         private static readonly Vector2[] RuinsCacheTrail = {
             new Vector2(42f, 30f), new Vector2(44f, 25.5f), new Vector2(44f, 23f)
         };
+        private static readonly Vector2[] RuinsWestQuayWalk = {
+            new Vector2(42.25f, 50.2f), new Vector2(42.25f, 48.45f), new Vector2(44.15f, 47.1f),
+            new Vector2(44.15f, 45.9f), new Vector2(46.2f, 45.9f), new Vector2(46.2f, 43.4f),
+            new Vector2(48.3f, 43.4f), DesignPackRuinsGeometry.WestPier
+        };
         private static readonly Vector2[] FireflyMeadowTrail = {
             new Vector2(39f, 19f), new Vector2(32f, 22f), new Vector2(24f, 23f)
         };
@@ -111,7 +116,7 @@ namespace MistIsle.Runtime
                 && Session.Progress.completedFieldIds.Contains(DesignPackRuinsGeometry.WaterGate);
             bool twinSealCrossingOpen = revealed && selectedRegion.Id == "M03" && shownChamber == null
                 && Session.World.IsFieldOpen(DesignPackRuinsGeometry.TwinSealCrossingGate);
-            bool ferryChart = readTideHabitat || sluiceOpen;
+            bool ferryChart = surveyedRuins || readTideHabitat || sluiceOpen;
             bool northPassChart = revealed && selectedRegion.Id == "M03" && shownChamber == null
                 && (Session.HasThreeSeals || Session.Progress.storyFlags.Contains(DesignPackRuinsGeometry.NorthPassRecord));
             bool ruinsCacheTaken = surveyedRuins && Session.Progress.openedChestIds.Contains(RuinsCausewayCache);
@@ -132,17 +137,18 @@ namespace MistIsle.Runtime
                     : "营地 ↔ 潮风小径\n小径向北接林地，向东接遗迹";
                 GUI.Label(new Rect(163, 263, 388, 75), shownChamber?.Name ?? (showCenterMap ? "海岸伙伴中心\n储物棚前往院馆" : subtitle), body);
                 string regionNote = surveyedRuins
-                    ? "蓝线 · 北阶去潮汐神殿\n紫线 · 经南桥去晶簇档案馆\n西桥头下方的补给箱 · " + (ruinsCacheTaken ? "已领" : "未取")
-                        + (habitat != null ? "\n晶角蜗牛喜欢莓果团。" : "")
+                    ? "蓝线 · 北阶去潮汐神殿\n紫线 · 经南桥去晶簇档案馆\n西桥头补给箱 · " + (ruinsCacheTaken ? "已领" : "未取")
                     : habitat != null ? habitatHint : surveyedTidewind
                     ? "沿虚线下望台往南，读背风坡补给牌，再去石坡脚下采露草。\n进新区域后可展开那一带的航图。"
                     : Session.HasThreeSeals
                     ? "三处守护已经回应，遗迹北口通往灯塔。"
                     : "林地与遗迹可以自由选择先后。\n森印、潮印与晶印齐全后，灯塔通路开启。";
-                if (readCrystalHabitat) regionNote += "\n馆外晶簇栖地 · Lv.6–9";
-                if (ferryChart)
+                if (readCrystalHabitat)
+                    regionNote += "\n晶簇栖地 Lv.6–9" + (habitat != null ? "　晶角蜗牛喜莓果团" : "");
+                if (readTideHabitat || sluiceOpen)
                 {
-                    regionNote = "浮台 · " + TideFerryChartLabel(sluiceOpen) + "\n浮台到蟹王，南石桥通档案馆。";
+                    regionNote = "浮台 · " + TideFerryChartLabel(sluiceOpen) + (sluiceOpen
+                        ? "\n乘浮台去蟹王，南石桥通档案馆。" : "\n到神殿东侧的控水台调水。南石桥可通行。");
                     if (surveyedRuins) regionNote += "\n南桥补给箱 · " + (ruinsCacheTaken ? "已领" : "未取");
                     if (readCrystalHabitat) regionNote += (surveyedRuins ? "　" : "\n") + "晶簇栖地 · Lv.6–9";
                     if (habitat != null) regionNote += "\n晶角蜗牛喜欢莓果团。";
@@ -188,7 +194,10 @@ namespace MistIsle.Runtime
                 }
                 else if (forestReturnOpen)
                     chartStatus = "草甸北缘有返青花圃的线索。";
-                GUI.Label(new Rect(163, 351, 388, chartStatus == null ? 106 : 88), shownChamber?.Description ?? (showCenterMap
+                bool ruinsSidebar = selectedRegion.Id == "M03" && shownChamber == null;
+                Rect noteRect = ruinsSidebar ? new Rect(163, 326, 388, 118)
+                    : new Rect(163, 351, 388, chartStatus == null ? 106 : 88);
+                GUI.Label(noteRect, shownChamber?.Description ?? (showCenterMap
                     ? "西侧栖息庭，东侧苗圃。\n石阶上设有照护、训练和收藏服务。" : regionNote), body);
                 if (chartStatus != null) GUI.Label(new Rect(163, 440, 388, 30), chartStatus, small);
                 string mapLegend = waypoints != null && waypoints.Count > 0
@@ -196,15 +205,17 @@ namespace MistIsle.Runtime
                 if (habitat != null || surveyedForest || readCrystalHabitat || readTideHabitat) mapLegend += "\n淡紫色：已记录的伙伴栖地";
                 if (tidewindRoutesKnown) mapLegend += "\n浅青线：绕路　金色线：已开捷径" + (surveyedTidewind ? "\n灰紫线：尚未开启" : "");
                 if (headwaterKnown) mapLegend += "\n水蓝线：双瀑东岸回环";
-                if (ferryChart) mapLegend += sluiceOpen ? "\n蓝色虚线：浮台水路" : "\n灰色虚线：浮台待通";
+                if (ferryChart) mapLegend += sluiceOpen ? "\n蓝色虚线：浮台水路" : "\n灰色虚线：浮台停运";
                 if (twinSealCrossingOpen) mapLegend += "\n金色虚线：两座圆庭之间的石桥";
                 if (forestReturnOpen) mapLegend += "\n紫色虚线：南阶回路";
                 if (forestClearingFound) mapLegend += (forestReturnOpen ? "　" : "\n") + "粉色虚线：花圃支路";
                 if (forestLookoutShortcutOpen) mapLegend += "\n浅蓝虚线：瀑布近路";
-                var legendRect = chartStatus == null
+                var legendRect = ruinsSidebar ? new Rect(163, 447, 388, 129) : chartStatus == null
                     ? new Rect(163, 465, 388, forestLookoutShortcutOpen || twinSealCrossingOpen ? 145 : 109)
                     : new Rect(163, 473, 388, 145);
-                GUI.Label(legendRect, "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n" + mapLegend, small);
+                string baseLegend = ruinsSidebar ? "金色：位置　蓝色：出入口　绿色：服务与补给\n"
+                    : "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n";
+                GUI.Label(legendRect, baseLegend + mapLegend, small);
             }
             var area = new Rect(588, 266, 508, 317);
             GUI.Box(area, GUIContent.none, card);
@@ -395,7 +406,7 @@ namespace MistIsle.Runtime
 
         private string TideFerryChartLabel(bool sluiceOpen)
         {
-            if (!sluiceOpen) return "控水台尚未恢复";
+            if (!sluiceOpen) return "水位高过靠泊刻度";
             if (Session.LiveTideFerry is not { } ferry) return "水路已恢复";
             if (ferry.Moving) return "横渡中";
             return ferry.DockedAtWest ? "停靠西码头" : "停靠东码头";
@@ -440,16 +451,20 @@ namespace MistIsle.Runtime
             Vector2 WestToMap(Vector2 point) => MapPoint(mapRect, bounds, region.Origin + point);
             Vector2 west = region.Origin + DesignPackRuinsGeometry.WestPier;
             Vector2 east = region.Origin + DesignPackRuinsGeometry.EastPier;
-            var path = DesignPackRuinsGeometry.WestPierPath;
-            const int pierIndex = 2;
-            for (int i = path.Length - 1; i > pierIndex; i--)
+            var path = RuinsWestQuayWalk;
+            bool hasControl = DesignPackCatalog.TryGetInteraction(DesignPackRuinsGeometry.WaterGate, out var control);
+            if (hasControl)
+                DrawChartDashes(MapPoint(mapRect, bounds, control.ApproachPosition), WestToMap(path[0]), SurveyTrailColor);
+            for (int i = 1; i < path.Length; i++)
                 DrawChartDashes(WestToMap(path[i]), WestToMap(path[i - 1]), SurveyTrailColor);
 
             Color inactive = new Color(.68f, .76f, .81f);
             Color route = sluiceOpen ? FerryRouteColor : inactive;
             DrawChartDashes(MapPoint(mapRect, bounds, west), MapPoint(mapRect, bounds, east), route);
-            DrawNamedPin(mapRect, bounds, west, "西码头", route, 15f);
+            DrawNamedPin(mapRect, bounds, west, sluiceOpen ? "西码头" : "西码头 · 停运", route, 15f);
             DrawNamedPin(mapRect, bounds, east, "东码头", route, -14f);
+            if (!sluiceOpen && hasControl)
+                DrawNamedPin(mapRect, bounds, control.ApproachPosition, "控水台", route, -14f);
             if (sluiceOpen && Session.LiveTideFerry is { } ferry)
                 MapDot(mapRect, bounds, ferry.Position, new Color(.86f, .97f, 1f), 8f);
 
