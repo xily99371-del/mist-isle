@@ -1,4 +1,5 @@
 using System.Linq;
+using MistIsle.Runtime;
 using MistIsle.World;
 using NUnit.Framework;
 using UnityEngine;
@@ -64,6 +65,32 @@ namespace MistIsle.Tests
             Assert.That(snail.EncounterSpeciesIds, Is.EqualTo(new[] { "wild-09" }));
             Assert.That(snail.MinLevel, Is.EqualTo(4));
             Assert.That(snail.MaxLevel, Is.EqualTo(5));
+        }
+
+        [Test]
+        public void FieldJournalUsesReadNamedCluesAndTheCentersOfLiveKnownHabitats()
+        {
+            var progress = new WorldSaveData();
+            progress.storyFlags.Add("M02_SOUTH_ENTRY");
+            Assert.That(FieldHabitatRecords.ReadFor(progress, "wild-05"), Is.Empty);
+            progress.visitedMapIds.Add("glowglade-0");
+            var meadow = FieldHabitatRecords.ReadFor(progress, "wild-05").Single();
+            Assert.That(progress.discoveredSpeciesIds, Is.Empty, "A named clue does not count as meeting a companion.");
+            Assert.That(meadow.Node.Id, Is.EqualTo("M02_FIREFLY_MEADOW"));
+            Assert.That(meadow.ChartPosition, Is.EqualTo(new Vector2(530.25f, 19.5f)));
+            Assert.That(FieldHabitatRecords.ReadFor(progress, "wild-04"), Is.Empty);
+            progress.discoveredSpeciesIds.Add("wild-04");
+            Assert.That(FieldHabitatRecords.ReadFor(progress, "wild-04").Single().Node, Is.SameAs(meadow.Node));
+
+            progress.visitedMapIds.Add("tidal-0");
+            progress.storyFlags.Add("M03_CRYSTAL_SNAIL_SIGN");
+            var sighting = FieldHabitatRecords.ReadFor(progress, "wild-09").Single();
+            Assert.That(sighting.ChartPosition, Is.EqualTo(sighting.Node.Position));
+            progress.storyFlags.Add("M03_TIDE_TEMPLE");
+            Assert.That(FieldHabitatRecords.ReadFor(progress, "wild-09").Select(record => record.Node.Id),
+                Is.EqualTo(new[] { "M03_CRYSTAL_SNAIL_SIGHTING", "M03_TIDE_ENCOUNTER" }));
+            Assert.That(FieldHabitatRecords.ReadFor(progress, "wild-07"), Is.Empty);
+            Assert.That(progress.adoptedSpeciesIds, Is.Empty);
         }
 
         [Test]

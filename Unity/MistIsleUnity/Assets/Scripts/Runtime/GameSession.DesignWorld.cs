@@ -328,16 +328,25 @@ namespace MistIsle.Runtime
             return "回海岸营地北侧的旅人小屋，在桌边写完并寄出求援回执。";
         }
 
+        internal static bool SupportsDesignFieldAbility(CreatureSpecies species, string required)
+        {
+            if (string.IsNullOrEmpty(required)) return false;
+            return (species.fieldAbilityId ?? "").Contains(required) || (required switch
+            {
+                "verdant" => species.primaryElement == ElementType.Verdant,
+                "tide" => species.primaryElement == ElementType.Tide,
+                "crystal" => species.primaryElement == ElementType.Crystal,
+                _ => false
+            });
+        }
+
         private bool OpenDesignField(DesignPackNode node)
         {
             if (node == null) return true;
             if (Progress.completedFieldIds.Contains(node.Id)) { SayPages(DesignPackNarrative.Observe(node.SourceId)); return true; }
             string required = node.FieldAbility;
-            bool available = Party.Members.Any(creature => creature.currentHp > 0 && (
-                (Catalog[creature.speciesId].fieldAbilityId ?? "").Contains(required) && !string.IsNullOrEmpty(required)
-                || required == "verdant" && Catalog[creature.speciesId].primaryElement == ElementType.Verdant
-                || required == "tide" && Catalog[creature.speciesId].primaryElement == ElementType.Tide
-                || required == "crystal" && Catalog[creature.speciesId].primaryElement == ElementType.Crystal));
+            bool available = Party.Members.Any(creature => creature.currentHp > 0
+                && SupportsDesignFieldAbility(Catalog[creature.speciesId], required));
             if (!available)
             {
                 string hint;

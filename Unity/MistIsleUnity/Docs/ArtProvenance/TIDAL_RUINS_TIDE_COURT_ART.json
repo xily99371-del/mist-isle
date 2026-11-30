@@ -1,0 +1,19 @@
+{
+  "imported": "2026-12-01",
+  "generator": "Built-in image_gen",
+  "designReference": "地图设计包2 M03 潮汐遗迹，断潮蟹王竞技台、潮蓝蟹纹、回水湾低层石岸和渡口。",
+  "source": "Assets/Art/MapDesignAdditions/Source/RuinsTideCourtV1-source.png",
+  "sourcePixels": [
+    1474,
+    1067
+  ],
+  "sourceSHA256": "a2eeed82dddb6bfef58178620202da29fa64b830539f56981583011c299b373d",
+  "output": "Assets/Resources/Art/MapDesignAdditions/RuinsTideCourtV1.png",
+  "pixels": [
+    1162,
+    845
+  ],
+  "outputSHA256": "fbe0b0aacdf956a42a9d421272e15f626afb00bc315d38de3e698174fd261677",
+  "import": "Transparent matte cleanup, uncompressed 16 PPU, bottom-center sprite pivot, point sampling, no mipmaps. The stone court combines with separately placed wet rock footings and the established Unity terrain, guardian art, and interaction footprints.",
+  "prompt": "Create a single standalone transparent-environment sprite cutout, ground only, for the round harbor arena of Mist Isle, an original 2D top-down pixel RPG. Match the Tidal Ruins blueprint: a grand antique circular TIDE ARENA built of cool-gray limestone ashlar over seawater, with a walkable broad upper oval stone floor, attached lower annular apron and a modest visible tiered foundation at the front. Orthographic symmetric 70-degree downward camera like the reference design of a Japanese 2D RPG, north is the top of the composition; no diagonal isometric rotation. Entire cutout in a wide landscape canvas, approximate alpha aspect 1.38:1. Upper walkable court occupies about 70 percent of the overall height with uninterrupted pale gray-lavender cut stone pavers. A centered elegant round tide-blue inlay with a simple dark blue stylized crab emblem is set FLUSH into the pavers, confined to 44 percent of the court width; it should look inlaid, not lit, not overlay UI. Outer cap is low and thin so it never resembles a tall wall painted across walkable ground. Left edge of the lower apron is OPEN at the lower-left quarter around the 8 o’clock berth with subdued paved ramp, crossing straight from west dock to east on solid stone. The centered six o’clock SOUTH edge has a wide open stone stair descending toward the lower walkway. The circular platform has tall architectural scale compared to the usual small character, but exposed front upper wall shows only a few orderly thick limestone courses, lighter upper edging, darker cool blue damp masonry at base, low rock wedges, tiny salt moss in joints. Upper outline is complete with no walls or railings above the floor. Controlled authentic crisp pixel art clusters and weathered shadow steps, readable individual architectural stones, subtle daylight from upper left, pale slightly blue gray limestone with yellow-gray highlights and restraint in cyan or purple. No columns, no arches, no lamps, no trees, no scattered decorative objects, no guardian, no creatures, no player, no signs, no text, no water/backdrop/shadow outside the entire sculpture, no checkerboard drawn into image, genuine transparent RGBA on all sides. Keep room for additional independent architectural objects to be placed on ground by the game and for the walkable floor to remain bright, clean and legible."
+}

@@ -337,6 +337,8 @@ namespace MistIsle.Editor
             layout.ResetCollected(id => DesignPackCatalog.TryGetInteraction(id, out var node)
                 && !string.IsNullOrEmpty(node.RequiredFieldId) && !layout.IsFieldOpen(node.RequiredFieldId));
             Shot("ferry-backwater-restored", new Vector2(63.4f, 41.75f));
+            Shot("tide-court-stair-and-footings", new Vector2(67.05f, 40.4f));
+            Shot("tide-court-east-berth", new Vector2(61.65f, 43.3f));
             camera.orthographicSize = 11.55f;
             Shot("tide-guardian-court", new Vector2(67.05f, 45.7f));
             camera.orthographicSize = 10.5f;

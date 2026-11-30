@@ -238,7 +238,8 @@ namespace MistIsle.World
                     Vector2 centre = new Vector2(cell.x + .5f, cell.y + .5f);
                     if (DesignPackRuinsGeometry.TideShallows.Contains(centre) ||
                         DesignPackRuinsGeometry.DressedSouthCausewayWater.Contains(centre) ||
-                        DesignPackRuinsGeometry.DressedCentralCanalWater.Contains(centre)) continue;
+                        DesignPackRuinsGeometry.DressedCentralCanalWater.Contains(centre) ||
+                        DesignPackRuinsGeometry.DressedTideCourtWater.Contains(centre)) continue;
                 }
                 for (int side = 0; side < 4; side++)
                 {

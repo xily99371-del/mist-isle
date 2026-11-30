@@ -72,6 +72,24 @@ namespace MistIsle.Tests
             yield return ClearLeg(origin + new Vector2(16f, 12.6f), origin + new Vector2(23.33f, 12.6f));
             yield return ClearLeg(origin + new Vector2(16f, 12.6f), origin + new Vector2(8.5f, 12.6f));
             yield return ClearLeg(origin + new Vector2(16f, 2.85f), origin + new Vector2(24.3f, 2.85f));
+            var sensor = body.gameObject.AddComponent<PlayerInteractionSensor>();
+            sensor.Configure(LayerMask.GetMask("Interactable"), 1.8f);
+            var plot = layout.Interactions.Single(target => target.Id == "M00_CENTER_PLOT_A");
+            yield return null;
+            Assert.That(sensor.Current, Is.SameAs(plot), "The original south approach must still use the first plot.");
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+
+            yield return ClearLeg(origin + new Vector2(16f, 5.59f), origin + new Vector2(20.03f, 5.59f));
+            yield return MoveToward(origin + new Vector2(23.39f, 5.13f));
+            Assert.That(Vector2.Distance(body.position, origin + new Vector2(23.39f, 5.13f)), Is.LessThan(.15f));
+            yield return null;
+            Assert.That(sensor.Current, Is.SameAs(plot), "The paved north approach must activate that same plot without reaching through the trough.");
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+
+            var deskFoot = origin + new Vector2(9.559814f, 4.857999f);
+            yield return ClearLeg(origin + new Vector2(12.1f, deskFoot.y), deskFoot);
+            Assert.That(PlayerFootprintSafety.IsClear(feet, deskFoot, layout.GetBounds("camp-companion-center")), Is.True,
+                "A save beside the storage desk should keep its real interaction footpoint.");
             Collider2D ledge = courtyard.Find("Courtyard foundations/Foundation-West terrace").GetComponent<Collider2D>();
             Collider2D trough = courtyard.Find("Courtyard foundations/Foundation-Nursery trough legs 1").GetComponent<Collider2D>();
             yield return SolidLeg(origin + new Vector2(11.8f, 9.04f), origin + new Vector2(11.8f, 11.25f), ledge);

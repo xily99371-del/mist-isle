@@ -115,11 +115,7 @@ namespace MistIsle.Runtime
                 if (Session.Panel == GamePanel.Starter)
                     starterSelection = Mathf.Max(0, Array.IndexOf(GameCatalog.StarterIds, Session.HighlightStarterId));
                 if (Session.Panel == GamePanel.WorldMap)
-                {
-                    selectedMap = DesignPackCatalog.GetMap(Session.Progress.roomId).Index;
-                    showCenterMap = Session.Progress.roomId == DesignPackCompanionCenter.RoomId;
-                    shownChamber = DesignPackRuinsInterior.ForRoom(Session.Progress.roomId);
-                }
+                    OpenChartView();
             }
             if (Session.Panel == GamePanel.Title) DrawTitle();
             else if (Session.Panel == GamePanel.Starter) DrawStarters();
@@ -299,24 +295,6 @@ namespace MistIsle.Runtime
             }
             GUI.Label(new Rect(160, 585, 700, 44), "出战顺序即行动顺序。替换伙伴会消耗战斗中的一次行动。", small);
             if (GUI.Button(new Rect(925, 600, 180, 40), "返回", button)) Session.ReturnFromParty();
-        }
-
-        private void DrawJournal()
-        {
-            BeginWindow("同行图鉴 · 属性、偏好与探索线索");
-            var species = Session.Catalog.Values.Where(s => s.capturable).ToArray();
-            scroll = GUI.BeginScrollView(new Rect(152, 196, 970, 390), scroll, new Rect(0, 0, 940, Mathf.Ceil(species.Length / 3f) * 146));
-            for (int i = 0; i < species.Length; i++)
-            {
-                var s = species[i];
-                float x = (i % 3) * 310, y = (i / 3) * 146;
-                GUI.Box(new Rect(x, y, 300, 138), GUIContent.none, card);
-                DrawCreature(s.speciesId, new Rect(x + 7, y + 10, 85, 100));
-                GUI.Label(new Rect(x + 98, y + 11, 196, 33), s.displayName, body);
-                GUI.Label(new Rect(x + 98, y + 49, 196, 80), (Session.Progress.discoveredSpeciesIds.Contains(s.speciesId) ? "已发现" : "尚未遇见") + " · " + ElementName(s.primaryElement) + "\n" + s.fieldLore, small);
-            }
-            GUI.EndScrollView();
-            CloseButton();
         }
 
         private void DrawStorage()

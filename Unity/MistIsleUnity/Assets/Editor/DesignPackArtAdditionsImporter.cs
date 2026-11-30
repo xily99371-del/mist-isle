@@ -53,6 +53,7 @@ namespace MistIsle.Editor
             ImportRuinsArrival();
             ImportSouthCauseway();
             ImportRuinsCanalBank();
+            ImportRuinsTideCourt();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -194,6 +195,12 @@ namespace MistIsle.Editor
         {
             Import(Source + "RuinsCanalBankV1-source.png", null, "RuinsCanalBankV1", cutoutLongSide: 560);
             Validate("RuinsCanalBankV1");
+        }
+
+        public static void ImportRuinsTideCourt()
+        {
+            Import(Source + "RuinsTideCourtV1-source.png", null, "RuinsTideCourtV1", cutoutLongSide: 1160);
+            Validate("RuinsTideCourtV1");
         }
 
         private static void ValidateLighthouseSummit()
@@ -469,6 +476,7 @@ namespace MistIsle.Editor
             ValidateRuinsArrival();
             Validate("RuinsSouthCausewayV1");
             Validate("RuinsCanalBankV1");
+            Validate("RuinsTideCourtV1");
             Validate("TideSluiceHeadwallV1");
             Validate("TwinSealCausewayV1");
             ValidateForestWaterfall();

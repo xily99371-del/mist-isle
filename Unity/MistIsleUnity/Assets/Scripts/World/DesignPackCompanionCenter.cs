@@ -60,9 +60,18 @@ namespace MistIsle.World
             AddStation("center-station", Mentor, "训练台 · 潮息护航", new Vector2(23.32f, 13.49f));
             AddStation("center-station", Register, "收藏册 · 领取收集奖励", new Vector2(8.5f, 13.48f));
             for (int i = 0; i < PlotFeet.Length; i++)
-                AddStation("center-station", PlotIds[i], "苗圃 " + (i + 1) + " · 播种或采收", PlotFeet[i] + Vector2.down * .25f);
+            {
+                var plot = AddStation("center-station", PlotIds[i], "苗圃 " + (i + 1) + " · 播种或采收", PlotFeet[i] + Vector2.down * .25f);
+                // Both paved approaches activate the same plot. The trough remains solid to the traveler.
+                var rear = new GameObject("Nursery access from the north path") { layer = plot.gameObject.layer };
+                rear.transform.SetParent(plot.transform, false);
+                rear.transform.localPosition = Vector2.up * 1.98f;
+                var reach = rear.AddComponent<CircleCollider2D>();
+                reach.isTrigger = true;
+                reach.radius = .61f;
+            }
 
-            void AddStation(string kind, string id, string prompt, Vector2 point)
+            WorldInteraction AddStation(string kind, string id, string prompt, Vector2 point)
                 => DesignPackWorldBuilder.Interaction(host.transform, layout, kind, id, prompt, point, .61f, onInteract);
         }
 
@@ -83,20 +92,23 @@ namespace MistIsle.World
             };
             var points = new Color32[width * height];
             var paths = new[] {
-                new[] { new Vector2(16, 0), new Vector2(16, 5.5f), new Vector2(15.7f, 9.2f), new Vector2(16, 15.6f) },
-                new[] { new Vector2(5.5f, 4.45f), new Vector2(8.7f, 4.58f), new Vector2(12.1f, 5.62f), new Vector2(16, 5.5f),
-                    new Vector2(19.6f, 5.86f), new Vector2(22.3f, 5.25f), new Vector2(25.1f, 5.18f), new Vector2(27.6f, 8.9f) },
-                new[] { new Vector2(15.7f, 9.2f), new Vector2(19.25f, 8.8f), new Vector2(22.8f, 8.28f), new Vector2(25.1f, 5.18f) }
+                (new[] { new Vector2(16, 0), new Vector2(16, 5.5f), new Vector2(15.7f, 9.2f), new Vector2(16, 15.6f) }, 1f, 2.05f),
+                (new[] { new Vector2(5.5f, 4.45f), new Vector2(8.7f, 4.58f), new Vector2(12.1f, 5.62f), new Vector2(16, 5.5f),
+                    new Vector2(19.6f, 5.86f), new Vector2(22.3f, 5.74f), new Vector2(24.3f, 5.61f), new Vector2(27.15f, 5.89f) }, .72f, 1.62f),
+                (new[] { new Vector2(15.7f, 9.2f), new Vector2(19.25f, 8.8f), new Vector2(22.8f, 8.28f),
+                    new Vector2(24.13f, 7.39f), new Vector2(24.3f, 5.61f) }, .56f, 1.42f),
+                (new[] { new Vector2(20.76f, 5.82f), new Vector2(21.73f, 4.31f), new Vector2(22.04f, 3.06f),
+                    new Vector2(24.3f, 3.06f) }, .53f, 1.34f)
             };
             for (int y = 0; y < height; y++) for (int x = 0; x < width; x++)
             {
                 var p = new Vector2((x + .5f) / samples, (y + .5f) / samples);
                 float path = 0f;
-                foreach (var walk in paths) for (int i = 1; i < walk.Length; i++)
+                foreach (var (walk, inner, outer) in paths) for (int i = 1; i < walk.Length; i++)
                 {
                     Vector2 tangent = walk[i] - walk[i - 1];
                     Vector2 projection = walk[i - 1] + tangent * Mathf.Clamp01(Vector2.Dot(p - walk[i - 1], tangent) / tangent.sqrMagnitude);
-                    path = Mathf.Max(path, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f, 2.05f, Vector2.Distance(projection, p))));
+                    path = Mathf.Max(path, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(inner, outer, Vector2.Distance(projection, p))));
                 }
                 float apron = 1f - Mathf.InverseLerp(0f, 1.3f, Vector2.Distance(p,
                     new Vector2(Mathf.Clamp(p.x, 5.5f, 26.5f), Mathf.Clamp(p.y, 12.37f, 16.8f))));
@@ -194,7 +206,7 @@ namespace MistIsle.World
             Art("Resting companions' awning", "Environment/Tent", new Vector2(6.83f, 8.6f), 3.76f);
             Solid("Shelter supports", new Vector2(6.83f, 9.54f), new Vector2(3f, .61f));
             Art("Keeper's check-in desk", "MapDesignAdditions/TravelerHutDeskV1", new Vector2(8.52f, 4.64f), 1.67f);
-            Solid("Check-in desk", new Vector2(8.52f, 5.04f), new Vector2(1.55f, .45f));
+            Solid("Check-in desk", new Vector2(8.52f, 5.04f), new Vector2(1.48f, .45f));
             foreach (var foot in new[] { new Vector2(3.72f, 5.7f), new Vector2(6.55f, 5.43f), new Vector2(10.57f, 5.85f) })
             {
                 Art("Enclosure rail", "Environment/FenceTimber", foot, 1.17f);

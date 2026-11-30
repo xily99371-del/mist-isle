@@ -9,6 +9,8 @@ namespace MistIsle.Runtime
     {
         private enum CenterLesson { HarborWard, ShellCalm, PrismRelay }
         private CenterLesson centerLesson;
+        private bool showStoredForHerbs;
+        private Vector2 nurseryCareScroll;
 
         private void DrawCenterReveal()
         {
@@ -84,15 +86,37 @@ namespace MistIsle.Runtime
 
         private void DrawForestNurseryCare()
         {
-            GUI.Label(new Rect(159, 197, 956, 66), "森息药草已经成熟。选择一位随身伙伴，获得 "
+            GUI.Label(new Rect(159, 197, 956, 66), "森息药草已经成熟。选择一位伙伴，获得 "
                 + GameSession.ForestNurseryExperience + " 点经验和 " + GameSession.ForestNurseryBond + " 点亲密度。\n"
                 + "照料后留下一份种子，获得花粉 ×" + GameSession.ForestNurserySeedReturn + "。", body);
-            for (int i = 0; i < Session.Party.Members.Count; i++)
+            bool stored = showStoredForHerbs;
+            if (GUI.Button(new Rect(158, 273, 176, 40), "随行伙伴", button)) stored = false;
+            if (GUI.Button(new Rect(350, 273, 176, 40), "寄存伙伴", button)) stored = true;
+            if (stored != showStoredForHerbs)
             {
-                var creature = Session.Party.Members[i];
-                if (DrawCenterCompanionAction(creature, i, Session.ForestNurseryCareRequirement(creature), "用药草照料"))
+                showStoredForHerbs = stored;
+                nurseryCareScroll = Vector2.zero;
+            }
+            DrawRule(new Rect(stored ? 350 : 158, 316, 176, 3), new Color(.30f, .56f, .46f));
+
+            var companions = stored ? Session.Storage.Members : Session.Party.Members;
+            if (companions.Count == 0)
+            {
+                GUI.Label(new Rect(165, 348, 934, 42), stored ? "目前没有寄存的伙伴。" : "目前没有随行的伙伴。", body);
+                return;
+            }
+            const float rowSpacing = 56f;
+            const float viewportHeight = 264f;
+            nurseryCareScroll = GUI.BeginScrollView(new Rect(158, 334, 960, viewportHeight), nurseryCareScroll,
+                new Rect(0, 0, 938, Mathf.Max(viewportHeight, companions.Count * rowSpacing)));
+            for (int i = 0; i < companions.Count; i++)
+            {
+                var creature = companions[i];
+                if (DrawCenterCompanionAction(creature, new Rect(0, i * rowSpacing, 938, 51),
+                    Session.ForestNurseryCareRequirement(creature), "用药草照料"))
                     Session.TendCompanionWithForestHerbs(creature.instanceId);
             }
+            GUI.EndScrollView();
         }
 
         private void DrawCenterTraining()
@@ -130,7 +154,7 @@ namespace MistIsle.Runtime
                     CenterLesson.PrismRelay => (Session.PrismRelayRequirement(creature), "晶尘 ×2 学习"),
                     _ => (Session.HarborWardRequirement(creature), "花粉 ×2、露水 ×1 学习")
                 };
-                if (!DrawCenterCompanionAction(creature, 310 + i * 47, 43, requirement, action)) continue;
+                if (!DrawCenterCompanionAction(creature, new Rect(158, 310 + i * 47, 960, 43), requirement, action)) continue;
                 switch (centerLesson)
                 {
                     case CenterLesson.ShellCalm: Session.TeachShellCalm(creature.instanceId); break;
@@ -141,17 +165,16 @@ namespace MistIsle.Runtime
             CloseButton();
         }
 
-        private bool DrawCenterCompanionAction(CreatureInstance creature, int index, string requirement, string action)
-            => DrawCenterCompanionAction(creature, 260 + index * 57, 51, requirement, action);
-
-        private bool DrawCenterCompanionAction(CreatureInstance creature, float y, float height, string requirement, string action)
+        private bool DrawCenterCompanionAction(CreatureInstance creature, Rect area, string requirement, string action)
         {
-            GUI.Box(new Rect(158, y, 960, height), GUIContent.none, card);
-            DrawCreature(creature.speciesId, new Rect(168, y + 3, height - 6, height - 6));
-            GUI.Label(new Rect(228, y + 5, 565, height - 10), creature.nickname + "  Lv." + creature.level + "   亲密 " + creature.bond, body);
+            GUI.Box(area, GUIContent.none, card);
+            float iconSize = area.height - 6;
+            DrawCreature(creature.speciesId, new Rect(area.x + 10, area.y + 3, iconSize, iconSize));
+            GUI.Label(new Rect(area.x + 70, area.y + 5, area.width - 395, area.height - 10),
+                creature.nickname + "  Lv." + creature.level + "   亲密 " + creature.bond, body);
             bool enabledBefore = GUI.enabled;
             GUI.enabled = enabledBefore && requirement == null;
-            bool clicked = GUI.Button(new Rect(827, y + 4, 281, height - 8), requirement ?? action, button);
+            bool clicked = GUI.Button(new Rect(area.xMax - 291, area.y + 4, 281, area.height - 8), requirement ?? action, button);
             GUI.enabled = enabledBefore;
             return clicked;
         }
@@ -192,6 +215,7 @@ namespace MistIsle.Runtime
                 GUI.Label(new Rect(x + 12, y + 40, 105, 23), label, small);
             }
             GUI.EndScrollView();
+            if (GUI.Button(new Rect(641, 600, 238, 40), "打开同行图鉴", button)) Session.SetPanel(GamePanel.Journal);
             CloseButton();
         }
     }

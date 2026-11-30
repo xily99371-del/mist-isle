@@ -532,6 +532,51 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator AStoredPartnerCanTendTheExistingMatureHerbsWithoutLeavingTheShelter()
+        {
+            ResumeExploration();
+            session.Progress.seals.RecordGuardianVictory("glowglade-warden");
+            session.Progress.storyFlags.Add("M02_RESTORED_CLEARING");
+            session.Inventory.Add("pollen", 2);
+            session.Inventory.Add("dew");
+            for (int i = 0; i < 8; i++)
+            {
+                var partner = new CreatureInstance(session.Catalog["wild-01"], 3, false) { experience = 2, bond = 2 };
+                Assert.That(session.Party.TryAdd(partner), Is.True);
+                session.Deposit(partner);
+            }
+            string residentId = session.Storage.Members[7].instanceId;
+            yield return Interact(Target("M00_STORAGE"));
+            session.FinishCenterReveal();
+            yield return Interact(Target("M00_CENTER_PLOT_A"));
+            session.PlantForestNurseryPlot();
+            var plot = session.GetNurseryPlot(0);
+            Assert.That(plot, Is.Not.Null);
+            session.TendCompanionWithForestHerbs(residentId);
+            Assert.That(session.Storage.Members[7].bond, Is.EqualTo(2), "An immature harvest cannot be used early.");
+            plot.readyAtUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 1;
+            session.Save(false);
+
+            yield return RestartFromDisk();
+            yield return Interact(Target("M00_CENTER_PLOT_A"));
+            session.TendCompanionWithForestHerbs(residentId);
+            session.TendCompanionWithForestHerbs(residentId);
+            Assert.That(session.GetNurseryPlot(0), Is.Null);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(1));
+
+            yield return RestartFromDisk();
+            var resident = session.Storage.Members.Single(member => member.instanceId == residentId);
+            Assert.That(session.Storage.Members.Count, Is.EqualTo(8));
+            Assert.That(session.Party.Members, Has.Count.EqualTo(1));
+            Assert.That(resident.level, Is.EqualTo(4));
+            Assert.That(resident.experience, Is.EqualTo(2));
+            Assert.That(resident.bond, Is.EqualTo(8));
+            Assert.That(session.Storage.Members.Where(member => member.instanceId != residentId).All(member => member.bond == 2), Is.True);
+            Assert.That(session.GetNurseryPlot(0), Is.Null);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(1));
+        }
+
+        [UnityTest]
         public IEnumerator TheShellShoreLessonPersistsAndChangesAnActualWildCapture()
         {
             ResumeExploration(starterId: "crystal-gecko");

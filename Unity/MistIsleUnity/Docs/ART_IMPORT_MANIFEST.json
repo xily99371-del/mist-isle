@@ -727,6 +727,11 @@
     "method": "Independent ImageGen retaining-bank cutout, alpha cleanup and point sampling",
     "runtime_sprites": ["Assets/Resources/Art/MapDesignAdditions/RuinsCanalBankV1.png"]
   },
+  "tidal_ruins_tide_court_art": {
+    "source_record": "Docs/ArtProvenance/TIDAL_RUINS_TIDE_COURT_ART.json",
+    "method": "Independent ImageGen limestone court cutout, alpha cleanup and point sampling",
+    "runtime_sprites": ["Assets/Resources/Art/MapDesignAdditions/RuinsTideCourtV1.png"]
+  },
   "coastal_harbor_market_art": {
     "source_record": "Docs/ArtProvenance/COASTAL_HARBOR_MARKET_ART.json",
     "method": "Four independent transparent pixel props composed around the original market and exit coordinates",

@@ -130,7 +130,7 @@ namespace MistIsle.Runtime
 
         public string ForestNurseryCareRequirement(CreatureInstance creature)
         {
-            if (creature == null) return "请选择一位同行伙伴";
+            if (creature == null) return "请选择一位伙伴";
             if (creature.level >= GrowthRules.LevelCap && creature.bond >= 100) return "成长已满";
             if (Inventory.GetCount("pollen") > int.MaxValue - ForestNurserySeedReturn) return "花粉已满，先腾出位置";
             return null;
@@ -141,7 +141,7 @@ namespace MistIsle.Runtime
             if (!CanUseCenterPanel(GamePanel.CenterNursery)) return;
             var plot = GetNurseryPlot(nurseryPlotIndex);
             if (plot == null || !plot.forestHerbs || NurseryRemaining(plot) > 0) return;
-            var creature = Party.Members.FirstOrDefault(member => member.instanceId == instanceId);
+            var creature = Party.Members.Concat(Storage.Members).FirstOrDefault(member => member.instanceId == instanceId);
             string requirement = ForestNurseryCareRequirement(creature);
             if (requirement != null) { Notify(requirement); return; }
 

@@ -308,6 +308,13 @@ namespace MistIsle.Runtime
                     DrawNamedPin(mapRect, bounds, sluiceShells.ApproachPosition, ready ? "闸底贝屑" : "贝屑恢复中",
                         ready ? new Color(.54f, 1f, .63f) : new Color(.77f, .82f, .85f), -30f);
                 }
+                if (shownChamber == null && !showCenterMap && focusedHabitat.Habitat?.Node.RoomId == selectedRegion.RoomId)
+                {
+                    GUI.Label(new Rect(163, 620, 407, 27), "追寻 " + focusedHabitat.SpeciesName + " · " + focusedHabitat.Habitat.Name, small);
+                    if (Event.current.type == EventType.Repaint)
+                        DrawNamedPin(mapRect, bounds, focusedHabitat.Habitat.ChartPosition,
+                            focusedHabitat.SpeciesName, new Color(.86f, .65f, 1f), -22f);
+                }
                 if (waypoints != null && Event.current.type == EventType.Repaint)
                     foreach (var waypoint in waypoints)
                         if (Session.IsWaypointUnlocked(waypoint.Id))
