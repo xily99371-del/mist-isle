@@ -66,12 +66,32 @@ namespace MistIsle.World
             Render(transform, "South causeway exposed coping", rails, 2, CourtOrder - 4);
 
             AddSteps(transform, new Vector2(44.06f, 23.18f), 2.54f, 2.25f, TideStone);
-            AddArch("Broken causeway arch", new Vector2(68.5f, 29.1f), 4.7f);
+            BuildOpenRuinsArch("Broken causeway arch", new Vector2(68.5f, 29.1f), 4.7f);
+            BuildArchiveLandingTurn();
             Pillar(transform, "West bridge threshold pier", new Vector2(47.7f, 28.76f), .79f, 3.68f, Limestone, false);
             Pillar(transform, "East bridge threshold pier", new Vector2(62.19f, 28.68f), .83f, 3.88f, Limestone, false);
             SpriteProp(transform, "Old supplies lantern", "Environment/Lantern", new Vector2(45.36f, 21.38f), 1.59f);
             ForecourtBorder("Moss on the west supply bluff", "MapDesignAdditions/ForestShrub", new Vector2(42.08f, 22.82f), 1.15f);
             ForecourtBorder("Shells below the old stone steps", "MapDesignAdditions/ShellBankV1", new Vector2(45.17f, 20.17f), .72f);
+        }
+
+        private void BuildArchiveLandingTurn()
+        {
+            var flags = new SurfaceMesh();
+            var weathered = new Color(.89f, .87f, 1f);
+            flags.Quad(new Vector2(62.58f, 26.78f), new Vector2(68.68f, 27.24f),
+                new Vector2(69.28f, 29.08f), new Vector2(62.76f, 28.74f), weathered);
+            flags.Quad(new Vector2(67.13f, 27.97f), new Vector2(69.56f, 28.34f),
+                new Vector2(69.72f, 31.56f), new Vector2(67.21f, 31.76f), weathered);
+            flags.Quad(new Vector2(67.85f, 30.43f), new Vector2(70.89f, 30.12f),
+                new Vector2(74.22f, 33.39f), new Vector2(72.72f, 34.16f), weathered);
+            var landing = new Material(surfaces[2]) { name = "Weathered path through the causeway arch" };
+            landing.SetFloat("_Mode", 18f);
+            owned.Add(landing);
+            Render(transform, "Archive approach turns through the stone arch's real opening", flags, landing, CourtOrder - 3);
+            ForecourtBorder("Lilac quartz on the way up from the southern bridge", "MapDesignAdditions/CrystalClusterV1",
+                new Vector2(66.97f, 28.72f), .83f);
+            ForecourtBorder("Pale blooms at the archive approach turn", "Environment/FlowerWhite", new Vector2(70.39f, 32.8f), .85f);
         }
     }
 }

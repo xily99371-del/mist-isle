@@ -81,6 +81,7 @@ namespace MistIsle.World
             BuildBankFaces();
             BuildCourts();
             BuildLandmarks();
+            BuildArrivalSnailHabitat();
             BuildTideHabitat();
             BuildCrystalHabitat();
             BuildWaterworks();

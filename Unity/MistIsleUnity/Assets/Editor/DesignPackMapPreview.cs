@@ -280,6 +280,12 @@ namespace MistIsle.Editor
                 Save(camera, 1600, 900, Path.Combine(directory, "M03-" + name + "-world-only.png"));
             }
             Shot("west-compass-forecourt", new Vector2(14.7f, 41f));
+            camera.orthographicSize = 5.6f;
+            Shot("arrival-survey-tablet", new Vector2(15.0f, 39.45f));
+            Shot("arrival-north-and-south-fork", new Vector2(19.4f, 41.27f));
+            Shot("arrival-south-branch", new Vector2(24.2f, 36.95f));
+            Shot("south-causeway-east-arch", new Vector2(68.85f, 30.6f));
+            camera.orthographicSize = 8.2f;
             Shot("south-causeway", new Vector2(55, 25.25f));
             Shot("south-causeway-cache-spur", new Vector2(44, 24.9f));
             Shot("temple-podium", new Vector2(29.2f, 56.8f));

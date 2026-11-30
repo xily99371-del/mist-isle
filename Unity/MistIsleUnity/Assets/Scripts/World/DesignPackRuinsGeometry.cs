@@ -6,6 +6,8 @@ namespace MistIsle.World
     internal static class DesignPackRuinsGeometry
     {
         internal const string WaterGate = "M03_WATER_CHANNEL";
+        internal const string ArrivalSurvey = "M03_WEST_ENTRY";
+        internal const string ArrivalSnailSign = "M03_CRYSTAL_SNAIL_SIGN";
         internal const string Conduit = "M03_CONDUIT";
         internal const string NorthExit = "C03_04";
         internal const string NorthPassRecord = "M03_NORTH_EXIT";
@@ -48,6 +50,11 @@ namespace MistIsle.World
         internal static readonly Vector2[] SouthCrossing = {
             new Vector2(34, 31), new Vector2(42, 30), new Vector2(48, 27),
             new Vector2(62, 27), new Vector2(71, 30), new Vector2(77, 36)
+        };
+        internal static readonly Vector2[] SouthArchiveWalk = {
+            SouthCrossing[0], SouthCrossing[1], SouthCrossing[2], SouthCrossing[3],
+            new Vector2(63, 27.35f), new Vector2(68.5f, 28.1f), new Vector2(68.5f, 30.7f),
+            new Vector2(71, 31), SouthCrossing[^1]
         };
         internal static readonly Vector2[] WestPierPath = {
             new Vector2(45, 34), new Vector2(47, 38), WestPier, new Vector2(44, 47), new Vector2(41, 50), new Vector2(38, 51)

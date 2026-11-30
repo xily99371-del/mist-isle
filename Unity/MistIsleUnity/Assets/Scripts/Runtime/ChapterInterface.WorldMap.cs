@@ -21,6 +21,8 @@ namespace MistIsle.Runtime
         private static readonly Color WaypointPinColor = new Color(1f, .56f, .44f);
         private static readonly Color SurveyTrailColor = new Color(.62f, .94f, .91f);
         private static readonly Color FerryRouteColor = new Color(.43f, .76f, 1f);
+        private static readonly Color RuinsTempleRouteColor = new Color(.36f, .87f, 1f);
+        private static readonly Color RuinsArchiveRouteColor = new Color(.85f, .65f, 1f);
         private static readonly Color TwinSealBridgeColor = new Color(1f, .82f, .47f);
         private static readonly Color ForestClearingTrailColor = new Color(.98f, .68f, .83f);
         private static readonly Color ForestLookoutTrailColor = new Color(.50f, .82f, 1f);
@@ -98,7 +100,7 @@ namespace MistIsle.Runtime
             }
             else shownChamber = null;
             bool surveyedRuins = revealed && selectedRegion.Id == "M03" && shownChamber == null
-                && Session.Progress.storyFlags.Contains("M03_WEST_ENTRY");
+                && Session.Progress.storyFlags.Contains(DesignPackRuinsGeometry.ArrivalSurvey);
             bool readCrystalHabitat = revealed && selectedRegion.Id == "M03" && shownChamber == null
                 && Session.Progress.storyFlags.Contains("M03_CRYSTAL_ARCHIVE");
             bool conduitOpen = revealed && selectedRegion.Id == "M03" && shownChamber == null
@@ -130,7 +132,7 @@ namespace MistIsle.Runtime
                     : "营地 ↔ 潮风小径\n小径向北接林地，向东接遗迹";
                 GUI.Label(new Rect(163, 263, 388, 75), shownChamber?.Name ?? (showCenterMap ? "海岸伙伴中心\n储物棚前往院馆" : subtitle), body);
                 string regionNote = surveyedRuins
-                    ? "北路上潮汐神殿，南石桥通晶簇档案馆。\n西桥头下方的旧巡路补给箱 · " + (ruinsCacheTaken ? "已领" : "未取")
+                    ? "蓝线 · 北阶去潮汐神殿\n紫线 · 经南桥去晶簇档案馆\n西桥头下方的补给箱 · " + (ruinsCacheTaken ? "已领" : "未取")
                         + (habitat != null ? "\n晶角蜗牛喜欢莓果团。" : "")
                     : habitat != null ? habitatHint : surveyedTidewind
                     ? "沿虚线下望台往南，读背风坡补给牌，再去石坡脚下采露草。\n进新区域后可展开那一带的航图。"
@@ -194,8 +196,7 @@ namespace MistIsle.Runtime
                 if (habitat != null || surveyedForest || readCrystalHabitat || readTideHabitat) mapLegend += "\n淡紫色：已记录的伙伴栖地";
                 if (tidewindRoutesKnown) mapLegend += "\n浅青线：绕路　金色线：已开捷径" + (surveyedTidewind ? "\n灰紫线：尚未开启" : "");
                 if (headwaterKnown) mapLegend += "\n水蓝线：双瀑东岸回环";
-                if (surveyedRuins) mapLegend += "\n浅青虚线：双翼路线";
-                if (ferryChart) mapLegend += (surveyedRuins ? "　" : "\n") + (sluiceOpen ? "蓝色虚线：浮台水路" : "灰色虚线：浮台待通");
+                if (ferryChart) mapLegend += sluiceOpen ? "\n蓝色虚线：浮台水路" : "\n灰色虚线：浮台待通";
                 if (twinSealCrossingOpen) mapLegend += "\n金色虚线：两座圆庭之间的石桥";
                 if (forestReturnOpen) mapLegend += "\n紫色虚线：南阶回路";
                 if (forestClearingFound) mapLegend += (forestReturnOpen ? "　" : "\n") + "粉色虚线：花圃支路";
@@ -364,23 +365,23 @@ namespace MistIsle.Runtime
             if (Event.current.type != EventType.Repaint) return;
 
             Vector2 LocalPoint(Vector2 point) => MapPoint(mapRect, bounds, region.Origin + point);
-            var crossing = DesignPackRuinsGeometry.SouthCrossing;
-            DrawChartPath(mapRect, bounds, region.Origin, RuinsArchiveTrail, SurveyTrailColor);
-            DrawChartDashes(LocalPoint(RuinsArchiveTrail[RuinsArchiveTrail.Length - 1]), LocalPoint(crossing[0]), SurveyTrailColor);
-            DrawChartPath(mapRect, bounds, region.Origin, crossing, SurveyTrailColor);
-            DrawChartPath(mapRect, bounds, region.Origin, RuinsTempleTrail, SurveyTrailColor);
+            var crossing = DesignPackRuinsGeometry.SouthArchiveWalk;
+            DrawChartPath(mapRect, bounds, region.Origin, RuinsArchiveTrail, RuinsArchiveRouteColor);
+            DrawChartDashes(LocalPoint(RuinsArchiveTrail[RuinsArchiveTrail.Length - 1]), LocalPoint(crossing[0]), RuinsArchiveRouteColor);
+            DrawChartPath(mapRect, bounds, region.Origin, crossing, RuinsArchiveRouteColor);
+            DrawChartPath(mapRect, bounds, region.Origin, RuinsTempleTrail, RuinsTempleRouteColor);
 
             if (DesignPackCatalog.TryGetInteraction("M03_TIDE_TEMPLE", out var temple))
             {
                 DrawChartDashes(LocalPoint(RuinsTempleTrail[RuinsTempleTrail.Length - 1]),
-                    MapPoint(mapRect, bounds, temple.ApproachPosition), SurveyTrailColor);
-                DrawNamedPin(mapRect, bounds, temple.ApproachPosition, "潮汐神殿", SurveyTrailColor);
+                    MapPoint(mapRect, bounds, temple.ApproachPosition), RuinsTempleRouteColor);
+                DrawNamedPin(mapRect, bounds, temple.ApproachPosition, "潮汐神殿", RuinsTempleRouteColor);
             }
             if (DesignPackCatalog.TryGetInteraction("M03_CRYSTAL_ARCHIVE", out var archive))
             {
                 DrawChartDashes(LocalPoint(crossing[crossing.Length - 1]),
-                    MapPoint(mapRect, bounds, archive.ApproachPosition), SurveyTrailColor);
-                DrawNamedPin(mapRect, bounds, archive.ApproachPosition, "晶簇档案馆", SurveyTrailColor);
+                    MapPoint(mapRect, bounds, archive.ApproachPosition), RuinsArchiveRouteColor);
+                DrawNamedPin(mapRect, bounds, archive.ApproachPosition, "晶簇档案馆", RuinsArchiveRouteColor);
             }
             if (DesignPackCatalog.TryGetInteraction(RuinsCausewayCache, out var cache))
             {
@@ -570,7 +571,7 @@ namespace MistIsle.Runtime
             {
                 "M01" => ("M01_FOREST_SCOUT_SIGN", "M01_ENCOUNTER_GRASS", "露栗团鼠",
                     "露栗团鼠 · 苔藓系\n它在北路指引东北的高草活动。\n结伴后可帮忙接根桥。"),
-                "M03" => ("M03_CRYSTAL_SNAIL_SIGN", "M03_CRYSTAL_SNAIL_SIGHTING", "晶角蜗牛",
+                "M03" => (DesignPackRuinsGeometry.ArrivalSnailSign, "M03_CRYSTAL_SNAIL_SIGHTING", "晶角蜗牛",
                     "晶角蜗牛 · 晶能系\n罗盘前庭东北，喜欢莓果团。"),
                 _ => (null, null, null, null)
             };

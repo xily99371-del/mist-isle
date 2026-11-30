@@ -72,6 +72,17 @@ namespace MistIsle.World
             bool northPlaque = node.SourceId == DesignPackRuinsGeometry.NorthPassRecord;
             var record = new GameObject("Readable world record");
             record.transform.SetParent(interactionRoot, false);
+            if (node.SourceId == DesignPackRuinsGeometry.ArrivalSurvey)
+            {
+                var tablet = Resources.Load<Sprite>("Art/MapDesignAdditions/RuinsArrivalTabletV1");
+                DesignPackWorldBuilder.Prop(record.transform, "Ruins route tablet", tablet,
+                    Vector2.up * .04f, 1.52f, Resources.Load<Material>("Settings/MistIsleSpriteLit"));
+                var stoneFoot = record.AddComponent<BoxCollider2D>();
+                stoneFoot.offset = new Vector2(0f, .2f);
+                stoneFoot.size = new Vector2(1.06f, .32f);
+                interactionRoot.GetComponent<WorldInteraction>().RegisterInteractionBody(stoneFoot);
+                return;
+            }
             // StoneWall.png is a narrow ground strip in the existing import, not a readable upright tablet.
             AddProp(record.transform, sign ? "Old patrol sign" : "Island record board", "Signpost",
                 Vector2.up * .12f, northPlaque ? 1.16f : 1.6f, Color.white);

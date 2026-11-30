@@ -1,0 +1,40 @@
+{
+  "imported": "2026-11-30",
+  "generator": "Built-in image_gen",
+  "designReference": "地图设计包2 M03 Tidal Ruins Blueprint west entrance/compass forecourt, and the parallel Tide Temple and Crystal Archive branches.",
+  "import": "Unity transparent alpha and matte cleanup, point sampling, bottom-center pivot, uncompressed 16 PPU, no mipmaps.",
+  "assets": [
+    {
+      "role": "Limestone arrival court",
+      "source": "Assets/Art/MapDesignAdditions/Source/RuinsArrivalCompassV1-source.png",
+      "sourcePixels": [
+        1586,
+        992
+      ],
+      "sourceSHA256": "eaadba5c49f5c9b8c936d0fd01650881bbc0c65a987ace134065220d626bdf42",
+      "output": "Assets/Resources/Art/MapDesignAdditions/RuinsArrivalCompassV1.png",
+      "pixels": [
+        746,
+        418
+      ],
+      "outputSHA256": "377f98631bb050753ab00c546721053824cb602a47c6debc6a9fb98236ffa06d",
+      "prompt": "Draw a single independent transparent pixel-art architectural environment sprite for the original Mist Isle RPG. An old maritime compass court raised on a pale weathered limestone drum, designed for the west fork of the Tidal Ruins. Camera is the game's straight-on three-quarter overhead view, no diagonal isometry. Shape is a wide shallow ellipse, total width about 1.6 times the total height including the retaining face. Three quarters of the image height is open visible walkable paving on top, a pale silver-ivory courtyard with blue-lavender-gray seams and cut limestone courses with varied worn edges. A centered small but clear slate-blue nautical compass rose with brass tips and slim concentric blue/bronze rings lies FLUSH in the stone, reserve the entire center and side routes free. The south/front edge has a clear wide entrance recess in the center, framed by the ends of low retaining stone cheeks, opening occupying about 26% of the total width so a separate stone staircase can dock against it. Limestone coping tapers away at the central west edge and at two points in the right half, the upper east and lower east, for three separate paths to continue off the platform without gates. Show a solid shadowed front retaining face below surrounding paving and thin natural moss only in the masonry joints. Weathered pale marine stone, slightly cool gray blue middle shadows, crisp readable small chunky pixels and strong muted sunlight from the upper left. Individual complete sprite surrounded by true transparent alpha. No buildings, columns, sign or lettering, lamps, flowers above ankle height, screen text, island, sky or water, no projecting stairs because stairs are a separate in-game asset. No outlines at the image edge, fake checkerboard, cast shadow mat, gradated glow or floating shapes."
+    },
+    {
+      "role": "Carved route tablet",
+      "source": "Assets/Art/MapDesignAdditions/Source/RuinsArrivalTabletV1-source.png",
+      "sourcePixels": [
+        1312,
+        1199
+      ],
+      "sourceSHA256": "8b5ed7b697de321c6afe18cebde2f32d09dce40f1692ae38e4562ac6f8ab012c",
+      "output": "Assets/Resources/Art/MapDesignAdditions/RuinsArrivalTabletV1.png",
+      "pixels": [
+        188,
+        226
+      ],
+      "outputSHA256": "8255ce328f92fcd37b07c933645b457cb096bdf5b6a32aabf52b88b9ce1e71a0",
+      "prompt": "An independent transparent prop for the original top-down 2D pixel RPG Mist Isle, for the Tidal Ruins nautical fork. A single waist-high ancient navigator's lectern made from broad light gray salt-worn ashlar limestone, stone plinth connected to its slightly tilted stone face, blue-gray carved lower relief and a bronze rim. Top face tipped toward us, clearly visible from a 3/4 top-down game camera. Two large cut-in symbols on its face in widely spaced separate shallow relief panels, a clear pale-blue curl of breaking water in the upper left and a muted lavender faceted double crystal in the lower right, joined by a simple tiny center compass junction mark etched into the same stone. Symbols integrated in stone without large magical lighting. Broad solid support at foot, a few pixels of sparse sea moss at lower seams. Elegant hand-clustered late-16-bit crisp square pixels, weathered but legible alongside ivory stone ruins, strongest light upper left. An isolated single whole object on true transparent RGBA with transparent margins. No text or letters, no floor piece, no separate book, no wood, no glowing aura, no clouds, no color field, no haze, no shadow beyond base and no other objects, full sprite visible."
+    }
+  ]
+}

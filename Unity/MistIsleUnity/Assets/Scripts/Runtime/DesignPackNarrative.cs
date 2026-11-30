@@ -235,11 +235,11 @@ namespace MistIsle.Runtime
                 case "M02_CHEST": return Lines(
                     L("narrator", "古树旁的箱盖没有上锁，封条却仔细护着里面的物资。纸条上的字被水晕开了，只剩‘雨后巡路’四个字。"),
                     L("traveler", "带上路上需要的，再把能通行的消息带回去。"));
-                case "M03_WEST_ENTRY": return Lines(
-                    L("narrator", "罗盘前庭的导览石刻着两条路。向北上石阶是潮汐神殿，向东南走南石桥，过水道后向东就是晶簇档案馆。两翼可以任选先后。"),
-                    L("traveler", "西桥头还有一条向南下行的小路，通到旧巡路补给箱。我把分岔抄进航图。前庭东北的路牌则记着晶角蜗牛的踪迹。"));
-                case "M03_CRYSTAL_SNAIL_SIGN": return Lines(
-                    L("narrator", "巡路人的木牌指向东边几步外的石地：‘晶角蜗牛会来这里晒壳，喜欢莓果团。靠近后等它把触角伸出来。’"),
+                case DesignPackRuinsGeometry.ArrivalSurvey: return Lines(
+                    L("narrator", "沿海贝路标向北上阶，是潮汐神殿。循紫晶路标向东南，过南石桥就能去晶簇档案馆。两翼可以任选先后。"),
+                    L("traveler", "西桥头下方是旧巡路补给箱。过桥后走断拱的门洞，再向东。前庭东北的石窝有晶角蜗牛。我把分岔抄进航图。"));
+                case DesignPackRuinsGeometry.ArrivalSnailSign: return Lines(
+                    L("narrator", "木牌指向东北几步外、长着两簇石英的岩脚。晶角蜗牛会在这里晒壳，喜欢莓果团。靠近按 E，可以停下来观察它。"),
                     L("traveler", "晶能系伙伴能接通档案馆的导能机关。要是它今天躲起来了，先去看看前庭，过一会儿再回来。"));
                 case "M03_TIDE_TEMPLE": return Lines(
                     L("narrator", "神殿的水位尺旁刻着三种走水方式：西槽直泄，东槽回蓄，中槽分流。下面是巡路人的提醒：‘留浅湾的缓水，也留出浮台的靠泊线。’"),

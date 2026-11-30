@@ -405,11 +405,19 @@ namespace MistIsle.Runtime
             Progress.pendingStoryId = id;
             bool survey = id == DesignPackTidewindGeometry.Lookout && Progress.roomId == "coast-0";
             bool headwater = id == DesignPackNarrative.TidewindHeadwaterMark && Progress.roomId == "coast-0";
+            bool ruinsSurvey = id == DesignPackRuinsGeometry.ArrivalSurvey && Progress.roomId == "tidal-0";
             Action<int> framePage = survey ? FrameTidewindSurvey : null;
             if (headwater)
             {
                 Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;
                 framePage = page => FocusStory(origin + (page == 0 ? new Vector2(33f, 44.45f) : new Vector2(31.75f, 48.45f)));
+            }
+            if (ruinsSurvey || id == DesignPackRuinsGeometry.ArrivalSnailSign && Progress.roomId == "tidal-0")
+            {
+                Vector2 origin = DesignPackCatalog.GetMap("M03").Origin;
+                framePage = ruinsSurvey
+                    ? page => FocusStory(origin + (page == 0 ? new Vector2(19.4f, 41.27f) : new Vector2(24.2f, 36.95f)))
+                    : _ => FocusStory(origin + new Vector2(22.4f, 43.05f));
             }
             if (id == DesignPackRuinsGeometry.Conduit && Progress.roomId == "tidal-0")
             {
@@ -435,6 +443,7 @@ namespace MistIsle.Runtime
             SayPages(pages, () => {
                 bool newSurvey = survey && !TidewindLookoutSurveyed;
                 bool newHeadwater = headwater && !Progress.storyFlags.Contains(id);
+                bool newRuinsSurvey = ruinsSurvey && !Progress.storyFlags.Contains(id);
                 bool newShellLesson = id == DesignPackNarrative.CampShellSign && !ShellCalmTrainingUnlocked;
                 if (!Progress.storyFlags.Contains(id)) Progress.storyFlags.Add(id);
                 Progress.pendingStoryId = null;
@@ -447,6 +456,7 @@ namespace MistIsle.Runtime
                 }
                 if (newSurvey) Notify("航图已记录北林门、东侧遗迹路和背风坡补给支路。按 M 查看。");
                 if (newHeadwater) Notify("航图已记下双瀑东岸的小路。按 M 查看。");
+                if (newRuinsSurvey) Notify("航图已记录神殿、档案馆与西桥头支路。按 M 查看。");
                 if (newShellLesson) Notify("已记录贝声安抚的方法。伙伴中心训练台可查看。");
                 Save(false);
                 after?.Invoke();

@@ -709,6 +709,14 @@
       "Assets/Resources/Art/MapDesignAdditions/LighthouseSlateSkerryV1.png"
     ]
   },
+  "tidal_ruins_arrival_art": {
+    "source_record": "Docs/ArtProvenance/TIDAL_RUINS_ARRIVAL_ART.json",
+    "method": "Independent ImageGen compass court and route tablet, cleaned alpha and point sampling",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/RuinsArrivalCompassV1.png",
+      "Assets/Resources/Art/MapDesignAdditions/RuinsArrivalTabletV1.png"
+    ]
+  },
   "coastal_harbor_market_art": {
     "source_record": "Docs/ArtProvenance/COASTAL_HARBOR_MARKET_ART.json",
     "method": "Four independent transparent pixel props composed around the original market and exit coordinates",

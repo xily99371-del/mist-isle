@@ -116,6 +116,8 @@ namespace MistIsle.Tests
             Assert.That(sensor.Current, Is.SameAs(arrival), "The compass court lost its original readable route record.");
             Assert.That(sensor.TryInteractCurrent(), Is.True);
             Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            var atlasView = Camera.main.GetComponent<CoastalCamera>();
+            Assert.That(atlasView.FocusPoint, Is.EqualTo(origin + new Vector2(19.4f, 41.27f)));
             Assert.That(session.DialogueText, Does.Contain("向北"));
             Assert.That(session.DialogueText, Does.Contain("潮汐神殿"));
             Assert.That(session.DialogueText, Does.Contain("南石桥"));
@@ -123,11 +125,15 @@ namespace MistIsle.Tests
             Assert.That(session.DialoguePageCount, Is.EqualTo(2));
             yield return new WaitForSecondsRealtime(.18f);
             session.AdvanceDialogue();
+            Assert.That(atlasView.FocusPoint, Is.EqualTo(origin + new Vector2(24.2f, 36.95f)));
             Assert.That(session.DialogueText, Does.Contain("旧巡路补给箱"));
             Assert.That(session.DialogueText, Does.Contain("西桥头"));
+            Assert.That(session.DialogueText, Does.Contain("断拱的门洞"));
             Assert.That(session.Progress.storyFlags, Does.Not.Contain("M03_WEST_ENTRY"),
                 "The route record was saved before its actual second page finished.");
             yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(atlasView.FocusPoint, Is.Null);
+            Assert.That(Camera.main.orthographicSize, Is.EqualTo(5.6f).Within(.01f));
 
             // The north arm remains a normal walk, while the south arm reaches the
             // crystal wing without opening the unrelated sluice or either guardian.
