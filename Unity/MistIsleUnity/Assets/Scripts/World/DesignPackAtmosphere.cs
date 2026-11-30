@@ -64,7 +64,8 @@ namespace MistIsle.World
         {
             MapId = id; bounds = worldBounds; sourceMapRoot = mapRoot;
             authoredSurface = mapRoot.GetComponentInChildren<DesignPackTidewindScene>() != null ||
-                mapRoot.GetComponentInChildren<DesignPackForestComposition>() != null;
+                mapRoot.GetComponentInChildren<DesignPackForestComposition>() != null ||
+                mapRoot.GetComponentInChildren<DesignPackLighthouseScene>() != null;
             random = new System.Random(3819 + id[2] * 97);
             effects = new GameObject("Local lights and layered motion").transform;
             effects.SetParent(transform, false);

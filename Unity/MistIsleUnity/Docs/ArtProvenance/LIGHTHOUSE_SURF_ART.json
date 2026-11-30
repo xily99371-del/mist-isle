@@ -1,0 +1,40 @@
+{
+  "imported": "2026-11-30",
+  "generator": "Built-in image_gen",
+  "designReference": "地图设计包2 M04 Lighthouse Courtyard Blueprint, surf against the cliff below the three waterfalls and small natural offshore rocks.",
+  "import": "Unity alpha and matte cleanup, point-sampled texture, bottom-center sprite pivot, 16 PPU, no mipmaps or compression. The wave sprite is sampled by LighthouseSea.shader. The skerry sprite is composed between the water and foreground rock layers.",
+  "assets": [
+    {
+      "role": "Cold white breaker",
+      "source": "Assets/Art/MapDesignAdditions/Source/LighthouseBreakerFoamV1-source.png",
+      "sourcePixels": [
+        2172,
+        724
+      ],
+      "sourceSHA256": "e843b36345e8c4b9396cab8cd2ba0ecc156bf73e5167506a28d434a41fe55487",
+      "output": "Assets/Resources/Art/MapDesignAdditions/LighthouseBreakerFoamV1.png",
+      "pixels": [
+        514,
+        58
+      ],
+      "outputSHA256": "01ca6390accac6367b564cbd0abab194e41923b3522038acb90207d9bfc562ff",
+      "prompt": "Create exactly one independent transparent shoreline breaker sprite for the original 2D pixel adventure game Mist Isle. This is a reusable art texture for a Unity UV strip wrapping a cliff toe. Landscape canvas, let the painted alpha cutout fill a 5:1 wide narrow footprint with 6 percent transparent breathing room on each side. Straight horizontal line across the center from left to right, viewed at a high 3/4 top-down angle. A line of cold ivory and pale cyan-white surf breaks into small, twisting hooked foam islands. A second weaker broken strand trails parallel toward the bottom of the image and dissolves into a few pale blue speckles. Work in clean readable clusters of square pixels with stepped edges, like printed late 16-bit environmental objects. Break the crest into three or four uneven lengths with actual transparent interruptions and softly irregular endpoints, avoiding perfect repeated S shapes. Crest has light grey-blue shadow pixels and pale glowing small edges. Open ocean is a completely absent transparent alpha background, including holes between clusters. This is not an illustration of a view or an ocean tile: no solid water or teal bed, no rock, no sand, no splash tower, no reflection below it, no shadows outside foam, no haze, no gradients, no black lines, no labels, no multiple rows of sprite sheet frames. True RGBA alpha."
+    },
+    {
+      "role": "Natural slate skerry",
+      "source": "Assets/Art/MapDesignAdditions/Source/LighthouseSlateSkerryV1-source.png",
+      "sourcePixels": [
+        1536,
+        1024
+      ],
+      "sourceSHA256": "b72b205ef76dd72d8bbd5c3401f6705e9dd91630489268632f7e0148a44250c2",
+      "output": "Assets/Resources/Art/MapDesignAdditions/LighthouseSlateSkerryV1.png",
+      "pixels": [
+        450,
+        252
+      ],
+      "outputSHA256": "2ad74955ce43755c021ec2edeb7e70edbb8177fa402e5c5544a016d1d7d420e9",
+      "prompt": "One independent transparent environment prop for the original Mist Isle 2D pixel RPG. A tiny cluster of three unequal NATURAL blue-slate sea skerries at the base of a tall lighthouse island. This is an individual natural coastline sprite, not a level, front view or sheet. A high 3/4 top-down video game camera can see the top faces. Shape is one connected group of sloped angular chunky low rocks with a dominant left-of-center jagged boulder, a lower rounded right rock, and a few angular pebbles attached at the base. Natural basalt cleavage in darker indigo and desaturated sapphire faces, warm blue-gray sky-facing bevels, subtle little olive lichen on one broad surface, altitude low and footing wide so this does not resemble a column, tower or ruined architectural pedestal. Palette midnight indigo at the waterline, bright blue slate and cool lavender in the middle, controlled saturation. Crisply stepped 16-bit oil-paint-like pixel clusters and distinct flat angular planes from top-left sunlight, comfortably matches drawn pixel landscape sprites. PNG with actual RGBA transparent background and an even 10% transparent border. Entire single rock group visible. No water, foam, sea surface, waves, shape beneath, land, backdrop, gradient, typography, architecture, figures, flowers, foliage canopies, elaborate carving, textures over empty pixels, or framing."
+    }
+  ]
+}

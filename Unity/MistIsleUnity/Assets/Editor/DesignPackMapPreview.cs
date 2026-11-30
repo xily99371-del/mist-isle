@@ -153,7 +153,7 @@ namespace MistIsle.Editor
         private static void CaptureLighthouse(Camera camera, CoastalWorldLayout layout, GameObject root, string directory)
         {
             Vector2 origin = DesignPackCatalog.GetMap("M04").Origin;
-            camera.orthographicSize = 38f;
+            camera.orthographicSize = 40.75f;
             camera.aspect = 80f / 76f;
             camera.transform.position = new Vector3(origin.x + 40, origin.y + 38, -10f);
             Save(camera, 1280, 1216, Path.Combine(directory, "M04-island-world-only.png"));
@@ -172,6 +172,10 @@ namespace MistIsle.Editor
             Shot("south-landing-ascent", new Vector2(36.55f, 13.52f));
             Shot("west-cloister-ascent", new Vector2(25f, 39.10f));
             Shot("west-cloister-cache", new Vector2(16.7f, 41.30f));
+            Shot("west-headland-surf", new Vector2(6.78f, 37.54f));
+            Shot("east-headland-surf", new Vector2(73.55f, 29.25f));
+            Shot("outer-east-skerries", new Vector2(72.1f, 62.9f));
+            Shot("south-cliff-gardens", new Vector2(34.4f, 20.2f));
             lighthouse.SetWestRelayRestored(true);
             Shot("west-cloister-relit", new Vector2(23.3f, 39.15f));
             lighthouse.SetWestRelayRestored(false);

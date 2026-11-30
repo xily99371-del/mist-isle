@@ -701,6 +701,14 @@
       "Assets/Resources/Art/MapDesignAdditions/LighthouseWestKeeperLecternV1.png"
     ]
   },
+  "lighthouse_surf_art": {
+    "source_record": "Docs/ArtProvenance/LIGHTHOUSE_SURF_ART.json",
+    "method": "Independent ImageGen breakers and natural skerries, cleaned alpha and point sampling",
+    "runtime_sprites": [
+      "Assets/Resources/Art/MapDesignAdditions/LighthouseBreakerFoamV1.png",
+      "Assets/Resources/Art/MapDesignAdditions/LighthouseSlateSkerryV1.png"
+    ]
+  },
   "coastal_harbor_market_art": {
     "source_record": "Docs/ArtProvenance/COASTAL_HARBOR_MARKET_ART.json",
     "method": "Four independent transparent pixel props composed around the original market and exit coordinates",

@@ -58,13 +58,14 @@ namespace MistIsle.World
             var shader = Resources.Load<Shader>("Art/MapDesignAdditions/RuinsMasonry");
             var stone = Resources.Load<Texture2D>("Art/DesignPack/Tiles/Lighthouse/Tile_026");
             var cliff = Resources.Load<Texture2D>("Art/MapDesignAdditions/CoastalSlateFaceV1");
+            var cascade = Resources.Load<Texture2D>("Art/MapDesignAdditions/TidewindHeadwaterFallV1");
             var mask = Shoreline();
             surfaces = new Material[19];
             for (int mode = 0; mode < surfaces.Length; mode++)
             {
                 var material = new Material(shader) { name = "Lighthouse surface " + mode };
                 material.SetFloat("_Mode", mode);
-                material.SetTexture("_Stone", mode == 6 ? cliff : stone);
+                material.SetTexture("_Stone", mode switch { 6 => cliff, 16 => cascade, _ => stone });
                 material.SetTexture("_Shoreline", mask);
                 material.SetVector("_MapExtent", new Vector4(80, 64, 0, 0));
                 material.SetFloat("_ClifftopGrass", 1);
@@ -75,17 +76,12 @@ namespace MistIsle.World
             var paving = new DesignPackSurfaceMesh();
             paving.Rect(new Rect(0, 0, 80, 64), Ivory);
             Draw(transform, "Sun-worn cliff paving", paving, 0, -31999);
-            var sea = new DesignPackSurfaceMesh();
-            sea.Rect(new Rect(0, 0, 80, 64), Color.white);
-            Draw(transform, "Animated deep sea on the real shoreline", sea, 5, -31900);
-            var horizon = new DesignPackSurfaceMesh();
-            horizon.Rect(new Rect(0, 64, 80, 18), Color.white);
-            Draw(transform, "Open sea beyond the summit", horizon, 8, -31900);
             tileWater = water.GetComponent<TilemapRenderer>();
             tileWater.enabled = false;
 
             BuildCliffs();
-            DesignPackLighthouseHeadlands.Build(this);
+            var shores = DesignPackLighthouseHeadlands.Build(this, spriteLit);
+            DesignPackLighthouseSea.Build(this, spriteLit, mask, shores.West, shores.East, shores.Plunges);
             southLandingArch = DesignPackLighthouseSouthLanding.Build(this, spriteLit);
             BuildWalkableFeatures(layout);
             westRelaySignal = DesignPackLighthouseCloister.Build(this);
@@ -97,6 +93,7 @@ namespace MistIsle.World
             BuildGate();
             BuildTower();
             BuildFoliage();
+            DesignPackLighthouseCliffGardens.Build(this);
             SetInsertedSeals(0);
             SetRecovered(false);
         }
@@ -143,7 +140,6 @@ namespace MistIsle.World
         private void BuildCliffs()
         {
             var terraces = new DesignPackSurfaceMesh();
-            var banks = new DesignPackSurfaceMesh();
             foreach (int baseY in new[] { 15, 28, 48, 57 })
                 for (int x = 2; x < 78;)
                 {
@@ -153,16 +149,6 @@ namespace MistIsle.World
                     float height = baseY == 57 ? 1.75f : baseY == 28 ? 3.45f : 2.85f;
                     AddRockFace(terraces, start, x, baseY - .14f, height);
                 }
-            for (int y = 4; y < 63; y++)
-                for (int x = 1; x < 79;)
-                {
-                    if (Wet(x, y) || !Wet(x, y - 1)) { x++; continue; }
-                    int start = x++;
-                    while (x < 79 && x - start < 5 && !Wet(x, y) && Wet(x, y - 1)) x++;
-                    float height = 1.85f + Mathf.Abs(Mathf.Sin(y * .31f + start * .43f)) * 2.25f;
-                    AddRockFace(banks, start, x, y - height, height);
-                }
-            Draw(transform, "Continuous coastal rock faces", banks, 6, FloorOrder - 13);
             Draw(transform, "Continuous upper cliff shelves", terraces, 6, FloorOrder + 21);
         }
 
@@ -388,6 +374,9 @@ namespace MistIsle.World
         }
 
         internal void Draw(Transform parent, string name, DesignPackSurfaceMesh data, int mode, int order)
+            => Draw(parent, name, data, surfaces[mode], order);
+
+        internal void Draw(Transform parent, string name, DesignPackSurfaceMesh data, Material material, int order)
         {
             if (data.IsEmpty) return;
             var host = Child(parent, name);
@@ -395,9 +384,11 @@ namespace MistIsle.World
             materialsAndMeshes.Add(mesh);
             host.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = host.gameObject.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = surfaces[mode];
+            renderer.sharedMaterial = material;
             renderer.sortingOrder = order;
         }
+
+        internal void TrackAsset(UnityEngine.Object asset) => materialsAndMeshes.Add(asset);
 
         public void SetInsertedSeals(int count)
         {

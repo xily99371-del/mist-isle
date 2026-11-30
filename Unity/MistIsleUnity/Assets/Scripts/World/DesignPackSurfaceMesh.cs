@@ -16,13 +16,13 @@ namespace MistIsle.World
             => Quad(new Vector2(rect.xMin, rect.yMin), new Vector2(rect.xMax, rect.yMin),
                 new Vector2(rect.xMax, rect.yMax), new Vector2(rect.xMin, rect.yMax), color);
 
-        internal void Quad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color color)
+        internal void Quad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color color, float startU = 0f, float endU = 1f)
         {
             int first = vertices.Count;
-            Add(a, Vector2.zero, color);
-            Add(b, Vector2.right, color);
-            Add(c, Vector2.one, color);
-            Add(d, Vector2.up, color);
+            Add(a, new Vector2(startU, 0f), color);
+            Add(b, new Vector2(endU, 0f), color);
+            Add(c, new Vector2(endU, 1f), color);
+            Add(d, new Vector2(startU, 1f), color);
             triangles.Add(first); triangles.Add(first + 1); triangles.Add(first + 2);
             triangles.Add(first); triangles.Add(first + 2); triangles.Add(first + 3);
         }

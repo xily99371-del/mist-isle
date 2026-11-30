@@ -49,6 +49,7 @@ namespace MistIsle.Editor
             ImportLighthouseCrossing();
             ImportLighthouseResonanceTerrace();
             ImportLighthouseSummit();
+            ImportLighthouseSurf();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -152,6 +153,19 @@ namespace MistIsle.Editor
             Import(Source + "LighthouseSummitDaisV1-source.png", null, "LighthouseSummitDaisV1", cutoutLongSide: 1056);
             Import(Source + "LighthouseAshlarStairV1-source.png", null, "LighthouseAshlarStairV1", cutoutLongSide: 488);
             ValidateLighthouseSummit();
+        }
+
+        public static void ImportLighthouseSurf()
+        {
+            Import(Source + "LighthouseBreakerFoamV1-source.png", null, "LighthouseBreakerFoamV1", cutoutLongSide: 512);
+            Import(Source + "LighthouseSlateSkerryV1-source.png", null, "LighthouseSlateSkerryV1", cutoutLongSide: 448);
+            ValidateLighthouseSurf();
+        }
+
+        private static void ValidateLighthouseSurf()
+        {
+            Validate("LighthouseBreakerFoamV1");
+            Validate("LighthouseSlateSkerryV1");
         }
 
         private static void ValidateLighthouseSummit()
@@ -423,6 +437,7 @@ namespace MistIsle.Editor
             ValidateLighthouseCrossing();
             Validate("LighthouseResonanceTerraceV1");
             ValidateLighthouseSummit();
+            ValidateLighthouseSurf();
             Validate("TideSluiceHeadwallV1");
             Validate("TwinSealCausewayV1");
             ValidateForestWaterfall();
