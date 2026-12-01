@@ -47,11 +47,11 @@ namespace MistIsle.World
 
         private void Build(Material material)
         {
-            // The existing approved wharf is the join between the upper landing and its offset neck.
+            // The narrow wharf ends at its own deck edge. Only the ramp fascia hangs below the higher deck.
             var landing = DesignPackWorldBuilder.PlaceArt(transform, "M00_SPAWN_DOCK_Art", "MapDesignAdditions/Dock",
-                new Rect(9.14f, 7.1f, 2.72f, 2.32f), material, -31487);
+                new Rect(Neck.xMin + .06f, Neck.yMin, Neck.width - .12f, Neck.height), material, -31487);
             DesignPackWorldBuilder.PlaceArt(transform, "Upper landing ramp", "MapDesignAdditions/CampLandingRampV1",
-                new Rect(9.88f, 8.7f, 4.24f, 2.65f), material, -31493);
+                new Rect(Ramp.xMin, Ramp.yMin - .21f, Ramp.width, Ramp.height + .41f), material, -31493);
             Rect source = landing.sprite.rect;
             // Reuse the original pile from the wharf sprite for the seaward supports.
             var pile = Sprite.Create(landing.sprite.texture, new Rect(source.x + 86, source.y + 2, 18, 80),
@@ -91,7 +91,7 @@ namespace MistIsle.World
             RenderTimber("Shadowed exposed dock fascia", new[]
             {
                 new Rect(8f, 3.67f, 7f, .33f), new Rect(12f, 2.67f, 3f, .33f),
-                new Rect(12f, 8.68f, 2f, .32f)
+                new Rect(Neck.xMax, Ramp.yMin - .35f, Ramp.xMax - Neck.xMax, .25f)
             }, 10, -31502, shader, timber);
         }
 

@@ -79,6 +79,8 @@ namespace MistIsle.Editor
                 Save(camera, 1600, 900, Path.Combine(directory, "M00-harbor-market-world-only.png"));
                 camera.transform.position = new Vector3(16.9f, 21.2f, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M00-harbor-market-approach-world-only.png"));
+                camera.transform.position = new Vector3(18.25f, 24.25f, -10f);
+                Save(camera, 1600, 900, Path.Combine(directory, "M00-harbor-market-stair-and-wall-world-only.png"));
                 camera.transform.position = new Vector3(54.0f, 25.15f, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M00-east-trail-world-only.png"));
                 foreach (string landmark in new[] { "M02_ANCIENT_GROVE", "M02_WATERFALL_LOOKOUT", "M02_ROOT_BRIDGE" }) {

@@ -155,6 +155,39 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator MarketKeepsTheExactNativeCounterFootAfterReloadAndAllowsNormalTrade()
+        {
+            ResumeExploration();
+            var counterFoot = new Vector2(13.700706f, 26.705004f);
+            Assert.That(session.Saves.TryLoad(session.Catalog, out var oldMarketSave, out var reason), Is.True, reason);
+            oldMarketSave.hasPosition = true;
+            oldMarketSave.playerX = counterFoot.x;
+            oldMarketSave.playerY = counterFoot.y;
+            Assert.That(session.Saves.Save(oldMarketSave, out reason), Is.True, reason);
+            yield return RestartFromDisk();
+
+            Assert.That(session.Progress.roomId, Is.EqualTo("camp-0"));
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, counterFoot), Is.LessThan(.01f));
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            Assert.That(PlayerFootprintSafety.IsClear(feet, counterFoot, session.World.GetBounds("camp-0")), Is.True);
+            yield return new WaitForSecondsRealtime(.24f);
+            var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+            Assert.That(sensor.Current, Is.SameAs(Target("M00_SUPPLY_SHOP")));
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Shop));
+
+            int balance = session.Inventory.GetCount(ShopCatalog.CurrencyItemId);
+            session.BuySupply("berry-treat");
+            Assert.That(session.Inventory.GetCount("berry-treat"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(balance - 8));
+            session.ClosePanel();
+            yield return RestartFromDisk();
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, counterFoot), Is.LessThan(.01f));
+            Assert.That(session.Inventory.GetCount("berry-treat"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(balance - 8));
+        }
+
+        [UnityTest]
         public IEnumerator TheCampShopExchangesAGatheredShellForNurseryPollenAndSavesItForALegacyJourney()
         {
             ResumeExploration(openingStage: OpeningStage.None);

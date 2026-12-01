@@ -47,6 +47,7 @@ namespace MistIsle.World
             Place("Walkable timber market deck and south ramp", Art + "HarborMarketDeckV1", deck,
                 GroundOrder, new Color(.99f, .96f, .89f));
             shade.Disc(new Vector2(16.75f, 24.0f), new Vector2(5.43f, 1.64f), new Color(.21f, .20f, .13f, .56f));
+            BuildDeckRetainingWall();
             Body("West loading stair post", new Vector2(12.13f, 22.76f), new Vector2(.42f, .44f));
             Body("East loading stair post", new Vector2(16.16f, 22.84f), new Vector2(.36f, .40f));
 
@@ -56,8 +57,8 @@ namespace MistIsle.World
             shade.Disc(new Vector2(16.60f, 26.72f), new Vector2(5.03f, 1.11f), new Color(.22f, .14f, .09f, .53f));
 
             Cargo("Left freight barrels", "Barrel", new Vector2(11.54f, 26.86f), .94f, new Vector2(.55f, .40f));
-            Cargo("Box of outbound coastal supplies", "Crate", new Vector2(21.62f, 26.18f), .84f, new Vector2(.62f, .43f));
-            Cargo("Eastern empty freight barrel", "Barrel", new Vector2(22.33f, 26.51f), .82f, new Vector2(.50f, .36f));
+            Cargo("Box of outbound coastal supplies", "Crate", new Vector2(21.33f, 26.79f), .84f, new Vector2(.62f, .43f));
+            Cargo("Eastern empty freight barrel", "Barrel", new Vector2(22.10f, 27.01f), .82f, new Vector2(.50f, .36f));
             Place("West timber apron end under the shop canopy", EnvironmentArt + "RockSmall",
                 new Rect(10.98f, 25.76f, 1.03f, .59f), GroundOrder + 4, CoastalStone);
             Place("Moss at the east end of the shop apron", Art + "ForestShrub",
@@ -66,6 +67,20 @@ namespace MistIsle.World
             Prop("Supply market's warm stock lamp", EnvironmentArt + "Lantern", lamp, 1.70f);
             DesignPackLighthouseScene.PointLight(transform, "Warm lamplight under the supply canopy", lamp + Vector2.up * .91f,
                 new Color(1f, .80f, .51f), 5.40f, .24f);
+        }
+
+        private void BuildDeckRetainingWall()
+        {
+            var wall = new GameObject("Foundation-Southeast market deck retaining wall", typeof(PolygonCollider2D));
+            wall.transform.SetParent(collision, false);
+            // Follow the projected toe and coping of the painted wall. The south stair
+            // ends at the first post, and the pavement connects to the deck behind the last.
+            wall.GetComponent<PolygonCollider2D>().points = new[] {
+                new Vector2(15.88f, 22.76f), new Vector2(17.52f, 22.77f), new Vector2(18.70f, 23.02f),
+                new Vector2(20.93f, 24.18f), new Vector2(22.62f, 25.54f), new Vector2(22.68f, 27.25f),
+                new Vector2(21.06f, 26.13f), new Vector2(18.53f, 24.41f), new Vector2(17.35f, 24.10f),
+                new Vector2(15.82f, 24.17f)
+            };
         }
 
         private void BuildUnloadingShelter(DesignPackSurfaceMesh shade)

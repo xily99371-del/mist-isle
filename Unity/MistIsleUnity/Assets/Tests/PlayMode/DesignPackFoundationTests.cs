@@ -190,6 +190,11 @@ namespace MistIsle.Tests
             var deck = root.GetComponentsInChildren<SpriteRenderer>().Single(item => item.name == "Walkable timber market deck and south ramp");
             Assert.That(deck.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/HarborMarketDeckV1")));
             Assert.That(deck.sortingOrder, Is.LessThan(canopy.sortingOrder));
+            var wall = Foundation("Southeast market deck retaining wall");
+            yield return SolidLeg(new Vector2(18.5f,22f), new Vector2(18.5f,24.7f), wall);
+            yield return ClearLeg(new Vector2(14.6f,21.9f), new Vector2(14.6f,26.35f));
+            yield return ClearLeg(new Vector2(20.35f,26.35f), new Vector2(20.35f,27.9f));
+            yield return ClearLeg(new Vector2(22.5f,27.9f), new Vector2(20.35f,27.9f));
             yield return ClearLeg(new Vector2(12.5f,26.35f),new Vector2(20.5f,26.35f));
             yield return ClearLeg(new Vector2(12.5f,26.35f),new Vector2(12.5f,29.7f));
             yield return ClearLeg(new Vector2(20.5f,26.35f),new Vector2(20.5f,29.7f));
@@ -427,6 +432,12 @@ namespace MistIsle.Tests
             var grounding = camp.GetComponentInChildren<DesignPackGrounding>();
             Assert.That(grounding.ReceivesShadowAt(new Vector2(9f, 5f)), Is.True);
             Assert.That(grounding.ReceivesShadowAt(new Vector2(17.5f, 10.5f)), Is.False);
+            var landingArt = camp.GetComponentsInChildren<SpriteRenderer>();
+            var dockArt = landingArt.Single(renderer => renderer.name == "M00_SPAWN_DOCK_Art");
+            var rampArt = landingArt.Single(renderer => renderer.name == "Upper landing ramp");
+            Assert.That(dockArt.bounds.max.y, Is.EqualTo(9f).Within(.02f));
+            Assert.That(rampArt.bounds.min.x, Is.EqualTo(10f).Within(.02f));
+            Assert.That(rampArt.bounds.max.x, Is.EqualTo(14f).Within(.02f));
             foreach (var cell in new[] { new Vector3Int(17,10,0), new Vector3Int(52,5,0) })
             {
                 Assert.That(water.HasTile(cell), Is.True, "A wading shelf is drawn dry.");
@@ -435,6 +446,7 @@ namespace MistIsle.Tests
             }
             yield return ClearLeg(new Vector2(9,5), new Vector2(10.65f,5.45f));
             yield return ClearLeg(new Vector2(10.65f,5.45f), new Vector2(10.65f,10.65f));
+            yield return SolidLeg(new Vector2(13.06f, 9.45f), new Vector2(13.06f, 8.47f), sea);
             yield return ClearLeg(new Vector2(11.1f,9.68f), new Vector2(13.67f,9.68f));
             yield return ClearLeg(new Vector2(13.67f,9.68f), new Vector2(13.67f,11.75f));
             yield return ClearLeg(new Vector2(13.5f,5.45f), new Vector2(13.5f,3.35f));

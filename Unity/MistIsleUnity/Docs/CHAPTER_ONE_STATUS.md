@@ -2,7 +2,7 @@
 
 目标：第一章完整版，18–24 个可收集形态、四枚封印、观测者终局与初始伙伴超进化；60–90 分钟为尚待实际游玩验证的目标。
 
-当前分支为 **unity/design-pack-world**。本地 **0.4.65** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.65/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.65-20261202.zip`。完整地图包和第一章仍待逐区制作及验收。
+当前分支为 **unity/design-pack-world**。本地 **0.4.66** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.66/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.66-20261202.zip`。完整地图包和第一章仍待逐区制作及验收。
 
 ## 已接入的内容
 
@@ -43,6 +43,10 @@
 Unity 独立产品名与 persistentDataPath，**本轮仍为schema 4 / mapContentVersion 1**，原美术与既有迁移档保留。支持schema1/2/3迁移，保留队伍、寄存、封印、背包和开场进度；旧18房绝对坐标切到相应新图安全入口。迁移前原文件另存内容寻址 `.before-map-v1.*.history`，不被后续自动存档备份轮换抹去。当前格式保存采集刷新时刻、故事交接、到访图和一次性宝箱；中断的成功剧情可重播而不重复奖励。超额伙伴转寄存、坏档备份回退、未来版本拒读及新旅程归档继续保留。
 
 原 C/raylib v3.0.1 源码、发行文件与二进制旧档保持隔离。所有新内容均在 Unity/MistIsleUnity；当前工作分支unity/design-pack-world继承开场返工分支，未经用户另行授权不合并main。
+
+## 0.4.66 补给店台阶、挡墙与旧档
+
+市场东南挡墙的实体沿原图的墙脚和台沿布置。右侧货箱和空桶移回木台内，正面木阶与东侧通道可走。南栈桥和坡道按原深水与可走面的边缘调整。234 项 EditMode、155 项相关 PlayMode 及另一次 5 项定向 PlayMode 通过。定向复验 0.4.65 实机存档脚位、购买扣款、道具数量与二次读档。Windows x64 构建零错误，证据在 `Builds/Verification/20261202-design-0466`。
 
 ## 0.4.65 草地渲染与建筑落位
 
