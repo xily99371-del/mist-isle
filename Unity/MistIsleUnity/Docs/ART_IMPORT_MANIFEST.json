@@ -732,6 +732,11 @@
     "method": "Independent ImageGen limestone court cutout, alpha cleanup and point sampling",
     "runtime_sprites": ["Assets/Resources/Art/MapDesignAdditions/RuinsTideCourtV1.png"]
   },
+  "forest_sanctuary_and_spore_treat_art": {
+    "source_record": "Docs/ArtProvenance/FOREST_SANCTUARY_AND_SPORE_TREAT_ART.json",
+    "method": "Independent ImageGen forest foundation and inventory food cutouts with point sampling",
+    "runtime_sprites": ["Assets/Resources/Art/MapDesignAdditions/ForestSanctuarySouthTerraceV1.png", "Assets/Resources/Art/MapDesignAdditions/ShiguangSporeTreatV1.png"]
+  },
   "coastal_harbor_market_art": {
     "source_record": "Docs/ArtProvenance/COASTAL_HARBOR_MARKET_ART.json",
     "method": "Four independent transparent pixel props composed around the original market and exit coordinates",

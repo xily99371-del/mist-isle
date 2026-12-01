@@ -512,8 +512,10 @@ namespace MistIsle.Tests
             Assert.That(Target(id).CanInteract && lamp.isActiveAndEnabled, Is.True,
                 "The optional overlook harvest was locked behind the Forest Seal.");
             int pollen = session.Inventory.GetCount("pollen");
+            int spores = session.Inventory.GetCount(GameCatalog.MistSporesId);
             yield return Interact(id);
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(pollen + 2));
+            Assert.That(session.Inventory.GetCount(GameCatalog.MistSporesId), Is.EqualTo(spores + 1));
             Assert.That(Target(id).CanInteract || cluster.gameObject.activeSelf || lamp.isActiveAndEnabled, Is.False);
             long ready = session.Progress.nodeRefreshStates.Single(value => value.id == id).availableAtUtc;
             Assert.That(ready - DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Is.InRange(158L, 160L));
@@ -526,6 +528,7 @@ namespace MistIsle.Tests
             cluster = root.GetComponentsInChildren<DesignPackForestSporeCluster>(true).Single();
             lamp = cluster.GetComponentInChildren<Light2D>(true);
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(pollen + 2));
+            Assert.That(session.Inventory.GetCount(GameCatalog.MistSporesId), Is.EqualTo(spores + 1));
             Assert.That(session.Progress.nodeRefreshStates.Single(value => value.id == id).availableAtUtc, Is.EqualTo(ready));
             Assert.That(Target(id).CanInteract || cluster.gameObject.activeSelf || lamp.isActiveAndEnabled, Is.False,
                 "Restoring the saved harvest respawned its new artwork or light.");
@@ -534,8 +537,10 @@ namespace MistIsle.Tests
             yield return new WaitForSecondsRealtime(1.15f);
             Assert.That(Target(id).CanInteract && cluster.gameObject.activeSelf && lamp.isActiveAndEnabled, Is.True);
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(pollen + 2), "Relighting paid out a duplicate harvest.");
+            Assert.That(session.Inventory.GetCount(GameCatalog.MistSporesId), Is.EqualTo(spores + 1));
             yield return Interact(id);
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(pollen + 4));
+            Assert.That(session.Inventory.GetCount(GameCatalog.MistSporesId), Is.EqualTo(spores + 2));
             Assert.That(cluster.gameObject.activeSelf || lamp.isActiveAndEnabled, Is.False);
         }
 

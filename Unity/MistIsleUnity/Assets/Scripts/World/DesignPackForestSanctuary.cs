@@ -5,7 +5,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace MistIsle.World
 {
-    internal sealed class DesignPackForestSanctuary : MonoBehaviour
+    internal sealed partial class DesignPackForestSanctuary : MonoBehaviour
     {
         private const int FloorOrder = -29910;
         private const string ArtRoot = "MapDesignAdditions/";
@@ -40,6 +40,7 @@ namespace MistIsle.World
             var stone = Resources.Load<Texture2D>("Art/DesignPack/Tiles/Forest/Tile_026");
             ward = Material(shader, stone, 11, "Living forest seal");
             BuildGlades();
+            BuildSanctuaryTerrain(shader, stone);
             BuildCourt();
             BuildSealGate(layout);
             BuildReturn(layout);
@@ -78,7 +79,9 @@ namespace MistIsle.World
             Rect rect = DesignPackForestGeometry.NorthThreshold;
             Vector2 point = new Vector2(rect.center.x, 61.45f);
             float archHeight = Arch("Forest seal gate stone frame", "ForestSealGateV1", point, 8.55f);
-            Place("Forest seal threshold stairs", "IslandStoneSteps", new Rect(rect.center.x - 2.525f, rect.yMin - 1.3f, 5.05f, 4.06f), FloorOrder);
+            var stairs = Place("Forest seal threshold stairs", "LighthouseAshlarStairV1",
+                new Rect(rect.center.x - 2.525f, rect.yMin - 1.63f, 5.05f, 3.46f), FloorOrder + 1);
+            stairs.color = new Color(.91f, .95f, .88f);
             var barrier = DesignPackWorldBuilder.Box(transform, "FieldBarrier-" + DesignPackForestGeometry.SealGate, rect.center, rect.size);
             var leaves = new DesignPackSurfaceMesh();
             var portal = new Rect(-2.17f, -.46f, 4.34f, Mathf.Min(archHeight * .73f, 5.1f));
@@ -97,12 +100,12 @@ namespace MistIsle.World
             Prop(barrier.transform, "Thick sleeping forest roots", "Environment/Log", new Vector2(0f, -.44f), 1.65f);
             Prop(barrier.transform, "Forest gate brambles", ArtRoot + "ForestShrub", new Vector2(-1.28f, -.11f), 1.66f);
             Prop(barrier.transform, "Forest gate leaf mass", ArtRoot + "ForestShrub", new Vector2(1.1f, -.21f), 1.52f);
-            Place("Sanctuary return stair", "CampHutStoneStairV1",
-                new Rect(rect.center.x - 2.24f, 42.05f, 4.48f, 2.93f), FloorOrder);
             var guide = Child(transform, "Reopened loop to ancient tree");
             Prop(guide, "New gold flowers on return path", ArtRoot + "ForestGlowFlowers", new Vector2(81.7f, 43.24f), .88f);
+            Prop(guide, "Young flowers at the east turn out of the arena", ArtRoot + "ForestGlowFlowers",
+                new Vector2(83.78f, 45.86f), .68f);
             PointLight(guide, "Forest seal return stair light", rect.center, ForestGold, 4.1f, .22f);
-            foreach (var lamp in new[] { new Vector2(84.8f, 39.9f), new Vector2(87.5f, 34.45f) })
+            foreach (var lamp in new[] { new Vector2(84.14f, 46.72f), new Vector2(84.8f, 39.9f), new Vector2(87.5f, 34.45f) })
             {
                 Prop(guide, "Relit eastern patrol lamp", "Environment/Lantern", lamp, 1.58f);
                 PointLight(guide, "Warm light on the eastern return path", lamp + Vector2.up * .95f, ForestGold, 4.1f, .19f);

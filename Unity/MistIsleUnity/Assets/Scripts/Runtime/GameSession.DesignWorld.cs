@@ -213,7 +213,12 @@ namespace MistIsle.Runtime
                 case "resource":
                     if (!NodeAvailable(id)) { Notify("这里的资源还在恢复。 "); return true; }
                     if (string.IsNullOrEmpty(node.ItemId)) { Notify("这处资源尚未配置。 "); return true; }
+                    bool hasMistSpores = id == DesignPackForestSporeCluster.ResourceId;
+                    if (hasMistSpores && (Inventory.GetCount(GameCatalog.MistSporesId) == int.MaxValue
+                        || Inventory.GetCount(node.ItemId) > int.MaxValue - node.Amount))
+                    { Notify("背包里的花粉或瀑雾孢粉已满。"); return true; }
                     Inventory.Add(node.ItemId, node.Amount);
+                    if (hasMistSpores) Inventory.Add(GameCatalog.MistSporesId);
                     DepleteNode(id, node.RespawnSeconds);
                     int recovered = 0;
                     if (id == "M02_RECOVERY_HERBS")
@@ -224,6 +229,7 @@ namespace MistIsle.Runtime
                             recovered += companion.currentHp - before;
                         }
                     string harvest = "采集 " + GameCatalog.ItemName(node.ItemId) + " ×" + node.Amount;
+                    if (hasMistSpores) harvest += "、瀑雾孢粉 ×1";
                     if (MarkTidewindSample(id)) harvest += "。一份可交到营地补给商店。";
                     Notify(harvest + (id == "M02_RECOVERY_HERBS" ? recovered > 0 ? "，草香让伙伴共恢复体力 " + recovered + "。" : "。轻取花穗，留下的根还会再开。" : ""));
                     opening.CheckIngredients(); Save(false); return true;
@@ -284,8 +290,8 @@ namespace MistIsle.Runtime
                     }
                     if (node.SourceId == DesignPackLighthouseGeometry.Plaza) { InsertLighthouseSeal(); return true; }
                     if (node.SourceId == DesignPackLighthouseGeometry.Gate) { OpenLighthouseGate(); return true; }
-                    if (node.SourceId == "M00_SHIGUANG_STATION")
-                    { SayPages(DesignPackNarrative.Observe(node.SourceId), () => SetPanel(GamePanel.Campfire)); return true; }
+                    if (node.SourceId == ShiguangWorkbenchId && Progress.roomId == node.RoomId)
+                    { OpenShiguangWorkbench(); return true; }
                     ObserveDesignStory(node.SourceId); Save(false); return true;
                 default: return false;
             }

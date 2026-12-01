@@ -532,6 +532,55 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheLookoutNotesUnlockSporeTreatsAtShiguangsWorkbenchAndTrackRealSpentSupplies()
+        {
+            ResumeExploration();
+            session.Inventory.Add("berry", 2);
+            session.Inventory.Add("dew", 2);
+            session.Inventory.Add(GameCatalog.MistSporesId);
+            yield return Interact(Target("M00_SHIGUANG_STATION"));
+            yield return ReadDialogue();
+            Assert.That(session.AtShiguangWorkbench, Is.True);
+            Assert.That(session.ShiguangSporeTreatUnlocked, Is.False);
+            session.Craft(session.ShiguangSporeTreatRecipe);
+            Assert.That(session.Inventory.GetCount(GameCatalog.MistSporesId), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount(GameCatalog.SporeTreatId), Is.Zero);
+            session.ClosePanel();
+
+            Assert.That(session.ChangeRoom("glowglade-0", false), Is.True);
+            yield return Interact(Target("M02_WATERFALL_LOOKOUT"));
+            Assert.That(session.ShiguangSporeTreatUnlocked, Is.False);
+            yield return ReadDialogue();
+            Assert.That(session.ShiguangSporeTreatUnlocked, Is.True);
+            yield return Interact(Target("M02_LOOKOUT_SPORES"));
+            Assert.That(session.Inventory.GetCount(GameCatalog.MistSporesId), Is.EqualTo(2));
+            Assert.That(session.ChangeRoom("camp-0", false), Is.True);
+            yield return Interact(Target("M00_CAMPFIRE"));
+            Assert.That(session.AtShiguangWorkbench, Is.False);
+            session.Craft(session.ShiguangSporeTreatRecipe);
+            Assert.That(session.Inventory.GetCount(GameCatalog.SporeTreatId), Is.Zero);
+            session.ClosePanel();
+
+            yield return Interact(Target("M00_SHIGUANG_STATION"));
+            Assert.That(session.AtShiguangWorkbench, Is.True);
+            session.Craft(session.ShiguangSporeTreatRecipe);
+            Assert.That(session.Inventory.GetCount(GameCatalog.SporeTreatId), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount(GameCatalog.MistSporesId), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("berry"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(1));
+            session.ClosePanel();
+
+            yield return Interact(Target("M00_SUPPLY_SHOP"));
+            int coins = session.Inventory.GetCount(ShopCatalog.CurrencyItemId);
+            session.SellSupply(GameCatalog.MistSporesId);
+            yield return RestartFromDisk();
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(coins + 3));
+            Assert.That(session.Inventory.GetCount(GameCatalog.MistSporesId), Is.Zero);
+            Assert.That(session.Inventory.GetCount(GameCatalog.SporeTreatId), Is.EqualTo(1));
+            Assert.That(session.ShiguangSporeTreatUnlocked && !session.AtShiguangWorkbench, Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator AStoredPartnerCanTendTheExistingMatureHerbsWithoutLeavingTheShelter()
         {
             ResumeExploration();

@@ -34,7 +34,6 @@ namespace MistIsle.World
             }
             AddMeadowLight(transform, "Reflected spring light", DesignPackForestGeometry.EastSpringBasin + Vector2.up * .9f,
                 new Color(.54f, .87f, 1f), 4.2f, .30f);
-            BuildReturnTerrace();
         }
 
         private void BuildEastSpringWater()
@@ -49,21 +48,6 @@ namespace MistIsle.World
             Vector2 pool = DesignPackForestGeometry.EastSpringBasin;
             rings.Rect(new Rect(pool.x - 1.36f, pool.y - .26f, 2.72f, 1.28f));
             Render("Springwater ripples at the base of the cascade", rings, 4, -30986);
-        }
-
-        private void BuildReturnTerrace()
-        {
-            Rect stair = DesignPackForestGeometry.SouthThreshold;
-            var banks = new Batch();
-            var caps = new Batch();
-            Tier(banks, caps, new[] {
-                new Vector2(77.68f, 43.42f), new Vector2(79.13f, 43.28f), new Vector2(stair.xMin, 43.47f)
-            }, 1.27f);
-            Tier(banks, caps, new[] {
-                new Vector2(stair.xMax, 43.48f), new Vector2(86.74f, 43.26f), new Vector2(88.15f, 43.39f)
-            }, 1.30f);
-            Render("Connected stair cheek walls built into the south court scarp", banks, 9, -30990);
-            Render("Mossy caps of the south steps", caps, 9, -30989);
         }
 
         internal static void AttachEastDewLight(GameObject visual, Vector2 foot)

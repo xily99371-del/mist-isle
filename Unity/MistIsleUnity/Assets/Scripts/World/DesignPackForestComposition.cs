@@ -128,11 +128,9 @@ namespace MistIsle.World
             var rock = new Batch();
             foreach (Rect wall in DesignPackForestGeometry.RimWalls)
                 AddScarp(rock, wall, 2.7f);
-            foreach (Rect wall in DesignPackForestGeometry.CourtWalls)
-                AddScarp(rock, wall, wall.yMin == 43f ? 3.2f : 2.38f);
             AddScarp(rock, new Rect(62f, 2f, 5f, 19f), 2f);
             AddScarp(rock, new Rect(31f, 35f, 2.8f, 6f), 1.9f);
-            Render("Continuous forest perimeter and sanctuary escarpments", rock, 9, -31005);
+            Render("Continuous forest perimeter and interior escarpments", rock, 9, -31005);
         }
 
         private static void AddScarp(Batch rock, Rect wall, float height)

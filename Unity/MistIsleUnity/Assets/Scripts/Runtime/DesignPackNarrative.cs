@@ -106,7 +106,7 @@ namespace MistIsle.Runtime
             {
                 case "glowglade-warden": return Lines(
                     L("narrator", "花冠鹿灵收起枝冠，将森印轻轻推向你。根系中的微光沿着圆台四周铺开，南边的枝栅让出了归路。"),
-                    L("traveler", "我会告诉营地的人，这条路可以一起照看了。回去时走南阶，顺着东岸泉边的路过根桥。药草要留根，走路也慢一点。"),
+                    L("traveler", "我会告诉营地的人，这条路可以一起照看了。先沿圆庭东缘绕过鹿灵，再走南阶，经东岸林泉和根桥回来。"),
                     L("narrator", "古树环庭的森息药草也舒展开花穗。轻取花粉，草香能让受伤的伙伴缓一口气。萤火草甸北缘的苔径重新亮起来了，沿着它往西，护苗人的旧木牌还在等你。"));
                 case "tidal-warden": return Lines(
                     L("narrator", twinCrossingOpen
@@ -373,9 +373,9 @@ namespace MistIsle.Runtime
 
         internal static StoryLine[] ForestWaterfallNotes(bool shortcutOpen) => Lines(
             L("narrator", "瀑布的水沿潮风小径流向海边。巡路人刻下提醒：‘水声变小时，先看上游的根。’"),
-            L("traveler", shortcutOpen
-                ? "沿观景台东侧的新根径就能回古树。学会育苗后，栏边一簇瀑雾孢粉加一份露水，正好播一槽森息药草。"
-                : "东侧根径还断着，回去要走西崖石阶。栏边一簇瀑雾孢粉有两份花粉，学会育苗后，再加一份露水就能播一槽森息药草。"));
+            L("traveler", (shortcutOpen ? "沿东侧新根径就能回古树。" : "东侧根径还断着，回去要走西崖石阶。")
+                + "栏边可采两份花粉和一份孢粉。两份花粉加一份露水，正好播一槽森息药草。"),
+            L("narrator", "栏杆上有拾光的配方。孢粉、野莓、露水各一份。\n在工作台做成雾孢莓团，野生伙伴吃下后会放松些。"));
 
         internal static StoryLine[] SluiceTrialValveNotes(bool west, bool sluiceOpen)
         {

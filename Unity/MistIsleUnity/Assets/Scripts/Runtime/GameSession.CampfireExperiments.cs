@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MistIsle.Creatures;
 using MistIsle.Items;
 using MistIsle.World;
 using UnityEngine;
@@ -7,6 +8,9 @@ namespace MistIsle.Runtime
 {
     public sealed partial class GameSession
     {
+        private const string ShiguangWorkbenchId = "M00_SHIGUANG_STATION";
+        private CampfireRecipe sporeTreatRecipe;
+        private bool usingShiguangWorkbench;
         private readonly List<CampfireRecipe> campfireNotebook = new List<CampfireRecipe>();
         private readonly Dictionary<int, CampfireRecipe> discoveredMixtures = new Dictionary<int, CampfireRecipe>();
         private readonly HashSet<string> discoveredMaterials = new HashSet<string>();
@@ -14,6 +18,23 @@ namespace MistIsle.Runtime
 
         public bool CampfireExperimentsUnlocked => OpeningPhase == OpeningStage.Complete
             || OpeningPhase == OpeningStage.None && Party.Count > 0;
+
+        public bool AtShiguangWorkbench => usingShiguangWorkbench && Panel == GamePanel.Campfire && Progress.roomId == "camp-0";
+        public bool ShiguangSporeTreatUnlocked => CampfireExperimentsUnlocked
+            && Progress.storyFlags.Contains(DesignPackNarrative.ForestWaterfallLookout);
+        public CampfireRecipe ShiguangSporeTreatRecipe => sporeTreatRecipe ??= GameCatalog.CreateSporeTreatRecipe();
+
+        private void OpenShiguangWorkbench()
+        {
+            void Open()
+            {
+                usingShiguangWorkbench = true;
+                SetPanel(GamePanel.Campfire);
+            }
+
+            if (Progress.storyFlags.Contains(ShiguangWorkbenchId)) Open();
+            else ObserveDesignStory(ShiguangWorkbenchId, Open);
+        }
 
         public IReadOnlyList<CampfireRecipe> CampfireNotebook
         {
@@ -109,6 +130,10 @@ namespace MistIsle.Runtime
             discoveredMaterials.Clear();
         }
 
-        private void OnDestroy() => ClearCampfireNotebook();
+        private void OnDestroy()
+        {
+            ClearCampfireNotebook();
+            if (sporeTreatRecipe != null) Destroy(sporeTreatRecipe);
+        }
     }
 }

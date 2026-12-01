@@ -54,6 +54,7 @@ namespace MistIsle.Editor
             ImportSouthCauseway();
             ImportRuinsCanalBank();
             ImportRuinsTideCourt();
+            ImportForestSanctuary();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -201,6 +202,19 @@ namespace MistIsle.Editor
         {
             Import(Source + "RuinsTideCourtV1-source.png", null, "RuinsTideCourtV1", cutoutLongSide: 1160);
             Validate("RuinsTideCourtV1");
+        }
+
+        public static void ImportForestSanctuary()
+        {
+            Import(Source + "ForestSanctuarySouthTerraceV1-source.png", null, "ForestSanctuarySouthTerraceV1", cutoutLongSide: 1320);
+            Import(Source + "ShiguangSporeTreatV1-source.png", null, "ShiguangSporeTreatV1", cutoutLongSide: 108, trimSaturatedMatte: false);
+            ValidateForestSanctuary();
+        }
+
+        private static void ValidateForestSanctuary()
+        {
+            Validate("ForestSanctuarySouthTerraceV1");
+            Validate("ShiguangSporeTreatV1");
         }
 
         private static void ValidateLighthouseSummit()
@@ -388,7 +402,7 @@ namespace MistIsle.Editor
         }
 
         private static void Import(string sourcePath, RectInt? reviewedRect, string name, bool cleanForestMatte = false,
-            string outputFolder = Output, int cutoutLongSide = 0)
+            string outputFolder = Output, int cutoutLongSide = 0, bool trimSaturatedMatte = true)
         {
             if (!File.Exists(sourcePath)) throw new FileNotFoundException("Map art addition source was not copied into the project.", sourcePath);
             var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
@@ -400,7 +414,7 @@ namespace MistIsle.Editor
                 Color32[] all = source.GetPixels32();
                 bool KeepPixel(Color32 pixel)
                 {
-                    if (cutoutLongSide > 0) return SolidCutoutPixel(pixel);
+                    if (cutoutLongSide > 0) return trimSaturatedMatte ? SolidCutoutPixel(pixel) : pixel.a >= 128;
                     return pixel.a >= 16 && !(cleanForestMatte && ForestSheetMatte(pixel));
                 }
                 int left = rect.width, right = -1, bottom = rect.height, top = -1;
@@ -477,6 +491,7 @@ namespace MistIsle.Editor
             Validate("RuinsSouthCausewayV1");
             Validate("RuinsCanalBankV1");
             Validate("RuinsTideCourtV1");
+            ValidateForestSanctuary();
             Validate("TideSluiceHeadwallV1");
             Validate("TwinSealCausewayV1");
             ValidateForestWaterfall();

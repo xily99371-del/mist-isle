@@ -40,6 +40,83 @@ namespace MistIsle.Tests
                 () => 0f, BattleKind.Guardian);
         }
 
+        [TestCase(0, .423f, BattleOutcome.Captured)]
+        [TestCase(0, .425f, BattleOutcome.Ongoing)]
+        [TestCase(1, .60f, BattleOutcome.Captured)]
+        [TestCase(-1, .20f, BattleOutcome.Ongoing)]
+        public void SporeTreatHasItsOwnNeutralAffinityButRespectsFoodPreferences(int preference, float roll, BattleOutcome outcome)
+        {
+            var species = NeutralWildFoodSpecies();
+            if (preference > 0) species.preferredFoodIds.Add(GameCatalog.SporeTreatId);
+            if (preference < 0) species.dislikedFoodIds.Add(GameCatalog.SporeTreatId);
+            var inventory = new Inventory();
+            inventory.Add(GameCatalog.SporeTreatId);
+            var battle = new BattleSession(CreateParty(3), catalog, inventory, new CreatureInstance(species, 1, false), () => roll);
+
+            Assert.That(battle.TryAct(BattleAction.Feed, GameCatalog.SporeTreatId).Outcome, Is.EqualTo(outcome));
+            Assert.That(inventory.GetCount(GameCatalog.SporeTreatId), Is.Zero);
+            Assert.That(battle.Log.Any(line => line.Contains("雾孢莓团")), Is.True);
+        }
+
+        [TestCase("berry-treat", BattleOutcome.Ongoing)]
+        [TestCase(GameCatalog.SporeTreatId, BattleOutcome.Captured)]
+        public void FailedSporeFeedingAddsMoreTrustForTheNextNormalBerry(string previousFood, BattleOutcome outcome)
+        {
+            var species = NeutralWildFoodSpecies();
+            var inventory = new Inventory();
+            inventory.Add(previousFood);
+            inventory.Add("berry");
+            var rolls = new Queue<float>(new[] { 1f, .415f });
+            var battle = new BattleSession(CreateParty(3), catalog, inventory, new CreatureInstance(species, 1, false), rolls.Dequeue);
+
+            Assert.That(battle.TryAct(BattleAction.Feed, previousFood).Outcome, Is.EqualTo(BattleOutcome.Ongoing));
+            Assert.That(battle.TryAct(BattleAction.Feed, "berry").Outcome, Is.EqualTo(outcome));
+            Assert.That(inventory.GetCount(previousFood), Is.Zero);
+            Assert.That(inventory.GetCount("berry"), Is.Zero);
+        }
+
+        [Test]
+        public void RepeatedSporeFailureRespectsTheExistingTrustCap()
+        {
+            var species = NeutralWildFoodSpecies();
+            var inventory = new Inventory();
+            inventory.Add(GameCatalog.SporeTreatId, 2);
+            inventory.Add("berry");
+            var rolls = new Queue<float>(new[] { 1f, 1f, .54f });
+            var battle = new BattleSession(CreateParty(3), catalog, inventory, new CreatureInstance(species, 1, false),
+                () => rolls.Count > 0 ? rolls.Dequeue() : 0f);
+            battle.TryAct(BattleAction.Feed, GameCatalog.SporeTreatId);
+            battle.TryAct(BattleAction.Feed, GameCatalog.SporeTreatId);
+
+            Assert.That(battle.TryAct(BattleAction.Feed, "berry").Outcome, Is.EqualTo(BattleOutcome.Ongoing));
+        }
+
+        [TestCase(BattleKind.Wild, true, BattleAction.Feed)]
+        [TestCase(BattleKind.Guardian, false, BattleAction.Feed)]
+        [TestCase(BattleKind.Wild, false, BattleAction.Capture)]
+        public void SporeTreatRemainsInTheBagInTutorialsTrialsAndCapsuleActions(BattleKind kind, bool lesson, BattleAction action)
+        {
+            var species = kind == BattleKind.Guardian ? catalog["glowglade-warden"] : NeutralWildFoodSpecies();
+            var opponent = new CreatureInstance(species, 1, false) { currentHp = 1 };
+            var inventory = new Inventory();
+            inventory.Add(GameCatalog.SporeTreatId);
+            var battle = new BattleSession(CreateParty(3), catalog, inventory, opponent, () => 0f, kind, captureLesson: lesson);
+            var originalActor = battle.CurrentActor;
+
+            Assert.That(battle.TryAct(action, GameCatalog.SporeTreatId).Success, Is.False);
+            Assert.That(battle.CurrentActor, Is.SameAs(originalActor));
+            Assert.That(inventory.GetCount(GameCatalog.SporeTreatId), Is.EqualTo(1));
+        }
+
+        private CreatureSpecies NeutralWildFoodSpecies()
+        {
+            var species = catalog["wild-03"];
+            species.temperamentResistance = 0f;
+            species.preferredFoodIds.Clear();
+            species.dislikedFoodIds.Clear();
+            return species;
+        }
+
         [TestCase(3)]
         [TestCase(4)]
         [TestCase(5)]

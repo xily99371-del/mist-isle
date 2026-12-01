@@ -14,7 +14,7 @@ namespace MistIsle.Runtime
         private const int RecipeMaterialColumns = 3;
         private const float RecipeMaterialHeight = 48f;
         private static readonly string[] BackpackOrder = {
-            "berry", "dew", "pollen", "shell", "crystal", "berry-treat", "resonance-capsule", "camp-token",
+            "berry", "dew", "pollen", "shell", "crystal", GameCatalog.MistSporesId, "berry-treat", GameCatalog.SporeTreatId, "resonance-capsule", "camp-token",
             "unlit-wick", "observer-core", "resonance-crystal", "lighthouse-relic"
         };
         private static readonly Color InventoryLineColor = new Color(.55f, .54f, .43f, .52f);
@@ -148,6 +148,8 @@ namespace MistIsle.Runtime
             "shell" => "可在补给铺出售。读过贝滩路牌后，也可用来训练贝声安抚。",
             "crystal" => "可以在篝火制作共鸣捕获器，或在伙伴中心用于棱镜协练。",
             "berry-treat" => "在野生遭遇中投喂。遇到偏爱莓果团的伙伴时，更容易得到回应。",
+            GameCatalog.MistSporesId => "瀑布观景台采来的发光孢粉。带上野莓和露水，到拾光工作台可以制作雾孢莓团。",
+            GameCatalog.SporeTreatId => "可投喂普通野生伙伴。吃下后更容易放松，下一次投喂或捕获也会受益。",
             "resonance-capsule" => "在野生遭遇中建立共鸣。先削弱对方或施加状态，可提高捕获机会。",
             "camp-token" => "营地补给铺收取的货币。可购买食材、点心和共鸣捕获器。",
             "unlit-wick" => "灯塔三枚印记归位后取出的灯芯，记录在古守灯簿里。",
@@ -161,7 +163,9 @@ namespace MistIsle.Runtime
         {
             SetUpInventoryStyles();
             bool halfway = Session.AtLighthouseCampfire;
-            BeginWindow(halfway ? "半山营地 · 灯塔整备" : "篝火 · 烹饪与共鸣合成");
+            bool workbench = Session.AtShiguangWorkbench;
+            string titleText = halfway ? "半山营地 · 灯塔整备" : workbench ? "拾光工作台 · 捕获补给" : "篝火 · 烹饪与共鸣合成";
+            BeginWindow(titleText);
             DrawRule(new Rect(156, 192, 966, 1), InventoryLineColor);
             if (Session.CampfireExperimentsUnlocked) DrawCampfireTabs();
             if (campfireView == CampfireView.Experiment) DrawCampfireExperiment();
@@ -171,7 +175,11 @@ namespace MistIsle.Runtime
                 DrawRule(new Rect(156, 227, 966, 28), InventoryDetailPaper);
                 GUI.Label(new Rect(172, 228, 238, 26), notebook ? "试制手记 · 已记录配方" : "产出", small);
                 GUI.Label(new Rect(416, 228, 420, 26), "材料　持有 / 所需", small);
-                DrawCampfireRecipes(halfway && !notebook, notebook ? Session.CampfireNotebook : Session.Recipes);
+                IEnumerable<CampfireRecipe> recipes = notebook ? Session.CampfireNotebook : Session.Recipes;
+                if (workbench && !notebook && Session.ShiguangSporeTreatUnlocked) recipes = recipes.Append(Session.ShiguangSporeTreatRecipe);
+                DrawCampfireRecipes(halfway && !notebook, recipes);
+                if (workbench && !notebook && !Session.ShiguangSporeTreatUnlocked)
+                    GUI.Label(new Rect(171, 514, 840, 39), "雾孢莓团配方记在辉光林地的瀑布观景台。", body);
                 if (halfway && !notebook) DrawLighthouseMeal();
             }
             DrawRule(new Rect(156, 588, 966, 1), InventoryLineColor);
@@ -284,7 +292,9 @@ namespace MistIsle.Runtime
                     {
                         "berry" => "Environment/BushPink",
                         "dew" => "Environment/FlowerBlue",
-                        "pollen" => "MapDesignAdditions/ForestSporeClusterV1",
+                        "pollen" => "MapDesignAdditions/ForestGlowFlowers",
+                        GameCatalog.MistSporesId => "MapDesignAdditions/ForestSporeClusterV1",
+                        GameCatalog.SporeTreatId => "MapDesignAdditions/ShiguangSporeTreatV1",
                         "shell" => "MapDesignAdditions/ShellBankV1",
                         "crystal" or "resonance-crystal" => "MapDesignAdditions/CrystalClusterV1",
                         _ => null

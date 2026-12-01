@@ -1,0 +1,38 @@
+{
+  "imported": "2026-12-01",
+  "generator": "Built-in image_gen",
+  "designReference": "地图设计包2 辉光林地蓝图的分层崖壁、森印圆庭返程，以及观景台发光孢粉与海岸营地的捕获工作台。",
+  "import": "Point filtering, genuine RGBA alpha cutouts, bottom-center pivot, 16 PPU, uncompressed and no mipmaps. The workbench item preserves saturated spore colors. The forest cliff opening aligns with separately placed walkable stairs and the existing threshold.",
+  "assets": [
+    {
+      "source": "Assets/Art/MapDesignAdditions/Source/ForestSanctuarySouthTerraceV1-source.png",
+      "sourcePixels": [
+        2172,
+        724
+      ],
+      "sourceSHA256": "38b2dde734215545a779f9a404e347cc79461b1ac913fd7f6364ea17f08f4da5",
+      "output": "Assets/Resources/Art/MapDesignAdditions/ForestSanctuarySouthTerraceV1.png",
+      "pixels": [
+        1322,
+        373
+      ],
+      "outputSHA256": "061e2178105c5e725f7ddee2f1de1c6b33e2a9354901722f07cea7a8ca9021f9",
+      "prompt": "Make one independent transparent cutout environment sprite for Mist Isle, an original pixel-art 2D RPG. This is the SOUTH-facing retaining face of an old elevated forest sanctuary path, directly inspired by the Glowglade blueprint’s layered leafy cliff terraces. High three-quarter top-down orthographic camera, same straight front view as a forest masonry stair in a 2D RPG, horizontal across the canvas. A long irregular layered sienna-gray and blue-slate limestone ledge with orderly low stone blocks bonded into tall natural vertical rock ribs, moss mats and sparse little ferns naturally clinging to the actual lip, small pale purple or blue woodland flowers at a few feet. Pale flat thin stony grassy crest along the top (can align another ground above it); stone faces descend toward the bottom with cool shadows and uneven footing; no canopy taller than the crest. Across the horizontal width leave an obvious vertical CLEAR STAIR NOTCH from approximately 56 percent to 81 percent of the total width; a narrow buried back lintel across the very top can unify the left and right shoulders but lower 82% of all pixels in the notch must be genuine transparent alpha (an independent walkable stone staircase will be layered there). No already drawn steps in the opening, no image shadow outside cliffs, no disconnected pillars, no water, no people, no fence, no guardian, no sky, no text. Left main shoulder broad with irregular staggered cliff plates and old masonry buttresses, right shoulder shorter returning into forest floor. Carefully balanced architectural pixel clusters, readable stepped contours, modest softly warm highlights up-left, blue-gray slate and natural mature-gold/green moss. Entire cutout occupies about 94 percent of a wide landscape canvas, with a silhouette around 3.25:1 ratio, and clear true transparent space around both outer footings and through the stair gap."
+    },
+    {
+      "source": "Assets/Art/MapDesignAdditions/Source/ShiguangSporeTreatV1-source.png",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "sourceSHA256": "0a8bb3879e8d1b876694d1c2e859768de13a4c5ed085fcb99f07c63415c6bf82",
+      "output": "Assets/Resources/Art/MapDesignAdditions/ShiguangSporeTreatV1.png",
+      "pixels": [
+        110,
+        106
+      ],
+      "outputSHA256": "ddaf6266d7616cbfbd3039798594ea49d59197f1603a3fc935035ea6e42cf475",
+      "prompt": "Design one isolated inventory item icon for Mist Isle, an original 2D fantasy pixel RPG. An edible palm-size reddish berry rice-ball cluster, sitting directly on a folded dark green leaf. Its bright ruby berries are dotted with tiny blue-lilac luminous edible mushroom spores, mini glowing dust on the top only, plus one very small original violet mushroom fragment tucked to the side to distinguish it from an ordinary berry treat. Three-quarter overhead view, deliberately chunky edge pixels, tightly controlled retro pixel clusters with clean palette, dark desaturated outline, warm berry and warm cream rice body with cool lavender accents. The icon must remain unmistakably a berry food at 32 pixels and preserve a solid, clear silhouette. Single object centered and occupying roughly 73 percent of the frame. Genuine transparent RGBA background with no cast shadow, no glowing halo outside the object, no interface, no frame, no lettering, no pedestals and no other icons."
+    }
+  ]
+}

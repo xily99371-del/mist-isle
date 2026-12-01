@@ -7,6 +7,8 @@ namespace MistIsle.Creatures
     // Stable ids are shared with scenes and saves. Runtime assets are owned by the game session.
     public static class GameCatalog
     {
+        public const string MistSporesId = "mist-spores";
+        public const string SporeTreatId = "spore-treat";
         public static readonly string[] StarterIds = { "moss-lumi", "moatail", "crystal-gecko" };
         public static readonly string[] GuardianIds = { "glowglade-warden", "tidal-warden", "crystal-warden", "lighthouse-warden" };
 
@@ -86,6 +88,14 @@ namespace MistIsle.Creatures
             };
         }
 
+        public static CampfireRecipe CreateSporeTreatRecipe()
+        {
+            var recipe = Recipe(SporeTreatId, ItemName(SporeTreatId), SporeTreatId, ("berry", 1), ("dew", 1));
+            recipe.ingredients.Add(new RecipeIngredient { itemId = MistSporesId, amount = 1 });
+            recipe.discoveryHint = "读过辉光林地的瀑布观景台记录后，可在拾光工作台制作。";
+            return recipe;
+        }
+
         private static CampfireRecipe Recipe(string id, string name, string output,
             (string id, int count) first, (string id, int count) second)
         {
@@ -117,6 +127,8 @@ namespace MistIsle.Creatures
                 case "observer-core": return "回响观测者之核";
                 case "resonance-crystal": return "共鸣结晶";
                 case "lighthouse-relic": return "灯塔遗物";
+                case MistSporesId: return "瀑雾孢粉";
+                case SporeTreatId: return "雾孢莓团";
                 case CampfireExperiments.BerryGlaze: return "莓露蜜";
                 case CampfireExperiments.TideSalt: return "潮纹盐";
                 case CampfireExperiments.SproutCompost: return "森芽培土";

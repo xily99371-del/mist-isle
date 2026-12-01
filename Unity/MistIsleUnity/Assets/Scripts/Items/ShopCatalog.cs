@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MistIsle.Creatures;
 
 namespace MistIsle.Items
 {
@@ -41,6 +42,8 @@ namespace MistIsle.Items
             new ShopOffer("shell", "贝壳", 0, 2),
             new ShopOffer("pollen", "花粉", 0, 2),
             new ShopOffer("crystal", "晶尘", 0, 3),
+            new ShopOffer(GameCatalog.MistSporesId, "瀑雾孢粉", 0, 3),
+            new ShopOffer(GameCatalog.SporeTreatId, "雾孢莓团", 0, 4),
             new ShopOffer(CampfireExperiments.BerryGlaze, "莓露蜜", 0, 2),
             new ShopOffer(CampfireExperiments.TideSalt, "潮纹盐", 0, 2),
             new ShopOffer(CampfireExperiments.SproutCompost, "森芽培土", 0, 2),

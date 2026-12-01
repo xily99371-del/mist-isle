@@ -320,7 +320,7 @@ namespace MistIsle.Runtime
             CloseButton();
         }
 
-        private GUIStyle battleUiTitle, battleUiText, battleUiSmall, battleUiCommand;
+        private GUIStyle battleUiTitle, battleUiText, battleUiSmall, battleUiCommand, battleSupplyLabel;
 
         private void EnsureBattleUiStyles()
         {
@@ -329,6 +329,7 @@ namespace MistIsle.Runtime
             battleUiText = new GUIStyle(trialBody) { fontSize = 18 };
             battleUiSmall = new GUIStyle(trialSmall) { fontSize = 15 };
             battleUiCommand = new GUIStyle(button) { fontSize = 17, alignment = TextAnchor.MiddleCenter };
+            battleSupplyLabel = new GUIStyle(small) { wordWrap = false, alignment = TextAnchor.MiddleLeft };
         }
 
         private void DrawBattle()
@@ -433,7 +434,10 @@ namespace MistIsle.Runtime
                 DrawBattleGrowth(battle, true);
                 return;
             }
-            GUI.Label(new Rect(42, 651, 1194, 55), BattleEffectsBusy ? BattlePhaseCaption()
+            int sporeTreats = Session.Inventory.GetCount(GameCatalog.SporeTreatId);
+            bool showSporeTreat = !trial && !battle.IsCaptureLesson && battle.WildSpecies.capturable
+                && shownOutcome == BattleOutcome.Ongoing && sporeTreats > 0;
+            GUI.Label(new Rect(42, showSporeTreat ? 670 : 651, 1194, showSporeTreat ? 49 : 55), BattleEffectsBusy ? BattlePhaseCaption()
                 : string.Join("\n", battle.Log.Skip(Mathf.Max(0, battle.Log.Count - 2))), battleUiSmall);
             if (shownOutcome != BattleOutcome.Ongoing)
             {
@@ -513,7 +517,22 @@ namespace MistIsle.Runtime
                     Session.Act(BattleAction.ShellCalm);
                 GUI.enabled = previous;
             }
+            if (showSporeTreat) DrawSporeTreatAction(sporeTreats, actor != null);
             GUI.enabled = enabledBefore;
+        }
+
+        private void DrawSporeTreatAction(int quantity, bool hasActor)
+        {
+            var area = new Rect(550, 638, 472, 28);
+            bool previous = GUI.enabled;
+            GUI.enabled = previous && hasActor;
+            if (GUI.Button(area, GUIContent.none, battleUiCommand))
+                Session.Act(BattleAction.Feed, GameCatalog.SporeTreatId);
+            DrawRule(new Rect(area.x, area.y, 3, area.height), new Color(.73f, .57f, .92f));
+            DrawItemIcon(GameCatalog.SporeTreatId, new Rect(area.x + 10, area.y + 2, 24, 24));
+            GUI.Label(new Rect(area.x + 39, area.y, 187, area.height), "投喂雾孢莓团 ×" + quantity, battleSupplyLabel);
+            GUI.Label(new Rect(area.x + 224, area.y, 235, area.height), "未结伴时积累更多信任", battleSupplyLabel);
+            GUI.enabled = previous;
         }
 
         private void DrawRuinsTrialHint(BattleSession battle, Color trialColor)

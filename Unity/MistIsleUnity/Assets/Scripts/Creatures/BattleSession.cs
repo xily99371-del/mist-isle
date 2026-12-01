@@ -319,12 +319,15 @@ namespace MistIsle.Creatures
                         return Result(false, "随身队伍已满；请返回营地调整后再捕获。");
                     bool feeding = action == BattleAction.Feed;
                     string usedItem = itemId ?? (feeding ? "berry-treat" : "resonance-capsule");
+                    bool sporeTreat = feeding && usedItem == GameCatalog.SporeTreatId;
+                    if (sporeTreat && IsCaptureLesson)
+                        return Result(false, "这次练习请使用准备好的莓果团或共鸣胶囊。");
                     if ((!feeding && usedItem != "resonance-capsule")
-                        || (feeding && usedItem != "berry" && usedItem != "berry-treat"))
+                        || (feeding && usedItem != "berry" && usedItem != "berry-treat" && !sporeTreat))
                         return Result(false, "这个物品不能用于当前行动。");
                     if (!inventory.TryConsume(usedItem)) return Result(false, "没有可用的" + GameCatalog.ItemName(usedItem) + "。");
                     float affinity = WildSpecies.preferredFoodIds.Contains(usedItem) ? 1f
-                        : WildSpecies.dislikedFoodIds.Contains(usedItem) ? 0f : 0.35f;
+                        : WildSpecies.dislikedFoodIds.Contains(usedItem) ? 0f : sporeTreat ? .55f : .35f;
                     var context = new CaptureContext(1f - (float)Wild.currentHp / CreatureInstance.MaxHp(WildSpecies, Wild.level),
                         affinity + foodTrust, rooted || weakenedRounds > 0 ? 0.6f : 0f, 0.65f,
                         WildSpecies.temperamentResistance, ShellCalmed ? ShellCalmCaptureBonus : 0f);
@@ -338,12 +341,14 @@ namespace MistIsle.Creatures
                         if (!(sentToCenter ? storage.TryAdopt(Wild) : party.TryAdd(Wild)))
                             throw new InvalidOperationException("Capture destination changed during action.");
                         Outcome = BattleOutcome.Captured;
+                        if (sporeTreat) log.Add(WildSpecies.displayName + "尝过雾孢莓团，放下了警惕。");
                         log.Add(WildSpecies.displayName + (sentToCenter ? "回应了共鸣，已由伙伴中心照料！" : "回应了共鸣，加入随身队伍！"));
                         GrantRewards();
                         return NewMessages(firstMessage);
                     }
-                    if (feeding) foodTrust = Mathf.Min(0.4f, foodTrust + 0.12f);
-                    log.Add(feeding ? WildSpecies.displayName + "吃下了食物，警惕稍有缓和，但还没有加入。"
+                    if (feeding) foodTrust = Mathf.Min(.4f, foodTrust + (sporeTreat ? .24f : .12f));
+                    log.Add(sporeTreat ? WildSpecies.displayName + "吃下雾孢莓团，还没有加入，但对下一次投喂更有信任。"
+                        : feeding ? WildSpecies.displayName + "吃下了食物，警惕稍有缓和，但还没有加入。"
                         : "共鸣未能稳定；削弱对手或施加状态会提高下一次机会。");
                     break;
                 case BattleAction.Flee:

@@ -4,7 +4,7 @@
 
 Target: Unity **6.3 LTS / 6000.3.28f1**, URP **17.3.0**, Windows x64.
 
-Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.58** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.58/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.58-20261201.zip`. See [the map plan](Docs/MAP_DESIGN_EXECUTION.md) and [the chapter status](Docs/CHAPTER_ONE_STATUS.md).
+Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.59** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.59/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.59-20261201.zip`. See [the map plan](Docs/MAP_DESIGN_EXECUTION.md) and [the chapter status](Docs/CHAPTER_ONE_STATUS.md).
 
 The current implementation is a playable chapter prototype, not a production-complete release. It connects starter choice, six-member travel party, three active combatants, wild encounters, feeding/capture, campfire crafting, Watcher recovery/storage, XP/evolution, field-ability side paths, four seals, and the Observer's final awakening encounter.
 
@@ -15,6 +15,7 @@ The current implementation is a playable chapter prototype, not a production-com
 - The current world follows the supplied five-map design: M00 camp **64×48**, M01 junction **80×56**, M02 forest **96×72**, M03 two-wing ruins **112×80**, M04 lighthouse **80×64**; 16px tiles, PPU16 and one-unit cells. M01 branches freely into forest and ruins; three regional seals open the lighthouse approach. The historical eighteen-room builder remains solely for legacy regression/reference.
 - Gathering has persistent real-time refresh; resting does not regenerate the economy. The camp shop buys surplus materials and sells food/capture supplies. Grass encounters can start through actual walking after the tutorial, with cooldown and breathing room; manual investigation remains available. Press **M** for the visited-region chart.
 - Press **J** for companion records. Known entries show field abilities and feeding preferences. Read local signs to record habitat locations and highlight them on the chart. The partner center collection book opens the same journal.
+- The Forest waterfall lookout yields two pollen and one distinct mist-spore ingredient. Read the lookout notes to learn a capture-supply recipe, then use Shiguang's workbench to combine it with one berry and one dew. The spore treat builds additional trust when a wild companion stays in the encounter after eating it.
 - Both sides of each nursery plot support planting and harvesting. Mature forest herbs can be used to tend companions traveling with you or resting at the center.
 - Press **B** while exploring to browse the backpack. The campfire shows recipe outputs, ingredient icons and the amount held versus required for each ingredient.
 - The western market connects to the wharf through a sand trail, loading awning and walkable deck. After the opening, the shop exchanges two shells and one resonance token for two pollen. The eastern timber banner marks the existing route out of camp.

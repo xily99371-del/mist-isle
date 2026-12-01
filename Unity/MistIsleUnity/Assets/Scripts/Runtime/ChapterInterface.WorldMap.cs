@@ -154,7 +154,7 @@ namespace MistIsle.Runtime
                     if (habitat != null) regionNote += "\n晶角蜗牛喜欢莓果团。";
                 }
                 if (forestReturnOpen)
-                    regionNote = forestBridgeOpen ? "从圆台南阶下行，可经泉边回古树。"
+                    regionNote = forestBridgeOpen ? "沿圆庭东缘走到南阶，经泉边回古树。"
                         : "森印已回应。南阶已开放，谷地的树根桥仍可修复。";
                 else if (forestBridgeOpen)
                     regionNote = "沿古树北边的石阶前往守卫圆台。";
