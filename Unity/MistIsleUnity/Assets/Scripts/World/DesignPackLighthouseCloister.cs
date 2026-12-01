@@ -34,11 +34,11 @@ namespace MistIsle.World
             var trailRim = new Vector2(17.81f, 27.50f);
             var stairRim = new Vector2(21.29f, 27.59f);
             var eastRim = new Vector2(24.62f, 27.85f);
-            var edge = new DesignPackSurfaceMesh();
-            edge.Quad(new Vector2(12.83f, 25.63f), new Vector2(16.39f, 25.47f), shelterRim, westRim, MossedSlate);
-            edge.Quad(new Vector2(16.39f, 25.47f), new Vector2(17.52f, 26.17f), trailRim, shelterRim, VeinedStone);
-            edge.Quad(new Vector2(21.89f, 26.50f), new Vector2(24.54f, 26.33f), eastRim, stairRim, MossedSlate);
-            scene.Draw(stage, "Halfway camp cliff shelf and side retaining stone", edge, 6, -31033);
+            var material = Resources.Load<Material>("Settings/MistIsleSpriteLit");
+            var cliffSill = DesignPackWorldBuilder.PlaceArt(stage, "Halfway camp retaining edge and open south approach",
+                Art + "LighthouseCampCliffSillV1", new Rect(12.05f, 24.82f, 12.45f, 3.73f), material, -30985);
+            cliffSill.color = new Color(.87f, .88f, .98f);
+            scene.Foundation("Eastern lip of the halfway camp terrace", new Vector2(23.95f, 26.78f), new Vector2(1.13f, .48f));
 
             var pavement = new DesignPackSurfaceMesh();
             var rearOfShelter = new Vector2(16.57f, 31.57f);
@@ -49,7 +49,7 @@ namespace MistIsle.World
             pavement.Quad(new Vector2(17.14f, 26.06f), new Vector2(22.19f, 26.13f), stairRim, trailRim, Limestone);
             pavement.Quad(new Vector2(19.55f, 31.71f), new Vector2(24.03f, 31.67f),
                 new Vector2(24.67f, 34.08f), new Vector2(21.12f, 33.12f), Limestone);
-            scene.Draw(stage, "Continuous ashlar from shelter to cloister stairs", pavement, 2, -31031);
+            scene.Draw(stage, "Continuous ashlar from shelter to cloister stairs", pavement, 2, -30984);
 
             var steps = scene.SpriteProp("Stone stair through the halfway camp cliff", StoneSteps, new Vector2(22.85f, 27.53f), 2.58f);
             steps.sortingOrder = -30975;

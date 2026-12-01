@@ -28,6 +28,10 @@ namespace MistIsle.Runtime
         public bool IsWorldInputPaused => IsFerryRiding || (lighthouse != null && lighthouse.IsGateOpening);
         public bool LighthouseCampPrepared => Progress.storyFlags.Contains(LighthouseCampPreparedFlag);
         public bool LighthouseMealServed => Progress.storyFlags.Contains(LighthouseMealServedFlag);
+        internal string LighthouseRestSuggestion => !Progress.chapterCompleted && !LighthouseCampPrepared
+            && LighthouseInsertedSeals == 0
+            && Party.Deployed.Any(creature => creature.currentHp < CreatureInstance.MaxHp(Catalog[creature.speciesId], creature.level))
+                ? "伙伴带伤。可去西侧半山篝火休息、登记回返点，也可继续上共鸣广场。" : null;
         internal bool LighthouseWestRelayRestored => Progress.storyFlags.Contains(LighthouseWestRelayRestoredFlag);
         internal bool LighthouseWestRelayInscriptionRead => Progress.storyFlags.Contains("M04_FORECOURT");
         internal int LighthouseInsertedSeals => InsertedSealCount();
@@ -113,7 +117,8 @@ namespace MistIsle.Runtime
             if (!World.IsFieldOpen(DesignPackLighthouseGeometry.Gate))
             {
                 int inserted = InsertedSealCount();
-                if (inserted < PlacedSealFlags.Length) return "在共鸣广场依次放入森印、潮印、晶印 · " + inserted + "/3";
+                if (inserted < PlacedSealFlags.Length) return LighthouseRestSuggestion
+                    ?? "在共鸣广场依次放入森印、潮印、晶印 · " + inserted + "/3";
                 if (!Progress.storyFlags.Contains(UnlitWickRecovered)) return "三印已归位。可先查看石槽的暗格，再沿北侧的亮槽走到三印之门。";
                 return "三印已归位。绕过潮印柱，沿北侧的亮槽走到三印之门。";
             }

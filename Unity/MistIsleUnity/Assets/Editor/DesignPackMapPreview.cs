@@ -177,6 +177,8 @@ namespace MistIsle.Editor
             camera.orthographicSize = 5.6f;
             Shot("south-landing-entry", new Vector2(39f, 6.6f));
             Shot("south-landing-ascent", new Vector2(36.55f, 13.52f));
+            Shot("lower-switchback", new Vector2(34.15f, 19.45f));
+            Shot("halfway-camp-south-apron", new Vector2(20.45f, 26.35f));
             Shot("west-cloister-ascent", new Vector2(25f, 39.10f));
             Shot("west-cloister-cache", new Vector2(16.7f, 41.30f));
             Shot("west-headland-surf", new Vector2(6.78f, 37.54f));

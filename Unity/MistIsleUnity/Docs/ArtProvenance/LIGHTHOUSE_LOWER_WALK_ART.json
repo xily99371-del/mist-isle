@@ -1,0 +1,38 @@
+{
+    "imported":  "2026-12-01",
+    "generator":  "Built-in image_gen",
+    "visualReference":  "Docs/MapDesignSource/v01/01_Maps/M04_LighthouseCourtyard/Blueprint.png, lower ascent and western halfway camp cliff",
+    "import":  "Independent transparent projection over the actual lower stair, road and open camp approach. Point filtering, 16 PPU, bottom-center pivot, uncompressed without mipmaps.",
+    "assets":  [
+                   {
+                       "source":  "Assets/Art/MapDesignAdditions/Source/LighthouseLowerSwitchbackV1-source.png",
+                       "sourcePixels":  [
+                                            1815,
+                                            866
+                                        ],
+                       "sourceSHA256":  "a170bf1cd8994f0c1f04f15c7b2371c9ee295f4fc2311ef030c2c609b666f39c",
+                       "output":  "Assets/Resources/Art/MapDesignAdditions/LighthouseLowerSwitchbackV1.png",
+                       "pixels":  [
+                                      872,
+                                      510
+                                  ],
+                       "outputSHA256":  "d2c6fbc19919cabadf89a6499728196075beeda9bcff380c0156e9657a411c91",
+                       "prompt":  "Create one small independent transparent RGBA prop sprite of the footpath landing that receives the first main staircase in the lower middle of the user\u0027s Mist Isle Lighthouse Courtyard blueprint. Reference art is only the blueprint. Show one section of wide, worn light gray limestone paving with lower entry across the frame left-of-center/right of center as an open 45% segment at the lower right. The paved walking route makes an unmistakable soft-left turn and opens through the upper-left edge, narrowing from approx 78% width at the lower lip to 36% width at the upper-left. Completely bare and open in the exact two joining directions, as more walkable stone will join in the game. A very short low masonry elbow and broken side coping on outer right flank only can carry the upper ledge, low and integrated into the edge, no towering wall. Lavender shadow on vertical faces, dusty silver-gray ivory stone, slightly warm edge highlights, tiny faded overgrowth in irregular old border joints. Orthographic top-down 3/4 elevated 2D RPG view, deliberately stepped pixel-art contours and manually clustered small pixels. The left-to-right lower edge is partly dressed stone fascia about one short course and no underside visible beyond it. Entire object visible on a wide virtual canvas around 2.1:1. No bridge, patch of grass ground, water, standalone decorations, people, arrows, text, sign, no floor outside the integrated irregular stone outline, no cyclorama, no drop shadow externally. Empty genuine alpha surrounding every outer edge."
+                   },
+                   {
+                       "source":  "Assets/Art/MapDesignAdditions/Source/LighthouseCampCliffSillV1-source.png",
+                       "sourcePixels":  [
+                                            2172,
+                                            724
+                                        ],
+                       "sourceSHA256":  "c44d83ff761b38376f7a14262699714f45b2389734cb60f8e9f6158918051710",
+                       "output":  "Assets/Resources/Art/MapDesignAdditions/LighthouseCampCliffSillV1.png",
+                       "pixels":  [
+                                      982,
+                                      299
+                                  ],
+                       "outputSHA256":  "a92708268af12bedc8684e98a64fd725f871ced0a8abecc47f6b7f9299f5f416",
+                       "prompt":  "Create one independent transparent RGBA environment sprite, a long southern face of the small western halfway camp ledge from the supplied Lighthouse Courtyard blueprint for an original pixel-art CRPG called Mist Isle. Focus on tectonic stone depth: a continuous squat SILVER LIMESTONE upper ashlar course emerges from varied blue-gray naturally columnar rock beneath with split plates, tapered toes, moss mats, small clusters of violet and cream coastal flowers. Very wide terrain strip, about 3.5:1 width to full height. The asset acts as two joined rock shoulders around a walkable approach. IMPORTANT leave a broad OPEN gap in the middle-front from 40% to 67% width where a path will extend through, with genuine clear transparent opening in this entire band for at least the lower 70% height. A low continuous rear stone coping line across the very top may connect shoulders behind the opening. Exposed edge left larger and deeper, right lower and with a gentle return; gently uneven grounded toes, no rigid rectangular straight crop or bland repeating surface. Elevated top-down 3/4 orthographic view, front largely horizontal, actual limestone stone courses visible, attractive crisp hand-shaped pixel clusters with coherent slate-indigo shadow plane. Small flowers hug rock, no big tree, tent, fire, people, bridge, steps in the gap, water, flat pavement covering the opening, scenic horizon, markings, text, lens effects, or drop shadow outside the silhouette. Genuine empty RGBA transparency everywhere around it and through front gap."
+                   }
+               ]
+}

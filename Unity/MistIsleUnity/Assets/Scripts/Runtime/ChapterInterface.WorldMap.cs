@@ -685,7 +685,7 @@ namespace MistIsle.Runtime
         private void DrawLighthouseChartNotes(bool revealed, bool returnOpen)
         {
             GUI.Label(new Rect(163, 263, 388, 75), revealed
-                ? "灯塔庭院\n南入口 → 半山营地 → 共鸣广场"
+                ? "灯塔庭院\n南阶通共鸣广场，西岔通半山营地"
                 : "灯塔庭院\n入口在潮汐遗迹北侧", body);
 
             string route;
@@ -699,13 +699,13 @@ namespace MistIsle.Runtime
             else if (Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Gate))
                 route = "三印门已开启。穿过石门，在前庭接受观测者的试炼。";
             else
-                route = Session.Progress.roomId == "lighthouse-0"
-                    ? Session.Objective : "到共鸣广场放入三印，再沿中央石阶走到门前。";
+                route = Session.LighthouseRestSuggestion ?? (Session.Progress.roomId == "lighthouse-0"
+                    ? Session.Objective : "到共鸣广场放入三印，再沿中央石阶走到门前。");
             bool knowWesternGallery = revealed && Session.LighthouseWestRelayInscriptionRead;
             GUI.Label(new Rect(163, 351, 388, 78), route, body);
             if (revealed && !returnOpen)
                 GUI.Label(new Rect(163, 429, 388, 27), Session.LighthouseCampPrepared
-                    ? "灯塔试炼回返点已登记" : "半山营地可恢复伙伴并登记回返点", small);
+                    ? "已登记半山回返点 · 灯塔败退时回到这里" : "半山篝火休息可恢复伙伴，并登记败退回返点", small);
 
             if (knowWesternGallery)
             {
@@ -728,7 +728,9 @@ namespace MistIsle.Runtime
                 DrawChartPath(mapRect, bounds, bounds.min, DesignPackLighthouseGeometry.HalfwayCampTrail, camp);
             if (Session.Progress.storyFlags.Contains(DesignPackLighthouseGeometry.SouthEntry))
             {
-                DrawChartPath(mapRect, bounds, bounds.min, DesignPackLighthouseGeometry.SouthLandingTrail, surveyed);
+                var landingTrail = DesignPackLighthouseGeometry.SouthLandingTrail;
+                DrawChartPath(mapRect, bounds, bounds.min, landingTrail, surveyed, landingTrail.Length - 1);
+                DrawChartPath(mapRect, bounds, bounds.min, DesignPackLighthouseGeometry.LowerPlazaTrail, surveyed);
                 DrawChartLandmark(mapRect, bounds, "M04_ASCENT", surveyed);
                 if (DesignPackCatalog.TryGetInteraction(DesignPackLighthouseGeometry.LandingCache, out var supply))
                 {
@@ -749,7 +751,7 @@ namespace MistIsle.Runtime
             }
             if (DesignPackCatalog.TryGetInteraction(DesignPackLighthouseGeometry.HalfwayCamp, out var halfway))
                 DrawNamedPin(mapRect, bounds, halfway.Position, Session.LighthouseCampPrepared && !Session.Progress.chapterCompleted
-                    ? "半山营地 · 回返点" : "半山营地", camp);
+                    ? "半山回返点" : "半山营地", camp);
             int seals = Session.LighthouseInsertedSeals;
             bool doorOpen = Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Gate);
             if (seals > 0 || Session.Progress.storyFlags.Contains(DesignPackLighthouseGeometry.SouthEntry))

@@ -57,6 +57,7 @@ namespace MistIsle.World
             var roads = new List<Vector2[]>(map.Routes) {
                 DesignPackLighthouseGeometry.SouthLandingTrail,
                 DesignPackLighthouseGeometry.HalfwayCampTrail,
+                DesignPackLighthouseGeometry.LowerPlazaTrail,
                 DesignPackLighthouseGeometry.GateAscent,
                 DesignPackLighthouseGeometry.GateApproach,
                 DesignPackLighthouseGeometry.WestCloisterTrail,

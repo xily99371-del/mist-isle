@@ -78,6 +78,48 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator FirstArrivalOffersHalfwayRestWithoutRequiringItToPlaceASeal()
+        {
+            Assert.That(session.Progress.roomId, Is.EqualTo("lighthouse-0"));
+            Assert.That(session.LighthouseCampPrepared, Is.False);
+            Assert.That(session.Objective, Does.Contain("共鸣广场").And.Contain("0/3"));
+            Assert.That(session.Objective, Does.Not.Contain("休息"));
+
+            var injured = session.Party.Deployed[0];
+            injured.currentHp = 1;
+            session.Party.Deployed[1].currentHp = 0;
+            Assert.That(session.Objective, Does.Contain("带伤").And.Contain("西侧半山篝火")
+                .And.Contain("回返点").And.Contain("也可继续上共鸣广场"));
+            MoveTo(LighthousePoint(new Vector2(36.45f, 8.1f)));
+            yield return TapNearby("M04_SOUTH_ENTRY");
+            Assert.That(session.DialogueText, Does.Contain("岔口向西").And.Contain("半山营地"));
+            yield return new WaitForSecondsRealtime(.18f);
+            session.AdvanceDialogue();
+            Assert.That(session.DialogueText, Does.Contain("败退时的落点").And.Contain("直去"));
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Progress.storyFlags, Does.Contain("M04_SOUTH_ENTRY"));
+            Assert.That(session.LighthouseCampPrepared, Is.False);
+
+            yield return InsertRemainingSeals(1);
+            Assert.That(session.LighthouseCampPrepared, Is.False);
+            Assert.That(injured.currentHp, Is.EqualTo(1));
+            Assert.That(session.Objective, Does.Contain("1/3"));
+            Assert.That(session.Objective, Does.Not.Contain("休息"));
+
+            yield return TapWorld(HalfwayCamp);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Campfire));
+            Assert.That(session.LighthouseCampPrepared, Is.False);
+            session.Recover();
+            session.ClosePanel();
+            Assert.That(session.LighthouseCampPrepared, Is.True);
+            Assert.That(injured.currentHp, Is.EqualTo(CreatureInstance.MaxHp(session.Catalog[injured.speciesId], injured.level)));
+            yield return Restart();
+            Assert.That(session.LighthouseCampPrepared, Is.True);
+            Assert.That(session.Objective, Does.Contain("1/3"));
+            Assert.That(session.World.IsFieldOpen(Gate), Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator TheWalkFromHalfwayCampThroughTheThreeSealRitualAndGateSurvivesRestarts()
         {
             const string movingLight = "Ritual light moving along the grooves";

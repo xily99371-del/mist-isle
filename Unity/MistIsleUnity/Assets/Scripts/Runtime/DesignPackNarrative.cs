@@ -288,8 +288,8 @@ namespace MistIsle.Runtime
                     L("narrator", "石桥下的旧巡路补给箱还封着。盖内写着：‘走南桥的请取所需，留一份给下一位。’"));
                 case DesignPackRuinsGeometry.NorthPassRecord: return NorthPassNotes(null);
                 case DesignPackLighthouseGeometry.SouthEntry: return Lines(
-                    L("narrator", "穿过南门旧拱，沿石阶上行，第一处转角的西侧留着巡路补给。高处路口往西可到半山营地，继续往上就是共鸣广场。"),
-                    L("traveler", "先让伙伴歇歇。守卫的见证已经带来了，到广场插印，才能打开灯塔前庭的三印之门。"));
+                    L("narrator", "穿过南门旧拱，沿石阶上行。第一处转角的西侧留着巡路补给。上面的岔口向西转是半山营地，沿主阶继续往上是共鸣广场。"),
+                    L("traveler", "在半山的篝火旁休息能让伙伴恢复，也会登记败退时的落点。伙伴都准备好了，可以直去共鸣广场插印，把守卫的见证放进石槽。"));
                 case "M04_ASCENT": return Lines(
                     L("narrator", "阶道边刻着灯塔最早的值守记录：‘记下风浪，照见归路。靠岸之后，继续听见岸上的人。’"),
                     L("traveler", "这本来就是它答应做的事。我们把那些一直没回音的话，带到它面前。"));

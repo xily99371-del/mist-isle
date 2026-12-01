@@ -83,6 +83,7 @@ namespace MistIsle.World
             var shores = DesignPackLighthouseHeadlands.Build(this, spriteLit);
             DesignPackLighthouseSea.Build(this, spriteLit, mask, shores.West, shores.East, shores.Plunges);
             southLandingArch = DesignPackLighthouseSouthLanding.Build(this, spriteLit);
+            DesignPackLighthouseLowerWalk.Build(this, spriteLit);
             BuildWalkableFeatures(layout);
             westRelaySignal = DesignPackLighthouseCloister.Build(this);
             westRelayInteraction = DesignPackWorldBuilder.Interaction(transform.parent.Find("Triggers"), layout,

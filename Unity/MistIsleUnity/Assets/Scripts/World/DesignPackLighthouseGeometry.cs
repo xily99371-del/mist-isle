@@ -27,8 +27,13 @@ namespace MistIsle.World
             new Vector2(32f, 19.25f), new Vector2(29f, 21.9f)
         };
         internal static readonly Vector2[] HalfwayCampTrail = {
-            new Vector2(38.85f, 21.6f), new Vector2(26f, 22f), new Vector2(20.7f, 26.8f), HalfwayCampReturn,
+            SouthLandingTrail[5], SouthLandingTrail[6], new Vector2(26f, 22f), new Vector2(20.7f, 26.8f), HalfwayCampReturn,
             new Vector2(21.5f, 28.3f), new Vector2(22.1f, 32.15f), new Vector2(30.3f, 33.1f), new Vector2(39.2f, 33.65f)
+        };
+        internal static readonly Vector2 EastLowerJunction = new Vector2(38.85f, 21.6f);
+        internal static readonly Vector2[] LowerPlazaTrail = {
+            SouthLandingTrail[5], new Vector2(34.25f, 23.62f), new Vector2(34.90f, 27.55f),
+            new Vector2(36.60f, 31.25f), HalfwayCampTrail[^1]
         };
         internal static readonly Vector2[] GateAscent = {
             new Vector2(39, 33), new Vector2(40, 38), new Vector2(40, 47), new Vector2(40, 51), new Vector2(40, 55)

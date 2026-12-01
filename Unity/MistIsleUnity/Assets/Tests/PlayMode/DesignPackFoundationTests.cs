@@ -399,6 +399,42 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator LighthouseSouthSwitchbackConnectsTheHalfwayHearthAndTheEasternRoute()
+        {
+            Vector2 origin = DesignPackCatalog.GetMap("M04").Origin;
+            var campApproach = new Vector2(19.1f, 27.72f);
+            var sensor = body.gameObject.AddComponent<PlayerInteractionSensor>();
+            sensor.Configure(LayerMask.GetMask("Interactable"), 1.8f);
+
+            Place(origin + new Vector2(36.65f, 14.03f));
+            yield return new WaitForFixedUpdate();
+            yield return WalkRoute(new Vector2(36.65f, 17.7f), new Vector2(32f, 19.25f),
+                new Vector2(29f, 21.9f), new Vector2(26f, 22f), new Vector2(20.7f, 26.8f), campApproach);
+            yield return null;
+            Assert.That(sensor.Current, Is.SameAs(layout.Interactions.Single(target => target.Id == "M04_CAMP")),
+                "The old resting point must still select the halfway hearth after walking up from the landing.");
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+
+            // Continue up to the main terrace, then walk down the lower east stairs to the original fork.
+            yield return WalkRoute(new Vector2(21.5f, 28.3f), new Vector2(22.1f, 32.15f),
+                new Vector2(30.3f, 33.1f), new Vector2(39.2f, 33.65f), new Vector2(52f, 34f),
+                new Vector2(52f, 29f), new Vector2(48f, 23f), new Vector2(43f, 19f), new Vector2(38.85f, 21.6f));
+            yield return WalkRoute(new Vector2(34.25f, 23.62f), new Vector2(34.90f, 27.55f),
+                new Vector2(36.60f, 31.25f), new Vector2(39.2f, 33.65f));
+
+            IEnumerator WalkRoute(params Vector2[] route)
+            {
+                foreach (Vector2 point in route)
+                {
+                    Vector2 start = body.position - origin;
+                    yield return MoveToward(origin + point);
+                    Assert.That(Vector2.Distance(body.position, origin + point), Is.LessThan(.15f),
+                        "The lighthouse route stopped between " + start + " and " + point + " at " + (body.position - origin));
+                }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator LighthouseWestAscentAndUnlockedEasternDescentCarryTheTraveler()
         {
             Vector2 origin = DesignPackCatalog.GetMap("M04").Origin;
