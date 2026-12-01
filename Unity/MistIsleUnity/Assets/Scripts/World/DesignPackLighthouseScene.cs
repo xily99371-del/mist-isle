@@ -90,7 +90,7 @@ namespace MistIsle.World
                 DesignPackLighthouseGeometry.WestRelayKind, DesignPackLighthouseGeometry.WestRelay, "查看西廊回讯标",
                 DesignPackLighthouseGeometry.WestRelayMarker, .6f, onInteract);
             SetWestRelayRestored(false);
-            lookoutLamp = DesignPackLighthouseEastLookout.Build(this, layout);
+            lookoutLamp = DesignPackLighthouseEastLookout.Build(this, layout, spriteLit);
             BuildGate();
             BuildTower();
             BuildFoliage();
@@ -191,6 +191,7 @@ namespace MistIsle.World
             shortcut.gameObject.SetActive(false);
             layout.RegisterField(DesignPackLighthouseGeometry.Shortcut, broken.gameObject, null, shortcut.gameObject);
             returnGuides = Child(transform, "Restored path lamps").gameObject;
+            DesignPackLighthouseSummit.BuildReturnEntranceGuides(returnGuides.transform, spriteLit);
             var guideLantern = Resources.Load<Sprite>("Art/Environment/Lantern");
             foreach (Vector2 location in new[] { new Vector2(55.98f, 52.82f), new Vector2(61.35f, 45.35f),
                 new Vector2(54.7f, 39), new Vector2(49.8f, 32.45f), new Vector2(49.25f, 24.45f), new Vector2(43, 19.65f) })

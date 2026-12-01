@@ -10,42 +10,10 @@ namespace MistIsle.World
         private static readonly Color Tread = new Color(.97f, .93f, .88f);
         private static readonly Color DeepCourse = new Color(.64f, .65f, .76f);
 
-        internal static Light2D Build(DesignPackLighthouseScene scene, CoastalWorldLayout layout)
+        internal static Light2D Build(DesignPackLighthouseScene scene, CoastalWorldLayout layout, Material spriteLit)
         {
             var stage = scene.StageRoot;
-            var approach = new DesignPackSurfaceMesh();
-            var southWest = new Vector2(53.6f, 36.43f);
-            var northWest = new Vector2(53.28f, 37.91f);
-            var lowerJoint = new Vector2(56.45f, 37.41f);
-            var upperJoint = new Vector2(56.02f, 39.24f);
-            approach.Quad(southWest, lowerJoint, upperJoint, northWest, Stone);
-            approach.Quad(lowerJoint, new Vector2(60.1f, 38.34f),
-                new Vector2(60.16f, 40.02f), upperJoint, Tread);
-            scene.Draw(stage, "Stone path rising from the resonance branch", approach, 2, -31031);
-
-            var foot = new DesignPackSurfaceMesh();
-            foot.Quad(new Vector2(58.15f, 39.34f), new Vector2(61.42f, 38.23f),
-                new Vector2(61.52f, 39.41f), new Vector2(58.4f, 40.29f), DeepCourse);
-            foot.Quad(new Vector2(61.42f, 38.23f), new Vector2(65.21f, 38.51f),
-                new Vector2(65.25f, 39.72f), new Vector2(61.52f, 39.41f), DeepCourse);
-            foot.Quad(new Vector2(65.21f, 38.51f), new Vector2(68.45f, 40.46f),
-                new Vector2(68.1f, 41.73f), new Vector2(65.25f, 39.72f), DeepCourse);
-            scene.Draw(stage, "Long masonry footing beneath the sea lookout", foot, 6, -31029);
-
-            var platform = new DesignPackSurfaceMesh();
-            platform.Quad(new Vector2(58.4f, 39.71f), new Vector2(61.52f, 39.14f),
-                new Vector2(61.75f, 43.29f), new Vector2(58.75f, 42.83f), Stone);
-            platform.Quad(new Vector2(61.52f, 39.14f), new Vector2(65.25f, 39.49f),
-                new Vector2(65.93f, 43.88f), new Vector2(61.75f, 43.29f), Tread);
-            platform.Quad(new Vector2(65.25f, 39.49f), new Vector2(68.1f, 41.25f),
-                new Vector2(67.9f, 44.05f), new Vector2(65.93f, 43.88f), Stone);
-            platform.Quad(new Vector2(61.75f, 43.29f), new Vector2(65.93f, 43.88f),
-                new Vector2(66.97f, 45.7f), new Vector2(61.34f, 45.10f), Stone);
-            scene.Draw(stage, "Capped limestone lookout platform", platform, 2, -31028);
-            var entryStair = scene.SpriteProp("Weathered stone steps onto the east platform",
-                "MapDesignAdditions/CampHutStoneStairV1", new Vector2(58.37f, 38.26f), 2.10f);
-            entryStair.sortingOrder = -30998;
-            entryStair.color = new Color(.95f, .95f, 1f);
+            BuildCliffWalk(scene, spriteLit);
 
             // The walkable apron stays between the lower stair, chest and survey instrument.
             var survey = layout.Interactions.Single(point => point.Id == DesignPackLighthouseGeometry.EastLookout);
@@ -71,6 +39,55 @@ namespace MistIsle.World
                 new Vector2(66.4f, 41.3f), new Color(.47f, .75f, .95f), 5.2f, .26f);
             return DesignPackLighthouseScene.PointLight(stage, "A warm return light in the lookout rail",
                 railing + new Vector2(-1.5f, 1.75f), new Color(1f, .79f, .47f), 4.4f, .48f);
+        }
+
+        private static void BuildCliffWalk(DesignPackLighthouseScene scene, Material spriteLit)
+        {
+            Transform stage = scene.StageRoot;
+            var shade = new DesignPackSurfaceMesh();
+            var shadow = new Color(.16f, .22f, .32f, .54f);
+            shade.Disc(new Vector2(58.75f, 32.24f), new Vector2(4.05f, 2.6f), shadow);
+            shade.Disc(new Vector2(64f, 37.06f), new Vector2(6.95f, 2.47f), shadow);
+            shade.Disc(new Vector2(68.55f, 40.65f), new Vector2(4.60f, 2.13f), shadow);
+            scene.Draw(stage, "Contact shade where eastern ashlar and slate meet the mountain", shade, 13, -31030);
+
+            var lookoutButtress = DesignPackWorldBuilder.PlaceArt(stage, "Natural buttress joining the lookout to the sea cliff",
+                "MapDesignAdditions/CoastalSlateFaceV1", new Rect(66.15f, 37.57f, 5.95f, 5.31f), spriteLit, -31028);
+            lookoutButtress.color = new Color(.82f, .87f, .94f);
+            DesignPackWorldBuilder.PlaceArt(stage, "Lower slate ridge tied into the foot of the return stairs",
+                "MapDesignAdditions/CoastalSlateFaceV1", new Rect(54.39f, 27.48f, 14.05f, 5.05f), spriteLit, -31028)
+                .color = new Color(.83f, .88f, .97f);
+            var descentCliff = DesignPackWorldBuilder.PlaceArt(stage, "Coped rock flank of the eastern descent",
+                "MapDesignAdditions/LighthouseEastDescentCliffV1", new Rect(52.85f, 29.57f, 10.22f, 12.11f), spriteLit, -31027);
+            descentCliff.color = new Color(.91f, .93f, .99f);
+
+            // Match the paved center to the old return trail all the way to the lower stair.
+            // The lookout can also be approached from the resonance terrace before the upper flight opens.
+            var flags = new DesignPackSurfaceMesh();
+            var sections = new (Vector2 West, Vector2 East)[] {
+                (new Vector2(50.52f, 30.95f), new Vector2(53.6f, 30.95f)),
+                (new Vector2(50.55f, 34.54f), new Vector2(54.00f, 33.77f)),
+                (new Vector2(52.58f, 37.34f), new Vector2(56.40f, 36.51f)),
+                (new Vector2(55.58f, 39.85f), new Vector2(58.82f, 39.08f)),
+                (new Vector2(56.82f, 43.75f), new Vector2(60.34f, 43.62f))
+            };
+            for (int i = 1; i < sections.Length; i++)
+            {
+                float length = sections.Length - 1f;
+                flags.Quad(sections[i - 1].West, sections[i - 1].East, sections[i].East, sections[i].West, Stone,
+                    startV: (i - 1) / length, endV: i / length);
+            }
+            flags.Quad(new Vector2(52.73f, 36.28f), new Vector2(55.76f, 36.59f),
+                new Vector2(56.10f, 38.46f), new Vector2(52.59f, 37.86f), Stone);
+            scene.Draw(stage, "Continuous limestone walk between the eastern tiers", flags, 18, -31026);
+
+            var archBed = new DesignPackSurfaceMesh();
+            archBed.Quad(new Vector2(60.65f, 42.75f), new Vector2(68.55f, 42.04f),
+                new Vector2(68.3f, 44.66f), new Vector2(61.28f, 45.37f), Tread);
+            scene.Draw(stage, "Rear stone apron beneath the lookout arch", archBed, 18, -31025);
+            DesignPackWorldBuilder.PlaceArt(stage, "Ashlar terrace and buttresses under the lookout",
+                "MapDesignAdditions/LighthouseEastLookoutFoundationV1", new Rect(54.80f, 35.68f, 14.22f, 9.70f), spriteLit, -31024)
+                .color = new Color(.96f, .96f, 1f);
         }
 
         internal static void BuildReturnLandings(DesignPackLighthouseScene scene, Transform shortcut, Material spriteLit)

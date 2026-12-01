@@ -113,7 +113,8 @@ namespace MistIsle.Runtime
 
         private string LighthouseObjective()
         {
-            if (Progress.chapterCompleted) return HomecomingObjective();
+            if (Progress.chapterCompleted)
+                return HomecomingReplySent ? HomecomingObjective() : LighthouseReturnGuidance();
             if (!World.IsFieldOpen(DesignPackLighthouseGeometry.Gate))
             {
                 int inserted = InsertedSealCount();
@@ -124,6 +125,23 @@ namespace MistIsle.Runtime
             }
             return Progress.seals.HasSeal("lighthouse-warden") ? "随观测者走向塔顶，让灯芯听见求援的回应。" :
                 "前往灯塔前庭，接受回响观测者的第四试炼。";
+        }
+
+        internal string LighthouseReturnGuidance()
+        {
+            if (Progress.roomId != "lighthouse-0")
+                return "从塔顶南阶下到前庭，在前庭向右转，走东崖回梯回到南入口。";
+
+            Vector2 foot = (Vector2)PlayerTransform.position - DesignPackCatalog.GetMap("M04").Origin;
+            if (foot.y >= 57f) return "先走塔顶南侧的石阶下到前庭，再向东绕行。";
+            if (foot.y >= 50f && foot.x < 55.5f) return "在前庭向右转，沿暖灯绕过圆庭，到东崖回梯下山。";
+            if (foot.x >= 55.5f && foot.y >= 46.5f) return "东崖回梯已通。沿暖灯往南下阶，接上东回廊。";
+            if (foot.x >= 54f && foot.y >= 37f)
+                return Progress.storyFlags.Contains(DesignPackLighthouseGeometry.EastLookout)
+                    ? "沿东回廊继续往南，顺着暖灯回南入口。"
+                    : "沿东回廊往南。也可在转角顺路去东瞭望台看看归航灯号。";
+            if (foot.y >= 15.5f) return "沿石路下到南入口。离岛后回海岸营地的旅人小屋寄出回执。";
+            return "从南入口回潮汐遗迹，再回海岸营地的旅人小屋寄出回执。";
         }
 
         private int InsertedSealCount()

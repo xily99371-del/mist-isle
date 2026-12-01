@@ -221,6 +221,11 @@ namespace MistIsle.Editor
             camera.orthographicSize = 8.55f;
             Shot("return-stair-open", new Vector2(58.5f, 48.6f));
             Shot("east-lookout-relit", new Vector2(62.65f, 42.48f));
+            camera.orthographicSize = 5.6f;
+            Shot("east-return-summit-turn", new Vector2(43.6f, 56.1f));
+            Shot("east-return-upper-join", new Vector2(58.2f, 43.45f));
+            Shot("east-return-lookout-fork", new Vector2(58.3f, 38.75f));
+            Shot("east-return-lower-stair", new Vector2(52.2f, 31.35f));
         }
 
         private static void CaptureGlowglade(Camera camera, CoastalWorldLayout layout, GameObject root, string directory)

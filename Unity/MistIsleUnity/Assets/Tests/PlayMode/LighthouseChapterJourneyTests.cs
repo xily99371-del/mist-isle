@@ -448,13 +448,25 @@ namespace MistIsle.Tests
                 "The summit threshold and east stairs are restored from the fourth seal and chapter completion.");
             Assert.That(IsSolid(new Vector2(58.5f, 49)), Is.False);
 
-            yield return WalkLocal(new Vector2(40f, 58f), new Vector2(40f, 56f), new Vector2(45f, 55f),
-                new Vector2(53f, 53.65f), new Vector2(58.5f, 51f), new Vector2(58.5f, 46f),
-                new Vector2(57f, 39f), new Vector2(52f, 34f), new Vector2(52f, 29f), new Vector2(48f, 23f),
+            Assert.That(session.Objective, Does.Contain("塔顶南侧").And.Contain("下到前庭"));
+            yield return WalkLocal(new Vector2(40f, 58f), new Vector2(40f, 56f));
+            Assert.That(session.Objective, Does.Contain("前庭向右转").And.Contain("东崖回梯"));
+            yield return WalkLocal(new Vector2(45f, 55f), new Vector2(53f, 53.65f), new Vector2(58.5f, 51f));
+            Assert.That(session.Objective, Does.Contain("东崖回梯已通").And.Contain("往南下阶"));
+            yield return WalkLocal(new Vector2(58.5f, 46f), new Vector2(57f, 39f));
+            Assert.That(session.Objective, Does.Contain("顺路去东瞭望台"));
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain(EastLookout));
+            Assert.That(session.Progress.openedChestIds, Does.Not.Contain(EastCache));
+            yield return WalkLocal(new Vector2(52f, 34f), new Vector2(52f, 29f), new Vector2(48f, 23f));
+            Assert.That(session.Objective, Does.Contain("下到南入口").And.Contain("旅人小屋"));
+            yield return WalkLocal(
                 new Vector2(43f, 19f), new Vector2(38f, 16f), new Vector2(39f, 12f),
                 new Vector2(39f, 8.05f), new Vector2(39f, 3.4f));
             Assert.That(session.Progress.roomId, Is.EqualTo("lighthouse-0"));
             Assert.That(stage.BeaconRelit && session.World.IsFieldOpen(Return), Is.True);
+            Assert.That(session.Objective, Does.Contain("从南入口回潮汐遗迹"));
+            Assert.That(session.ChangeRoom("tidal-0", false), Is.True);
+            Assert.That(session.Objective, Does.Contain("海岸营地北侧").And.Contain("旅人小屋"));
         }
 
         [UnityTest]

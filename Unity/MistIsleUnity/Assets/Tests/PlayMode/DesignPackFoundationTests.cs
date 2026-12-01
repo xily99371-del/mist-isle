@@ -496,6 +496,8 @@ namespace MistIsle.Tests
         {
             Vector2 origin = DesignPackCatalog.GetMap("M04").Origin;
             var stage = root.GetComponentInChildren<DesignPackLighthouseScene>();
+            var summitReturn = stage.transform.Find("Restored path lamps/Summit return approach").gameObject;
+            Assert.That(summitReturn.activeInHierarchy, Is.False);
             var wall = stage.transform.Find("Collapsed eastern return flight").GetComponent<Collider2D>();
             yield return ClearLeg(origin + new Vector2(22.05f, 27.1f), origin + new Vector2(22.05f, 32.2f));
             yield return ClearLeg(origin + new Vector2(18.30f, 38.2f), origin + new Vector2(18.30f, 43.54f));
@@ -504,7 +506,11 @@ namespace MistIsle.Tests
             yield return SolidLeg(origin + new Vector2(58.5f, 51.45f), origin + new Vector2(58.5f, 46f), wall);
 
             Assert.That(layout.SetFieldOpen("M04_FINAL_THRESHOLD", true), Is.True);
+            Assert.That(summitReturn.activeInHierarchy, Is.False, "The fourth trial opens the summit without lighting the return lamps.");
             Assert.That(layout.SetFieldOpen("M04_RETURN_STAIRS", true), Is.True);
+            stage.SetRecovered(true);
+            Assert.That(summitReturn.GetComponentsInChildren<SpriteRenderer>(), Has.Length.EqualTo(4));
+            Assert.That(summitReturn.GetComponentsInChildren<Light2D>(), Has.Length.EqualTo(4));
             var route = new[] { new Vector2(40, 59), new Vector2(40, 56), new Vector2(45, 55),
                 new Vector2(53, 53.65f), new Vector2(58.5f, 51), new Vector2(58.5f, 46),
                 new Vector2(57, 39), new Vector2(52, 34), new Vector2(52, 29), new Vector2(48, 23),

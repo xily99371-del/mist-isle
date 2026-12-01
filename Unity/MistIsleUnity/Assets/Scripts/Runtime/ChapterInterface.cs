@@ -717,8 +717,8 @@ namespace MistIsle.Runtime
             GUI.DrawTexture(new Rect(33, 491, 1214, 197), dark);
             DrawRule(new Rect(54, 502, 1168, 2), new Color(.71f, .56f, .32f));
             GUI.Label(new Rect(56, 506, 810, 61), "灯火回应了雾海", new GUIStyle(title) { fontSize = 35 });
-            GUI.Label(new Rect(60, 577, 847, 41),
-                "灯塔重新照亮航道。沿东阶下山，到海岸营地的小屋写下求援回执。", dialogueBody);
+            GUI.Label(new Rect(60, 573, 847, 51),
+                "灯塔重新照亮航道。先走塔顶南阶，再沿前庭东侧的暖灯下山。\n回到海岸营地的小屋，写下求援回执。", dialogueBody);
             GUI.Label(new Rect(60, 630, 820, 37), "第一章 · 归航之灯    四枚封印 · " + Session.Progress.discoveredSpeciesIds.Count
                 + " 个已发现形态 · " + Mathf.RoundToInt(Session.Progress.playSeconds / 60f) + " 分钟旅程", accent);
             bool enabled = GUI.enabled;

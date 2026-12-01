@@ -18,6 +18,27 @@ namespace MistIsle.World
             BuildSummitDais(scene, spriteLit);
         }
 
+        internal static void BuildReturnEntranceGuides(Transform restored, Material spriteLit)
+        {
+            Transform approach = new GameObject("Summit return approach").transform;
+            approach.SetParent(restored, false);
+            var lantern = Resources.Load<Sprite>("Art/" + Art + "ForestSouthLanternPierV1");
+            var lampColor = new Color(1f, .83f, .60f);
+
+            // The two upper lamps sit on the existing blocked stone shoulders. The next two pick up the east turn from the bottom tread.
+            AddLamp("West lamp on the summit stair cheek", new Vector2(35.68f, 59f), 1.62f);
+            AddLamp("East lamp on the summit stair cheek", new Vector2(44.32f, 59f), 1.62f);
+            AddLamp("Forecourt east-turn lamp below the stair", new Vector2(43.72f, 55.78f), 1.54f);
+            AddLamp("Forecourt lamp leading to the eastern descent", new Vector2(49.95f, 54.83f), 1.54f);
+
+            void AddLamp(string name, Vector2 foot, float height)
+            {
+                DesignPackWorldBuilder.Prop(approach, name, lantern, foot, height, spriteLit);
+                DesignPackLighthouseScene.PointLight(approach, "Return lantern on weathered limestone",
+                    foot + Vector2.up * (height * .73f), lampColor, 3.4f, .38f);
+            }
+        }
+
         private static void BuildHighBedrock(Transform stage, Material spriteLit)
         {
             Place(stage, spriteLit, "High northern outcrop behind the lighthouse", "CoastalSlateFaceV1",

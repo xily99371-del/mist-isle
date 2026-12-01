@@ -1,0 +1,38 @@
+{
+    "imported":  "2026-12-01",
+    "generator":  "Built-in image_gen",
+    "visualReference":  "Docs/MapDesignSource/v01/01_Maps/M04_LighthouseCourtyard/Blueprint.png, eastern switchback and stair and rail set. Prior Unity M04 east lookout preview used for color and orthographic scale.",
+    "import":  "Independent transparent sprites with point filtering, 16 PPU, bottom-center pivot and no mipmaps. Aligned with the existing east lookout, ledges and walkable descent underneath the established 2D lights.",
+    "assets":  [
+                   {
+                       "source":  "Assets/Art/MapDesignAdditions/Source/LighthouseEastLookoutFoundationV1-source.png",
+                       "sourcePixels":  [
+                                            1729,
+                                            910
+                                        ],
+                       "sourceSHA256":  "8a03b85da0fc2fd66212d5d110ac14a58f5bbcd736bb68c5506d6a43b7aefeaf",
+                       "output":  "Assets/Resources/Art/MapDesignAdditions/LighthouseEastLookoutFoundationV1.png",
+                       "pixels":  [
+                                      1032,
+                                      518
+                                  ],
+                       "outputSHA256":  "215ec80fb2a4d81b67b06cd27062511318e4a2005ebd6997788e1a444bb35b35",
+                       "prompt":  "Create one professional independent transparent RGBA environment sprite for the original Mist Isle pixel-art 2D RPG. Input image 1 is the official M04 art direction and architectural blueprint (match the stonework and perspective of the eastern cliff path, not the page/labels), input image 2 is the existing game environment/style reference only (match its pale lavender stone and dark deep blue slate shadows; construct just the missing platform). Deliver a wide low asymmetric limestone lookout terrace built integrally into a natural columnar ocean cliff. Upper 62% of the visible silhouette is WALKABLE, unobstructed pale gray-lilac worn stone slabs, seen from 3/4 elevated orthographic overhead RPG view. Stone coping along forward edge and short sea-facing return to the right only. Leave broad FLUSH open joining edges on the LEFT, both above and below the horizontal centerline, so the upper-left long staircase and lower-left footstairs can meet the stone top. The space at center-right is clear for a separate telescope, small railing, chest and arch that are already in the game. The lower 38% shows deep varied slate-lavender ashlar courses, rock ribs and angled retaining buttresses, with layered slate rocks rooted to the ground below rather than dangling. Right outer edge curves modestly outward, with a broken stepped cliff toe under it, moss and a few compact lavender and white flowers at the margins. A partly chipped irregular silhouette, hand-clustered detailed crisp pixels, strong color/value depth. Compose as a wide roughly 1.9:1 visible sprite. Transparent empty alpha all around the silhouette, no solid background, no water, no people, trees, furniture, text, or procedural smooth geometrical panels."
+                   },
+                   {
+                       "source":  "Assets/Art/MapDesignAdditions/Source/LighthouseEastDescentCliffV1-source.png",
+                       "sourcePixels":  [
+                                            1254,
+                                            1254
+                                        ],
+                       "sourceSHA256":  "62cb14bacb8029e0a6d918169ed20b7aa4af4ca97b7dc9fe234fbacd192394c1",
+                       "output":  "Assets/Resources/Art/MapDesignAdditions/LighthouseEastDescentCliffV1.png",
+                       "pixels":  [
+                                      872,
+                                      824
+                                  ],
+                       "outputSHA256":  "3f4604bcfaf8e71e02a281e1eea37778c2bc1089c56be867b20b10d0a3d31a6a",
+                       "prompt":  "Create one independent transparent RGBA terrain sprite for original pixel art RPG Mist Isle. Input image 1 is the official M04 blueprint art direction, especially its right-hand sea-cliff stair x direction, and input image 2 is existing Unity scene as material and perspective reference only. Along a 3/4 elevated top-down coast, create an asymmetric narrow slanted cliff flank with a finely cut lavender and ivory limestone coping, rough dark blue and purple vertically fractured columnar slate face, broad naturally buttressed feet, tiny moss terraces and a few pale flowers. Imagine a long stone cliff ledge that rises toward the UPPER RIGHT, about 40 degrees off horizontal. Design its visible pale masonry cap as a slender diagonal band on the left/top face. The path that hugs this band stays open to the LEFT at every height. Concentrate the crag and visible lower vertical rock volumes on the lower-right/east side of that diagonal. The base starts lower left and irregularly steps northeast, creating the effect of adjoining descending terraced levels when placed next to stone footpaths. The left-bottom toe should be low, progressively more mature and higher to the upper right, with enough relief to build convincing vertical depth. Crisp pixel textures matching the reference, not blurred or blended, cool shaded base, irregular mossy seams and subtly lit edges. Entire single terrain cutout on a roughly 1:1 canvas with genuine alpha surrounding all outer edges. No detached steps, straight rectangular slab, pavement covering the left half, walkway drawn in perspective to a vanishing point, large arch, water effects, floor behind it, characters, letters, or symbols."
+                   }
+               ]
+}

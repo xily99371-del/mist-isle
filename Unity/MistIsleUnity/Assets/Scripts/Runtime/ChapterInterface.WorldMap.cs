@@ -733,7 +733,7 @@ namespace MistIsle.Runtime
         private void DrawLighthouseChartNotes(bool revealed, bool returnOpen)
         {
             GUI.Label(new Rect(163, 263, 388, 75), revealed
-                ? "灯塔庭院\n南阶通共鸣广场，西岔通半山营地"
+                ? returnOpen ? "灯塔庭院\n东崖回梯已通" : "灯塔庭院\n南阶通共鸣广场，西岔通半山营地"
                 : "灯塔庭院\n入口在潮汐遗迹北侧", body);
 
             string route;
@@ -741,7 +741,7 @@ namespace MistIsle.Runtime
                 route = Session.HasThreeSeals ? "遗迹北口已经开启，沿上行石阶前往灯塔。"
                     : "集齐森印、潮印和晶印后，可以从遗迹北口登岛。";
             else if (returnOpen)
-                route = "灯塔已经照亮归航线。沿东阶和路灯下行，可以回到南入口。";
+                route = Session.LighthouseReturnGuidance();
             else if (Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Threshold))
                 route = "观测者已让开前庭的通道。沿中央石阶前往塔顶战台。";
             else if (Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Gate))
@@ -846,18 +846,24 @@ namespace MistIsle.Runtime
             MapDot(mapRect, bounds, point, color, 6f);
         }
 
-        private static void DrawLighthouseReturnTrail(Rect mapRect, Rect bounds, DesignPackMap region)
+        private void DrawLighthouseReturnTrail(Rect mapRect, Rect bounds, DesignPackMap region)
         {
             if (Event.current.type != EventType.Repaint) return;
-            // Match the actual branch from the upper terrace to the south approach.
+            var summitStair = new Vector2(40f, 58f);
             Vector2 previous = MapPoint(mapRect, bounds, region.Origin + new Vector2(40f, 56f));
+            DrawChartDashes(MapPoint(mapRect, bounds, region.Origin + new Vector2(40f, 61f)), previous, ReturnTrailColor);
             foreach (Vector2 waypoint in DesignPackLighthouseGeometry.ReturnTrail)
             {
                 Vector2 next = MapPoint(mapRect, bounds, region.Origin + waypoint);
                 DrawChartDashes(previous, next, ReturnTrailColor);
                 previous = next;
             }
-            DrawChartDashes(previous, MapPoint(mapRect, bounds, region.Spawn), ReturnTrailColor);
+            var landing = MapPoint(mapRect, bounds, region.Origin + DesignPackLighthouseGeometry.SouthLandingTrail[1]);
+            DrawChartDashes(previous, landing, ReturnTrailColor);
+            DrawChartDashes(landing, MapPoint(mapRect, bounds, region.Spawn), ReturnTrailColor);
+            DrawNamedPin(mapRect, bounds, region.Origin + summitStair, "塔顶南阶", ReturnTrailColor, 16f);
+            DrawNamedPin(mapRect, bounds, region.Origin + DesignPackLighthouseGeometry.ReturnTrail[2],
+                "东崖回梯", ReturnTrailColor, -16f);
         }
 
         private static void DrawChartDashes(Vector2 from, Vector2 to, Color color)

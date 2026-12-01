@@ -13,7 +13,7 @@ namespace MistIsle.World
 
         // These ranges replace only the rendered cliff faces. The ground and tier walls stay in the map geometry.
         internal static bool HasDressedCliffFace(int x, int y)
-            => y == 28 && x >= 25 && x < 49 || y == 48 && x >= 26 && x < 54;
+            => y == 28 && (x >= 25 && x < 49 || x >= 56 && x < 68) || y == 48 && x >= 26 && x < 54;
 
         internal static void Build(DesignPackLighthouseScene scene, Material spriteLit)
         {
