@@ -82,6 +82,7 @@ namespace MistIsle.World
             material.SetVector("_MapSize", new Vector4(Bounds.width, Bounds.height, 0, 0));
             material.SetTexture("_GrassTex", Sprite("DesignPack/Tiles/Coastal/Tile_004").texture);
             material.SetTexture("_GrassDetailTex", Sprite("DesignPack/Tiles/Coastal/Tile_006").texture);
+            material.SetTexture("_LowGrassArt", Resources.Load<Texture2D>("Art/MapDesignAdditions/LowGrassGroundV1"));
             material.SetTexture("_SandTex", Sprite("DesignPack/Tiles/Coastal/Tile_028").texture);
             material.SetTexture("_SandDetailTex", Sprite("DesignPack/Tiles/Coastal/Tile_029").texture);
             owned.Add(material);

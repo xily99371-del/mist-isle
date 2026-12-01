@@ -60,6 +60,7 @@ namespace MistIsle.Editor
             ImportLighthouseLowerWalk();
             ImportTideCourtReturn();
             ImportLighthouseEasternDescent();
+            ImportLowGrassGround();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -258,6 +259,16 @@ namespace MistIsle.Editor
             Validate("LighthouseEastDescentCliffV1");
         }
 
+        public static void ImportLowGrassGround()
+        {
+            const string name = "LowGrassGroundV1";
+            Import(Source + name + "-source.png", null, name, cutoutLongSide: 1024, opaqueTexture: true);
+            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(Output + name + ".png");
+            if (texture == null || texture.width != 1024 || texture.height != 1024 ||
+                texture.filterMode != FilterMode.Point || texture.mipmapCount != 1)
+                throw new InvalidDataException("The low-grass albedo requires a square 1024-pixel point texture without mipmaps.");
+        }
+
         private static void ValidateForestSanctuary()
         {
             Validate("ForestSanctuarySouthTerraceV1");
@@ -449,7 +460,7 @@ namespace MistIsle.Editor
         }
 
         private static void Import(string sourcePath, RectInt? reviewedRect, string name, bool cleanForestMatte = false,
-            string outputFolder = Output, int cutoutLongSide = 0, bool trimSaturatedMatte = true)
+            string outputFolder = Output, int cutoutLongSide = 0, bool trimSaturatedMatte = true, bool opaqueTexture = false)
         {
             if (!File.Exists(sourcePath)) throw new FileNotFoundException("Map art addition source was not copied into the project.", sourcePath);
             var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
@@ -461,6 +472,7 @@ namespace MistIsle.Editor
                 Color32[] all = source.GetPixels32();
                 bool KeepPixel(Color32 pixel)
                 {
+                    if (opaqueTexture) return true;
                     if (cutoutLongSide > 0) return trimSaturatedMatte ? SolidCutoutPixel(pixel) : pixel.a >= 128;
                     return pixel.a >= 16 && !(cleanForestMatte && ForestSheetMatte(pixel));
                 }
@@ -476,8 +488,9 @@ namespace MistIsle.Editor
                 float scale = cutoutLongSide > 0 ? Mathf.Min(1f, (float)cutoutLongSide / Mathf.Max(cropWidth, cropHeight)) : 1f;
                 int spriteWidth = Mathf.Max(1, Mathf.RoundToInt(cropWidth * scale));
                 int spriteHeight = Mathf.Max(1, Mathf.RoundToInt(cropHeight * scale));
-                // A one-pixel clear margin leaves the cutout separate from neighboring atlas pixels.
-                int width = spriteWidth + 2, height = spriteHeight + 2;
+                // A transparent margin belongs to isolated sprites. Continuous terrain samples every texel.
+                int margin = opaqueTexture ? 0 : 1;
+                int width = spriteWidth + 2 * margin, height = spriteHeight + 2 * margin;
                 var pixels = new Color32[width * height];
                 for (int y = 0; y < spriteHeight; y++) for (int x = 0; x < spriteWidth; x++)
                 {
@@ -485,7 +498,7 @@ namespace MistIsle.Editor
                     int sampleY = bottom + (int)((y + .5f) * cropHeight / spriteHeight);
                     Color32 pixel = all[(source.height - rect.yMax + sampleY) * source.width + rect.x + sampleX];
                     if (KeepPixel(pixel))
-                        pixels[(y + 1) * width + x + 1] = pixel;
+                        pixels[(y + margin) * width + x + margin] = pixel;
                 }
                 string outputPath = outputFolder + name + ".png";
                 Directory.CreateDirectory(outputFolder);
@@ -503,13 +516,21 @@ namespace MistIsle.Editor
                 }
                 AssetDatabase.ImportAsset(outputPath, ImportAssetOptions.ForceSynchronousImport);
                 var importer = (TextureImporter)AssetImporter.GetAtPath(outputPath);
-                importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single;
-                importer.spritePixelsPerUnit = 16; importer.filterMode = FilterMode.Point; importer.mipmapEnabled = false;
+                importer.textureType = opaqueTexture ? TextureImporterType.Default : TextureImporterType.Sprite;
+                importer.filterMode = FilterMode.Point; importer.mipmapEnabled = false;
                 importer.textureCompression = TextureImporterCompression.Uncompressed; importer.npotScale = TextureImporterNPOTScale.None;
-                importer.alphaIsTransparency = true; importer.wrapMode = TextureWrapMode.Clamp; importer.maxTextureSize = 2048;
-                var settings = new TextureImporterSettings(); importer.ReadTextureSettings(settings);
-                settings.spriteAlignment = (int)SpriteAlignment.Custom; settings.spritePivot = new Vector2(.5f, 0f);
-                settings.spriteGenerateFallbackPhysicsShape = false; importer.SetTextureSettings(settings); importer.SaveAndReimport();
+                importer.alphaIsTransparency = !opaqueTexture; importer.wrapMode = TextureWrapMode.Clamp; importer.maxTextureSize = 2048;
+                if (opaqueTexture)
+                    importer.alphaSource = TextureImporterAlphaSource.None;
+                else
+                {
+                    importer.spriteImportMode = SpriteImportMode.Single;
+                    importer.spritePixelsPerUnit = 16;
+                    var settings = new TextureImporterSettings(); importer.ReadTextureSettings(settings);
+                    settings.spriteAlignment = (int)SpriteAlignment.Custom; settings.spritePivot = new Vector2(.5f, 0f);
+                    settings.spriteGenerateFallbackPhysicsShape = false; importer.SetTextureSettings(settings);
+                }
+                importer.SaveAndReimport();
             }
             finally { UnityEngine.Object.DestroyImmediate(source); }
         }

@@ -1,0 +1,19 @@
+{
+    "imported":  "2026-12-02",
+    "generator":  "Built-in image_gen",
+    "visualReference":  "Docs/MapDesignSource/v01/02_Tilesets/Coastal/TS_Coastal_8x8_16px.png",
+    "import":  "Nearest-neighbor source sampling to exactly 1024 square. Linear-size albedo with sRGB import, Point filter, no mipmaps or alpha. Shader mirrors opposite edges and samples grass independently from each map route mask.",
+    "source":  "Assets/Art/MapDesignAdditions/Source/LowGrassGroundV1-source.png",
+    "sourcePixels":  [
+                         1254,
+                         1254
+                     ],
+    "sourceSHA256":  "f981fa13e0f16c222d17b506ce2a8febd8d9ca6b1829436edeb9e2de2c26ccce",
+    "output":  "Assets/Resources/Art/MapDesignAdditions/LowGrassGroundV1.png",
+    "pixels":  [
+                   1024,
+                   1024
+               ],
+    "outputSHA256":  "40036735adbfbf7a6bacaa4bb1a89dcaeb503149279e3e7442781f7faff7002b",
+    "prompt":  "Create one production-ready seamless repeating square terrain ALBEDO tile for an original 2D top-down pixel-art RPG called Mist Isle. The square is purely ordinary low clipped meadow ground, covered edge to edge in closely packed, naturally varied small grass blades and moss leaf clusters, viewed from directly above. The colors are weathered leafy olive, yellow-green and cool blue-green with deep forest greens among blades; mid-value and moderately low contrast so tall herbs, characters, paths and cliffs can read in front. Crisp deliberately pixel-clustered texture appropriate for a 2D RPG at about 48–64 rendered art pixels per tile unit. Draw believable little 2–10-pixel grass shapes across the field with visible fine texture evenly distributed. Variation should be made from REAL blades and leaf shapes without broad blotches, clouds, smooth gradients, noise dithering, visible square mosaic subdivisions, or large color stains. No object, big clump, shadow cast from out of frame, stones, flowers, labels, high grass, paths, perspective lines or distinct focal point. Must tile on all 4 edges without a visible seam or border; textures and values at opposite edges blend naturally. Fully opaque repeatable square, 1024 x 1024 if possible. Color inspired by the supplied small tilesheet; deliver only one continuous grass material, not a tilesheet or an edited image of the original."
+}

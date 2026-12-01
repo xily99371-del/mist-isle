@@ -8,6 +8,7 @@ Shader "MistIsle/Tidal Ruins Masonry"
         _ClifftopGrass("M04 vegetation outside paved routes", Float) = 0
         _Meadow("Tidewind grass, soil and freshwater", Float) = 0
         _MeadowArt("Tidewind hand-painted ground", 2D) = "white" {}
+        _LowGrassArt("Painted low grass", 2D) = "white" {}
         _CompassStone("Ruins hand-painted compass stone", 2D) = "white" {}
         _UseCompassStone("Use worn compass stone inlay", Float) = 0
         _CrystalGravel("Shattered slate along the crystal shore", 2D) = "white" {}
@@ -30,6 +31,7 @@ Shader "MistIsle/Tidal Ruins Masonry"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightShared.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/CombinedShapeLightShared.hlsl"
+            #include "LowGrassGround.hlsl"
 
             struct Attributes { float3 vertex:POSITION; float2 uv:TEXCOORD0; half4 color:COLOR; };
             struct Varyings
@@ -209,14 +211,21 @@ Shader "MistIsle/Tidal Ruins Masonry"
                     half grass = 1 - smoothstep(.13, .73, surfaceMask.g + (t - .48) * .32);
                     half3 heather = lerp(half3(.29,.43,.22),half3(.5,.61,.32),t);
                     heather *= .88 + .18 * Weather(p * 3.4);
+                    if (_ClifftopGrass > .5 && HasLowGrassArtwork())
+                        heather = SampleLowGrassGround(input.local, heather);
                     albedo = lerp(albedo, heather, _ClifftopGrass * grass * .95);
                     if (_Meadow > .5)
                     {
                         half trail = smoothstep(.21, .77, surfaceMask.g + (t - .5) * .45);
                         half3 meadow = lerp(half3(.20,.39,.24), half3(.56,.66,.32), saturate(t * 1.35 - .12));
-                        float2 grassUV = frac(p * .69 + float2(t, Weather(p * .14)) * .31);
-                        half3 paintedGrass = SAMPLE_TEXTURE2D(_MeadowArt, sampler_MeadowArt, grassUV).rgb;
-                        meadow = lerp(meadow, paintedGrass, .34);
+                        if (HasLowGrassArtwork())
+                            meadow = SampleLowGrassGround(input.local, meadow);
+                        else
+                        {
+                            float2 grassUV = frac(p * .69 + float2(t, Weather(p * .14)) * .31);
+                            half3 paintedGrass = SAMPLE_TEXTURE2D(_MeadowArt, sampler_MeadowArt, grassUV).rgb;
+                            meadow = lerp(meadow, paintedGrass, .34);
+                        }
                         half3 earth = lerp(half3(.63,.48,.29), half3(.83,.70,.46), t);
                         earth += (Grain(p) - .5) * .045;
                         half bank = 1 - smoothstep(.12, .9, edge);

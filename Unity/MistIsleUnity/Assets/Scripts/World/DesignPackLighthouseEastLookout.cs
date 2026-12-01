@@ -26,11 +26,10 @@ namespace MistIsle.World
             scene.Foundation("Stone seaside balustrade wall", railing + Vector2.up * .27f,
                 new Vector2(rail.bounds.size.x * .89f, .43f));
 
-            var arch = scene.SpriteProp("East lookout high arches", "MapDesignAdditions/LighthouseCloisterArchV1",
-                new Vector2(64.18f, 44.41f), 5.65f);
+            var arch = scene.AddArch("East lookout high arch", new Vector2(64.18f, 43.99f), 5.65f);
             arch.color = new Color(.94f, .91f, .97f);
-            PlantFooting(scene, new Vector2(61.79f, 44.61f));
-            PlantFooting(scene, new Vector2(66.63f, 44.47f));
+            PlantFooting(scene, new Vector2(61.79f, 44.19f));
+            PlantFooting(scene, new Vector2(66.63f, 44.05f));
             PlantFooting(scene, new Vector2(67.54f, 40.97f));
             PlantFooting(scene, new Vector2(61.1f, 38.87f));
             PlantFooting(scene, new Vector2(56.45f, 36.80f));

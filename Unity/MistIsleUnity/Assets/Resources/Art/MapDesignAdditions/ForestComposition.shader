@@ -3,6 +3,7 @@ Shader "MistIsle/Forest Composition"
     Properties
     {
         _GrassTex("Approved forest grass",2D)="white" {}
+        _LowGrassArt("Painted low grass",2D)="white" {}
         _PathTex("Approved earth path",2D)="white" {}
         _CliffTex("Approved mossy cliff",2D)="white" {}
         _RockTex("Approved natural slate",2D)="white" {}
@@ -26,6 +27,7 @@ Shader "MistIsle/Forest Composition"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightShared.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/CombinedShapeLightShared.hlsl"
+            #include "LowGrassGround.hlsl"
             struct Attributes { float3 positionOS:POSITION; float2 uv:TEXCOORD0; half4 color:COLOR; };
             struct Varyings { float4 positionCS:SV_POSITION; float2 uv:TEXCOORD0; half2 lightingUV:TEXCOORD1; float2 local:TEXCOORD2; half4 color:COLOR; };
             TEXTURE2D(_GrassTex); SAMPLER(sampler_GrassTex);
@@ -60,12 +62,16 @@ Shader "MistIsle/Forest Composition"
                     float macro=Noise(p*.23)*.65+Noise(p*.73)*.35;
                     float grain=Noise(p*3.8)-.5;
                     float2 warp=float2(sin(p.y*.33),cos(p.x*.29))*.13;
-                    half3 grass=SAMPLE_TEXTURE2D(_GrassTex,sampler_GrassTex,frac(p+warp)).rgb;
-                    grass=lerp(half3(.17,.34,.28),half3(.44,.55,.28),macro)*(.90+grain*.16);
-                    grass=lerp(grass,SAMPLE_TEXTURE2D(_GrassTex,sampler_GrassTex,frac(p*1.41+warp)).rgb,.21);
+                    half3 grass=lerp(half3(.17,.34,.28),half3(.44,.55,.28),macro)*(.90+grain*.16);
                     half meadow=smoothstep(.16,.75,data.a+(macro-.5)*.20);
                     half3 litLeaves=lerp(half3(.30,.48,.29),half3(.57,.63,.31),macro)*(.95+grain*.11);
-                    grass=lerp(grass,litLeaves,meadow*.83);
+                    if (HasLowGrassArtwork())
+                        grass=SampleLowGrassGround(input.local,lerp(grass,litLeaves,meadow*.83));
+                    else
+                    {
+                        grass=lerp(grass,SAMPLE_TEXTURE2D(_GrassTex,sampler_GrassTex,frac(p*1.41+warp)).rgb,.21);
+                        grass=lerp(grass,litLeaves,meadow*.83);
+                    }
                     half3 earth=SAMPLE_TEXTURE2D(_PathTex,sampler_PathTex,frac(p*.85+warp)).rgb;
                     earth=lerp(half3(.57,.48,.32),earth,.24)*(.97+grain*.055);
                     float court=1-smoothstep(4.5,6.4,length((p-float2(47,42))*float2(1,.89))+(macro-.5)*1.15);

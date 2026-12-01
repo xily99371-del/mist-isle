@@ -76,8 +76,12 @@ namespace MistIsle.World
                 GroundOrder - 3, CoastalStone);
             var shelter = new Rect(8.79f, 17.48f, 4.41f, 3.92f);
             Place("Blue harbour unloading awning", Art + "HarborExchangeAwningV1", shelter, -1780, Color.white);
-            Body("Harbour unloading workbench", new Vector2(11.02f, 18.01f), new Vector2(2.96f, .55f));
-            shade.Disc(new Vector2(11.18f, 17.55f), new Vector2(3.07f, .97f), new Color(.18f, .19f, .16f, .49f));
+            // Each stone plinth meets the ground at a different depth beneath the canopy.
+            Body("West post under the unloading awning", new Vector2(9.68f, 18.09f), new Vector2(.55f, .38f));
+            Body("Front post under the unloading awning", new Vector2(11.90f, 17.70f), new Vector2(.55f, .40f));
+            Body("East post under the unloading awning", new Vector2(12.93f, 18.26f), new Vector2(.50f, .42f));
+            Body("Stacked cargo under the unloading awning", new Vector2(10.88f, 18.15f), new Vector2(1.42f, .45f));
+            shade.Disc(new Vector2(11.05f, 17.72f), new Vector2(2.42f, .68f), new Color(.18f, .19f, .16f, .49f));
 
             Cargo("Crate at the harbour unloading steps", "Crate", new Vector2(13.52f, 17.12f), .86f, new Vector2(.54f, .34f));
             Cargo("Barrel below the unloading shade", "Barrel", new Vector2(12.79f, 16.45f), .73f, new Vector2(.47f, .32f));

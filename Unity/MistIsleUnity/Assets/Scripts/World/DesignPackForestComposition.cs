@@ -65,6 +65,7 @@ namespace MistIsle.World
                 material.SetTexture("_StoneTex", RequiredSprite("DesignPack/Tiles/Forest/Tile_026").texture);
                 materials[mode] = material; owned.Add(material);
             }
+            materials[0].SetTexture("_LowGrassArt", Resources.Load<Texture2D>("Art/MapDesignAdditions/LowGrassGroundV1"));
             materials[10].SetTexture("_FallTex", RequiredSprite("MapDesignAdditions/TidewindHeadwaterFallV1").texture);
             materials[11].SetTexture("_FallTex", RequiredSprite("MapDesignAdditions/ForestWaterfallCurtainV1").texture);
             var floor = new Batch(); floor.Quad(Vector2.zero, new Vector2(96,0), new Vector2(96,72), new Vector2(0,72));

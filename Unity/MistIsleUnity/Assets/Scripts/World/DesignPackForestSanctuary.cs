@@ -119,8 +119,7 @@ namespace MistIsle.World
             var sprite = Resources.Load<Sprite>("Art/" + ArtRoot + asset);
             if (sprite == null) throw new InvalidOperationException("Missing forest arch " + asset);
             float height = width * sprite.bounds.size.y / sprite.bounds.size.x;
-            var obj = DesignPackWorldBuilder.Prop(transform, name, sprite, point, height, spriteLit);
-            obj.GetComponent<SpriteRenderer>().sortingOrder = FloorOrder + 21;
+            DesignPackWorldBuilder.Prop(transform, name, sprite, point, height, spriteLit);
             foreach (float side in new[] { -.366f, .366f })
                 Foot(name + " pedestal", point + new Vector2(side * width, .43f), new Vector2(width * .19f, .73f));
             return height;

@@ -43,16 +43,27 @@ namespace MistIsle.World
             AddRuinShelfFace(toes, new Vector2(71.36f, 30.29f), new Vector2(74.03f, 30.66f), 1.38f);
             AddRuinShelfFace(toes, new Vector2(74.03f, 30.66f), new Vector2(78.59f, 31.24f), 1.38f);
             Draw("Load-bearing slate shoulders and interrupted southern wall", toes, 6, EastMasonryOrder - 1);
+            var flank = DesignPackWorldBuilder.PlaceArt(transform, "Broken cliff toe joining the east ruin shoulder",
+                RuinArt + "TidewindHeadwaterLowerEastV1", new Rect(77.60f, 31.38f, 2.40f, 2.74f),
+                spriteLit, EastMasonryOrder - 1);
+            flank.color = new Color(.86f, .91f, .96f);
 
             var gateway = new Vector2(75.48f, 29.18f);
             var arch = Place("Tidewind monumental eastern ruins gateway", RuinArt + "TidewindRuinGatewayV1", gateway, 5.04f);
             arch.color = new Color(.93f, .95f, 1f);
             float width = arch.bounds.size.x;
-            foreach (float pier in new[] { -.35f, .106f, .403f })
+            var plinths = new[] {
+                (Name: "West main pier", Center: -.353f, Width: .195f, Depth: .66f),
+                (Name: "East main pier", Center: .136f, Width: .184f, Depth: .66f),
+                (Name: "Outer aisle pier", Center: .410f, Width: .144f, Depth: .58f),
+                (Name: "Sill below the small arch", Center: .282f, Width: .155f, Depth: .43f)
+            };
+            foreach (var plinth in plinths)
             {
-                var foot = gateway + new Vector2(width * pier, .37f);
-                Collider("Eastern ruins arch plinth", foot, new Vector2(.93f, .62f));
-                contact.Disc(foot, new Vector2(.87f, .47f), EastShadow);
+                var foot = gateway + new Vector2(width * plinth.Center, .37f);
+                float halfWidth = width * plinth.Width * .5f;
+                Collider("Eastern ruins " + plinth.Name, foot, new Vector2(halfWidth * 2f, plinth.Depth));
+                contact.Disc(foot, new Vector2(halfWidth + .16f, .46f), EastShadow);
             }
             // Its wide opening gives a through lane while the southbound path still skirts the lower plinth.
             Place("East trail stone at the first ashlar course", "Environment/RockSmall", new Vector2(69.09f, 26.26f), .70f);

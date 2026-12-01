@@ -4,6 +4,7 @@ Shader "MistIsle/Coastal Camp Composition"
     {
         _GrassTex("Approved grass",2D)="white" {} _SandTex("Approved sand",2D)="white" {}
         _GrassDetailTex("Alternate grass artwork",2D)="white" {}
+        _LowGrassArt("Painted low grass",2D)="white" {}
         _SandDetailTex("Approved sparse beach stones",2D)="white" {}
         _CampPavingTex("Approved camp paving",2D)="white" {}
         _ShallowTex("Approved tidal water",2D)="white" {} _DeepTex("Approved offshore water",2D)="white" {}
@@ -24,6 +25,7 @@ Shader "MistIsle/Coastal Camp Composition"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightShared.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/CombinedShapeLightShared.hlsl"
+            #include "LowGrassGround.hlsl"
             struct Attributes { float3 positionOS:POSITION; float2 uv:TEXCOORD0; half4 color:COLOR; };
             struct Varyings { float4 positionCS:SV_POSITION; float2 uv:TEXCOORD0; half2 lightingUV:TEXCOORD1; float2 local:TEXCOORD2; half4 color:COLOR; };
             TEXTURE2D(_GrassTex); SAMPLER(sampler_GrassTex);
@@ -120,10 +122,16 @@ Shader "MistIsle/Coastal Camp Composition"
                 {
                     float variation=Noise(terrainPosition*.3)*.65+Noise(terrainPosition*.84)*.35;
                     float2 warp=float2(sin(terrainPosition.y*.49),cos(terrainPosition.x*.43))*.17;
-                    half3 grass=SAMPLE_TEXTURE2D(_GrassTex,sampler_GrassTex,frac(terrainPosition*.88+warp)).rgb;
-                    half3 detail=SAMPLE_TEXTURE2D(_GrassDetailTex,sampler_GrassDetailTex,frac(terrainPosition.yx*.53+warp+.315)).rgb;
                     half3 grassPalette=lerp(half3(.29,.43,.23),half3(.49,.61,.31),variation);
-                    grass=lerp(grassPalette,lerp(grass,detail,smoothstep(.25,.72,variation)*.61),.45);
+                    half3 grass;
+                    if (HasLowGrassArtwork())
+                        grass=SampleLowGrassGround(input.local,grassPalette);
+                    else
+                    {
+                        half3 primary=SAMPLE_TEXTURE2D(_GrassTex,sampler_GrassTex,frac(terrainPosition*.88+warp)).rgb;
+                        half3 detail=SAMPLE_TEXTURE2D(_GrassDetailTex,sampler_GrassDetailTex,frac(terrainPosition.yx*.53+warp+.315)).rgb;
+                        grass=lerp(grassPalette,lerp(primary,detail,smoothstep(.25,.72,variation)*.61),.45);
+                    }
                     half3 sand=SAMPLE_TEXTURE2D(_SandTex,sampler_SandTex,frac(terrainPosition*.81+warp)).rgb;
                     half3 beachDetail=SAMPLE_TEXTURE2D(_SandDetailTex,sampler_SandDetailTex,frac(terrainPosition*.81+warp)).rgb;
                     sand=lerp(sand,beachDetail,step(.89,Hash(floor(terrainPosition))));

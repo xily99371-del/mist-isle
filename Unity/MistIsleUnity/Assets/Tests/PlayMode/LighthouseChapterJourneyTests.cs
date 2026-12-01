@@ -507,6 +507,10 @@ namespace MistIsle.Tests
         [UnityTest]
         public IEnumerator TheEastLookoutIsWalkableBeforeVictoryAndItsSurveyAndCacheSurviveTheOpenedReturnStairs()
         {
+            var archFeet = stage.transform.parent.GetComponentsInChildren<BoxCollider2D>()
+                .Where(body => body.name.StartsWith("Foundation-East lookout high arch pedestal", StringComparison.Ordinal)).ToArray();
+            Assert.That(archFeet, Has.Length.EqualTo(2));
+            Assert.That(archFeet.All(body => body.enabled && !body.isTrigger), Is.True);
             // Use the plaza as the start of the test route. Every later landing uses the real body and colliders.
             MoveTo(LighthousePoint(new Vector2(42.2f, 34.4f)));
             var previousPollen = session.Inventory.GetCount("pollen");

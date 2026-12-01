@@ -135,6 +135,51 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheHarborUnloadingShelterHasSolidPosedPostsAndAnOpenMarketApproach()
+        {
+            var foundations = root.GetComponentsInChildren<BoxCollider2D>();
+            var front = foundations.Single(value => value.name == "Foundation-Front post under the unloading awning");
+            var east = foundations.Single(value => value.name == "Foundation-East post under the unloading awning");
+            yield return SolidLeg(new Vector2(11.90f, 16.95f), new Vector2(11.90f, 17.71f), front);
+            yield return SolidLeg(new Vector2(12.93f, 19.01f), new Vector2(12.93f, 18.18f), east);
+            yield return ClearLeg(new Vector2(15.54f, 16.4f), new Vector2(15.9f, 20f));
+        }
+
+        [UnityTest]
+        public IEnumerator TheEasternRuinsGatewayKeepsTheMainArchAndRoadOpenButTheBrokenSillSolid()
+        {
+            Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;
+            var sill = root.GetComponentsInChildren<BoxCollider2D>()
+                .Single(value => value.name == "Foundation-Eastern ruins Sill below the small arch");
+            yield return SolidLeg(origin + new Vector2(77.72f, 28.43f), origin + new Vector2(77.72f, 29.74f), sill);
+            yield return ClearLeg(origin + new Vector2(74.52f, 28.42f), origin + new Vector2(74.52f, 31.0f));
+            yield return ClearLeg(origin + new Vector2(74.52f, 28.05f), origin + new Vector2(78.8f, 28.05f));
+        }
+
+        [UnityTest]
+        public IEnumerator TheForestSealGateSortsAtItsFeetAndKeepsTheOpenedArchWalkable()
+        {
+            Vector2 origin = DesignPackCatalog.GetMap("M02").Origin;
+            var gate = root.GetComponentsInChildren<SpriteRenderer>().Single(value => value.name == "Forest seal gate stone frame");
+            var shutter = root.GetComponentsInChildren<BoxCollider2D>().Single(value => value.name == "FieldBarrier-M02_SEAL_GATE");
+            var traveler = body.gameObject.AddComponent<SpriteRenderer>();
+            body.gameObject.AddComponent<TravelerPresentation>();
+            Vector2 front = origin + new Vector2(81f, 60.2f);
+            Vector2 north = origin + new Vector2(81f, 67f);
+
+            Place(front);
+            yield return null;
+            Assert.That(gate.sortingOrder, Is.LessThan(traveler.sortingOrder));
+            yield return SolidLeg(front, origin + new Vector2(81f, 62f), shutter);
+
+            Assert.That(layout.SetFieldOpen("M02_SEAL_GATE", true), Is.True);
+            yield return ClearLeg(front, north);
+            yield return null;
+            Assert.That(gate.sortingOrder, Is.GreaterThan(traveler.sortingOrder),
+                "The gate's stone lintel must draw over a traveler behind the arch.");
+        }
+
+        [UnityTest]
         public IEnumerator TheShopCounterBlocksBodiesButAllFourAwningSidesStayWalkable()
         {
             var polygon = Foundation("M00_SUPPLY_SHOP");

@@ -887,6 +887,17 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheTideTempleKeepsItsStoneStepsOpenAndItsColonnadeFeetSolid()
+        {
+            Move(origin + new Vector2(28.5f, 57.8f));
+            yield return WalkRealFeet(new Vector2(28.5f, 59.68f));
+            var plinths = ruins.Find("Collision").GetComponentsInChildren<BoxCollider2D>()
+                .Where(body => body.name.StartsWith("Foundation-Tide temple", StringComparison.Ordinal)).ToArray();
+            Assert.That(plinths, Has.Length.EqualTo(4));
+            Assert.That(plinths.All(body => body.enabled && !body.isTrigger), Is.True);
+        }
+
+        [UnityTest]
         [Timeout(110000)]
         public IEnumerator ThreeSealsGuideTheWestboundFerryAndTheLegacyConduitRouteToTheNorthPass()
         {

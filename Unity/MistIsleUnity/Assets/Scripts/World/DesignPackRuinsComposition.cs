@@ -171,11 +171,8 @@ namespace MistIsle.World
 
         private void BuildTideTempleForecourt()
         {
-            var face = new SurfaceMesh();
             var paving = new SurfaceMesh();
-            var coping = new SurfaceMesh();
             var shade = new SurfaceMesh();
-            Color ragstone = new Color(.65f, .72f, .77f);
             Color apron = Color.Lerp(Limestone, TideStone, .35f);
 
             // The long colonnade shares a single stone podium, with its centre opening onto the court below.
@@ -191,24 +188,25 @@ namespace MistIsle.World
             paving.Quad(new Vector2(26.59f, 51.52f), new Vector2(30.46f, 51.52f),
                 new Vector2(32.19f, 53.82f), new Vector2(26.10f, 53.82f), apron);
 
-            foreach (float side in new[] { -1f, 1f })
-            {
-                float inner = 28.5f + side * 2.45f;
-                float outer = 28.5f + side * 9.64f;
-                Vector2 a = new Vector2(inner, 59.43f), b = new Vector2(outer, 59.48f);
-                face.Quad(a, b, b + Vector2.up * .67f, a + Vector2.up * .72f, ragstone);
-                coping.Quad(a + Vector2.up * .66f, b + Vector2.up * .61f,
-                    b + Vector2.up * .94f, a + Vector2.up * .94f, Limestone);
-                shade.Disc(new Vector2((inner + outer) * .5f, 59.54f), new Vector2(3.82f, .76f),
-                    new Color(.15f, .19f, .24f, .5f));
-            }
+            var baseStone = new Color(.87f, .92f, .98f);
+            var shadow = new Color(.15f, .19f, .24f, .52f);
+            shade.Disc(new Vector2(22.48f, 58.82f), new Vector2(4.32f, .98f), shadow);
+            shade.Disc(new Vector2(34.54f, 58.8f), new Vector2(4.32f, .98f), shadow);
+            DesignPackWorldBuilder.PlaceArt(transform, "West temple wing seated in weathered limestone",
+                "MapDesignAdditions/TidewindCacheTerraceV1", new Rect(18.82f, 58.66f, 7.44f, 2.69f), spriteLit, CourtOrder - 3)
+                .color = baseStone;
+            var eastWing = DesignPackWorldBuilder.PlaceArt(transform, "East temple wing seated in weathered limestone",
+                "MapDesignAdditions/TidewindCacheTerraceV1", new Rect(30.72f, 58.69f, 7.46f, 2.64f), spriteLit, CourtOrder - 3);
+            eastWing.color = baseStone;
+            eastWing.flipX = true;
+            DesignPackWorldBuilder.PlaceArt(transform, "Limestone stair between the temple plinths",
+                "MapDesignAdditions/CampHutStoneStairV1", new Rect(26.12f, 58.80f, 4.76f, 1.89f), spriteLit, CourtOrder + 2)
+                .color = baseStone;
 
             var wornPlaque = new SurfaceMesh();
             wornPlaque.Disc(new Vector2(28.4f, 55.83f), new Vector2(2.14f, 1.58f),
                 Color.Lerp(Limestone, TideStone, .67f));
-            Render(transform, "Tide Temple paired podium faces", face, 2, CourtOrder - 3);
             Render(transform, "Tide Temple continuous limestone forecourt", paving, 2, CourtOrder - 6);
-            Render(transform, "Tide Temple fresh and worn coping", coping, 2, CourtOrder - 2);
             Render(transform, "Temple court plaque set into the paving", wornPlaque, 3, CourtOrder - 4);
             Render(transform, "Temple podium contact shade", shade, contactShade, CourtOrder - 5);
 
@@ -241,9 +239,15 @@ namespace MistIsle.World
         {
             var templeFoot = new Vector2(28.5f, 60.4f);
             float templeWidth = SpriteProp(transform, "M03_TIDE_TEMPLE_Art", "MapDesignAdditions/TideTempleColonnadeV1", templeFoot, 6.8f).bounds.size.x;
-            foreach (float part in new[] { -.453f, -.315f, -.167f, .177f, .325f, .453f })
-                Foundation("Tide temple pillar foot", templeFoot + new Vector2(part * templeWidth, .55f), new Vector2(1.35f, .72f));
-            Foundation("Closed tide temple rear wall", templeFoot + Vector2.up * .78f, new Vector2(templeWidth * .29f, .92f));
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Foundation("Tide temple outer colonnade plinth", templeFoot + new Vector2(side * .447f * templeWidth, .28f),
+                    new Vector2(templeWidth * .092f, .54f));
+                Foundation("Tide temple middle colonnade plinth", templeFoot + new Vector2(side * .306f * templeWidth, .56f),
+                    new Vector2(templeWidth * .101f, .64f));
+            }
+            Foundation("Closed tide temple doorway and its joined piers", templeFoot + Vector2.up * .78f,
+                new Vector2(templeWidth * .423f, .78f));
 
             BuildArchiveFront();
             foreach (var point in new[] { new Vector2(23, 49), new Vector2(32, 50),

@@ -59,6 +59,7 @@ namespace MistIsle.World
                 owned.Add(material);
                 surfaces.Add(mode, material);
             }
+            surfaces[0].SetTexture("_LowGrassArt", Resources.Load<Texture2D>("Art/MapDesignAdditions/LowGrassGroundV1"));
             var groundMesh = new DesignPackSurfaceMesh();
             groundMesh.Rect(new Rect(0, 0, map.Width, map.Height), Color.white);
             Draw("Meadow and soil paths", groundMesh, 0, TerrainOrder);

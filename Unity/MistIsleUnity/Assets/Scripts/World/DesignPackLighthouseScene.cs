@@ -72,6 +72,7 @@ namespace MistIsle.World
                 surfaces[mode] = material;
                 materialsAndMeshes.Add(material);
             }
+            surfaces[0].SetTexture("_LowGrassArt", Resources.Load<Texture2D>("Art/MapDesignAdditions/LowGrassGroundV1"));
 
             var paving = new DesignPackSurfaceMesh();
             paving.Rect(new Rect(0, 0, 80, 64), Ivory);
@@ -340,11 +341,13 @@ namespace MistIsle.World
             return body;
         }
 
-        private void AddArch(string name, Vector2 point, float height)
+        internal SpriteRenderer AddArch(string name, Vector2 point, float height)
         {
-            float width = SpriteProp(name, "MapDesignAdditions/LighthouseCloisterArchV1", point, height).bounds.size.x;
+            var arch = SpriteProp(name, "MapDesignAdditions/LighthouseCloisterArchV1", point, height);
+            float width = arch.bounds.size.x;
             foreach (float side in new[] { -.34f, .34f })
                 Foundation(name + " pedestal", point + new Vector2(side * width, .44f), new Vector2(width * .2f, .64f));
+            return arch;
         }
 
         internal SpriteRenderer SpriteProp(string name, string resource, Vector2 point, float height)
