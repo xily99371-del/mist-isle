@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -13,11 +14,22 @@ namespace MistIsle.World
         private float routePreviewStarted;
         private bool previewWest;
         private Transform tideTraveler;
+        private Transform tideGuardian;
+        private SpriteRenderer tideGuardianSprite;
+        private Func<bool> isExploringTideCourt;
+        private float tideGuardianAlpha;
         private bool inShallows;
         private Vector2 lastWaterStep;
         private Vector4 latestRipple;
 
-        internal void WatchTideShallows(Transform traveler) => tideTraveler = traveler;
+        internal void WatchTideShallows(Transform traveler, Transform guardian, Func<bool> isExploring)
+        {
+            tideTraveler = traveler;
+            tideGuardian = guardian;
+            tideGuardianSprite = guardian != null ? guardian.GetComponentInChildren<SpriteRenderer>() : null;
+            isExploringTideCourt = isExploring;
+            if (tideGuardianSprite != null) tideGuardianAlpha = tideGuardianSprite.color.a;
+        }
 
         private void BuildPaintedSluiceSpills()
         {
@@ -114,6 +126,7 @@ namespace MistIsle.World
                 if (transition >= 1f) sluiceDrain.gameObject.SetActive(false);
             }
 
+            UpdateTideGuardianOcclusion();
             if (tideTraveler == null) return;
             UpdateArchiveOcclusion(tideTraveler.position);
             Vector2 position = transform.InverseTransformPoint(tideTraveler.position);
@@ -125,6 +138,36 @@ namespace MistIsle.World
             surfaces[5].SetVector("_TideStepB", latestRipple);
             latestRipple = new Vector4(position.x, position.y + .09f, Time.time, .9f);
             surfaces[5].SetVector("_TideStepA", latestRipple);
+        }
+
+        private void UpdateTideGuardianOcclusion()
+        {
+            if (tideGuardianSprite == null) return;
+            if (!TideRecovered || !isExploringTideCourt() || tideTraveler == null)
+            {
+                SetTideGuardianAlpha(tideGuardianAlpha);
+                return;
+            }
+
+            Vector2 foot = tideTraveler.position;
+            Bounds silhouette = tideGuardianSprite.bounds;
+            bool behind = foot.y > tideGuardian.position.y + .18f && foot.y < silhouette.max.y
+                && foot.x > silhouette.min.x - .25f && foot.x < silhouette.max.x + .25f;
+            float target = behind ? tideGuardianAlpha * .30f : tideGuardianAlpha;
+            SetTideGuardianAlpha(Mathf.MoveTowards(tideGuardianSprite.color.a, target, Time.unscaledDeltaTime * 6f));
+        }
+
+        private void SetTideGuardianAlpha(float alpha)
+        {
+            Color tint = tideGuardianSprite.color;
+            if (tint.a == alpha) return;
+            tint.a = alpha;
+            tideGuardianSprite.color = tint;
+        }
+
+        private void OnDisable()
+        {
+            if (tideGuardianSprite != null) SetTideGuardianAlpha(tideGuardianAlpha);
         }
     }
 }

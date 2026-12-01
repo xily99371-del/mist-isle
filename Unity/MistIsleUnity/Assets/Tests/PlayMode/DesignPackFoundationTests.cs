@@ -3,6 +3,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using MistIsle.Creatures;
+using MistIsle.Player;
 using MistIsle.Runtime;
 using MistIsle.World;
 using NUnit.Framework;
@@ -396,6 +398,61 @@ namespace MistIsle.Tests
             yield return SolidLeg(new Vector2(17.5f,9.65f), new Vector2(17.5f,8.1f), sea);
             yield return ClearLeg(new Vector2(52.5f,7.4f), new Vector2(52.5f,5.5f));
             yield return SolidLeg(new Vector2(52.5f,5.5f), new Vector2(52.5f,4.2f), sea);
+        }
+
+        [UnityTest]
+        public IEnumerator DefeatedTideGuardianFadesOnlyWhileTheTravelerWalksBehindIt()
+        {
+            Object.Destroy(root);
+            yield return null;
+            foreach (var pair in previousCameras) if (pair.Key != null) pair.Key.enabled = false;
+            foreach (var pair in previousListeners) if (pair.Key != null) pair.Key.enabled = false;
+            root = new GameObject("FoundationTideGuardianSession");
+            var session = root.AddComponent<GameSession>();
+            saveDirectory = Path.Combine(Path.GetTempPath(), "MistIsle-FoundationSort-" + Guid.NewGuid().ToString("N"));
+            session.SaveDirectoryOverride = saveDirectory;
+            yield return null;
+
+            var save = new WorldSaveData {
+                roomId = "tidal-0", openingStage = (int)OpeningStage.Complete,
+                selectedStarterSpeciesId = "moatail", captureTutorialCompleted = true
+            };
+            save.roster.Add(new CreatureInstance(session.Catalog["moatail"], 20, true));
+            Assert.That(session.Saves.Save(save, out var reason), Is.True, reason);
+            session.ContinueJourney();
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            session.PlayerTransform.GetComponent<TopDownPlayerMotor>().enabled = false;
+            var traveler = body.GetComponentInChildren<SpriteRenderer>();
+            var guardian = session.World.GetActor("tidal-warden").GetComponentInChildren<SpriteRenderer>();
+            Color original = guardian.color;
+            Vector2 origin = DesignPackCatalog.GetMap("M03").Origin;
+
+            yield return ClearLeg(origin + new Vector2(70.6f, 46.8f), origin + new Vector2(67.2f, 46.8f));
+            yield return new WaitForSecondsRealtime(.22f);
+            Assert.That(guardian.sortingOrder, Is.GreaterThan(traveler.sortingOrder));
+            Assert.That(guardian.color, Is.EqualTo(original), "The undefeated guardian stays opaque behind the bridge.");
+
+            session.Progress.seals.RecordGuardianVictory("tidal-warden");
+            session.RefreshDesignWorldConsequences();
+            yield return new WaitForSecondsRealtime(.22f);
+            Assert.That(guardian.color, Is.EqualTo(new Color(original.r, original.g, original.b, original.a * .30f)));
+            Assert.That(guardian.sortingOrder, Is.GreaterThan(traveler.sortingOrder));
+
+            session.Say("潮庭", "水声沿石槽流远了。");
+            yield return null;
+            Assert.That(guardian.color, Is.EqualTo(original), "Dialogue must show the guardian at its original opacity.");
+            yield return OpeningTestDriver.FinishDialogue(session);
+            yield return new WaitForSecondsRealtime(.22f);
+            Assert.That(guardian.color.a, Is.LessThan(original.a));
+
+            Vector2 front = origin + new Vector2(67.2f, 43.65f);
+            yield return MoveToward(front);
+            Assert.That(Vector2.Distance(body.position, front), Is.LessThan(.15f));
+            yield return new WaitForSecondsRealtime(.22f);
+            Assert.That(guardian.color, Is.EqualTo(original));
+            Assert.That(guardian.sortingOrder, Is.LessThan(traveler.sortingOrder));
         }
 
         [UnityTest]

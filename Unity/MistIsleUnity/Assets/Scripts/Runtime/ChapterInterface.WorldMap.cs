@@ -24,6 +24,7 @@ namespace MistIsle.Runtime
         private static readonly Color RuinsTempleRouteColor = new Color(.36f, .87f, 1f);
         private static readonly Color RuinsArchiveRouteColor = new Color(.85f, .65f, 1f);
         private static readonly Color TwinSealBridgeColor = new Color(1f, .82f, .47f);
+        private static readonly Color RuinsNorthAscentColor = new Color(1f, .68f, .36f);
         private static readonly Color ForestClearingTrailColor = new Color(.98f, .68f, .83f);
         private static readonly Color ForestLookoutTrailColor = new Color(.50f, .82f, 1f);
         private static readonly Color TidewindShortcutColor = new Color(.99f, .79f, .43f);
@@ -51,6 +52,27 @@ namespace MistIsle.Runtime
             new Vector2(42.25f, 50.2f), new Vector2(42.25f, 48.45f), new Vector2(44.15f, 47.1f),
             new Vector2(44.15f, 45.9f), new Vector2(46.2f, 45.9f), new Vector2(46.2f, 43.4f),
             new Vector2(48.3f, 43.4f), DesignPackRuinsGeometry.WestPier
+        };
+        private static readonly Vector2[] RuinsEastQuayReturn = {
+            DesignPackRuinsGeometry.TwinSealCrossing[0], new Vector2(70.6f, 44.45f), new Vector2(68.9f, 43.4f),
+            new Vector2(65.55f, 43.65f), new Vector2(62.65f, 42.55f), DesignPackRuinsGeometry.EastPier
+        };
+        private static readonly Vector2[] RuinsNorthBankWalk = {
+            RuinsWestQuayWalk[0], new Vector2(43.35f, 51.85f), new Vector2(44.55f, 53.70f), new Vector2(44.55f, 57.75f),
+            new Vector2(40.2f, 59.75f), DesignPackRuinsGeometry.NorthPass[0]
+        };
+        private static readonly Vector2[] RuinsTempleNorthWalk = {
+            RuinsTempleTrail[^1], new Vector2(31.3f, 53.5f), new Vector2(31.3f, 57.85f),
+            new Vector2(35.25f, 58.2f), RuinsNorthBankWalk[^2]
+        };
+        private static readonly Vector2[] RuinsCausewayNorthReturn = {
+            DesignPackRuinsGeometry.ArrivalCompass, new Vector2(22f, 36f), new Vector2(28f, 35f),
+            DesignPackRuinsGeometry.SouthArchiveWalk[0]
+        };
+        private static readonly Vector2[] RuinsCausewayArchiveReturn = {
+            DesignPackRuinsGeometry.SouthArchiveWalk[^1], new Vector2(85f, 33f),
+            new Vector2(91f, 32f), new Vector2(93.3f, 31.8f), new Vector2(95.55f, 33.45f),
+            DesignPackRuinsGeometry.ConduitRoute[1]
         };
         private static readonly Vector2[] FireflyMeadowTrail = {
             new Vector2(39f, 19f), new Vector2(32f, 22f), new Vector2(24f, 23f)
@@ -122,7 +144,9 @@ namespace MistIsle.Runtime
                 && Session.Progress.completedFieldIds.Contains(DesignPackRuinsGeometry.WaterGate);
             bool twinSealCrossingOpen = revealed && selectedRegion.Id == "M03" && shownChamber == null
                 && Session.World.IsFieldOpen(DesignPackRuinsGeometry.TwinSealCrossingGate);
-            bool ferryChart = surveyedRuins || readTideHabitat || sluiceOpen;
+            bool northBoundRuins = revealed && selectedRegion.Id == "M03" && shownChamber == null
+                && Session.HasThreeSeals && !Session.Progress.chapterCompleted;
+            bool ferryChart = surveyedRuins || readTideHabitat || sluiceOpen || northBoundRuins;
             bool northPassChart = revealed && selectedRegion.Id == "M03" && shownChamber == null
                 && (Session.HasThreeSeals || Session.Progress.storyFlags.Contains(DesignPackRuinsGeometry.NorthPassRecord));
             bool ruinsCacheTaken = surveyedRuins && Session.Progress.openedChestIds.Contains(RuinsCausewayCache);
@@ -160,6 +184,12 @@ namespace MistIsle.Runtime
                     if (surveyedRuins) regionNote += "\n南桥补给箱 · " + (ruinsCacheTaken ? "已领" : "未取");
                     if (readCrystalHabitat) regionNote += (surveyedRuins ? "　" : "\n") + "晶簇栖地 · Lv.6–9";
                     if (habitat != null) regionNote += "\n晶角蜗牛喜欢莓果团。";
+                }
+                if (northBoundRuins)
+                {
+                    regionNote = Session.RuinsNorthRouteGuidance();
+                    if (Session.CanReturnToRuinsCourtAnchor && (sluiceOpen || conduitOpen))
+                        regionNote += "\n也可从航图返回已登记的前庭锚点。";
                 }
                 if (forestReturnOpen)
                     regionNote = forestBridgeOpen ? "沿圆庭东缘走到南阶，经泉边回古树。"
@@ -222,10 +252,11 @@ namespace MistIsle.Runtime
                 if (headwaterKnown) mapLegend += "\n水蓝线：双瀑东岸回环";
                 if (ferryChart) mapLegend += sluiceOpen ? "\n蓝色虚线：浮台水路" : "\n灰色虚线：浮台停运";
                 if (twinSealCrossingOpen) mapLegend += "\n金色虚线：两座圆庭之间的石桥";
+                if (northBoundRuins) mapLegend += "\n铜色虚线：通往遗迹北门的石路";
                 if (forestReturnOpen) mapLegend += "\n紫色虚线：南阶回路";
                 if (forestClearingFound) mapLegend += (forestReturnOpen ? "　" : "\n") + "粉色虚线：花圃支路";
                 if (forestLookoutShortcutOpen) mapLegend += "\n浅蓝虚线：瀑布近路";
-                var legendRect = ruinsSidebar ? new Rect(163, 447, 388, 129) : chartStatus == null
+                var legendRect = ruinsSidebar ? new Rect(163, 447, 388, northBoundRuins ? 154 : 129) : chartStatus == null
                     ? new Rect(163, 465, 388, forestLookoutShortcutOpen || twinSealCrossingOpen ? 145 : 109)
                     : new Rect(163, 473, 388, 145);
                 string baseLegend = ruinsSidebar ? "金色：位置　蓝色：出入口　绿色：服务与补给\n"
@@ -270,8 +301,8 @@ namespace MistIsle.Runtime
                     DrawNamedPin(mapRect, bounds, selectedRegion.Origin + bridge[bridge.Length / 2],
                         "两印石桥", TwinSealBridgeColor, -28f);
                 }
-                if (ferryChart) DrawTideFerryChart(mapRect, bounds, selectedRegion, sluiceOpen);
-                if (northPassChart) DrawNorthPassChart(mapRect, bounds, selectedRegion);
+                if (ferryChart) DrawTideFerryChart(mapRect, bounds, selectedRegion, sluiceOpen, northBoundRuins);
+                if (northPassChart) DrawNorthPassChart(mapRect, bounds, selectedRegion, northBoundRuins, sluiceOpen, conduitOpen);
 
                 var exits = shownChamber != null ? DesignPackCatalog.TravelExits(shownChamber.Id)
                     : showCenterMap ? DesignPackCatalog.TravelExits(DesignPackCompanionCenter.RoomId) : selectedRegion.Exits;
@@ -489,18 +520,32 @@ namespace MistIsle.Runtime
             }
         }
 
-        private void DrawNorthPassChart(Rect mapRect, Rect bounds, DesignPackMap region)
+        private void DrawNorthPassChart(Rect mapRect, Rect bounds, DesignPackMap region, bool northBound, bool sluiceOpen, bool conduitOpen)
         {
             if (Event.current.type != EventType.Repaint) return;
             bool open = Session.World.IsFieldOpen(DesignPackRuinsGeometry.NorthExit);
-            var bronze = open ? new Color(.97f, .81f, .51f) : new Color(.73f, .71f, .64f);
+            var bronze = open ? RuinsNorthAscentColor : new Color(.73f, .71f, .64f);
             var route = DesignPackRuinsGeometry.NorthPass;
+            if (northBound)
+            {
+                DrawChartPath(mapRect, bounds, region.Origin, RuinsTempleTrail, bronze);
+                DrawChartPath(mapRect, bounds, region.Origin, RuinsTempleNorthWalk, bronze);
+                DrawChartPath(mapRect, bounds, region.Origin, RuinsNorthBankWalk, bronze);
+                if (!sluiceOpen && conduitOpen)
+                {
+                    DrawChartPath(mapRect, bounds, region.Origin, RuinsCausewayNorthReturn, bronze);
+                    DrawChartPath(mapRect, bounds, region.Origin, DesignPackRuinsGeometry.SouthArchiveWalk, bronze);
+                    DrawChartPath(mapRect, bounds, region.Origin, RuinsCausewayArchiveReturn, bronze);
+                }
+                DrawNamedPin(mapRect, bounds, region.Origin + RuinsNorthBankWalk[^2],
+                    "神殿东侧 · 北岸阶", bronze, -15f);
+            }
             DrawChartPath(mapRect, bounds, region.Origin, route, bronze);
             DrawNamedPin(mapRect, bounds, region.Origin + route[route.Length - 1],
                 open ? "遗迹北门 · 已通" : "遗迹北门 · 验印", bronze, 9f);
         }
 
-        private void DrawTideFerryChart(Rect mapRect, Rect bounds, DesignPackMap region, bool sluiceOpen)
+        private void DrawTideFerryChart(Rect mapRect, Rect bounds, DesignPackMap region, bool sluiceOpen, bool northBound)
         {
             if (Event.current.type != EventType.Repaint) return;
 
@@ -512,13 +557,16 @@ namespace MistIsle.Runtime
             if (hasControl)
                 DrawChartDashes(MapPoint(mapRect, bounds, control.ApproachPosition), WestToMap(path[0]), SurveyTrailColor);
             for (int i = 1; i < path.Length; i++)
-                DrawChartDashes(WestToMap(path[i]), WestToMap(path[i - 1]), SurveyTrailColor);
+                DrawChartDashes(WestToMap(path[i]), WestToMap(path[i - 1]),
+                    northBound && sluiceOpen ? RuinsNorthAscentColor : SurveyTrailColor);
+            if (northBound && sluiceOpen)
+                DrawChartPath(mapRect, bounds, region.Origin, RuinsEastQuayReturn, RuinsNorthAscentColor);
 
             Color inactive = new Color(.68f, .76f, .81f);
             Color route = sluiceOpen ? FerryRouteColor : inactive;
             DrawChartDashes(MapPoint(mapRect, bounds, west), MapPoint(mapRect, bounds, east), route);
-            DrawNamedPin(mapRect, bounds, west, sluiceOpen ? "西码头" : "西码头 · 停运", route, 15f);
-            DrawNamedPin(mapRect, bounds, east, "东码头", route, -14f);
+            DrawNamedPin(mapRect, bounds, west, sluiceOpen ? northBound ? "西码头 · 登岸" : "西码头" : "西码头 · 停运", route, 15f);
+            DrawNamedPin(mapRect, bounds, east, northBound && sluiceOpen ? "东码头 · 向西" : "东码头", route, -14f);
             if (!sluiceOpen && hasControl)
                 DrawNamedPin(mapRect, bounds, control.ApproachPosition, "控水台", route, -14f);
             if (sluiceOpen && Session.LiveTideFerry is { } ferry)

@@ -887,6 +887,52 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        [Timeout(110000)]
+        public IEnumerator ThreeSealsGuideTheWestboundFerryAndTheLegacyConduitRouteToTheNorthPass()
+        {
+            yield return Interact(Conduit);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            foreach (string guardian in new[] { "glowglade-warden", "tidal-warden", "crystal-warden" })
+                session.Progress.seals.RecordGuardianVictory(guardian);
+            session.RefreshDesignWorldConsequences();
+            Assert.That(session.World.IsFieldOpen(WaterGate), Is.False);
+            Assert.That(session.World.IsFieldOpen(TwinSealCrossing), Is.True);
+
+            Move(origin + new Vector2(91f, 53.45f));
+            Assert.That(session.Objective, Does.Contain("浮台停运").And.Contain("晶桥").And.Contain("南石桥").And.Contain("西岸"));
+            yield return WalkRealFeet(new Vector2(91f, 44f), new Vector2(99.2f, 43.8f), new Vector2(101.75f, 40f),
+                new Vector2(99.15f, 35.25f), new Vector2(95.55f, 33.45f), new Vector2(93.3f, 31.8f));
+            Assert.That(session.Objective, Does.Contain("档案馆侧").And.Contain("南石桥").And.Contain("神殿东侧"));
+
+            yield return Interact(WaterGate);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Move(origin + new Vector2(91f, 53.45f));
+            Assert.That(session.Objective, Does.Contain("两印石桥").And.Contain("东码头").And.Contain("向西"));
+            yield return WalkRealFeet(new Vector2(91f, 54f), new Vector2(87.1f, 53.69f), new Vector2(85.65f, 53.16f),
+                new Vector2(84.18f, 53f), new Vector2(81.18f, 51.54f), new Vector2(78.05f, 50.15f),
+                new Vector2(75.3f, 48.83f), new Vector2(72f, 47.28f), new Vector2(70.6f, 46.8f),
+                new Vector2(70.6f, 44.45f), new Vector2(68.9f, 43.4f), new Vector2(65.55f, 43.65f),
+                new Vector2(62.65f, 42.55f), new Vector2(62.15f, 42.6f));
+            Assert.That(session.Objective, Does.Contain("东码头").And.Contain("召回").And.Contain("西岸"));
+
+            var ferry = root.GetComponentInChildren<DesignPackTideFerry>();
+            yield return TapNearby(EastPier);
+            yield return WaitForDock(ferry);
+            Assert.That(session.Objective, Does.Contain("东码头").And.Contain("向西"));
+            yield return TapNearby(EastPier);
+            Assert.That(ferry.IsRiding, Is.True);
+            Assert.That(session.Objective, Does.Contain("驶向西岸"));
+            yield return WaitForDock(ferry);
+            Assert.That(session.Objective, Does.Contain("已到西岸").And.Contain("神殿东侧"));
+
+            yield return WalkRealFeet(new Vector2(48.3f, 43.4f), new Vector2(46.2f, 43.4f), new Vector2(46.2f, 45.9f),
+                new Vector2(44.15f, 45.9f), new Vector2(44.15f, 47.1f), new Vector2(42.25f, 48.45f),
+                new Vector2(42.25f, 50.2f), new Vector2(43.35f, 51.85f), new Vector2(44.55f, 53.70f), new Vector2(44.55f, 57.75f),
+                new Vector2(40.2f, 59.75f), new Vector2(40f, 64f), new Vector2(52f, 66f), new Vector2(56f, 70f));
+            Assert.That(session.Objective, Does.Contain("北岸大石阶").And.Contain("遗迹北门"));
+        }
+
+        [UnityTest]
         public IEnumerator NorthPassRequiresThreeEarnedSealsAndWalksToTheSouthLandingAndBack()
         {
             const string northExit = "C03_04";

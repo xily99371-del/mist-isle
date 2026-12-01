@@ -330,8 +330,58 @@ namespace MistIsle.Runtime
                 if (!crystal) return "前往晶簇档案馆，沿导能石路找到棱晶蛇王。";
             }
             if (!Progress.chapterCompleted && Progress.roomId == "tidal-0" && HasThreeSeals)
-                return "三印齐全。沿北岸折上石阶，穿过遗迹北门，从灯塔庭院的南入口登岛。";
+                return RuinsNorthRouteGuidance();
             return Progress.chapterCompleted ? HomecomingObjective() : DesignPackNarrative.ChapterObjective(Progress.seals, false);
+        }
+
+        internal bool CanReturnToRuinsCourtAnchor => CanUseWaypoints && Progress.visitedMapIds.Contains("tidal-0")
+            && IsWaypointUnlocked("ruins-court");
+
+        internal string RuinsNorthRouteGuidance()
+        {
+            const string northApproach = "从潮汐神殿东侧上北岸阶，去遗迹北门。";
+            if (Progress.roomId != "tidal-0") return "三印齐全。" + northApproach;
+            Vector2 origin = DesignPackCatalog.GetMap("M03").Origin;
+            Vector2 foot = (Vector2)PlayerTransform.position - origin;
+            if (IsFerryRiding)
+                return tideFerry.SafeSavePosition.x - origin.x > 55f
+                    ? "浮台正驶向西岸。上岸后从神殿东侧上北岸阶。"
+                    : "浮台正驶向东岸。到东码头后，可乘浮台向西返回神殿。";
+            if (foot.y >= 65f && DesignPackRuinsGeometry.Along(foot, DesignPackRuinsGeometry.NorthPass, 4f))
+                return "三印齐全。沿北岸大石阶到遗迹北门，登上灯塔岛。";
+
+            bool sluiceOpen = World.IsFieldOpen(DesignPackRuinsGeometry.WaterGate);
+            bool conduitOpen = World.IsFieldOpen(DesignPackRuinsGeometry.Conduit);
+            bool acrossSealBridge = foot.x >= 73.5f && foot.y >= (foot.x < 89f ? 46.5f : 51.6f);
+            if (acrossSealBridge)
+            {
+                if (sluiceOpen) return "走两印石桥回潮印圆庭，再从东码头乘浮台向西。";
+                if (conduitOpen) return "浮台停运。沿晶桥回档案馆，再走南石桥返西岸。";
+                return RuinsUnpoweredReturnGuidance();
+            }
+            if (foot.x >= 59.8f && foot.y >= 39.5f && foot.y <= 53f && foot.x < 73.5f)
+            {
+                if (!sluiceOpen) return conduitOpen
+                    ? "浮台停运。走两印石桥去晶印圆庭，再经晶桥和南石桥返西岸。"
+                    : RuinsUnpoweredReturnGuidance();
+                if (tideFerry != null && tideFerry.IsMoving) return "到潮印圆庭西侧的东码头，等浮台靠岸后乘往西岸。";
+                if (tideFerry != null && tideFerry.IsDockedAtWest) return "到东码头按 E 召回浮台，靠岸后再按 E 乘往西岸。";
+                return "从潮印圆庭西侧的东码头乘浮台，向西返回潮汐神殿。";
+            }
+            if (foot.x >= 59.8f)
+                return "从档案馆侧走南石桥回西岸，再往潮汐神殿东侧上北岸阶。";
+            if (foot.x >= 40f && foot.y >= 41.5f && foot.y <= 52.5f)
+                return "已到西岸。沿码头西北石路走，从神殿东侧上北岸阶。";
+            return "三印齐全。" + northApproach;
+        }
+
+        private string RuinsUnpoweredReturnGuidance()
+        {
+            if (CanReturnToRuinsCourtAnchor) return "浮台与晶桥尚未接通。按 M 返回已登记的遗迹前庭锚点。";
+            if (CanUseWaypoints && new[] { "campfire", "east-bridge", "ancient-grove", "midway" }.Any(id =>
+                    DesignPackWaypoints.Find(id) is WorldWaypoint waypoint && IsWaypointUnlocked(waypoint) && CanAccessWaypoint(waypoint)))
+                return "浮台与晶桥尚未接通。可用航图返回已登记的巡路锚点。";
+            return "浮台与晶桥尚未接通。遗迹北门位于潮汐神殿东侧的北岸。";
         }
 
         private string HomecomingObjective()

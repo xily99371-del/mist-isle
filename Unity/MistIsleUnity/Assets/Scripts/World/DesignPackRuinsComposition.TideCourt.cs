@@ -12,6 +12,7 @@ namespace MistIsle.World
             Transform court = Child(transform, "Tide arena, ferry apron and rock footings");
             BuildTideCourtFootings(court);
             BuildTideCourtApron(court);
+            BuildTideCourtReturn(court);
 
             DesignPackWorldBuilder.PlaceArt(court, "Tidal crab seal in the raised limestone court", TideCourtArtRoot + "RuinsTideCourtV1",
                 new Rect(59.72f, 40.39f, 15.12f, 10.56f), spriteLit, CourtOrder - 2);
@@ -87,6 +88,28 @@ namespace MistIsle.World
             var stone = DesignPackWorldBuilder.PlaceArt(parent, name, TideCourtArtRoot + art, area, spriteLit, order);
             stone.color = tint;
             return stone;
+        }
+
+        private void BuildTideCourtReturn(Transform court)
+        {
+            var shade = new SurfaceMesh();
+            shade.Disc(new Vector2(67.15f, 51.5f), new Vector2(5.63f, .83f), new Color(.09f, .20f, .29f, .73f));
+            var ferryMarker = new Vector2(62.99f, 44.03f);
+            shade.Disc(ferryMarker + Vector2.up * .17f, new Vector2(.96f, .38f), new Color(.13f, .23f, .33f, .65f));
+            Render(court, "Tide court waterworks and ferry marker contact shade", shade, contactShade, CourtOrder + 3);
+
+            // The spillwall sits behind the surviving arch. Its trough ends at the existing
+            // deep-water boundary, keeping the narrow rear service walk open at its old width.
+            var spillwall = SpriteProp(court, "Closed spillwall behind the Tide court arch",
+                TideCourtArtRoot + "RuinsTideCourtSpillwallV1", new Vector2(67.15f, 51.31f), 4.30f);
+            spillwall.color = new Color(.81f, .89f, .97f);
+            Light(court, "Light reflected from the spillwall basin", new Vector2(67.15f, 52.1f),
+                new Color(.36f, .71f, .83f), 4.3f, .24f);
+
+            var marker = SpriteProp(court, "Westbound ferry stone at the east quay",
+                TideCourtArtRoot + "RuinsWestboundFerryMarkV1", ferryMarker, 1.29f);
+            marker.color = new Color(.92f, .95f, 1f);
+            Foundation("Westbound ferry stone", ferryMarker + Vector2.up * .15f, new Vector2(.63f, .34f));
         }
     }
 }

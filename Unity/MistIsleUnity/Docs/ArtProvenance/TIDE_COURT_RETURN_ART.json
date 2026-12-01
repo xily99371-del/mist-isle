@@ -1,0 +1,38 @@
+{
+    "imported":  "2026-12-01",
+    "generator":  "Built-in image_gen",
+    "visualReference":  "Docs/MapDesignSource/v01/01_Maps/M03_TidalRuins/Blueprint.png, Tide court north waterworks and east ferry landing",
+    "import":  "Independent transparent sprites. Point filtering, 16 PPU, bottom-center pivot, uncompressed without mipmaps. Sized and colored under 2D lighting to match the existing court and ferry foundations.",
+    "assets":  [
+                   {
+                       "source":  "Assets/Art/MapDesignAdditions/Source/RuinsTideCourtSpillwallV1-source.png",
+                       "sourcePixels":  [
+                                            1710,
+                                            920
+                                        ],
+                       "sourceSHA256":  "0e6c159d577bcb3acbfec65587d6d52af0a056d4d0fdfbbb07ae0f02c2c0970e",
+                       "output":  "Assets/Resources/Art/MapDesignAdditions/RuinsTideCourtSpillwallV1.png",
+                       "pixels":  [
+                                      822,
+                                      331
+                                  ],
+                       "outputSHA256":  "2a7cc9e2dc3b6315044dcbf38fc44d61913f6774b7fbb4882d3f9b9d3cb19436",
+                       "prompt":  "Create a single isolated, genuine transparent RGBA pixel-art game asset for the original retro top-down fantasy RPG Mist Isle. Reference is the user\u0027s M03 Tidal Ruins blueprint, Tide area. ONLY an old functional limestone headwall that fills the open space BEHIND the existing large stone arch on the northern edge of the Tide Guardian island. It must read immediately as the terminus of a water-control structure. A low broad freestanding block of silver limestone with a continuous solid wall, clearly shut and impossible to walk through, two weathered wings, dark slate mortar, bonded ashlar piers and a pale cap. In its central upper half, one wide SHALLOW wall niche with a solid dark blue tiled back and small narrow horizontal spill apertures well above the floor; carefully contained thin turquoise trickles on the actual vertical face down into a visible shallow trough bonded into the plinth. Below the niche there is an unbroken low ASHLAR FOOT and blue stone water trough which visibly prevents passage. Full-width slab bottom, moss and purple-blue flowers only on the outside corners. No attractive door-sized gaps, no door, no tunnel, no staircase, no floor, no arch framelike opening with transparent inside; keep the center background opaque stone so the existing arch placed IN FRONT looks like a closed rear of a grand arena. Texture, highlights and fine but strongly clustered outline suit handpainted pixel art scaled for game. Three-quarter elevated 2D game camera looking North toward the front face, subtle warm highlights over desaturated silver against deep blue-green stone, no glowing magical fields. Asset fills canvas without cropping. 1.7–1.95 wide to 1 high, include all edges and genuinely transparent around the outside only. No characters, sky, text, emblem, ocean, distant buildings, shadow outside asset."
+                   },
+                   {
+                       "source":  "Assets/Art/MapDesignAdditions/Source/RuinsWestboundFerryMarkV1-source.png",
+                       "sourcePixels":  [
+                                            1374,
+                                            1145
+                                        ],
+                       "sourceSHA256":  "cfd4f1cb24a22b05ee175c30b9ad8f1cc7d4313ba8c7bbfd34529c14d72e375f",
+                       "output":  "Assets/Resources/Art/MapDesignAdditions/RuinsWestboundFerryMarkV1.png",
+                       "pixels":  [
+                                      202,
+                                      133
+                                  ],
+                       "outputSHA256":  "2a10ffe36dc8e21e687ca530812cb06e8501fc32b5b217eb5c8c6c14fb03a755",
+                       "prompt":  "A small single piece of transparent RGBA architectural environment sprite for Mist Isle original pixel-art RPG. Use the M03 Tidal Ruins blueprint as visual style only. Asset is an unmistakable stationary wayfinding marker on an operable ferry quay, with a low stepped limestone pedestal and a stout silver-blue stone slab, worn but legible. A single clear golden pointing-left chevron and small pale boat icon are hand carved as broad inlaid shapes on the actual front of the stone. Arrow points to SCREEN LEFT / west. Shapes are real engraved bronze and stone, not floating UI. Compact broad waist-high marker, width roughly 1.2x its height, nothing taller than the slab. Soft old silver stone with lavender shadows, small wet moss and one tiny blue flower on footing at bottom; restrained warm reflectors on the gilded inlay. Elevated three-quarter top-down orthographic view, front face easy to read at small size, deliberate pixel art clusters and stepped silhouette. One isolated entire object, no planked floor, water, people, landscape, lettering, text, halo, cast shadow outside, background or enclosing sprite-sheet borders. Genuine empty transparent alpha around all edges."
+                   }
+               ]
+}

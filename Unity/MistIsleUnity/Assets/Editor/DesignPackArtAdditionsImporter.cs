@@ -58,6 +58,7 @@ namespace MistIsle.Editor
             ImportOpeningRoutes();
             ImportCrystalSealCourt();
             ImportLighthouseLowerWalk();
+            ImportTideCourtReturn();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -238,6 +239,14 @@ namespace MistIsle.Editor
             Import(Source + "LighthouseCampCliffSillV1-source.png", null, "LighthouseCampCliffSillV1", cutoutLongSide: 980);
             Validate("LighthouseLowerSwitchbackV1");
             Validate("LighthouseCampCliffSillV1");
+        }
+
+        public static void ImportTideCourtReturn()
+        {
+            Import(Source + "RuinsTideCourtSpillwallV1-source.png", null, "RuinsTideCourtSpillwallV1", cutoutLongSide: 820);
+            Import(Source + "RuinsWestboundFerryMarkV1-source.png", null, "RuinsWestboundFerryMarkV1", cutoutLongSide: 200);
+            Validate("RuinsTideCourtSpillwallV1");
+            Validate("RuinsWestboundFerryMarkV1");
         }
 
         private static void ValidateForestSanctuary()

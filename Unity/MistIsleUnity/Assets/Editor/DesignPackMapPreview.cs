@@ -348,6 +348,8 @@ namespace MistIsle.Editor
             Shot("ferry-backwater-restored", new Vector2(63.4f, 41.75f));
             Shot("tide-court-stair-and-footings", new Vector2(67.05f, 40.4f));
             Shot("tide-court-east-berth", new Vector2(61.65f, 43.3f));
+            Shot("tide-backwall-walking-scale", new Vector2(67.15f, 50.9f));
+            Shot("tide-westbound-boarding", new Vector2(62.9f, 43.2f));
             camera.orthographicSize = 11.55f;
             Shot("tide-guardian-court", new Vector2(67.05f, 45.7f));
             camera.orthographicSize = 10.5f;
