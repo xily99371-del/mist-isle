@@ -38,10 +38,10 @@ namespace MistIsle.Tests
             InstallBattle();
         }
 
-        private void InstallBattle()
+        private void InstallBattle(string opponent = "wild-01", int level = 10, BattleKind kind = BattleKind.Wild)
         {
             battle = new BattleSession(session.Party, session.Catalog, session.Inventory,
-                new CreatureInstance(session.Catalog["wild-01"], 10, false), () => 0f);
+                new CreatureInstance(session.Catalog[opponent], level, false), () => 0f, kind);
             typeof(GameSession).GetProperty(nameof(GameSession.Battle)).SetValue(session, battle);
             session.SetPanel(GamePanel.Battle);
         }
@@ -144,6 +144,68 @@ namespace MistIsle.Tests
             Assert.That(Selection<bool>("battlePartyOpen"), Is.False);
             Assert.That(battle.Outcome, Is.EqualTo(BattleOutcome.Escaped));
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator AGuardianPromptShowsRealFirstStrikeAndControlsBeforeStartingTheActorsResponse()
+        {
+            InstallBattle("glowglade-warden", 1, BattleKind.Guardian);
+            Assert.That(Command("ReactionPrompt", battle), Is.Null);
+            foreach (var companion in session.Party.Deployed)
+                Assert.That(battle.TryAct(BattleAction.Defend).Success, Is.True, companion.nickname);
+
+            var actor = battle.CurrentActor;
+            var plan = battle.ReactionPlan;
+            int sequence = battle.ActionSequence;
+            string prompt = (string)Command("ReactionPrompt", battle);
+            Assert.That(prompt, Does.Contain("首击锁定落点").And.Contain("红光")
+                .And.Contain("靠近守卫").And.Contain("A / D").And.Contain("Space 翻滚").And.Contain("F 近身防反"));
+
+            yield return new WaitForSecondsRealtime(plan.Hits[0].ImpactTime + .05f);
+            Assert.That(Command("ReactionPrompt", battle), Is.EqualTo(prompt));
+            Assert.That(Selection<BattleSession>("reactingBattle"), Is.Null);
+            Assert.That(battle.CurrentActor, Is.SameAs(actor));
+            Assert.That(battle.ActionSequence, Is.EqualTo(sequence));
+
+            Command("StartReaction", battle);
+            Assert.That(Selection<CreatureInstance>("reactingCompanion"), Is.SameAs(actor));
+            Assert.That(Selection<BattleReactionPlan>("reactionPlan"), Is.SameAs(plan));
+            Assert.That(Command("ReactionPrompt", battle), Is.Null);
+            Assert.That(battle.ActionSequence, Is.EqualTo(sequence));
+
+            InstallBattle("crystal-warden", 1, BattleKind.Guardian);
+            foreach (var companion in session.Party.Deployed)
+                Assert.That(battle.TryAct(BattleAction.Defend).Success, Is.True, companion.nickname);
+            Assert.That(Command("ReactionPrompt", battle), Does.Contain("首击横扫").And.Contain("翻滚穿过"));
+            Assert.That(battle.TryAct(BattleAction.Defend).Success, Is.True);
+            Assert.That(Command("ReactionPrompt", battle), Is.Null, "Only the targeted companion can respond to this strike.");
+        }
+
+        [UnityTest]
+        public IEnumerator AGuardBreakShowsFlankAndStrikeControlsUntilTheFollowUpIsSpent()
+        {
+            InstallBattle("crystal-warden", 1, BattleKind.Guardian);
+            Assert.That(Command("FollowUpPrompt", battle), Is.Null);
+            battle.Wild.currentHp = 2000;
+            for (int action = 0; action < 12 && !battle.CanFollowUp; action++)
+                Assert.That(battle.TryAct(BattleAction.Attack).Success, Is.True);
+            Assert.That(battle.CanFollowUp, Is.True);
+
+            var actor = battle.CurrentActor;
+            int sequence = battle.ActionSequence;
+            int opponentHp = battle.Wild.currentHp;
+            string prompt = (string)Command("FollowUpPrompt", battle);
+            Assert.That(prompt, Does.Contain("A / D").And.Contain("侧翼").And.Contain("破绽").And.Contain("F 或 Space"));
+
+            yield return null;
+            Assert.That(Command("FollowUpPrompt", battle), Is.EqualTo(prompt));
+            Assert.That(Selection<BattleSession>("followUpBattle"), Is.Null);
+            Assert.That(battle.CurrentActor, Is.SameAs(actor));
+            Assert.That(battle.ActionSequence, Is.EqualTo(sequence));
+            Assert.That(battle.Wild.currentHp, Is.EqualTo(opponentHp));
+            Assert.That(battle.TryAct(BattleAction.FollowUp, followUpHits: 2).Success, Is.True);
+            Assert.That(battle.ActionSequence, Is.EqualTo(sequence + 1));
+            Assert.That(Command("FollowUpPrompt", battle), Is.Null);
         }
 
         [UnityTest]

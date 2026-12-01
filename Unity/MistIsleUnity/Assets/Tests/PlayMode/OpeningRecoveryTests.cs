@@ -257,6 +257,55 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator ShiguangNamesTheRealGatheringSpotsAndOnlyRemindsThePlayerAboutMissingIngredients()
+        {
+            yield return ReachGuide();
+            Npc("shiguang").Interact();
+            yield return OpeningTestDriver.FinishDialogue(session);
+            session.World.Interactions.Single(x => x.Kind == "starter" && x.Id == "moss-lumi").Interact();
+            yield return OpeningTestDriver.FinishDialogue(session);
+            session.ChooseStarter("moss-lumi");
+            int bondPages = session.DialoguePageCount;
+            for (int page = 0; page < bondPages; page++)
+            {
+                yield return new WaitForSecondsRealtime(.18f);
+                session.AdvanceDialogue();
+            }
+            Assert.That(session.DialogueText, Does.Contain("旧渔线"), "The first request should still open with the rescued crab's story.");
+            while (session.DialoguePageIndex < session.DialoguePageCount - 1)
+            {
+                yield return new WaitForSecondsRealtime(.18f);
+                session.AdvanceDialogue();
+            }
+            Assert.That(session.DialogueText, Does.Contain("西南").And.Contain("粉花")
+                .And.Contain("南边略偏东").And.Contain("蓝花").And.Contain("营地野莓").And.Contain("花叶露水"));
+            yield return OpeningTestDriver.FinishDialogue(session);
+
+            var berries = session.World.Interactions.Single(x => x.Id == "berry-camp-0-0");
+            var dew = session.World.Interactions.Single(x => x.Id == "dew-camp-0-1");
+            Vector2 courtyard = session.World.GetLandmarkPosition("shiguang-home");
+            Assert.That(berries.transform.position.x, Is.LessThan(courtyard.x));
+            Assert.That(berries.transform.position.y, Is.LessThan(courtyard.y));
+            Assert.That(dew.transform.position.x, Is.GreaterThan(courtyard.x));
+            Assert.That(dew.transform.position.y, Is.LessThan(courtyard.y));
+
+            Npc("shiguang").Interact();
+            Assert.That(session.DialogueSpeakerId, Is.EqualTo("shiguang"));
+            Assert.That(session.DialogueText, Does.Contain("野莓 0/2").And.Contain("露水 0/1"));
+            yield return OpeningTestDriver.FinishDialogue(session);
+            berries.Interact();
+            Assert.That(session.OpeningPhase, Is.EqualTo(OpeningStage.GatherIngredients));
+            Npc("shiguang").Interact();
+            Assert.That(session.DialogueText, Does.Contain("野莓 2/2").And.Contain("露水 0/1").And.Contain("蓝花"));
+            Assert.That(session.DialogueText, Does.Not.Contain("粉花"));
+            yield return OpeningTestDriver.FinishDialogue(session);
+
+            dew.Interact();
+            Assert.That(session.OpeningPhase, Is.EqualTo(OpeningStage.CraftTreat));
+            Assert.That(session.DialogueText, Does.Contain("材料够了").And.Contain("篝火"));
+        }
+
+        [UnityTest]
         public IEnumerator RestoringPreCollectedIngredientsReplaysTheRequestThenAdvancesToRealCrafting()
         {
             yield return ReachGuide();

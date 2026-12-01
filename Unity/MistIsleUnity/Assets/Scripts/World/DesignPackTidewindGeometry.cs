@@ -12,6 +12,17 @@ namespace MistIsle.World
         internal static readonly Rect BridgeDeck = new Rect(33f, 29f, 10f, 2f);
         internal static readonly Rect LookoutDeck = new Rect(57f, 41f, 8f, 6f);
         internal static readonly Rect EastStairShelf = new Rect(71f, 23f, 5f, 2f);
+        internal static readonly Rect ForkShelf = new Rect(47f, 32f, 4f, 3f);
+        internal static readonly Vector2[] ForkToForest = {
+            new Vector2(41.86f, 30.34f), new Vector2(41.62f, 32.35f), new Vector2(40.67f, 35.18f),
+            new Vector2(39.70f, 38.00f), new Vector2(39.88f, 41.70f), new Vector2(40f, 45f),
+            new Vector2(40f, 51f), new Vector2(40f, 53.35f)
+        };
+        internal static readonly Vector2[] ForkToRuins = {
+            ForkToForest[0], new Vector2(43.03f, 29.65f), new Vector2(43.81f, 27.24f),
+            new Vector2(47.18f, 26.85f), new Vector2(51f, 28f), new Vector2(56.70f, 29.32f),
+            new Vector2(61f, 30f), new Vector2(70.40f, 28.90f), new Vector2(77f, 28f)
+        };
         internal static readonly Vector2[] LookoutPath = {
             new Vector2(51, 28), new Vector2(57, 34), new Vector2(61, 38), new Vector2(61, 43)
         };
@@ -59,7 +70,7 @@ namespace MistIsle.World
             new Rect(59,23,7,2), EastStairShelf,
             new Rect(4,46,21,2), new Rect(4,51,20,2), new Rect(32,46,4,2),
             new Rect(52,39,7,2), new Rect(63,39,7,2),
-            new Rect(27,25,5,3), new Rect(47,32,4,3)
+            new Rect(27,25,5,3), ForkShelf
         };
 
         internal static Vector2 Stream(float y)

@@ -46,6 +46,10 @@ namespace MistIsle.Editor
                 camera.orthographicSize = 6.1f;
                 camera.transform.position = new Vector3(12.1f, 6.2f, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M00-south-landing-world-only.png"));
+                camera.orthographicSize = 5.6f;
+                camera.transform.position = new Vector3(12.7f, 10.05f, -10f);
+                Save(camera, 1600, 900, Path.Combine(directory, "M00-sand-ramp-world-only.png"));
+                camera.orthographicSize = 6.1f;
                 camera.transform.position = new Vector3(53.2f, 7.25f, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M00-shell-cove-world-only.png"));
                 camera.orthographicSize = 8.4f;
@@ -131,6 +135,9 @@ namespace MistIsle.Editor
             Shot("west-bridgehead", new Vector2(31.2f, 31.6f));
             Shot("crossing", new Vector2(37, 31.2f));
             Shot("east-bank", new Vector2(48.7f, 32f));
+            camera.orthographicSize = 5.6f;
+            Shot("bridge-fork-walking-scale", new Vector2(43.4f, 31.15f));
+            camera.orthographicSize = 7.2f;
             Shot("leeward-supply-trail", new Vector2(61.8f, 20.35f));
             Shot("lookout-steps", new Vector2(60.8f, 39.5f));
             Shot("headwater", new Vector2(27.5f, 47.5f));

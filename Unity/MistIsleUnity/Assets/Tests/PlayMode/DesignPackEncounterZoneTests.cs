@@ -209,6 +209,49 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator BridgeForkWalksToBothExitsWithTheSignFootAndOptionalShortcutsStillSolid()
+        {
+            var post = root.GetComponentsInChildren<BoxCollider2D>()
+                .Single(value => value.name == "Foundation-Bridge fork signpost");
+            yield return PlaceAt(Point(43.72f, 30.86f), false);
+            yield return Walk(Vector2.up, .57f);
+            Assert.That(session.PlayerTransform.GetComponent<Collider2D>().IsTouching(post), Is.True,
+                "Only the actual post must stop the traveler at the fork.");
+
+            Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;
+            yield return PlaceAt(Point(35.5f, 30f), false);
+            var fork = new Vector2(41.86f, 30.34f);
+            var forest = new[] { fork, new Vector2(41.62f, 32.35f), new Vector2(40.67f, 35.18f),
+                new Vector2(39.70f, 38f), new Vector2(39.88f, 41.70f), new Vector2(40f, 45f), new Vector2(40f, 51f) };
+            foreach (Vector2 waypoint in forest)
+                yield return WalkTo(origin + waypoint);
+            for (int step = 0; step < 60 && session.Progress.roomId == "coast-0"; ++step)
+            {
+                player.linearVelocity = Vector2.up * 4.2f;
+                yield return new WaitForFixedUpdate();
+            }
+            player.linearVelocity = Vector2.zero;
+            Assert.That(session.Progress.roomId, Is.EqualTo("glowglade-0"), "The fork's riverbank path did not reach the forest exit.");
+
+            Assert.That(session.ChangeRoom("coast-0", false, "glowglade-0"), Is.True);
+            yield return PlaceAt(origin + fork, false);
+            var ruins = new[] { new Vector2(43.03f, 29.65f), new Vector2(43.81f, 27.24f), new Vector2(47.18f, 26.85f),
+                new Vector2(51f, 28f), new Vector2(56.70f, 29.32f), new Vector2(61f, 30f),
+                new Vector2(70.40f, 28.90f), new Vector2(77f, 28f) };
+            foreach (Vector2 waypoint in ruins)
+                yield return WalkTo(origin + waypoint);
+            for (int step = 0; step < 42 && session.Progress.roomId == "coast-0"; ++step)
+            {
+                player.linearVelocity = Vector2.right * 4.2f;
+                yield return new WaitForFixedUpdate();
+            }
+            player.linearVelocity = Vector2.zero;
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"), "The same ford-independent departure did not reach the ruins exit.");
+            Assert.That(session.World.IsFieldOpen("M01_VINE_SHORTCUT"), Is.False);
+            Assert.That(session.World.IsFieldOpen("M01_ROCK_SHORTCUT"), Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator TheForestArrivalKeepsThePollenSafeAndTheMeadowEncounterOptional()
         {
             yield return PlaceAt(Point(40f, 51.8f), false);
@@ -402,9 +445,12 @@ namespace MistIsle.Tests
             Assert.That(collision.HasTile(roadCell),Is.False);
 
             yield return WalkTo(Point(28.5f,56.15f));
-            yield return WalkTo(Point(28.5f,50.75f));
-            yield return WalkTo(Point(35.5f,50.75f));
-            yield return WalkTo(Point(28.5f,50.75f));
+            // The current sluice has a solid valve pedestal. Approach it from the south apron.
+            yield return WalkTo(Point(28.5f,49.6f));
+            yield return WalkTo(Point(35.1f,49.6f));
+            yield return WalkTo(Point(35.1f,50f));
+            yield return WalkTo(Point(35.1f,49.6f));
+            yield return WalkTo(Point(28.5f,49.6f));
             yield return WalkTo(Point(28.5f,48.6f));
             Assert.That(rolls,Is.Zero,"The normal temple or sluice approach was forced into the optional wild bay.");
             Assert.That(session.Battle,Is.Null);

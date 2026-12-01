@@ -4,7 +4,7 @@
 
 Target: Unity **6.3 LTS / 6000.3.28f1**, URP **17.3.0**, Windows x64.
 
-Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.59** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.59/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.59-20261201.zip`. See [the map plan](Docs/MAP_DESIGN_EXECUTION.md) and [the chapter status](Docs/CHAPTER_ONE_STATUS.md).
+Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.60** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.60/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.60-20261201.zip`. See [the map plan](Docs/MAP_DESIGN_EXECUTION.md) and [the chapter status](Docs/CHAPTER_ONE_STATUS.md).
 
 The current implementation is a playable chapter prototype, not a production-complete release. It connects starter choice, six-member travel party, three active combatants, wild encounters, feeding/capture, campfire crafting, Watcher recovery/storage, XP/evolution, field-ability side paths, four seals, and the Observer's final awakening encounter.
 
@@ -20,6 +20,7 @@ The current implementation is a playable chapter prototype, not a production-com
 - Press **B** while exploring to browse the backpack. The campfire shows recipe outputs, ingredient icons and the amount held versus required for each ingredient.
 - The western market connects to the wharf through a sand trail, loading awning and walkable deck. After the opening, the shop exchanges two shells and one resonance token for two pollen. The eastern timber banner marks the existing route out of camp.
 - Tidewind's eastern ruins have a walkable masonry approach to the existing ruins crossing. The creek cache can be reached by either dry bypass. Clearing the eastern shortcut reveals a shorter stone stair and a crystal dust deposit that replenishes every 180 seconds. The lookout records both shortcuts and their bypasses on the chart.
+- Past the timber bridge, the pale bank trail leads north to Glowglade and the broad slope-foot road leads east to the ruins. Read the wooden fork sign to copy both paths onto the chart. During capture preparation, the camp chart marks missing berries and dew at their real gathering locations.
 - Downstream of the spring, two cascades pass through separate rock terraces. A dry path on the east bank loops back to the north road, and reading the water-level stone records it on the chart.
 - After the capture tutorial, both campfires let you add two or three portions of raw ingredients with the option to repeat an ingredient. A new combination randomly discovers a material and saves the ingredients and their quantities in the notebook. Berry glaze and tide salt unlock alternative food and capture-tool recipes. Sprout compost substitutes for one pollen and shortens forest herb growth to two minutes. The supply shop also buys all three.
 - Exploration uses a fixed 5.6 orthographic camera size across map extents. Nearby landmarks gently bias the frame north. Authored reveals use their own framing and restore the exploration scale when they end or the player changes area.

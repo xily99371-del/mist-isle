@@ -36,7 +36,6 @@ namespace MistIsle.World
             var groundContact = new DesignPackSurfaceMesh();
             if (BackedByShelf(47, 51, 32))
             {
-                BuildRetainingFace(shader);
                 groundContact.Disc(new Vector2(48.95f, 31.82f), new Vector2(2.57f, .67f),
                     new Color(.16f, .19f, .16f, .48f));
                 BuildShelfPlanting(groundContact);
@@ -85,26 +84,6 @@ namespace MistIsle.World
             }
 
             return true;
-        }
-
-        private void BuildRetainingFace(Shader shader)
-        {
-            // The toe broadens a little beyond the existing solid shelf and the crest tapers into it.
-            Vector2[] toe =
-            {
-                new Vector2(46.63f, 31.68f), new Vector2(47.42f, 31.49f), new Vector2(48.48f, 31.43f),
-                new Vector2(49.64f, 31.48f), new Vector2(50.52f, 31.56f), new Vector2(51.36f, 31.85f)
-            };
-            Vector2[] crest =
-            {
-                new Vector2(46.92f, 32.28f), new Vector2(47.5f, 33.99f), new Vector2(48.49f, 34.33f),
-                new Vector2(49.57f, 34.42f), new Vector2(50.51f, 34f), new Vector2(51.06f, 32.62f)
-            };
-            var face = new DesignPackSurfaceMesh();
-            var slate = new Color(.88f, .93f, .97f);
-            for (int i = 0; i < toe.Length - 1; i++)
-                face.Quad(toe[i], toe[i + 1], crest[i + 1], crest[i], slate);
-            Draw("East-bank slate retaining face", face, shader, 6, "MapDesignAdditions/CoastalSlateFaceV1", SlateOrder);
         }
 
         private void BuildShelfPlanting(DesignPackSurfaceMesh groundContact)

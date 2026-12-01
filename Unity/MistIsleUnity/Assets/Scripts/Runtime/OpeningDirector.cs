@@ -120,7 +120,7 @@ namespace MistIsle.Runtime
                     Show("guide", () => SetStage(OpeningStage.ChooseCompanion));
                 }
                 else if (Stage == OpeningStage.MeetWatcher) session.Say("拾光", "你刚上岸吧？先去照护屋前找 Watcher，他一直在看着栈桥。我们等你暖和些再聊。");
-                else if (Stage == OpeningStage.GatherIngredients) Show("gather");
+                else if (Stage == OpeningStage.GatherIngredients) RemindGathering();
                 else if (Stage == OpeningStage.CraftTreat) Show("ingredients");
                 else if (Stage == OpeningStage.FollowGuide) session.Say("拾光", "准备好了就跟上我。小家伙在潮风小径的溪边，还不敢回到水里。");
                 else if (Stage == OpeningStage.ReportWatcher) session.Say("拾光", "先带它回 Watcher 那里吧。它很努力地跟着你，一定也累了。");
@@ -162,6 +162,21 @@ namespace MistIsle.Runtime
             SetStage(OpeningStage.GatherIngredients);
             RefreshCompanion();
             Show("bond-" + speciesId, () => Show("gather", CheckIngredients));
+        }
+
+        private void RemindGathering()
+        {
+            int berries = Mathf.Min(2, session.Inventory.GetCount("berry"));
+            int dew = Mathf.Min(1, session.Inventory.GetCount("dew"));
+            if (berries == 2 && dew == 1)
+            {
+                CheckIngredients();
+                return;
+            }
+
+            string berryHint = berries < 2 ? "到" + DesignPackNarrative.CampBerrySpot + "采野莓。" : "";
+            string dewHint = dew < 1 ? "从" + DesignPackNarrative.CampDewSpot + "取露水。" : "";
+            session.Say("拾光", $"已经备好野莓 {berries}/2、露水 {dew}/1。{berryHint}{dewHint}看见采集提示就按 E。", CheckIngredients);
         }
 
         public void CheckIngredients()

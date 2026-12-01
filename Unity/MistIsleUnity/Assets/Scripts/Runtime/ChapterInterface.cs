@@ -573,6 +573,18 @@ namespace MistIsle.Runtime
             DrawRule(new Rect(40, 77, 738, 63), new Color(.025f, .065f, .09f, .42f));
             DrawRule(new Rect(40, 77, 3, 63), signal);
             GUI.Label(new Rect(52, 81, 714, 57), tactic, battleUiText);
+
+            string reactionPrompt = ReactionPrompt(battle);
+            string followUpPrompt = FollowUpPrompt(battle);
+            if (reactionPrompt == null && followUpPrompt == null) return;
+            float reactionHeight = reactionPrompt == null ? 0f : 47f;
+            float followUpHeight = followUpPrompt == null ? 0f : 27f;
+            DrawRule(new Rect(40, 140, 738, reactionHeight + followUpHeight), new Color(.025f, .065f, .09f, .91f));
+            DrawRule(new Rect(40, 140, 3, reactionHeight + followUpHeight), signal);
+            if (reactionPrompt != null)
+                GUI.Label(new Rect(52, 143, 714, reactionHeight - 3f), reactionPrompt, battleUiSmall);
+            if (followUpPrompt != null)
+                GUI.Label(new Rect(52, 143 + reactionHeight, 714, followUpHeight - 3f), followUpPrompt, battleUiSmall);
         }
 
         private string BattlePhaseCaption() => (battlePresentation?.Action, PresentationPhase) switch

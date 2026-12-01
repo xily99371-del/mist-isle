@@ -5,6 +5,8 @@ namespace MistIsle.Runtime
 {
     public sealed partial class ChapterInterface
     {
+        private const string FollowUpControls = "按住 A / D 绕到发亮的侧翼，等守卫露出破绽再按 F 或 Space 终击。";
+
         private BattleSession followUpBattle;
         private CreatureInstance followUpActor;
         private BattleFlankSequence followUp;
@@ -14,6 +16,9 @@ namespace MistIsle.Runtime
         private bool FollowUpActive => followUpBattle != null && Session?.Battle == followUpBattle
             && followUpBattle.CurrentActor == followUpActor && followUpBattle.CanFollowUp;
         private float FollowUpAge => Time.unscaledTime - followUpStart;
+
+        private string FollowUpPrompt(BattleSession battle) => battle.CanFollowUp && !ReactionActive && !FollowUpActive
+            ? "破防追击 · " + FollowUpControls : null;
 
         private void DrawFollowUpButton(BattleSession battle)
         {
@@ -56,7 +61,7 @@ namespace MistIsle.Runtime
             if (!FollowUpActive) return false;
 
             GUI.Label(new Rect(130, 500, 800, 34), "破防追击 · " + followUpActor.nickname, battleUiText);
-            GUI.Label(new Rect(130, 544, 1040, 38), "按住 A / D 绕向露空的侧翼。守卫露出破绽时，用 F 或空格出手。", battleUiSmall);
+            GUI.Label(new Rect(130, 544, 1040, 38), FollowUpControls, battleUiSmall);
             string flank = followUp.ReachedFlank ? "已绕到侧翼"
                 : followUp.Phase is BattleFlankPhase.Stagger or BattleFlankPhase.Flank ? "寻找侧翼" : "未赶到侧翼";
             string strike = followUp.HitWeakPoint ? "锁定破绽" : followUp.StrikeAttempted ? "提前出手"

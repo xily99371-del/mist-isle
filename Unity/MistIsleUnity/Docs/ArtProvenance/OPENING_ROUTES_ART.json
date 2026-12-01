@@ -1,0 +1,56 @@
+{
+    "imported":  "2026-12-01",
+    "generator":  "Built-in image_gen",
+    "designReferences":  [
+                             "Docs/MapDesignSource/v01/01_Maps/M00_CoastalCamp (timber dock and beach approach)",
+                             "Docs/MapDesignSource/v01/01_Maps/M02_Glowglade/Blueprint.png (visually titled M01 Tidewind Path)"
+                         ],
+    "import":  "Heights and projections are placed against the existing traversable terrain. RGBA transparency, point filtering, bottom-center pivot, 16 PPU, uncompressed and no mipmaps.",
+    "assets":  [
+                   {
+                       "source":  "Assets/Art/MapDesignAdditions/Source/CampLandingRampV1-source.png",
+                       "sourcePixels":  [
+                                            1561,
+                                            1008
+                                        ],
+                       "sourceSHA256":  "3f236bb8de30b41d0a1e87218ca69da9ee1e59a645a0d3541644d1524cdd5567",
+                       "output":  "Assets/Resources/Art/MapDesignAdditions/CampLandingRampV1.png",
+                       "pixels":  [
+                                      386,
+                                      299
+                                  ],
+                       "outputSHA256":  "dac4a4aedd9c2f1b01a684766202b030f751659ef21e991f5d0c228f612854a1",
+                       "prompt":  "One isolated gentle wooden shoreline landing ramp for Mist Isle, original 2D pixel RPG, designed to connect a south-facing marina jetty to dry beach uphill at the TOP of the sprite. True transparent RGBA from all sides. Straight horizontal top and bottom edges in 70-degree overhead camera, no diagonal rotation. Approximate 1.55:1 pixel silhouette, broad OPEN walkable timber center across the full width. Worn honey cedar boards leading up-screen, low short seaworn side rub strips and small posts ONLY at the two outer side margins of the ramp. The two ends are completely open. Bottom edge has a short small supporting fascia in warm darker tones, deck has visible plank wear and thin seams, top ends in a few irregular tapering board ends that catch a beach edge. Hand-placed pixel clusters, precise soft cool shading, natural sea-gray and oak browns warms, modest warm highlights from upper left. No shadow outside the silhouette, no water, no sand, no accessories, no cargo, no writing, no characters, no gates. Single cutout of this wooden ramp only. The individual boards and walkable tops must read at small game size and the full silhouette must fit with transparent breathing room."
+                   },
+                   {
+                       "source":  "Assets/Art/MapDesignAdditions/Source/TidewindForkShelfV1-source.png",
+                       "sourcePixels":  [
+                                            1576,
+                                            998
+                                        ],
+                       "sourceSHA256":  "3269ec9c75f159d9efef6356885b064235ec1140ec6a3a140f542b353cb6e755",
+                       "output":  "Assets/Resources/Art/MapDesignAdditions/TidewindForkShelfV1.png",
+                       "pixels":  [
+                                      610,
+                                      266
+                                  ],
+                       "outputSHA256":  "dba531ebc06545fd97489f19f3666f48338e62480188013cc62d40245061754f",
+                       "prompt":  "One standalone transparent low mossy rock outcrop sprite for original 2D pixel RPG Mist Isle. Same 70-degree top-down camera as the Tidewind Path blueprint. Broad low oblong stone shoulder in landscape ratio about 1.58:1. Seen from above and front, the actual top is only 35 percent of its height: irregular fresh lime and deep olive natural meadow grass clustered on several connected stepping masses, an exposed surface or two of pale slate, low tiny lilac and cream spring wildflower clumps rooted among small ferns. Front shows three close distinct upright slate ribs with irregular supporting stone footings, darker blue-violet shadow under the grassy overhang, several small embedded stones transition directly down to the game soil on the sides. No path, no terrain plane, no water, no characters, no buildings, no tall tree, no text, no detached stones far from the single continuous mass, no background or outside drop shadow. Artistic authentic crisp 2D pixel clusters, texture and rich but balanced moss and lapis gray shaded stone, coherent soft directional light from upper-left. Entire connected terrain object visible on real transparency, tight silhouette."
+                   },
+                   {
+                       "source":  "Assets/Art/MapDesignAdditions/Source/TidewindForkSignV1-source.png",
+                       "sourcePixels":  [
+                                            1254,
+                                            1254
+                                        ],
+                       "sourceSHA256":  "9747097d99db8db4f740963fe5ec39ae4e9e1c8997d8af4b5782e1dc878aac0a",
+                       "output":  "Assets/Resources/Art/MapDesignAdditions/TidewindForkSignV1.png",
+                       "pixels":  [
+                                      129,
+                                      162
+                                  ],
+                       "outputSHA256":  "a3827605f2faefc39f649ae0ad27d2fe9e974068573216143f3acccecf36091d",
+                       "prompt":  "One isolated transparent 2D pixel-art wooden trail direction sign prop for Mist Isle, an original pixel RPG. 70-degree high three quarter overhead camera, visible wooden base foot and one strong timber upright, weathered warm wood grain, outline in dark brown. Two short clear direction boards only: a left/upper arrow board gently pointing northwest left with a distinct carved pale green conifer or leaf symbol, and a lower right arrow board pointing east/right with a carved pale stone arch glyph. NO words, letters, numbers or signs beyond these two symbols. Arrows look like actual cut-out board silhouettes with edges beveled in pixel clusters. Small dark metal peg at each join, one loose sprig next to the grounded foot, no stone podium, no lantern, no cast shadow. Sharply legible icon-style silhouette from 60 pixels height, weathered rural visual matching warm woods and mossy slate of Tidewind Path. Real transparent RGBA all around, no background whatsoever. Single upright prop centered within portrait/square canvas."
+                   }
+               ]
+}

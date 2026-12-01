@@ -53,6 +53,7 @@
     { "id": "dew-coast-0-1", "map_id": "M01", "name": "溪畔露水", "type": "gather", "xy": [23, 18], "item_id": "dew", "amount": 2, "respawn_seconds": 120 },
     { "id": "M01_MEADOW_TRAIL_SIGN", "map_id": "M01", "name": "读草甸巡路记号", "type": "vantage", "kind": "story", "xy": [17.55, 15.05], "narrative_record": true },
     { "id": "M01_FOREST_SCOUT_SIGN", "map_id": "M01", "name": "读北路伙伴指引", "type": "vantage", "kind": "story", "xy": [23.0, 35.3], "narrative_record": true },
+    { "id": "M01_BRIDGE_FORK_SIGN", "map_id": "M01", "name": "读溪桥岔口路牌", "type": "vantage", "kind": "story", "xy": [43.72, 31.62], "approach_xy": [43.72, 30.86] },
     { "id": "M01_HEADWATER_MARK", "map_id": "M01", "name": "读上游水位刻石", "type": "vantage", "kind": "story", "xy": [36.68, 44.55] },
     { "id": "M01_LEEWARD_DEW", "map_id": "M01", "name": "背风坡露草", "type": "gather", "xy": [62.45, 16.45], "item_id": "dew", "amount": 2, "respawn_seconds": 120, "sprite_key": "Environment/FlowerBlue" },
     { "id": "tutorial-coast-crab", "map_id": "M01", "name": "受困潮壳蟹", "type": "encounter", "kind": "encounter", "xy": [28, 39], "encounter_species_ids": ["wild-03"], "min_level": 1, "max_level": 2, "sprite_key": "Creatures/PixelWildCrab" },

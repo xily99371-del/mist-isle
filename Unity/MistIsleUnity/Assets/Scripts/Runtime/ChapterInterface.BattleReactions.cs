@@ -11,6 +11,7 @@ namespace MistIsle.Runtime
         private const float ReactionNearLimit = -18f;
         private const float ReactionRollLength = .19f;
         private const float ReactionRollRecovery = .39f;
+        private const string ReactionControls = "A / D 或 ← / → 走位     Space 翻滚     F 近身防反";
 
         private BattleSession reactingBattle;
         private CreatureInstance reactingCompanion;
@@ -26,6 +27,16 @@ namespace MistIsle.Runtime
         private bool ReactionActive => reactingBattle != null && Session?.Battle == reactingBattle
             && reactingBattle.CurrentActor == reactingCompanion && reactingBattle.CanTimeReaction;
         private float ReactionElapsed => Time.unscaledTime - reactionStart;
+
+        private string ReactionPrompt(BattleSession battle)
+        {
+            if (ReactionActive || FollowUpActive || battle.ReactionPlan is not BattleReactionPlan plan) return null;
+            return "应战 · 首击" + ReactionPositioning(plan.Hits[0]) + "\n" + ReactionControls;
+        }
+
+        private static string ReactionPositioning(BattleReactionHit hit) => hit.SweepsLane
+            ? "横扫整条路线。翻滚穿过，或先靠近守卫再防反。"
+            : "锁定落点。等地上红光固定后走出范围，或先靠近守卫再防反。";
 
         private void DrawReactionButtons(BattleSession battle)
         {
@@ -134,7 +145,7 @@ namespace MistIsle.Runtime
             var success = new Color(.63f, .91f, .73f);
             var failure = new Color(1f, .58f, .49f);
             GUI.Label(new Rect(132, 501, 720, 36), reactionPlan.AttackName + "  ·  " + reactingCompanion.nickname + "应战", battleUiText);
-            GUI.Label(new Rect(132, 541, 750, 29), "A / D 或 ← / → 走位     Space 翻滚     F 近身防反", battleUiSmall);
+            GUI.Label(new Rect(132, 541, 750, 29), ReactionControls, battleUiSmall);
             for (int i = 0; i < reactionPlan.Hits.Count; i++)
             {
                 var response = reactionResponses[i];
@@ -153,8 +164,7 @@ namespace MistIsle.Runtime
             string footing = reactionPosition >= ReactionNearLimit ? "已进入防反距离" : "可以拉开距离";
             string roll = elapsed >= reactionRollAt + ReactionRollRecovery ? "翻滚就绪" : "翻滚恢复中";
             GUI.Label(new Rect(875, 541, 301, 31), footing + " · " + roll, battleUiSmall);
-            string strike = hit.SweepsLane ? "横扫整条路线，翻滚穿过或近身防反。" : "砸击会锁定落点，离开地上的红光。";
-            GUI.Label(new Rect(550, 590, 622, 38), strike, battleUiSmall);
+            GUI.Label(new Rect(550, 590, 622, 38), ReactionPositioning(hit), battleUiSmall);
             return true;
         }
 

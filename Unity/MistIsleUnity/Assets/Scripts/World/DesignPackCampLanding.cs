@@ -50,6 +50,8 @@ namespace MistIsle.World
             // The existing approved wharf is the join between the upper landing and its offset neck.
             var landing = DesignPackWorldBuilder.PlaceArt(transform, "M00_SPAWN_DOCK_Art", "MapDesignAdditions/Dock",
                 new Rect(9.14f, 7.1f, 2.72f, 2.32f), material, -31487);
+            DesignPackWorldBuilder.PlaceArt(transform, "Upper landing ramp", "MapDesignAdditions/CampLandingRampV1",
+                new Rect(9.88f, 8.7f, 4.24f, 2.65f), material, -31493);
             Rect source = landing.sprite.rect;
             // Reuse the original pile from the wharf sprite for the seaward supports.
             var pile = Sprite.Create(landing.sprite.texture, new Rect(source.x + 86, source.y + 2, 18, 80),
@@ -74,7 +76,7 @@ namespace MistIsle.World
             Place("Lantern pointing to sea", "Lantern", new Vector2(14.6f, 3.32f), 1.1f, material);
             Place("Harbour berth sign", "Signpost", new Vector2(8.42f, 6.38f), 1.15f, material);
             Place("Arrival skiff", "HarborBoat", new Vector2(16.16f, 2.68f), 3.2f, material).sortingOrder = -31488;
-            var barrel = new Vector2(13.58f, 10.33f);
+            var barrel = new Vector2(15.03f, 11.08f);
             Place("Landing freight barrel", "Barrel", barrel, .82f, material);
             DesignPackWorldBuilder.Box(transform, "Foundation-Landing freight barrel", barrel + Vector2.up * .18f,
                 new Vector2(.46f, .35f));
@@ -85,7 +87,7 @@ namespace MistIsle.World
             var shader = Resources.Load<Shader>("Art/MapDesignAdditions/CoastalComposition");
             var timber = Resources.Load<Sprite>("Art/DesignPack/Tiles/Coastal/Tile_032").texture;
             RenderTimber("Seaward timber crossing", new[] { Pier }, 8, -31500, shader, timber);
-            RenderTimber("Timber fingers and beach landing", new[] { Neck, Ramp, Finger }, 9, -31500, shader, timber);
+            RenderTimber("Timber neck and fingers", new[] { Neck, Finger }, 9, -31500, shader, timber);
             RenderTimber("Shadowed exposed dock fascia", new[]
             {
                 new Rect(8f, 3.67f, 7f, .33f), new Rect(12f, 2.67f, 3f, .33f),

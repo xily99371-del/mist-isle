@@ -29,6 +29,8 @@ namespace MistIsle.Runtime
         private static readonly Color TidewindShortcutColor = new Color(.99f, .79f, .43f);
         private static readonly Color TidewindBlockedTrailColor = new Color(.65f, .57f, .59f);
         private static readonly Color TidewindHeadwaterColor = new Color(.47f, .79f, 1f);
+        private static readonly Color TidewindForestTrailColor = new Color(.67f, .92f, .62f);
+        private static readonly Color TidewindRuinsTrailColor = new Color(.92f, .8f, .61f);
         private const string WaypointLegend = "橙色菱形：已登记的巡路锚点";
         private const string TidewindCreekCache = "M01_TREASURE";
         private const string RuinsCausewayCache = "M03_CAUSEWAY_CACHE";
@@ -72,6 +74,7 @@ namespace MistIsle.Runtime
             bool vineTrailOpen = tidewindRevealed && Session.World.IsFieldOpen(DesignPackTidewindGeometry.VineShortcut);
             bool rockTrailOpen = tidewindRevealed && Session.World.IsFieldOpen(DesignPackTidewindGeometry.RockShortcut);
             bool tidewindRoutesKnown = surveyedTidewind || vineTrailOpen || rockTrailOpen;
+            bool tidewindForkKnown = tidewindRevealed && Session.Progress.storyFlags.Contains(DesignPackNarrative.TidewindForkSign);
             bool headwaterKnown = tidewindRevealed && Session.Progress.storyFlags.Contains(DesignPackNarrative.TidewindHeadwaterMark);
             bool forestChart = selectedRegion.Id == "M02";
             bool forestRevealed = forestChart && revealed;
@@ -92,6 +95,8 @@ namespace MistIsle.Runtime
                 if (GUI.Button(new Rect(163, 579, 264, 39), showCenterMap ? "查看海岸营地" : "查看伙伴中心", button)) showCenterMap = !showCenterMap;
             }
             else showCenterMap = false;
+            bool campGathering = selectedMap == 0 && revealed && !showCenterMap
+                && Session.Progress.openingStage == (int)OpeningStage.GatherIngredients;
             if (selectedRegion.Id == "M03")
             {
                 int x = 162;
@@ -131,8 +136,10 @@ namespace MistIsle.Runtime
                     ? "两印石桥已通\n" + (Session.HasThreeSeals ? "三印齐全，北门通灯塔" : "北门仍需森印")
                     : surveyedRuins ? "罗盘前庭 · 分路记录\n北侧阶道通往灯塔庭院"
                     : selectedRegion.Id == "M03" ? "潮汐神殿与晶簇档案馆\n北侧阶道通往灯塔庭院"
+                    : campGathering ? "海岸营地 · 捕获准备\n拾光工作台南边有采集点"
                     : forestChart ? surveyedForest ? "辉光林地 · 南门巡路记\n西岔去萤火草甸，北路到古树"
                         : forestBridgeOpen ? "辉光林地 · 东岸泉畔\n过根桥沿小径往东南走" : "辉光林地\n从南入口进入林地"
+                    : tidewindForkKnown ? "潮风小径 · 溪桥岔口\n沿溪往北，沿坡脚往东"
                     : tidewindRoutesKnown || headwaterKnown ? "潮风小径 · 巡路勘记\n向北进林地，向东进遗迹"
                     : "营地 ↔ 潮风小径\n小径向北接林地，向东接遗迹";
                 GUI.Label(new Rect(163, 263, 388, 75), shownChamber?.Name ?? (showCenterMap ? "海岸伙伴中心\n储物棚前往院馆" : subtitle), body);
@@ -185,6 +192,10 @@ namespace MistIsle.Runtime
                 }
                 if (headwaterKnown && !tidewindRoutesKnown)
                     regionNote = "北路西侧可沿双瀑东岸走一圈。\n溪心水深，可从木桥过溪。";
+                if (tidewindForkKnown && !tidewindRoutesKnown && !headwaterKnown)
+                    regionNote = "贴着溪岸往北，抵达辉光林地。\n顺坡脚宽路往东，抵达潮汐遗迹。\n坡上的灯照向瞭望高台。";
+                if (campGathering)
+                    regionNote = $"已准备 野莓 {Mathf.Min(2, Session.Inventory.GetCount("berry"))}/2、露水 {Mathf.Min(1, Session.Inventory.GetCount("dew"))}/1\n材料齐了，到中央篝火搓一份莓果团。";
                 string chartStatus = headwaterKnown ? "上游水位刻石 · 已记" : null;
                 if (forestClearingFound)
                 {
@@ -204,6 +215,7 @@ namespace MistIsle.Runtime
                     ? WaypointLegend : "地图会随抵达区域展开。";
                 if (habitat != null || surveyedForest || readCrystalHabitat || readTideHabitat) mapLegend += "\n淡紫色：已记录的伙伴栖地";
                 if (tidewindRoutesKnown) mapLegend += "\n浅青线：绕路　金色线：已开捷径" + (surveyedTidewind ? "\n灰紫线：尚未开启" : "");
+                if (tidewindForkKnown) mapLegend += "\n浅绿线：北林路　砂金线：遗迹路";
                 if (headwaterKnown) mapLegend += "\n水蓝线：双瀑东岸回环";
                 if (ferryChart) mapLegend += sluiceOpen ? "\n蓝色虚线：浮台水路" : "\n灰色虚线：浮台停运";
                 if (twinSealCrossingOpen) mapLegend += "\n金色虚线：两座圆庭之间的石桥";
@@ -234,6 +246,7 @@ namespace MistIsle.Runtime
                 if (surveyedTidewind) DrawTidewindSurvey(mapRect, bounds, selectedRegion);
                 if (tidewindRoutesKnown)
                     DrawTidewindFieldRoutes(mapRect, bounds, selectedRegion, surveyedTidewind, vineTrailOpen, rockTrailOpen);
+                if (tidewindForkKnown) DrawTidewindFork(mapRect, bounds, selectedRegion, surveyedTidewind);
                 if (headwaterKnown && Event.current.type == EventType.Repaint)
                 {
                     DrawChartPath(mapRect, bounds, selectedRegion.Origin, DesignPackTidewindScene.HeadwaterPath, TidewindHeadwaterColor);
@@ -279,9 +292,16 @@ namespace MistIsle.Runtime
                         foreach (var chamber in DesignPackRuinsInterior.Chambers)
                             if (Session.Progress.visitedMapIds.Contains(chamber.Id))
                                 MapDot(mapRect, bounds, selectedRegion.Origin + chamber.Entrance, new Color(.4f, .83f, 1f), 7);
-                    if (selectedRegion.Id == "M00" && Event.current.type == EventType.Repaint
+                    if (selectedRegion.Id == "M00" && !campGathering && Event.current.type == EventType.Repaint
                         && DesignPackCatalog.TryGetInteraction(GameSession.CampNoticeId, out var notice))
                         DrawNamedPin(mapRect, bounds, notice.Position, "任务告示板", new Color(.54f, 1f, .63f));
+                    if (campGathering && Event.current.type == EventType.Repaint)
+                    {
+                        if (Session.Inventory.GetCount("berry") < 2 && DesignPackCatalog.TryGetInteraction("berry-camp-0-0", out var berry))
+                            DrawNamedPin(mapRect, bounds, berry.Position, "采野莓", new Color(.98f, .70f, .73f), 14f);
+                        if (Session.Inventory.GetCount("dew") < 1 && DesignPackCatalog.TryGetInteraction("dew-camp-0-1", out var dew))
+                            DrawNamedPin(mapRect, bounds, dew.Position, "取露水", new Color(.53f, .86f, 1f), -20f);
+                    }
                     if (selectedRegion.Id == "M00" && Session.ShellCalmTrainingUnlocked && Event.current.type == EventType.Repaint
                         && DesignPackCatalog.TryGetInteraction("M00_GATHER_SHELL", out var shellSite))
                     {
@@ -376,6 +396,23 @@ namespace MistIsle.Runtime
             if (rockOpen && DesignPackCatalog.TryGetInteraction(DesignPackTidewindGeometry.RockLedgeCrystal, out var crystal))
                 MapDot(mapRect, bounds, crystal.Position,
                     Session.NodeAvailable(crystal.Id) ? HabitatPinColor : TidewindBlockedTrailColor, 7f);
+        }
+
+        private void DrawTidewindFork(Rect mapRect, Rect bounds, DesignPackMap region, bool surveyed)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+
+            var forest = DesignPackTidewindGeometry.ForkToForest;
+            var ruins = DesignPackTidewindGeometry.ForkToRuins;
+            DrawChartPath(mapRect, bounds, region.Origin, forest, TidewindForestTrailColor);
+            DrawChartPath(mapRect, bounds, region.Origin, ruins, TidewindRuinsTrailColor);
+            if (!surveyed)
+            {
+                DrawNamedPin(mapRect, bounds, region.Origin + forest[forest.Length - 1], "北林门", TidewindForestTrailColor);
+                DrawNamedPin(mapRect, bounds, region.Origin + ruins[ruins.Length - 1], "遗迹东路", TidewindRuinsTrailColor);
+            }
+            if (DesignPackCatalog.TryGetInteraction(DesignPackNarrative.TidewindForkSign, out var sign))
+                MapDot(mapRect, bounds, sign.Position, new Color(.83f, .74f, .55f), 7f);
         }
 
         private void DrawRuinsSurvey(Rect mapRect, Rect bounds, DesignPackMap region, bool cacheTaken)

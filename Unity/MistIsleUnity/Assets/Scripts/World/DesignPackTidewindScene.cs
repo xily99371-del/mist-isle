@@ -69,6 +69,7 @@ namespace MistIsle.World
             BuildRockFaces();
             BuildHeadwater(headwaterMarker);
             BuildTimberCrossing();
+            BuildBridgeFork();
             BuildLookout();
             BuildGates();
             BuildEastRuins();
@@ -128,7 +129,7 @@ namespace MistIsle.World
             var rocks = new DesignPackSurfaceMesh();
             foreach (Rect shelf in DesignPackTidewindGeometry.Shelves)
             {
-                if (shelf == DesignPackTidewindGeometry.EastStairShelf) continue;
+                if (shelf == DesignPackTidewindGeometry.EastStairShelf || shelf == DesignPackTidewindGeometry.ForkShelf) continue;
                 if (shelf.height > 3f)
                 {
                     // The flank is continuous up to the west and east trail mouths.

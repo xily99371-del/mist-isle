@@ -55,6 +55,7 @@ namespace MistIsle.Editor
             ImportRuinsCanalBank();
             ImportRuinsTideCourt();
             ImportForestSanctuary();
+            ImportOpeningRoutes();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -209,6 +210,16 @@ namespace MistIsle.Editor
             Import(Source + "ForestSanctuarySouthTerraceV1-source.png", null, "ForestSanctuarySouthTerraceV1", cutoutLongSide: 1320);
             Import(Source + "ShiguangSporeTreatV1-source.png", null, "ShiguangSporeTreatV1", cutoutLongSide: 108, trimSaturatedMatte: false);
             ValidateForestSanctuary();
+        }
+
+        public static void ImportOpeningRoutes()
+        {
+            Import(Source + "CampLandingRampV1-source.png", null, "CampLandingRampV1", cutoutLongSide: 384);
+            Import(Source + "TidewindForkShelfV1-source.png", null, "TidewindForkShelfV1", cutoutLongSide: 608);
+            Import(Source + "TidewindForkSignV1-source.png", null, "TidewindForkSignV1", cutoutLongSide: 160);
+            Validate("CampLandingRampV1");
+            Validate("TidewindForkShelfV1");
+            Validate("TidewindForkSignV1");
         }
 
         private static void ValidateForestSanctuary()

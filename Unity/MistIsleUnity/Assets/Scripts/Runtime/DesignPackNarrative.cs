@@ -10,6 +10,9 @@ namespace MistIsle.Runtime
         internal const string HomecomingReply = "chapter:reply-sent";
         internal const string LighthouseEastLookout = DesignPackLighthouseGeometry.EastLookout;
         internal const string CampShellSign = "M00_SHELL_PATH_SIGN";
+        internal const string CampBerrySpot = "小院西南边靠篝火一侧的粉花灌木";
+        internal const string CampDewSpot = "小院南边略偏东的蓝花";
+        internal const string TidewindForkSign = "M01_BRIDGE_FORK_SIGN";
         internal const string TidewindHeadwaterMark = DesignPackTidewindScene.HeadwaterMark;
         internal const string ForestSouthEntry = "M02_SOUTH_ENTRY";
         internal const string ForestWaterfallLookout = "M02_WATERFALL_LOOKOUT";
@@ -38,7 +41,8 @@ namespace MistIsle.Runtime
             Replace(story, "gather",
                 L("shiguang", "我想先请你和{partner}帮一位小家伙。潮风小径的木桥上游，有只潮壳蟹被旧渔线缠住了。我解开了线，可它还缩在溪边，不敢回水里。"),
                 L("traveler", "归航的路，原来也包括这么小的一段。它受伤了吗？"),
-                L("shiguang", "脚上擦破了一点，我们先带食物去。营地的野莓熟了，花叶上的露水也干净。采两份野莓、一份露水，回篝火旁做莓果团。"));
+                L("shiguang", "脚上擦破了一点，我们先带食物去。到" + CampBerrySpot + "采两份野莓，从"
+                    + CampDewSpot + "取一份露水。看到「营地野莓」或「花叶露水」就按 E，采齐了回篝火做莓果团。"));
             Replace(story, "ingredients",
                 L("shiguang", "材料够了。回篝火旁，用两份野莓和一份露水做莓果团吧。先让它闻到香味，知道我们愿意等它安静下来。"));
             Replace(story, "food-ready",
@@ -176,6 +180,9 @@ namespace MistIsle.Runtime
                 case "M01_BRIDGE": return Lines(
                     L("narrator", "木桥的栏杆上有新的修补痕迹。它连接采集的人、来去的伙伴和回营的路，每一块木板都被认真照看。"),
                     L("traveler", "灯塔的光要照很远，脚下这座桥也一样要有人修。先把能做的小事接起来。"));
+                case TidewindForkSign: return Lines(
+                    L("narrator", "树纹牌指向溪岸。沿水往北，走到北林门就进辉光林地。拱门牌指向坡脚的宽路，顺着往东能到潮汐遗迹。"),
+                    L("traveler", "坡上的灯通往瞭望高台。赶路的话，两条主路都能直接走。我先把这两个出口记进航图。"));
                 case "M01_GATHER_MEADOW": return Lines(
                     L("narrator", "草甸里成熟的野莓低垂着，嫩叶下藏着露水。割断植株会让下一次采集落空，摘下成熟的部分就够了。"));
                 case "M01_MEADOW_TRAIL_SIGN": return Lines(

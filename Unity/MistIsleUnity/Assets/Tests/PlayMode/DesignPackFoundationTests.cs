@@ -388,6 +388,8 @@ namespace MistIsle.Tests
             }
             yield return ClearLeg(new Vector2(9,5), new Vector2(10.65f,5.45f));
             yield return ClearLeg(new Vector2(10.65f,5.45f), new Vector2(10.65f,10.65f));
+            yield return ClearLeg(new Vector2(11.1f,9.68f), new Vector2(13.67f,9.68f));
+            yield return ClearLeg(new Vector2(13.67f,9.68f), new Vector2(13.67f,11.75f));
             yield return ClearLeg(new Vector2(13.5f,5.45f), new Vector2(13.5f,3.35f));
             yield return SolidLeg(new Vector2(13.5f,3.35f), new Vector2(13.5f,2f), sea);
             yield return ClearLeg(new Vector2(17.5f,11.65f), new Vector2(17.5f,9.65f));

@@ -128,6 +128,27 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator ReadingTheBridgeForkRecordsBothDestinationsOnlyAfterFinishingTheSign()
+        {
+            const string sign = "M01_BRIDGE_FORK_SIGN";
+            Resume(room: "coast-0");
+            Assert.That(DesignPackCatalog.TryGetInteraction(sign, out var node), Is.True);
+            MovePlayer(node.ApproachPosition);
+            yield return InteractNearby(sign);
+            Assert.That(session.DialogueText, Does.Contain("北林门").And.Contain("潮汐遗迹"));
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain(sign));
+            Assert.That(session.Progress.pendingStoryId, Is.EqualTo(sign));
+            yield return Restart();
+            Assert.That(session.DialogueText, Does.Contain("北林门"));
+            yield return ReadDialogue();
+            Assert.That(session.Progress.storyFlags, Does.Contain(sign));
+            Assert.That(session.Progress.pendingStoryId, Is.Null);
+            Assert.That(session.Progress.completedFieldIds, Is.Empty);
+            yield return Restart();
+            Assert.That(session.Progress.storyFlags, Does.Contain(sign));
+        }
+
+        [UnityTest]
         public IEnumerator VisibleArchiveAndTowerRecordsCanBeReadAndAnInterruptedArchiveResumes()
         {
             Resume(threeSeals: true);
