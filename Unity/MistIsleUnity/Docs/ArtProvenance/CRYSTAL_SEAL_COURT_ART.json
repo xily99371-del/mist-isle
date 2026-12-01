@@ -1,0 +1,38 @@
+{
+    "imported":  "2026-12-01",
+    "generator":  "Built-in image_gen",
+    "visualReference":  "Docs/MapDesignSource/v01/01_Maps/M03_TidalRuins/Blueprint.png, main map B and the Guardian Arena Markers",
+    "import":  "Independent transparent objects, point filtering, 16 PPU, bottom-center pivot, uncompressed without mipmaps. Projected behind the existing floor contacts and around the exact bridge landings.",
+    "assets":  [
+                   {
+                       "source":  "Assets/Art/MapDesignAdditions/Source/RuinsCrystalCourtV1-source.png",
+                       "sourcePixels":  [
+                                            1774,
+                                            887
+                                        ],
+                       "sourceSHA256":  "6b8efcedc1d30b1fcf836e81f58e1321db8df9465d9f548e8c3224268c27350a",
+                       "output":  "Assets/Resources/Art/MapDesignAdditions/RuinsCrystalCourtV1.png",
+                       "pixels":  [
+                                      1142,
+                                      531
+                                  ],
+                       "outputSHA256":  "93badc709a7b2e12ebf7f06c236100b1614f35e974c58f660ae9af973180e670",
+                       "prompt":  "Create one isolated RGBA environment SPRITE for Mist Isle, an original 2D hand-pixelled coastal fantasy RPG. Reference image is the user\u0027s map blueprint and is a visual reference only. Render ONLY the B Crystal Guardian circular arena at lower right in the main illustration, with its SILVER-LAVENDER LIMESTONE stage, wide continuous concentric bands of weathered inlaid paving, and blue-violet S-shaped serpent seal engraved at its center as a composition-defining broad stone mosaic. Camera is elevated three-quarter orthographic, symmetrical horizontal ellipse with straight frontal alignment and no rotation. Design the upper paving ellipse ~1.9:1, broad horizontal; include a thicker SOUTH-facing wall skin with 3 visible courses of bonded limestone (dark lavender-gray mortar, discrete stepped pixel-art edges) beneath its near edge and a wide open set of 6 well-drawn slate steps centered at the bottom, 21–25% of the whole width. Two round terraced shoulders curve around the steps with a full brick face, so the walking surface and the front edge join visibly. Steps are fully present all the way to the bottom. Along left side preserve a clear broad near-west entry onto the deck at 58% height from top, tied to an adjacent bridge added later, no walls or columns on it. Rear broad level bare rim, lower left and right thin architrave strip only, no tall structures. Hand-shaped fine pixel clusters and sharply delineated stone chisel edges, cohesive natural dry stone colors, muted lavender/blue gray and very small moss accents against deep crevices. Aim for one legible game prop with real architectural path depth, whole structure fully visible, no ambient cast shadow outside silhouette, no railings, no tower, no creatures, no water, no floor outside the ellipse, no grass plane, no text or decorative border. Genuine transparent alpha surrounding the object. Wide landscape 2:1 composition."
+                   },
+                   {
+                       "source":  "Assets/Art/MapDesignAdditions/Source/RuinsCrystalCourtCliffsV1-source.png",
+                       "sourcePixels":  [
+                                            2172,
+                                            724
+                                        ],
+                       "sourceSHA256":  "3156e7ba5c07dfb98b98a167440aa749e657bdd36feb4fb04c3f91ca7da68d31",
+                       "output":  "Assets/Resources/Art/MapDesignAdditions/RuinsCrystalCourtCliffsV1.png",
+                       "pixels":  [
+                                      1332,
+                                      402
+                                  ],
+                       "outputSHA256":  "70a2f8172c28a9fe21feacd061a2e1c8c9275f29dbc0718a7d220866b1e173d9",
+                       "prompt":  "Create one RGBA transparent hand-pixelled environment sprite, a connected EAST SHORE retaining cliff for the circular crystal guardian arena in the B part of the uploaded original Mist Isle map design. The sheet is a reference only. Single coherent, long LATERAL shore stratum and continuous rock foot silhouette, no scattered objects. Top-down 3/4 orthographic RPG view, camera facing south rock face, left-to-right length. Front and upper surface of the bearing ridge descend into the foreground in two staggered tiers of blue-violet and charcoal slate columns, cracks, a few ash-lavender limestone blocks recessed into the upper ledge as old bonded retaining masonry, upper crest relatively flat and broken and right end rises. Naturally crystalline outcrops in cracks, 4 angular tall translucent-looking blue-violet crystal stone formations bonded into the stone ledges, purple limited to the mineral veins. A few small ferns and faded green moss connect it to the rest of the island. Have the left and right ends taper down into rocky toes with lower contrasting front planes. Distinct stepped pixel art clusters with blue gray shadows under the ripples of rock at the crest and silver stone ribs. Keep the heaviest deep-colored stone at the bottom and some negative space above the jagged crest. No painted water, no beach behind, no shadows outside the rock, no rounded green hill or tree, no person, no arena or stairs, no text, no outer frame. Genuine empty RGBA transparency beyond each contour of one unbroken long rocky formation. Very wide landscape, ideally visible formation approximately 3:1."
+                   }
+               ]
+}

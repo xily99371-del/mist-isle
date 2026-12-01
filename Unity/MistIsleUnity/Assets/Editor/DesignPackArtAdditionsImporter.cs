@@ -56,6 +56,7 @@ namespace MistIsle.Editor
             ImportRuinsTideCourt();
             ImportForestSanctuary();
             ImportOpeningRoutes();
+            ImportCrystalSealCourt();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -220,6 +221,14 @@ namespace MistIsle.Editor
             Validate("CampLandingRampV1");
             Validate("TidewindForkShelfV1");
             Validate("TidewindForkSignV1");
+        }
+
+        public static void ImportCrystalSealCourt()
+        {
+            Import(Source + "RuinsCrystalCourtV1-source.png", null, "RuinsCrystalCourtV1", cutoutLongSide: 1140);
+            Import(Source + "RuinsCrystalCourtCliffsV1-source.png", null, "RuinsCrystalCourtCliffsV1", cutoutLongSide: 1330);
+            Validate("RuinsCrystalCourtV1");
+            Validate("RuinsCrystalCourtCliffsV1");
         }
 
         private static void ValidateForestSanctuary()

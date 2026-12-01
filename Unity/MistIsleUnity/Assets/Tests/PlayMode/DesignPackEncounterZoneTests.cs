@@ -421,6 +421,48 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator ThePoweredCrystalCourtJoinsTheSouthBridgeThePrismAndTheWestLanding()
+        {
+            const string conduit = "M03_CONDUIT";
+            const string twinCrossing = "M03_TWIN_SEAL_CROSSING";
+            yield return UseRuinsHabitat(new Vector2(91f, 43.75f));
+            var sprites = root.GetComponentInChildren<DesignPackRuinsComposition>().GetComponentsInChildren<SpriteRenderer>();
+            foreach (string asset in new[] { "RuinsCrystalCourtV1", "RuinsCrystalCourtCliffsV1" })
+            {
+                var art = Resources.Load<Sprite>("Art/MapDesignAdditions/" + asset);
+                Assert.That(art, Is.Not.Null);
+                Assert.That(sprites.Any(renderer => renderer.sprite == art), Is.True, asset + " is missing from the actual ruins scene.");
+            }
+            Assert.That(session.World.IsFieldOpen(conduit), Is.False);
+            for (int step = 0; step < 36; ++step)
+            {
+                player.linearVelocity = Vector2.up * 4.2f;
+                yield return new WaitForFixedUpdate();
+            }
+            player.linearVelocity = Vector2.zero;
+            Assert.That(player.position.y - Point(0f, 0f).y, Is.InRange(44.30f, 44.95f),
+                "The stone abutment must still stop real feet at the deep canal before the conduit is restored.");
+
+            session.Progress.completedFieldIds.Add(conduit);
+            Assert.That(session.World.OpenField(conduit), Is.True);
+            yield return WalkTo(Point(91f, 48.65f));
+            yield return WalkTo(Point(91f, 53.35f));
+            var prism = session.World.Interactions.Single(target => target.Id == "M03_CRYSTAL_RESTORED_PRISM");
+            Assert.That((Vector2)prism.transform.position, Is.EqualTo(Point(95f, 53.75f)));
+            yield return WalkTo(Point(93.65f, 53.40f));
+            yield return WalkTo(Point(95f, 53.75f));
+            Assert.That(prism.CanInteract, Is.False, "Arriving at the physical landing must not award the guardian's prism early.");
+
+            Assert.That(session.World.IsFieldOpen(twinCrossing), Is.False);
+            Assert.That(session.World.OpenField(twinCrossing), Is.True);
+            yield return WalkTo(Point(91f, 53.90f));
+            yield return WalkTo(Point(87.1f, 53.69f));
+            yield return WalkTo(Point(85.8f, 53.35f));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-0"));
+        }
+
+        [UnityTest]
         public IEnumerator TideShallowsCarryRealFeetAndOnlyTheirOptionalBayWalkStartsTheOriginalWildPool()
         {
             yield return UseRuinsHabitat(new Vector2(28.5f,48.6f),"M03_TIDE_ENCOUNTER");

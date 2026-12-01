@@ -174,6 +174,47 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheTutorialCrabOwnsThePromptWhereOrdinaryGrassOverlapsThenGrassReopens()
+        {
+            yield return ReachFollowGuide();
+            Assert.That(session.Objective, Does.Contain("营地东口").And.Contain("木桥上游"));
+            Assert.That(session.ChangeRoom("coast-0", false), Is.True);
+            Assert.That(session.Objective, Does.Contain("木桥上游").And.Contain("西岸"));
+            Assert.That(session.TutorialHint, Does.Contain("受困潮壳蟹"));
+
+            const string grassId = "M01_ENCOUNTER_GRASS";
+            const string crabId = "tutorial-coast-crab";
+            var grass = session.World.Interactions.Single(item => item.Id == grassId);
+            var crab = session.World.Interactions.Single(item => item.Id == crabId);
+            Vector2 overlap = Vector2.Lerp(crab.transform.position, grass.transform.position, .67f);
+            MovePlayer(overlap);
+            session.Save(false);
+            yield return RestartFromDisk();
+
+            grass = session.World.Interactions.Single(item => item.Id == grassId);
+            crab = session.World.Interactions.Single(item => item.Id == crabId);
+            Assert.That(grass.CanInteract || session.NodeAvailable(grassId), Is.False);
+            Assert.That(crab.CanInteract, Is.True);
+            yield return new WaitForSecondsRealtime(.25f);
+            var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+            Assert.That(sensor.Current, Is.SameAs(crab));
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Battle.IsCaptureLesson, Is.True);
+            session.Act(BattleAction.Attack);
+            session.Act(BattleAction.Feed, "berry-treat");
+            Assert.That(session.Battle.Outcome, Is.EqualTo(BattleOutcome.Captured));
+            session.LeaveBattle();
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(grass.CanInteract, Is.False, "The lesson still needs the camp handoff.");
+            Assert.That(session.ChangeRoom("camp-0", false), Is.True);
+            Npc("watcher").Interact();
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.OpeningPhase, Is.EqualTo(OpeningStage.Complete));
+            Assert.That(grass.CanInteract && session.NodeAvailable(grassId), Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator GuideWaitsForPlayerBehindButKeepsWalkingWhenPlayerRunsAhead()
         {
             yield return ReachFollowGuide();

@@ -21,6 +21,8 @@ namespace MistIsle.Runtime
         public bool NodeAvailable(string id)
         {
             if (id == "tutorial-coast-crab") return !Progress.captureTutorialCompleted;
+            if (id == DesignPackTidewindGeometry.EncounterGrass
+                && OpeningPhase > OpeningStage.None && OpeningPhase < OpeningStage.Complete) return false;
             if (DesignPackCatalog.TryGetInteraction(id, out var node))
             {
                 if (!string.IsNullOrEmpty(node.RequiredGuardianId) && !Progress.seals.HasSeal(node.RequiredGuardianId)) return false;
@@ -29,6 +31,12 @@ namespace MistIsle.Runtime
             if (Progress.openedChestIds.Contains(id)) return false;
             var state = Progress.nodeRefreshStates.FirstOrDefault(value => value.id == id);
             return state != null ? DateTimeOffset.UtcNow.ToUnixTimeSeconds() >= state.availableAtUtc : !Progress.collectedNodeIds.Contains(id);
+        }
+
+        internal void RefreshOpeningGrassInteraction()
+        {
+            var grass = World?.Interactions.FirstOrDefault(target => target.Id == DesignPackTidewindGeometry.EncounterGrass);
+            if (grass != null) grass.SetAvailable(NodeAvailable(grass.Id));
         }
 
         private void DepleteNode(string id, int seconds)
@@ -308,7 +316,7 @@ namespace MistIsle.Runtime
             if (!Progress.chapterCompleted && Progress.roomId == "glowglade-0" && !Progress.seals.HasSeal("glowglade-warden"))
                 return Progress.completedFieldIds.Contains(DesignPackForestGeometry.RootBridge)
                     ? "经北崖的森林封印门进入圆台，向花冠鹿灵展示修好的归路。"
-                    : "沿草甸找到古树环庭，让苔藓系伙伴恢复横跨溪谷的树根桥。";
+                    : ForestRootBridgeGuidance();
             if (!Progress.chapterCompleted && Progress.roomId == "glowglade-0" && !ForestNurseryUnlocked)
                 return "南阶已通。回西侧隐藏花圃看看花开了没有，旧记录仍在花圃旁。";
             if (!Progress.chapterCompleted && Progress.roomId == "tidal-0" && !HasThreeSeals)
@@ -334,6 +342,26 @@ namespace MistIsle.Runtime
             return "回海岸营地北侧的旅人小屋，在桌边写完并寄出求援回执。";
         }
 
+        internal string ForestRootBridgeGuidance()
+        {
+            const string ability = "verdant";
+            if (HasAvailableFieldPartner(ability))
+                return "苔藓系伙伴可以帮忙。沿北路到古树环庭接好树根桥。";
+            if (Party.Members.Any(creature => IsFieldPartner(creature, ability)))
+                return "苔藓系伙伴倒下了。回营请 Watcher 照护，再来接树根桥。";
+            if (Storage.Members.Any(creature => IsFieldPartner(creature, ability)))
+                return "苔藓系伙伴在伙伴中心。接它归队后，再来接树根桥。";
+            return Progress.storyFlags.Contains(DesignPackNarrative.ForestSouthEntry)
+                ? "走南门西岔去萤火草甸。藤角鹿喜欢莓果团，结伴后能接树根桥。"
+                : "树根桥需要苔藓系伙伴。先读南门巡路牌，再从西岔去萤火草甸。";
+        }
+
+        private bool IsFieldPartner(CreatureInstance creature, string required) =>
+            Catalog.TryGetValue(creature.speciesId ?? "", out var species) && SupportsDesignFieldAbility(species, required);
+
+        private bool HasAvailableFieldPartner(string required) =>
+            Party.Members.Any(creature => creature.currentHp > 0 && IsFieldPartner(creature, required));
+
         internal static bool SupportsDesignFieldAbility(CreatureSpecies species, string required)
         {
             if (string.IsNullOrEmpty(required)) return false;
@@ -351,9 +379,7 @@ namespace MistIsle.Runtime
             if (node == null) return true;
             if (Progress.completedFieldIds.Contains(node.Id)) { SayPages(DesignPackNarrative.Observe(node.SourceId)); return true; }
             string required = node.FieldAbility;
-            bool available = Party.Members.Any(creature => creature.currentHp > 0
-                && SupportsDesignFieldAbility(Catalog[creature.speciesId], required));
-            if (!available)
+            if (!HasAvailableFieldPartner(required))
             {
                 string hint;
                 switch (node.Id)

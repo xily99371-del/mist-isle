@@ -35,6 +35,7 @@ namespace MistIsle.Runtime
         private const string TidewindCreekCache = "M01_TREASURE";
         private const string RuinsCausewayCache = "M03_CAUSEWAY_CACHE";
         private const string RuinsTideShellBed = DesignPackRuinsGeometry.BackwaterShells;
+        private const string RuinsRestoredPrism = "M03_CRYSTAL_RESTORED_PRISM";
         private const string ForestEastSpringDew = DesignPackForestGeometry.EastSpringDew;
         private static readonly Vector2[] RuinsTempleTrail = {
             DesignPackRuinsGeometry.ArrivalCompass, new Vector2(20.5f, 41.65f),
@@ -166,15 +167,17 @@ namespace MistIsle.Runtime
                 else if (forestBridgeOpen)
                     regionNote = "沿古树北边的石阶前往守卫圆台。";
                 else if (surveyedForest)
-                    regionNote = "在草甸东缘采花粉，往深处找藤角鹿。\n有懂根系的伙伴，可直接去古树接根桥。";
+                    regionNote = Session.ForestRootBridgeGuidance();
                 if (forestLookoutShortcutOpen)
                     regionNote += "\n古树西侧近路通瀑布观景台。";
-                else if (forestLookoutKnown && !forestBridgeOpen && !forestReturnOpen)
+                else if (forestLookoutKnown && !forestBridgeOpen && !forestReturnOpen && !surveyedForest)
                     regionNote = "瀑布观景台可走西崖石阶往返。";
                 if (forestBridgeOpen)
                     regionNote += "\n泉边露草 · " + (Session.NodeAvailable(ForestEastSpringDew) ? "可采" : "恢复中");
                 if (forestLookoutKnown || forestLookoutShortcutOpen)
-                    regionNote += (forestBridgeOpen ? "　" : "\n") + "瀑雾孢粉 · "
+                    regionNote += (forestBridgeOpen ? "　" : "\n")
+                        + (surveyedForest && !forestBridgeOpen && !forestReturnOpen ? "西崖石阶通观景台 · " : "")
+                        + "瀑雾孢粉 · "
                         + (Session.NodeAvailable(DesignPackForestSporeCluster.ResourceId) ? "可采" : "恢复中");
                 if (tidewindRoutesKnown)
                 {
@@ -327,6 +330,15 @@ namespace MistIsle.Runtime
                     bool ready = Session.NodeAvailable(sluiceShells.Id);
                     DrawNamedPin(mapRect, bounds, sluiceShells.ApproachPosition, ready ? "闸底贝屑" : "贝屑恢复中",
                         ready ? new Color(.54f, 1f, .63f) : new Color(.77f, .82f, .85f), -30f);
+                }
+                if (selectedRegion.Id == "M03" && shownChamber == null && Event.current.type == EventType.Repaint
+                    && Session.Progress.seals.HasSeal("crystal-warden")
+                    && DesignPackCatalog.TryGetInteraction(RuinsRestoredPrism, out var restoredPrism))
+                {
+                    bool ready = Session.NodeAvailable(restoredPrism.Id);
+                    DrawNamedPin(mapRect, bounds, restoredPrism.ApproachPosition,
+                        restoredPrism.DisplayName + (ready ? " · 可采" : " · 恢复中"),
+                        ready ? new Color(.54f, 1f, .63f) : new Color(.77f, .82f, .85f), 8f);
                 }
                 if (shownChamber == null && !showCenterMap && focusedHabitat.Habitat?.Node.RoomId == selectedRegion.RoomId)
                 {

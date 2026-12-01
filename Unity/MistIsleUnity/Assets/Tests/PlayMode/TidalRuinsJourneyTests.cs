@@ -616,6 +616,7 @@ namespace MistIsle.Tests
         {
             var composition = root.GetComponentInChildren<DesignPackRuinsComposition>();
             Assert.That(Target(Shells).CanInteract || Target(Prism).CanInteract, Is.False);
+            Assert.That(session.NodeAvailable(Prism), Is.False);
             yield return Interact(Conduit);
             yield return OpeningTestDriver.FinishDialogue(session);
             yield return WinGuardian("crystal-warden");
@@ -623,10 +624,17 @@ namespace MistIsle.Tests
             Assert.That(composition.TideRecovered, Is.False);
             Assert.That(session.World.IsFieldOpen(TwinSealCrossing), Is.False, "The Crystal Seal alone cannot connect the courts.");
             Assert.That(Target(Prism).CanInteract, Is.True);
+            Assert.That(session.NodeAvailable(Prism), Is.True);
             Assert.That(Target(Shells).CanInteract, Is.False);
+            yield return Interact("crystal-warden");
+            yield return new WaitForSecondsRealtime(.18f);
+            session.AdvanceDialogue();
+            Assert.That(session.DialogueText, Does.Contain("圆庭东侧").And.Contain("复明棱晶").And.Contain("晶尘").And.Contain("棱镜协练"));
+            yield return OpeningTestDriver.FinishDialogue(session);
             yield return Interact(Prism);
             Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(3));
             Assert.That(Target(Prism).CanInteract, Is.False);
+            Assert.That(session.NodeAvailable(Prism), Is.False);
 
             yield return Interact(WaterGate);
             yield return OpeningTestDriver.FinishDialogue(session);
@@ -639,6 +647,7 @@ namespace MistIsle.Tests
             composition = root.GetComponentInChildren<DesignPackRuinsComposition>();
             Assert.That(composition.TideRecovered && composition.CrystalRecovered, Is.True);
             Assert.That(Target(Shells).CanInteract || Target(Prism).CanInteract, Is.False);
+            Assert.That(session.NodeAvailable(Prism), Is.False);
             Assert.That(session.Progress.seals.Count, Is.EqualTo(2));
             Assert.That(session.World.IsFieldOpen(TwinSealCrossing), Is.True);
             Assert.That(session.World.IsFieldOpen("C03_04"), Is.False);

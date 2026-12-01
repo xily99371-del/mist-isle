@@ -37,7 +37,9 @@ namespace MistIsle.Runtime
                     case OpeningStage.ChooseCompanion: return "走近小院里的三位伙伴，听听它们的回应。";
                     case OpeningStage.GatherIngredients: return "为受惊的潮壳蟹准备食物：采集野莓与露水。";
                     case OpeningStage.CraftTreat: return "回到篝火旁，制作一份莓果团。";
-                    case OpeningStage.FollowGuide: return "跟随拾光，沿东侧小路去海边。";
+                    case OpeningStage.FollowGuide: return session.Progress.roomId == "coast-0"
+                        ? "跟拾光到木桥上游的西岸，照看受困潮壳蟹。"
+                        : "跟拾光从营地东口去潮风小径，再到木桥上游。";
                     case OpeningStage.FirstEncounter: return "放慢脚步，让潮壳蟹愿意回应你。";
                     case OpeningStage.ReportWatcher: return "带新伙伴回到营地，请 Watcher 检查伤势。";
                     default: return null;
@@ -53,6 +55,8 @@ namespace MistIsle.Runtime
                     return session.Battle.CaptureLessonWeakened ? "拾光：它安静下来了。现在可以投喂莓果团，也可以尝试建立共鸣。" : "拾光：先让伙伴轻轻牵制一下，别急着伸手。";
                 if (Stage == OpeningStage.GatherIngredients)
                     return "野莓 " + Mathf.Min(2, session.Inventory.GetCount("berry")) + "/2  ·  露水 " + Mathf.Min(1, session.Inventory.GetCount("dew")) + "/1  ·  靠近采集点按 E";
+                if (Stage == OpeningStage.FollowGuide && session.Progress.roomId == "coast-0")
+                    return "沿溪的西岸往上游走，靠近「受困潮壳蟹」按 E。";
                 if (Stage == OpeningStage.ChooseCompanion) return "靠近伙伴按 E；先听介绍，再决定与谁同行。";
                 return Stage < OpeningStage.Complete && Stage > OpeningStage.None ? "沿着营地小路探索，靠近人物或物件按 E。" : "";
             }
@@ -247,7 +251,12 @@ namespace MistIsle.Runtime
         }
 
         private void Show(string beat, Action after = null) => session.SayPages(story.Get(beat, Partner), after);
-        private void SetStage(OpeningStage stage) { session.Progress.openingStage = (int)stage; session.Save(false); }
+        private void SetStage(OpeningStage stage)
+        {
+            session.Progress.openingStage = (int)stage;
+            session.RefreshOpeningGrassInteraction();
+            session.Save(false);
+        }
 
         private string[] GuideRoute(string room) => room == "camp-0" ? CampGuideRoute : CoastGuideRoute;
 

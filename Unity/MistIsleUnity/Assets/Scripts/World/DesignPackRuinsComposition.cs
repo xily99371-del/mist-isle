@@ -150,6 +150,7 @@ namespace MistIsle.World
             if (x >= 39 && x < 47 && y >= 41 && y <= 44) return false;
             // The Tide arena uses the shape of its own carved footings at the waterline.
             if (x >= 60 && x < 75 && y >= 39 && y <= 51) return false;
+            if (x >= 83 && x < 109 && y == 52) return false;
             var wetNeighbour = new Vector2(x + .5f, y - .5f);
             return !Wet(x, y) && Wet(x, y - 1) && !DesignPackRuinsGeometry.SluiceBed.Contains(wetNeighbour)
                 && !DesignPackRuinsGeometry.TideShallows.Contains(wetNeighbour);
@@ -160,7 +161,7 @@ namespace MistIsle.World
             BuildArrivalForecourt();
             BuildTideTempleForecourt();
             BuildTideCourt();
-            BuildArenaTerraces("Crystal", DesignPackRuinsGeometry.CrystalCourt, new Vector2(6.05f, 3.85f), CrystalStone);
+            BuildCrystalCourt();
             BuildSouthCauseway();
             BuildSouthCausewayBanks();
             BuildSouthCausewayWater();
@@ -229,128 +230,6 @@ namespace MistIsle.World
                 SpriteProp(transform, name, artwork, foot, height);
         }
 
-        private void BuildArenaTerraces(string name, Vector2 centre, Vector2 radii, Color tint)
-        {
-            // Two actual stone tiers and their exposed front elevations. The emblem is laid into
-            // the upper court; it does not supply the outline, the collision, or the stairs.
-            var upper = radii - new Vector2(1.14f, .84f);
-            Color lowerTint = Color.Lerp(Limestone, tint, .56f);
-            BuildArenaFoundation(name, centre, radii, lowerTint);
-            var innerWall = new SurfaceMesh();
-            ArcFace(innerWall, centre + Vector2.up * .48f, upper, .65f, tint);
-            var islandPaving = new SurfaceMesh();
-            islandPaving.Disc(centre, radii, lowerTint * .88f);
-            var innerPaving = new SurfaceMesh();
-            innerPaving.Disc(centre + Vector2.up * .48f, upper, Color.Lerp(tint, Limestone, .68f));
-            var inlay = new SurfaceMesh();
-            inlay.Disc(centre - Vector2.right * .55f + Vector2.up * .15f,
-                new Vector2(upper.x * .49f, upper.y * .54f), tint);
-            Render(transform, name + " arena load-bearing lower terrace", islandPaving, 2, -30950);
-            Render(transform, name + " arena raised upper front", innerWall, 6, -30949);
-            Render(transform, name + " arena upper paving", innerPaving, 2, -30948);
-            Render(transform, name + " arena inlaid ring", inlay, 3, -30946);
-            var stairFoot = centre - new Vector2(0, radii.y - 1.04f);
-            DrawCourtStairs(name, stairFoot, 2.95f, tint);
-        }
-
-        private struct FoundationProfile
-        {
-            internal Vector2 Crest, Coping, Shelf, Toe;
-        }
-
-        private static FoundationProfile ArenaFoundationProfile(Vector2 centre, Vector2 radii, float angle)
-        {
-            Vector2 radial = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-            Vector2 crest = centre + Vector2.Scale(radial, radii);
-            // Keep the crystal stairs' water approach clear by tapering both flanks.
-            float approach = Mathf.InverseLerp(2.25f, 4.15f, Mathf.Abs(crest.x - centre.x));
-            float naturalEdge = .32f * Mathf.Sin(crest.x * 1.58f) + .19f * Mathf.Sin(crest.x * 2.8f + .4f);
-            float depth = Mathf.Lerp(.38f, 4.12f + naturalEdge, Mathf.SmoothStep(0f, 1f, approach));
-            return new FoundationProfile {
-                Crest = crest,
-                Coping = crest - Vector2.Scale(radial, new Vector2(.24f,.21f)),
-                Shelf = crest + new Vector2(radial.x * (.16f + approach * .12f), -depth * (.69f + naturalEdge * .11f)),
-                Toe = crest + new Vector2(radial.x * (.30f + approach * .20f), -depth)
-            };
-        }
-
-        private void BuildArenaFoundation(string name, Vector2 centre, Vector2 radii, Color tint)
-        {
-            const int segments = 36;
-            var volume = new SurfaceMesh();
-            var cliff = new SurfaceMesh();
-            var tideBand = new SurfaceMesh();
-            var buttresses = new SurfaceMesh();
-            var copingFace = new SurfaceMesh();
-            var cap = new SurfaceMesh();
-            var wash = new SurfaceMesh();
-            Color submerged = Color.Lerp(tint, new Color(.45f,.58f,.72f), .67f);
-            var left = ArenaFoundationProfile(centre, radii, Mathf.PI);
-            for (int i = 1; i <= segments; i++)
-            {
-                float angle = Mathf.PI + i * Mathf.PI / segments;
-                var right = ArenaFoundationProfile(centre, radii, angle);
-                Vector2 leftJoint = Vector2.Lerp(left.Crest, left.Shelf, .24f);
-                Vector2 rightJoint = Vector2.Lerp(right.Crest, right.Shelf, .24f);
-                volume.Quad(left.Toe, right.Toe, right.Crest, left.Crest, submerged);
-                cliff.Quad(left.Shelf + Vector2.down * .09f, right.Shelf + Vector2.down * .09f,
-                    right.Crest, left.Crest, tint);
-                tideBand.Quad(left.Toe, right.Toe, right.Shelf, left.Shelf, submerged);
-                copingFace.Quad(leftJoint, rightJoint, right.Crest, left.Crest, Color.Lerp(Limestone, tint, .30f));
-                cap.Quad(left.Crest, right.Crest, right.Coping, left.Coping, Limestone);
-
-                // The larger rocks project from the same ledge and share the lower foundation.
-                if (i % 7 == 3 && left.Crest.y - left.Toe.y > 2.1f)
-                {
-                    Vector2 projection = new Vector2(.09f * Mathf.Sin(angle * 7f), -.17f);
-                    buttresses.Quad(left.Toe + projection, right.Toe + projection,
-                        Vector2.Lerp(right.Shelf, right.Crest, .47f), Vector2.Lerp(left.Shelf, left.Crest, .47f),
-                        Color.Lerp(tint, Limestone, .21f));
-                }
-                if (i % 5 != 0 && left.Crest.y - left.Toe.y > 1.25f)
-                    wash.Quad(left.Toe + Vector2.down * .23f, right.Toe + Vector2.down * .23f,
-                        right.Toe + Vector2.up * .16f, left.Toe + Vector2.up * .16f,
-                        new Color(.55f,.73f,.81f,.65f));
-                left = right;
-            }
-
-            Render(transform, name + " arena stone foundation under the whole terrace", volume, 2, -30958);
-            Render(transform, name + " arena weathered load-bearing cliff", cliff, 6, -30957);
-            Render(transform, name + " arena cold rock at the waterline", tideBand, 6, -30956);
-            Render(transform, name + " arena integrated projecting rock ribs", buttresses, 6, -30955);
-            Render(transform, name + " arena limestone overhang", copingFace, 6, -30954);
-            Render(transform, name + " arena waterline and tide wash", wash, 4, -30952);
-            Render(transform, name + " arena solid stone crown", cap, 2, -30947);
-        }
-
-        private static void ArcFace(SurfaceMesh batch, Vector2 centre, Vector2 radii, float height, Color tint)
-        {
-            const int segments = 24;
-            Vector2 left = centre - Vector2.right * radii.x;
-            for (int index = 1; index <= segments; index++)
-            {
-                float angle = Mathf.PI + index * Mathf.PI / segments;
-                var right = centre + new Vector2(Mathf.Cos(angle) * radii.x, Mathf.Sin(angle) * radii.y);
-                batch.Quad(left + Vector2.down * height, right + Vector2.down * height, right, left, tint);
-                left = right;
-            }
-        }
-
-        private void DrawCourtStairs(string name, Vector2 origin, float width, Color tint)
-        {
-            var treads = new SurfaceMesh();
-            var risers = new SurfaceMesh();
-            for (int i = 0; i < 7; i++)
-            {
-                float y = origin.y + .34f * i;
-                float run = width - .055f * i;
-                treads.Rect(new Rect(origin.x - run * .5f, y + .10f, run, .24f), Color.Lerp(tint, Limestone, .4f));
-                risers.Rect(new Rect(origin.x - run * .5f, y, run, .10f), tint * .68f);
-            }
-            Render(transform, name + " arena dressed stair treads", treads, 2, -30943);
-            Render(transform, name + " arena stair risers", risers, 2, -30942);
-        }
-
         private void AddSteps(Transform parent, Vector2 start, float width, float height, Color tint)
         {
             var steps = DesignPackWorldBuilder.PlaceArt(parent, "Weathered ruins stairs", "MapDesignAdditions/IslandStoneSteps",
@@ -376,7 +255,7 @@ namespace MistIsle.World
             foreach (var point in new[] { new Vector2(13, 34), new Vector2(11, 43), new Vector2(20, 35), new Vector2(21, 62),
                 new Vector2(35, 64), new Vector2(44.8f, 55.25f), new Vector2(36, 32), new Vector2(41.03f, 24.16f), new Vector2(68, 28),
                 new Vector2(63, 46.9f), new Vector2(69, 42), new Vector2(73, 48), new Vector2(80, 31), new Vector2(84, 42),
-                new Vector2(105, 37), new Vector2(85.5f, 54), new Vector2(97, 57), new Vector2(101, 61) })
+                new Vector2(105, 37) })
             {
                 string asset = point.x > 77f ? "MapDesignAdditions/CrystalClusterV1" : "Environment/FlowerBlue";
                 SpriteProp(transform, "Bank detail", asset, point, point.x > 77f ? 1.55f : .9f);
@@ -496,9 +375,14 @@ namespace MistIsle.World
                 Pillar(transform, "Tide arena load-bearing outer pillar", foot, 1.25f, 5.6f, TideStone, true);
             }
             var crystalCourt = DesignPackRuinsGeometry.CrystalCourt;
+            CrystalCourtStone(transform, "Dressed stone plinth under the vault", "TidewindCacheTerraceV1",
+                new Rect(86.6f, 58.36f, 8.79f, 1.79f), CourtOrder + 1, new Color(.80f, .81f, .96f));
             var crystalArch = SpriteProp(transform, "Crystal arena high vault",
                 "MapDesignAdditions/LighthouseCloisterArchV1", crystalCourt + new Vector2(0, 3.15f), 6.1f);
             crystalArch.color = new Color(.83f,.74f,.99f);
+            foreach (float side in new[] { -1f, 1f })
+                Foundation("Bonded pier of the Crystal Seal vault",
+                    crystalCourt + new Vector2(side * crystalArch.bounds.size.x * .36f, 3.43f), new Vector2(1.07f, .66f));
             foreach (float side in new[] { -1f, 1f })
             {
                 Vector2 point = crystalCourt + new Vector2(side * 4.85f, 2.3f);

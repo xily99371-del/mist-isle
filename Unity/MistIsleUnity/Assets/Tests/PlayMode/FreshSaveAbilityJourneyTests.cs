@@ -299,6 +299,77 @@ namespace MistIsle.Tests
             Assert.That(session.Progress.seals.Count, Is.Zero);
         }
 
+        [UnityTest, Timeout(90000)]
+        public IEnumerator GlowgladeFirstRouteFollowsTheActualStateOfAFieldPartner()
+        {
+            yield return CompleteOpening();
+            yield return Travel("coast-0");
+            foreach (string id in new[] { "M01_GATHER_MEADOW", "berry-coast-0-0", "dew-coast-0-1", "M01_TREASURE" })
+            {
+                yield return Tap(id);
+                yield return Read();
+            }
+            yield return RestAtCamp();
+            yield return Tap("M00_CAMPFIRE");
+            var recipe = session.Recipes.Single(value => value.recipeId == "berry-treat");
+            for (int index = 0; index < 3; index++) session.Craft(recipe);
+            session.ClosePanel();
+            yield return Travel("coast-0");
+            yield return Travel("glowglade-0");
+
+            Assert.That(session.Objective, Does.Contain("南门巡路牌").And.Contain("西岔"));
+            Assert.That(session.Objective, Does.Not.Contain("藤角鹿"));
+            yield return Tap("M02_SOUTH_ENTRY");
+            yield return Read();
+            Assert.That(session.Objective, Does.Contain("萤火草甸").And.Contain("藤角鹿").And.Contain("莓果团"));
+            yield return Tap("M02_ANCIENT_GROVE");
+            yield return Read();
+            Assert.That(session.World.IsFieldOpen("M02_ROOT_BRIDGE"), Is.False);
+
+            yield return Travel("coast-0");
+            yield return CaptureFrom("M01_ENCOUNTER_GRASS", "wild-01", 12);
+            var helper = session.Party.Members.Single(member => member.speciesId == "wild-01");
+            session.ToggleDeployment(helper);
+            Assert.That(session.Party.DeployedIds, Does.Not.Contain(helper.instanceId));
+            yield return Travel("glowglade-0");
+            Assert.That(session.Objective, Does.Contain("北路").And.Contain("古树环庭"));
+
+            helper.currentHp = 0;
+            Assert.That(session.Objective, Does.Contain("倒下").And.Contain("Watcher"));
+            yield return Tap("M02_ANCIENT_GROVE");
+            yield return Read();
+            Assert.That(session.World.IsFieldOpen("M02_ROOT_BRIDGE"), Is.False);
+
+            yield return Travel("coast-0");
+            yield return RestAtCamp();
+            yield return Tap("M00_STORAGE");
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.CenterReveal));
+            session.FinishCenterReveal();
+            yield return Tap("M00_CENTER_STORAGE");
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Storage));
+            session.Deposit(helper);
+            session.ClosePanel();
+            yield return Tap("M00_CENTER_EXIT");
+            yield return Travel("coast-0");
+            yield return Travel("glowglade-0");
+            Assert.That(session.Objective, Does.Contain("伙伴中心").And.Contain("归队"));
+
+            yield return Travel("coast-0");
+            yield return Travel("camp-0");
+            yield return Tap("M00_STORAGE");
+            yield return Tap("M00_CENTER_STORAGE");
+            session.Withdraw(helper);
+            session.ClosePanel();
+            yield return Tap("M00_CENTER_EXIT");
+            yield return Travel("coast-0");
+            yield return Travel("glowglade-0");
+            Assert.That(session.Objective, Does.Contain("古树环庭"));
+            yield return Tap("M02_ANCIENT_GROVE");
+            yield return Read();
+            Assert.That(session.World.IsFieldOpen("M02_ROOT_BRIDGE"), Is.True);
+            Assert.That(session.Objective, Does.Contain("森林封印门"));
+        }
+
         private IEnumerator CompleteLighthouse()
         {
             yield return Tap("M04_CAMP");
