@@ -62,8 +62,9 @@ namespace MistIsle.Tests
             Assert.That(water.HasTile(shoreCell) && collision.HasTile(shoreCell), Is.True,
                 "A gathering access spur generated an unplanned pier in deep water.");
             var composition = DesignPackCoastalComposition.Attach(camp);
-            var mesh = composition.GetComponentsInChildren<MeshFilter>().Single(item => item.name == "Gray rock faces at solid water banks").sharedMesh;
-            var points = mesh.vertices;
+            var face = composition.GetComponentsInChildren<MeshFilter>().Single(item => item.name == "Gray rock faces at solid water banks");
+            var bend = composition.GetComponentsInChildren<MeshFilter>().Single(item => item.name == "Continuous rock face at the southwest bend");
+            var points = bend.sharedMesh.vertices.Concat(face.sharedMesh.vertices).ToArray();
             Assert.That(points.Length, Is.EqualTo(composition.CliffSegmentCount * 4));
             var landing = typeof(DesignPackWorldBuilder).Assembly.GetType("MistIsle.World.DesignPackCampLanding", true);
             const BindingFlags staticGeometry = BindingFlags.NonPublic | BindingFlags.Static;
@@ -75,11 +76,36 @@ namespace MistIsle.Tests
             Assert.That(points.Max(point => point.x), Is.EqualTo(64f), "The rock bank should join the east cliff at the waterline.");
             Assert.That(points.Any(point => point.x > 14f && point.x < 15f), Is.False,
                 "A single rock strip should not reappear to the right of the wooden ramp.");
+            var dryCliff = camp.GetComponentInChildren<DesignPackCampBoundaryCliffs>();
+            var cliffMaterial = dryCliff.GetComponentInChildren<MeshRenderer>().sharedMaterial;
+            float west = cliffMaterial.GetVector("_BandLimits").x;
+            Assert.That(face.GetComponent<MeshRenderer>().sharedMaterial.GetFloat("_WestCliffWidth"), Is.EqualTo(west));
+            var bed = composition.GetComponentsInChildren<MeshFilter>()
+                .Single(item => item.name == "Southwest headland ground under the shaped rock");
+            var bedOrder = bed.GetComponent<MeshRenderer>().sortingOrder;
+            var bendOrder = bend.GetComponent<MeshRenderer>().sortingOrder;
+            Assert.That(bedOrder, Is.GreaterThan(camp.Find("TerrainBack").GetComponent<TilemapRenderer>().sortingOrder));
+            Assert.That(bendOrder, Is.GreaterThan(bedOrder));
+            Assert.That(bendOrder, Is.LessThan(dryCliff.GetComponentInChildren<MeshRenderer>().sortingOrder));
+            var groundPoints = bed.sharedMesh.vertices;
+            for (int index = 0; index < groundPoints.Length; index += 4)
+            {
+                Vector3Int cell = Vector3Int.FloorToInt((groundPoints[index] + groundPoints[index + 2]) * .5f);
+                Assert.That(cell.x, Is.LessThan(west));
+                Assert.That(collision.HasTile(cell) && !water.HasTile(cell), Is.True);
+            }
+            float highestShoulder = 0f;
             int joinedSections = 0;
             for (int index = 0; index < points.Length; index += 4)
             {
                 Vector2 top = (points[index + 2] + points[index + 3]) * .5f;
-                Assert.That(waterDepth(top), Is.EqualTo(-.055f).Within(.015f));
+                float crestDepth = waterDepth(top);
+                if (top.x < west)
+                {
+                    Assert.That(dryCliff.CoversCell(Vector3Int.FloorToInt(top)), Is.True, "The rising headland must stay above real dry collision.");
+                    highestShoulder = Mathf.Max(highestShoulder, -crestDepth);
+                }
+                else Assert.That(crestDepth, Is.EqualTo(-.055f).Within(.015f));
                 Assert.That(onDeck(top), Is.False);
                 int x = Mathf.FloorToInt(top.x);
                 Assert.That(Enumerable.Range(1, 11).Any(y =>
@@ -92,6 +118,7 @@ namespace MistIsle.Tests
                 Assert.That(points[index + 3], Is.EqualTo(points[index - 2]), "Adjacent crests leave a seam.");
                 joinedSections++;
             }
+            Assert.That(highestShoulder, Is.GreaterThan(1.8f), "The west coast should continue up into the high outer cliff.");
             Assert.That(joinedSections, Is.GreaterThan(composition.CliffSegmentCount / 2));
             yield return null;
         }

@@ -79,6 +79,7 @@ namespace MistIsle.World
             waterTiles = water.GetComponent<TilemapRenderer>();
             waterTiles.enabled = false;
             BuildBankFaces();
+            BuildArchiveEastShore();
             BuildCourts();
             BuildLandmarks();
             BuildArrivalSnailHabitat();
@@ -153,7 +154,8 @@ namespace MistIsle.World
             if (x >= 83 && x < 109 && y == 52) return false;
             var wetNeighbour = new Vector2(x + .5f, y - .5f);
             return !Wet(x, y) && Wet(x, y - 1) && !DesignPackRuinsGeometry.SluiceBed.Contains(wetNeighbour)
-                && !DesignPackRuinsGeometry.TideShallows.Contains(wetNeighbour);
+                && !DesignPackRuinsGeometry.TideShallows.Contains(wetNeighbour)
+                && !DesignPackRuinsGeometry.DressedArchiveEastWater.Contains(wetNeighbour);
         }
 
         private void BuildCourts()

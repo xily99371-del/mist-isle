@@ -6,6 +6,7 @@ Shader "MistIsle/Continuous Camp Boundary Cliffs"
         _StoneTex("Approved slate surface",2D)="white" {} _BandLimits("West end, north start, east start, north end",Vector)=(3,45,63,48)
         _CrestTex("Approved coastal grass",2D)="white" {}
         _MapSize("Map dimensions",Vector)=(64,48,0,0)
+        _SouthwestShoulder("Corner shore elevations, rise and blend",Vector)=(8,8.56,2.35,5.18)
     }
     SubShader
     {
@@ -28,7 +29,11 @@ Shader "MistIsle/Continuous Camp Boundary Cliffs"
             TEXTURE2D(_CornerTex);SAMPLER(sampler_CornerTex);
             TEXTURE2D(_StoneTex);SAMPLER(sampler_StoneTex);
             TEXTURE2D(_CrestTex);SAMPLER(sampler_CrestTex);
-            CBUFFER_START(UnityPerMaterial) float4 _BandLimits;float4 _MapSize; CBUFFER_END
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BandLimits;
+                float4 _MapSize;
+                float4 _SouthwestShoulder;
+            CBUFFER_END
             Varyings Vert(Attributes input)
             {
                 Varyings output;output.positionCS=TransformObjectToHClip(input.positionOS);output.uv=input.uv;output.local=input.positionOS.xy;
@@ -97,9 +102,25 @@ Shader "MistIsle/Continuous Camp Boundary Cliffs"
                 half3 cornerArt=SAMPLE_TEXTURE2D(_CornerTex,sampler_CornerTex,lerp(float2(.12,.12),float2(.88,.65),frac(localPosition*.37))).rgb;
                 half cornerGrain=dot(cornerArt,half3(.3,.5,.2));
                 albedo=lerp(albedo,albedo*(.90+cornerGrain*.25),corner*.65);
+
+                // The shore face is drawn underneath this patch. Blend inside the shared raised
+                // profile so neither the first dry tile nor the edge of the old side texture cuts across it.
+                float westWidth=max(.01,_BandLimits.x);
+                float innerDistance=westWidth-input.local.x;
+                float waterline=lerp(_SouthwestShoulder.x,_SouthwestShoulder.y,saturate(input.local.x/westWidth));
+                float lip=waterline+.055+_SouthwestShoulder.z*(1-smoothstep(0,westWidth,input.local.x));
+                float aboveLip=input.local.y-lip;
+                float westSide=(1-northBand)*step(0,innerDistance);
+                float turn=westSide*(1-smoothstep(.28,2.8,aboveLip));
+                half3 cornerFace=RockFace(localPosition.x, saturate((aboveLip+1.35)/2.6),localPosition);
+                albedo=lerp(albedo,cornerFace,turn);
+                float shoreJoin=smoothstep(-.74,-.04,aboveLip);
+                float nearFoot=1-smoothstep(1.08,_SouthwestShoulder.w,input.local.y-waterline);
+                float weatheredEdge=smoothstep(-.021,.13+.09*Noise(input.local*4.7),innerDistance);
+                float opacity=lerp(1,shoreJoin*lerp(1,weatheredEdge,nearFoot),westSide);
+
                 SurfaceData2D surface;InputData2D lighting;
-                // Coverage is deliberately opaque. The source sprites' transparent edges cannot reopen rock seams.
-                InitializeSurfaceData(albedo,1,half4(1,1,1,1),half3(0,0,1),surface);
+                InitializeSurfaceData(albedo,opacity,half4(1,1,1,1),half3(0,0,1),surface);
                 InitializeInputData(input.uv,input.lightingUV,lighting);
                 return CombinedShapeLightShared(surface,lighting);
             }

@@ -164,7 +164,35 @@ Shader "MistIsle/Tidal Ruins Masonry"
                 float2 p = floor(input.local * 24) / 24;
                 half3 albedo = Flagstone(p) * input.color.rgb;
                 half alpha = 1;
-                if (_Mode > 17.5)
+                if (_Mode > 20.5)
+                {
+                    half bank = SAMPLE_TEXTURE2D(_Shoreline, sampler_Shoreline, p / _MapExtent.xy).b;
+                    float veil = 1 - smoothstep(.12, .97, input.uv.y);
+                    float flow = Weather(float2(p.x * 2.74, p.y * 1.22 + _Time.y * .74));
+                    float drift = Weather(float2(p.x * 1.54 - _Time.y * .16, p.y * .91 + _Time.y * .61));
+                    half lightFoam = smoothstep(.39, .79, flow * .78 + drift * .22);
+                    albedo = lerp(half3(.12, .35, .48), input.color.rgb, lightFoam * .46);
+                    alpha = veil * (.28 + lightFoam * .36) * smoothstep(.44, .86, bank) * input.color.a;
+                }
+                else if (_Mode > 19.5)
+                {
+                    float fracture = (Weather(p * 3.19) - .5) * .24;
+                    alpha = (1 - smoothstep(.09, .96, input.uv.y + fracture)) * input.color.a * .80;
+                }
+                else if (_Mode > 18.5)
+                {
+                    float height = input.uv.y;
+                    float2 strata = frac(p * float2(.178, .378) + float2(.16, .28));
+                    float vertical = .20 + abs(strata.y * 2 - 1) * .35;
+                    half4 face = SAMPLE_TEXTURE2D(_Stone, sampler_Stone, float2(.17 + strata.x * .67, vertical));
+                    half4 splice = SAMPLE_TEXTURE2D(_Stone, sampler_Stone, float2(.17 + frac(strata.x + .5) * .67, vertical));
+                    face = lerp(face, splice, 1 - smoothstep(.025, .14, min(strata.x, 1 - strata.x)));
+                    float chips = (Weather(p * 3.23) - .5) * .27;
+                    albedo = face.rgb * input.color.rgb * lerp(half3(.49, .60, .75), half3(.94, .98, 1), smoothstep(.06, .82, height));
+                    alpha = face.a * smoothstep(.01, .23, height + chips) *
+                        (1 - smoothstep(.83, 1.04, height + chips)) * input.color.a;
+                }
+                else if (_Mode > 17.5)
                 {
                     float2 rim = min(input.uv, 1 - input.uv);
                     float edge = min(rim.x, rim.y);

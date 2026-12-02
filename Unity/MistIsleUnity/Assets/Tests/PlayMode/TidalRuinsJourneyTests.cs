@@ -920,6 +920,51 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator ArchiveEastShoreFollowsDeepWaterAndKeepsTheOldRelayStairWalkable()
+        {
+            var water = ruins.Find("Water").GetComponent<Tilemap>();
+            var solids = ruins.Find("Collision").GetComponent<CompositeCollider2D>();
+            var bank = ruins.GetComponentsInChildren<MeshFilter>().Single(item => item.name == "Joined east foundation of the archive island");
+            var model = bank.sharedMesh;
+            Assert.That(model.bounds.max.y, Is.LessThan(45f), "The archive shore should stop at the main channel.");
+            var vertices = model.vertices;
+            for (int section = 0; section < vertices.Length; section += 4)
+            {
+                Vector2 crown = vertices[section + 2];
+                int x = Mathf.FloorToInt(crown.x), y = Mathf.FloorToInt(crown.y);
+                Assert.That(Enumerable.Range(x - 1, 4).Any(edge =>
+                    !water.HasTile(new Vector3Int(edge - 1, y, 0)) && water.HasTile(new Vector3Int(edge, y, 0))),
+                    Is.True, "The cliff overshot its local dry-to-deep transition near " + crown);
+            }
+
+            var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+            Vector2 oldStairFoot = origin + new Vector2(100.50165f, 37.49976f);
+            Vector2 oldGalleryFoot = origin + new Vector2(101.74512f, 40.10638f);
+            Assert.That(PlayerFootprintSafety.IsClear(feet, oldStairFoot, session.World.GetBounds("tidal-0")), Is.True);
+            Assert.That(PlayerFootprintSafety.IsClear(feet, oldGalleryFoot, session.World.GetBounds("tidal-0")), Is.True);
+
+            Move(origin + new Vector2(100.5f, 34.8f));
+            yield return WalkRealFeet(new Vector2(104.6f, 34.3f));
+            motor.enabled = false;
+            try
+            {
+                for (int step = 0; step < 38 && !feet.IsTouching(solids); step++)
+                {
+                    body.linearVelocity = Vector2.right * 4.2f;
+                    yield return new WaitForFixedUpdate();
+                }
+                Assert.That(feet.IsTouching(solids), Is.True);
+                Assert.That((body.position - origin).x, Is.InRange(106.35f, 107f));
+            }
+            finally { body.linearVelocity = Vector2.zero; motor.enabled = true; }
+            yield return WalkRealFeet(new Vector2(104.6f, 34.3f), new Vector2(100.5f, 34.8f),
+                oldStairFoot - origin, new Vector2(100.91f, 37.65f), new Vector2(100.91f, 38.41f),
+                new Vector2(101.62f, 39.02f), oldGalleryFoot - origin);
+        }
+
+        [UnityTest]
         public IEnumerator TheTideTempleKeepsItsStoneStepsOpenAndItsColonnadeFeetSolid()
         {
             Move(origin + new Vector2(28.5f, 57.8f));

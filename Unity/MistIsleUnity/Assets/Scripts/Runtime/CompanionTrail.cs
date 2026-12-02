@@ -12,11 +12,18 @@ namespace MistIsle.Runtime
     {
         public const float TrailGap = 1.58f;
         private const float PersonalSpace = 1.16f;
+        private const float RecoveredSpace = 1.34f;
+        private const float FootRadius = .19f;
+        private static readonly Vector2 FootCenter = Vector2.up * .16f;
+        private static readonly Vector2[] RetreatAngles = {
+            Vector2.right, new Vector2(.7071f, .7071f), new Vector2(.7071f, -.7071f), Vector2.up, Vector2.down
+        };
         private const float BoardSeconds = .29f;
         private const float DisembarkSeconds = .34f;
         private enum FerryPhase { None, Boarding, Aboard, WaitingOnShore, Disembarking }
         private readonly List<Vector2> trail = new List<Vector2>(40);
         private readonly Collider2D[] obstacles = new Collider2D[12];
+        private readonly RaycastHit2D[] sweepHits = new RaycastHit2D[12];
         private readonly ContactFilter2D solidFilter = new ContactFilter2D { useTriggers = false };
         private GameSession session;
         private Transform leader;
@@ -32,6 +39,8 @@ namespace MistIsle.Runtime
         private bool airborne;
         private Vector2 lastSample, lastLeader;
         private float stepDistance, baseScale, speed, blocked;
+        private bool yieldingSpace;
+        private Vector2 refuge;
         private FerryPhase ferryPhase;
         private float ferryPhaseStarted;
         private float ferryExitSide;
@@ -79,14 +88,22 @@ namespace MistIsle.Runtime
             Vector2 p = leader.position;
             Vector2 face = motor.Facing;
             var side = new Vector2(-face.y, face.x);
-            bool placed = TryPlace(p - face * TrailGap) || TryPlace(p + side * TrailGap)
-                || TryPlace(p - side * TrailGap) || TryPlace(p + face * TrailGap);
+            bool placed = TrySnapAt(p, p - face * TrailGap) || TrySnapAt(p, p + side * TrailGap)
+                || TrySnapAt(p, p - side * TrailGap) || TrySnapAt(p, p + face * TrailGap)
+                || TrySnapAt(p, p - face * RecoveredSpace) || TrySnapAt(p, p + face * RecoveredSpace);
             if (!placed) visual.forceRenderingOff = true;
             else visual.forceRenderingOff = false;
             lastLeader = p;
             ResetPath(p);
             animator.SetMotion(face, false);
             UpdateContactShade(0f);
+        }
+
+        private bool TrySnapAt(Vector2 player, Vector2 point)
+        {
+            if (!CanTravel(player, point)) return false;
+            transform.position = point;
+            return true;
         }
 
         private bool TryPlace(Vector2 point)
@@ -102,14 +119,27 @@ namespace MistIsle.Runtime
             trail.Add(position);
             lastSample = position;
             speed = blocked = stepDistance = 0f;
+            yieldingSpace = false;
         }
 
         private bool Clear(Vector2 point)
         {
             if (!session.World.GetBounds(session.Progress.roomId).Contains(point)) return false;
-            int count = Physics2D.OverlapCircle(point + Vector2.up * .16f, .19f, solidFilter, obstacles);
+            int count = Physics2D.OverlapCircle(point + FootCenter, FootRadius, solidFilter, obstacles);
             for (int i = 0; i < count; i++)
                 if (obstacles[i].transform != leader) return false;
+            return true;
+        }
+
+        private bool CanTravel(Vector2 from, Vector2 to)
+        {
+            if (!Clear(to)) return false;
+            Vector2 displacement = to - from;
+            float distance = displacement.magnitude;
+            if (distance < .001f) return true;
+            int count = Physics2D.CircleCast(from + FootCenter, FootRadius, displacement / distance, solidFilter, sweepHits, distance);
+            for (int i = 0; i < count; i++)
+                if (sweepHits[i].collider.transform != leader) return false;
             return true;
         }
 
@@ -259,15 +289,53 @@ namespace MistIsle.Runtime
         private bool GiveSpace(Vector2 follower, Vector2 player)
         {
             Vector2 difference = follower - player;
-            if (difference.sqrMagnitude >= PersonalSpace * PersonalSpace) return false;
-            Vector2 side = new Vector2(-motor.Facing.y, motor.Facing.x);
-            if (Vector2.Dot(side, difference) < 0f) side = -side;
+            float threshold = yieldingSpace ? RecoveredSpace : PersonalSpace;
+            if (difference.sqrMagnitude >= threshold * threshold)
+            {
+                if (yieldingSpace) ResetPath(player);
+                return false;
+            }
+
+            bool findRefuge = !yieldingSpace || !IsReachableRefuge(follower, player, refuge);
+            if (!yieldingSpace)
+            {
+                yieldingSpace = true;
+                speed = blocked = 0f;
+            }
+            // Commit to a whole reachable step away before walking. A partial sidestep
+            // into a stair cheek can leave the companion pinned against the traveler.
+            if (findRefuge && !FindRefuge(follower, player))
+            {
+                blocked += Time.deltaTime;
+                if (blocked > .35f) Snap();
+                return true;
+            }
+
             float movement = 5.8f * Time.deltaTime;
-            if (!TryPlace(Vector2.MoveTowards(follower, player + side * TrailGap, movement)))
-                TryPlace(Vector2.MoveTowards(follower, player - side * TrailGap, movement));
-            ResetPath(player);
+            if (TryPlace(Vector2.MoveTowards(follower, refuge, movement))) blocked = 0f;
             return true;
         }
+
+        private bool FindRefuge(Vector2 follower, Vector2 player)
+        {
+            Vector2 away = follower - player;
+            away = away.sqrMagnitude >= .01f ? away.normalized : -motor.Facing;
+            Vector2 side = new Vector2(-away.y, away.x);
+            foreach (var angle in RetreatAngles)
+            {
+                Vector2 direction = away * angle.x + side * angle.y;
+                Vector2 target = player + direction * TrailGap;
+                if (!IsReachableRefuge(follower, player, target)) continue;
+                refuge = target;
+                return true;
+            }
+            return false;
+        }
+
+        private bool IsReachableRefuge(Vector2 follower, Vector2 player, Vector2 target)
+            => (target - player).sqrMagnitude > RecoveredSpace * RecoveredSpace
+                && Vector2.Dot(target - follower, follower - player) >= -.01f
+                && CanTravel(follower, target);
 
         private void FollowPath(Vector2 player)
         {
@@ -281,6 +349,7 @@ namespace MistIsle.Runtime
             {
                 Vector2 here = transform.position;
                 Vector2 next = Vector2.MoveTowards(here, trail[0], remaining);
+                if ((next - player).sqrMagnitude < PersonalSpace * PersonalSpace) break;
                 if (!TryPlace(next)) { blocked += Time.deltaTime; break; }
                 blocked = 0f;
                 remaining -= Vector2.Distance(here, next);

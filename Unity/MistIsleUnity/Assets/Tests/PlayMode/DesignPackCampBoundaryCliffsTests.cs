@@ -144,6 +144,30 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator SouthwestStoneFootStaysOnTheOriginalWallAndTheSandApproachRemainsOpen()
+        {
+            float west = cliffs.GetComponentInChildren<MeshRenderer>().sharedMaterial.GetVector("_BandLimits").x;
+            var footstones = cliffs.GetComponentsInChildren<SpriteRenderer>()
+                .Where(renderer => renderer.name == "Southwest cliff footstone").ToArray();
+            Assert.That(footstones, Has.Length.EqualTo(2));
+            foreach (var stone in footstones)
+            {
+                Vector3 foot = camp.InverseTransformPoint(new Vector3(stone.bounds.center.x, stone.bounds.min.y));
+                Assert.That(cliffs.CoversCell(Vector3Int.FloorToInt(foot)), Is.True);
+                Assert.That(camp.InverseTransformPoint(stone.bounds.max).x, Is.LessThan(west));
+            }
+
+            Place(new Vector2(7.7f, 9.65f));
+            yield return new WaitForFixedUpdate();
+            var sandyEdge = new Vector2(3.6f, 9.65f);
+            yield return MoveToward(sandyEdge);
+            Assert.That(Vector2.Distance(body.position, sandyEdge), Is.LessThan(.15f), "The old west beach approach should remain open.");
+            yield return MoveToward(new Vector2(2.1f, 9.65f));
+            Assert.That(body.position.x, Is.InRange(3.2f, 3.5f));
+            Assert.That(feet.IsTouching(collision.GetComponent<CompositeCollider2D>()), Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator DisablingAndRemovingTheBandRestoresOnlyTheReplacedSpritesAndLeavesTreesAlone()
         {
             var legacy=camp.GetComponentsInChildren<SpriteRenderer>(true).Where(renderer=>renderer.name=="AuthoredCliffFace").ToArray();

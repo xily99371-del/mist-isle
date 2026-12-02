@@ -12,6 +12,8 @@ namespace MistIsle.World
     public sealed class DesignPackCampBoundaryCliffs : MonoBehaviour
     {
         private const string HostName = "Continuous camp boundary cliffs";
+        internal const float SouthwestRise = 2.35f;
+        internal const float SouthwestBlendSpan = 5.18f;
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
         private readonly List<SpriteRenderer> replacedLegacy = new List<SpriteRenderer>();
         private readonly List<RectInt> solidPatches = new List<RectInt>();
@@ -41,7 +43,7 @@ namespace MistIsle.World
         private void Build(Tilemap collision, Tilemap water)
         {
             var map = DesignPackCatalog.GetMap("M00");
-            float west = map.CollisionRects.Where(rect => rect.xMin <= 0 && rect.height >= map.Height * .8f).Select(rect => rect.xMax).DefaultIfEmpty(1f).Max();
+            float west = WestWall(map);
             float north = map.CollisionRects.Where(rect => rect.yMax >= map.Height && rect.width >= map.Width * .8f).Select(rect => rect.yMin).DefaultIfEmpty(map.Height - 1f).Min();
             float east = map.CollisionRects.Where(rect => rect.xMax >= map.Width && rect.height >= map.Height * .8f).Select(rect => rect.xMin).DefaultIfEmpty(map.Width - 1f).Min();
             for (int y = 0; y < map.Height; y++) for (int x = 0; x < map.Width; x++)
@@ -59,6 +61,8 @@ namespace MistIsle.World
             var material = new Material(shader) { name = "M00 continuous faceted outer cliffs" };
             material.SetVector("_BandLimits",new Vector4(west,north,east,map.Height));
             material.SetVector("_MapSize",new Vector4(map.Width,map.Height,0,0));
+            material.SetVector("_SouthwestShoulder", new Vector4(DesignPackCampLanding.WaterDepth(Vector2.zero),
+                DesignPackCampLanding.WaterDepth(new Vector2(west, 0f)), SouthwestRise, SouthwestBlendSpan));
             material.SetTexture("_FaceTex", RequiredSprite("MapDesignAdditions/CoastalSlateFaceV1").texture);
             material.SetTexture("_CornerTex", RequiredSprite("Environment/GrassCliffCorner").texture);
             material.SetTexture("_StoneTex", RequiredSprite("Environment/RockLarge").texture);
@@ -66,6 +70,7 @@ namespace MistIsle.World
             owned.Add(material);
             foreach (var patch in solidPatches) RenderPatch(patch,material);
             AddNorthLedgePlants(north);
+            AddSouthwestFootstones(west);
 
             foreach (var renderer in sourceMap.GetComponentsInChildren<SpriteRenderer>(true))
             {
@@ -77,6 +82,10 @@ namespace MistIsle.World
             }
             built = true;
         }
+
+        internal static float WestWall(DesignPackMap map)
+            => map.CollisionRects.Where(rect => rect.xMin <= 0f && rect.height >= map.Height * .8f)
+                .Select(rect => rect.xMax).DefaultIfEmpty(1f).Max();
 
         private void BuildSolidPatches(int width,int height)
         {
@@ -129,6 +138,20 @@ namespace MistIsle.World
                 if (!CoversCell(Vector3Int.FloorToInt(foot))) continue;
                 var prop = DesignPackWorldBuilder.Prop(transform, "North cliff ledge plant", plant.sprite, foot, plant.height, spriteMaterial);
                 prop.GetComponent<SpriteRenderer>().sortingOrder = -31735;
+            }
+        }
+
+        private void AddSouthwestFootstones(float west)
+        {
+            var lit = Resources.Load<Material>("Settings/MistIsleSpriteLit");
+            foreach (var stone in new[] { (Inset: .93f, Y: 9.18f, Height: .87f), (Inset: .55f, Y: 10.63f, Height: .52f) })
+            {
+                var foot = new Vector2(west - stone.Inset, stone.Y);
+                if (!CoversCell(Vector3Int.FloorToInt(foot))) continue;
+                var rock = DesignPackWorldBuilder.Prop(transform, "Southwest cliff footstone",
+                    RequiredSprite("Environment/RockLarge"), foot, stone.Height, lit).GetComponent<SpriteRenderer>();
+                rock.color = new Color(.90f, .94f, 1f);
+                rock.sortingOrder = -31735;
             }
         }
 

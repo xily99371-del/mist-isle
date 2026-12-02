@@ -240,6 +240,7 @@ namespace MistIsle.World
                         DesignPackRuinsGeometry.DressedSouthCausewayWater.Contains(centre) ||
                         DesignPackRuinsGeometry.DressedCentralCanalWater.Contains(centre) ||
                         DesignPackRuinsGeometry.DressedTideCourtWater.Contains(centre) ||
+                        DesignPackRuinsGeometry.DressedArchiveEastWater.Contains(centre) ||
                         DesignPackRuinsGeometry.DressedCrystalCourtWater.Contains(centre)) continue;
                 }
                 for (int side = 0; side < 4; side++)

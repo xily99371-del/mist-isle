@@ -17,6 +17,7 @@ namespace MistIsle.World
         private TilemapRenderer waterRenderer;
         private bool previousWaterVisibility;
         private DesignPackMap map;
+        private float westWall;
         private Material groundMaterial, rockMaterial, rimMaterial, washMaterial;
         public int CliffSegmentCount { get; private set; }
         public IReadOnlyList<Vector2> DecorationAnchors => decorationAnchors;
@@ -47,10 +48,12 @@ namespace MistIsle.World
             var shader = Resources.Load<Shader>("Art/MapDesignAdditions/CoastalComposition");
             if (shader == null) throw new InvalidOperationException("Missing coastal composition shader.");
             var data = CreateSurfaceData();
+            westWall = DesignPackCampBoundaryCliffs.WestWall(map);
             groundMaterial = Material(shader, data, 0f);
             groundMaterial.SetTexture("_LowGrassArt", Resources.Load<Texture2D>("Art/MapDesignAdditions/LowGrassGroundV1"));
             groundMaterial.SetTexture("_CampPavingTex", RequiredSprite("DesignPack/Tiles/Coastal/Tile_027").texture);
             rockMaterial = Material(shader, data, 1f);
+            rockMaterial.SetFloat("_WestCliffWidth", westWall);
             rimMaterial = Material(shader, data, 2f);
             washMaterial = Material(shader, data, 3f);
             var groundMesh = new DesignPackSurfaceMesh();
@@ -125,6 +128,8 @@ namespace MistIsle.World
         private void BuildCoast()
         {
             var faces = new DesignPackSurfaceMesh(); var rims = new DesignPackSurfaceMesh(); var wash = new DesignPackSurfaceMesh();
+            var westFaces = new DesignPackSurfaceMesh();
+            var westWash = new DesignPackSurfaceMesh();
             int x = 0;
             while (x < map.Width)
             {
@@ -136,11 +141,33 @@ namespace MistIsle.World
                 int first = x++;
                 while (x < map.Width && SolidCoastalColumn(x)) x++;
                 // A lone tile beside a sandy approach makes a pointed shard, not a rock bank.
-                if (x - first >= 2) AddCoastalStrip(first, x, faces, rims, wash);
+                if (x - first < 2) continue;
+                AddCoastalStrip(first, x, first == 0 ? westFaces : faces, rims, first == 0 ? westWash : wash);
             }
             Render("Gray rock faces at solid water banks", faces, rockMaterial, -31890);
             Render("Low grass and stone bank lip", rims, rimMaterial, -31889);
             Render("Wave wash beneath coastal rock ledges", wash, washMaterial, -31888);
+            if (!westFaces.IsEmpty) RenderSouthwestJoin(westFaces, westWash);
+        }
+
+        private void RenderSouthwestJoin(DesignPackSurfaceMesh faces, DesignPackSurfaceMesh wash)
+        {
+            // The original TerrainBack tiles would otherwise show through the edge of the two
+            // cliff presentations. Cover them only in this band of already-solid dry cells.
+            var bed = new DesignPackSurfaceMesh();
+            float shore = DesignPackCampLanding.WaterDepth(new Vector2(westWall, 0f));
+            int end = Mathf.CeilToInt(shore + DesignPackCampBoundaryCliffs.SouthwestBlendSpan);
+            for (int y = Mathf.FloorToInt(DesignPackCampLanding.WaterDepth(Vector2.zero)); y < end; y++)
+                for (int x = 0; x + .5f < westWall; x++)
+                {
+                    var cell = new Vector3Int(x, y, 0);
+                    if (collision.HasTile(cell) && !water.HasTile(cell))
+                        bed.Rect(new Rect(x, y, 1f, 1f), Color.white);
+                }
+            int legacyOrder = transform.parent.Find("TerrainBack").GetComponent<TilemapRenderer>().sortingOrder;
+            Render("Southwest headland ground under the shaped rock", bed, groundMaterial, legacyOrder + 1);
+            Render("Continuous rock face at the southwest bend", faces, rockMaterial, legacyOrder + 2);
+            Render("Wave wash beneath the southwest bend", wash, washMaterial, legacyOrder + 3);
         }
 
         private bool SolidCoastalColumn(int x)
@@ -160,17 +187,20 @@ namespace MistIsle.World
 
         private void AddCoastalStrip(int first, int end, DesignPackSurfaceMesh faces, DesignPackSurfaceMesh rims, DesignPackSurfaceMesh wash)
         {
-            // Adjacent panels share exact crest and toe points, sampled from the same shore as the tide.
-            // Only the ends beside a sand approach taper down.
+            // The toe follows the same shore as the tide. At the west headland the upper ledge
+            // rises into the existing solid side wall and joins its face at the same profile.
             (Vector2 Crest, Vector2 Toe, float U) CrossSection(float x)
             {
                 float west = first == 0 ? 1f : Mathf.Clamp01((x - first) / .8f);
                 float east = end == map.Width ? 1f : Mathf.Clamp01((end - x) / .8f);
                 float taper = Mathf.SmoothStep(0f, 1f, Mathf.Min(west, east));
                 float shore = DesignPackCampLanding.WaterDepth(new Vector2(x, 0f));
-                var crest = new Vector2(x, shore + .055f);
+                float rise = first == 0
+                    ? DesignPackCampBoundaryCliffs.SouthwestRise * (1f - Mathf.SmoothStep(0f, 1f, x / westWall))
+                    : 0f;
+                var crest = new Vector2(x, shore + .055f + rise);
                 float relief = Mathf.Lerp(.88f, 1.94f, Mathf.PerlinNoise(x * .24f, .4f)) + Mathf.Sin(x * 2.3f) * .13f;
-                var toe = crest + Vector2.down * Mathf.Lerp(.12f, relief, taper);
+                var toe = new Vector2(x, shore + .055f - Mathf.Lerp(.12f, relief, taper));
                 return (crest, toe, .5f * (west + 1f - east));
             }
 
@@ -180,8 +210,9 @@ namespace MistIsle.World
             {
                 var right = CrossSection((float)sample / samplesPerTile);
                 faces.Quad(left.Toe, right.Toe, right.Crest, left.Crest, Color.white, left.U, right.U);
+                float lip = Mathf.InverseLerp(westWall, westWall + .52f, (left.Crest.x + right.Crest.x) * .5f);
                 rims.Quad(left.Crest + Vector2.down * .10f, right.Crest + Vector2.down * .10f,
-                    right.Crest + Vector2.up * .22f, left.Crest + Vector2.up * .22f, Color.white, left.U, right.U);
+                    right.Crest + Vector2.up * .22f, left.Crest + Vector2.up * .22f, new Color(1f, 1f, 1f, lip), left.U, right.U);
                 wash.Quad(left.Toe + Vector2.down * .16f, right.Toe + Vector2.down * .16f,
                     right.Toe + Vector2.up * .14f, left.Toe + Vector2.up * .14f, Color.white, left.U, right.U);
                 left = right;

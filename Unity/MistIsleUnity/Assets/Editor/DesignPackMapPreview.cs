@@ -346,8 +346,10 @@ namespace MistIsle.Editor
                 && !string.IsNullOrEmpty(node.RequiredFieldId) && !layout.IsFieldOpen(node.RequiredFieldId));
             Shot("conduit-receiver-powered", new Vector2(91, 34.15f));
             Shot("conduit-east-gallery-powered", new Vector2(100.15f, 40.25f));
+            Shot("archive-east-shore-traveler-scale", new Vector2(101.80f, 36.85f));
             Shot("conduit-south-abutment-powered", new Vector2(91, 47.55f));
             camera.orthographicSize = 9.2f;
+            Shot("archive-east-shore", new Vector2(103f, 35.6f));
             Shot("conduit-bridge-after", new Vector2(91, 47));
             camera.orthographicSize = 8.2f;
             Shot("sluice-after", new Vector2(38, 54f));

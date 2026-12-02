@@ -10,6 +10,7 @@ Shader "MistIsle/Coastal Camp Composition"
         _ShallowTex("Approved tidal water",2D)="white" {} _DeepTex("Approved offshore water",2D)="white" {}
         _RockTex("Approved cliff",2D)="white" {} _SurfaceData("Authored footprint data",2D)="black" {}
         _MapSize("Map size",Vector)=(64,48,0,0) _SurfaceMode("Coastal surface",Float)=0
+        _WestCliffWidth("Width of the solid western wall",Float)=0
     }
     SubShader
     {
@@ -37,7 +38,11 @@ Shader "MistIsle/Coastal Camp Composition"
             TEXTURE2D(_DeepTex); SAMPLER(sampler_DeepTex);
             TEXTURE2D(_RockTex); SAMPLER(sampler_RockTex);
             TEXTURE2D(_SurfaceData); SAMPLER(sampler_SurfaceData);
-            CBUFFER_START(UnityPerMaterial) float4 _MapSize; half _SurfaceMode; CBUFFER_END
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MapSize;
+                half _SurfaceMode;
+                float _WestCliffWidth;
+            CBUFFER_END
             Varyings Vert(Attributes input)
             {
                 Varyings output;
@@ -162,12 +167,18 @@ Shader "MistIsle/Coastal Camp Composition"
                 }
                 else if (_SurfaceMode<1.5)
                 {
-                    clip(data.g-.5);
+                    float inWestWall=1-step(_WestCliffWidth,input.local.x);
+                    clip(max(data.g-.5,inWestWall-.5));
                     float rockU=frac(terrainPosition.x*.154);
                     half4 face=SAMPLE_TEXTURE2D(_RockTex,sampler_RockTex,float2(lerp(.055,.945,rockU),lerp(.16,.88,input.uv.y)));
                     half4 join=SAMPLE_TEXTURE2D(_RockTex,sampler_RockTex,float2(frac(rockU+.5),lerp(.16,.88,input.uv.y)));
                     face=lerp(face,join,1-smoothstep(.03,.16,min(rockU,1-rockU)));
-                    albedo=lerp(half3(.27,.33,.39),face.rgb,face.a)*( .90+Noise(terrainPosition*.47)*.19 );
+                    // Fill gaps in the western face with another course of the same stone.
+                    float rearU=.15+.72*(1-abs(frac(rockU+.19)*2-1));
+                    half3 shoulder=SAMPLE_TEXTURE2D(_RockTex,sampler_RockTex,float2(rearU,lerp(.22,.58,input.uv.y))).rgb;
+                    float cornerWeight=(1-smoothstep(_WestCliffWidth+.8,_WestCliffWidth+2.2,input.local.x))*step(.1,_WestCliffWidth);
+                    half3 backing=lerp(half3(.27,.33,.39),shoulder*half3(.80,.87,.95),cornerWeight);
+                    albedo=lerp(backing,face.rgb,face.a)*( .90+Noise(terrainPosition*.47)*.19 );
                     float softFoot=smoothstep(.015,.17,input.uv.y+(Noise(terrainPosition*5.4)-.5)*.13);
                     alpha=stripEnd*softFoot*input.color.a;
                 }
@@ -175,7 +186,7 @@ Shader "MistIsle/Coastal Camp Composition"
                 {
                     half3 source=SAMPLE_TEXTURE2D(_SandTex,sampler_SandTex,frac(terrainPosition)).rgb;
                     albedo=lerp(source,half3(.51,.50,.43),.60);
-                    alpha=stripEnd*smoothstep(0,.18,input.uv.y)*(1-smoothstep(.65,1,input.uv.y))*.86;
+                    alpha=stripEnd*smoothstep(0,.18,input.uv.y)*(1-smoothstep(.65,1,input.uv.y))*.86*input.color.a;
                 }
                 else if (_SurfaceMode<3.5)
                 {

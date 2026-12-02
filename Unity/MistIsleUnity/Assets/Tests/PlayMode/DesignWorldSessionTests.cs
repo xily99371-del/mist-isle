@@ -449,6 +449,41 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheSelectedCompanionStepsBackAlongTheEastStairAndKeepsFollowing()
+        {
+            ResumeExploration("crystal-gecko", "coast-0");
+            Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;
+            var traveler = session.PlayerTransform;
+            var motor = traveler.GetComponent<TopDownPlayerMotor>();
+            var companion = root.GetComponentsInChildren<CompanionTrail>().Single();
+            var visual = companion.GetComponentInChildren<SpriteRenderer>();
+            Vector2 stairFoot = origin + new Vector2(67.36f, 39.59f);
+            MovePlayer(stairFoot);
+            motor.SetFacing(Vector2.up);
+            yield return null;
+            companion.transform.position = stairFoot - Vector2.up * .22f;
+
+            yield return new WaitForSecondsRealtime(.42f);
+            Vector2 recovered = companion.transform.position;
+            Assert.That(Vector2.Distance(recovered, stairFoot), Is.InRange(1.30f, 1.85f));
+            Assert.That(recovered.y, Is.LessThan(stairFoot.y - .90f),
+                "On the stairs the companion should give space along dry footing.");
+            Assert.That(visual.forceRenderingOff, Is.False);
+
+            Vector2 upperFoot = origin + new Vector2(69.05f, 42.1f);
+            for (int step = 1; step <= 18; step++)
+            {
+                MovePlayer(Vector2.Lerp(stairFoot, upperFoot, step / 18f));
+                yield return new WaitForSecondsRealtime(.047f);
+            }
+            yield return new WaitForSecondsRealtime(.36f);
+            Assert.That(Vector2.Distance(recovered, companion.transform.position), Is.GreaterThan(1.8f));
+            Assert.That(Vector2.Distance(upperFoot, companion.transform.position), Is.InRange(1.25f, 1.9f));
+            Assert.That(root.GetComponentsInChildren<CompanionTrail>(), Has.Length.EqualTo(1));
+            Assert.That(companion.InstanceId, Is.EqualTo(session.FollowingCompanion.instanceId));
+        }
+
+        [UnityTest]
         public IEnumerator TheCompanionCenterLinksCultivationTrainingCollectionsAndSavedTravel()
         {
             ResumeExploration();
