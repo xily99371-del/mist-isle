@@ -92,7 +92,7 @@ namespace MistIsle.World
             var retainingStone = new DesignPackSurfaceMesh();
             var coping = new DesignPackSurfaceMesh();
             BuildArchiveRetainingWing(new Vector2(96.93f, 34.75f), new Vector2(98.36f, 35.27f),
-                new Vector2(100.39f, 36.08f), retainingStone, coping);
+                new Vector2(98.80f, 35.54f), retainingStone, coping);
             BuildArchiveRetainingWing(new Vector2(98.55f, 42.87f), new Vector2(100.85f, 42.48f),
                 new Vector2(102.43f, 41.65f), retainingStone, coping);
             Render(masonry, "Terraced archive retaining stone beside the crystal route", retainingStone, 6, CourtOrder - 6);

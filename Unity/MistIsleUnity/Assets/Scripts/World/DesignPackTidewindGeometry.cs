@@ -11,6 +11,8 @@ namespace MistIsle.World
         internal const string RockLedgeCrystal = "M01_ROCK_LEDGE_CRYSTAL";
         internal static readonly Rect BridgeDeck = new Rect(33f, 29f, 10f, 2f);
         internal static readonly Rect LookoutDeck = new Rect(57f, 41f, 8f, 6f);
+        internal static readonly Vector2 LookoutWestStairJoin = new Vector2(59.68f, 38.27f);
+        internal static readonly Vector2 LookoutEastStairJoin = new Vector2(62.29f, 38.27f);
         internal static readonly Rect EastStairShelf = new Rect(71f, 23f, 5f, 2f);
         internal static readonly Rect ForkShelf = new Rect(47f, 32f, 4f, 3f);
         internal static readonly Vector2[] ForkToForest = {

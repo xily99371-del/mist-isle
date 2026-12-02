@@ -46,6 +46,32 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator LookoutStoneCoursesAndCheeksJoinTheDeckWithoutAGap()
+        {
+            var art = root.GetComponentsInChildren<SpriteRenderer>();
+            var deck = art.Single(renderer => renderer.name == "M01_LOOKOUT_Art");
+            var stairs = art.Single(renderer => renderer.name == "Lower flight of the lookout stone stairs");
+            Assert.That(stairs.sprite.texture, Is.SameAs(deck.sprite.texture));
+            Assert.That(stairs.sharedMaterial, Is.SameAs(deck.sharedMaterial));
+            Assert.That(stairs.bounds.max.y - deck.bounds.min.y, Is.InRange(.25f, .45f));
+            Assert.That(stairs.sortingOrder, Is.LessThan(deck.sortingOrder));
+            Assert.That(stairs.bounds.center.x, Is.EqualTo(deck.bounds.center.x).Within(.02f));
+
+            var edges = root.GetComponentsInChildren<EdgeCollider2D>();
+            foreach (string side in new[] { "west", "east" })
+            {
+                var lower = edges.Single(edge => edge.name == "Foundation-Lookout " + side + " lower stair cheek");
+                var upper = edges.Single(edge => edge.name == "Foundation-Lookout " + side + " deck stair cheek");
+                Vector2 joint = lower.points.Last();
+                Assert.That(joint, Is.EqualTo(upper.points.First()), side);
+                var contacts = SolidsAt(lower.transform.TransformPoint(joint), .07f).ToArray();
+                Assert.That(contacts, Does.Contain(lower));
+                Assert.That(contacts, Does.Contain(upper));
+            }
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator ArrivalSpawnsAndAllExitMouthsArePhysicallyOpen()
         {
             foreach (var map in DesignPackCatalog.Maps) {

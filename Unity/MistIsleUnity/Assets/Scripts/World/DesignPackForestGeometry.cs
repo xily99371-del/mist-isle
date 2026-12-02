@@ -14,6 +14,7 @@ namespace MistIsle.World
         internal static readonly Rect EastSpringSpill = new Rect(85.05f, 24.28f, 2.25f, 3.39f);
         internal static readonly Vector2 EastSpringBasin = new Vector2(86.21f, 24.45f);
         internal static readonly Vector2 ArenaCenter = new Vector2(79f, 51f);
+        internal const float ArenaSouthLandingY = 45.20f;
         internal static readonly Rect NorthThreshold = new Rect(77.96f, 61.5f, 6.08f, 1f);
         internal static readonly Rect SouthThreshold = new Rect(80.96f, 43.55f, 4.08f, .92f);
         internal static readonly Rect[] CourtWalls = {
@@ -58,7 +59,8 @@ namespace MistIsle.World
         };
         // Join the two east branch ends to the guardian court, completing the documented ring.
         public static readonly Vector2[] EastReturn = {
-            new Vector2(80,27), new Vector2(86,33), new Vector2(83,42), new Vector2(83,45), new Vector2(79,51)
+            new Vector2(80,27), new Vector2(86,33), new Vector2(83,42),
+            new Vector2(83,ArenaSouthLandingY), new Vector2(79,ArenaSouthLandingY), ArenaCenter
         };
         internal static readonly Vector2[] NorthApproach = {
             new Vector2(59,48), new Vector2(68.5f,54), new Vector2(68.1f,62), new Vector2(73,66.1f),

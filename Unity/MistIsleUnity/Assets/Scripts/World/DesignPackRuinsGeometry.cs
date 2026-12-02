@@ -37,6 +37,7 @@ namespace MistIsle.World
         internal static readonly Rect SluiceBed = new Rect(34, 52, 8, 4);
         internal static readonly Rect TideShallows = new Rect(24, 49, 2, 7);
         internal static readonly Rect CrystalSpan = new Rect(89, 45, 4, 7);
+        internal static readonly Rect ArchiveEastRelayStair = new Rect(98.25f, 35.53f, 4.65f, 2.77f);
         internal static readonly Rect CrystalShoreCanopyGap = Rect.MinMaxRect(101.5f, 24.25f, 111f, 34.15f);
         internal static readonly Rect DressedSouthCausewayWater = Rect.MinMaxRect(42f, 19f, 73.75f, 34f);
         internal static readonly Rect DressedCentralCanalWater = Rect.MinMaxRect(39f, 34f, 63.5f, 48.5f);

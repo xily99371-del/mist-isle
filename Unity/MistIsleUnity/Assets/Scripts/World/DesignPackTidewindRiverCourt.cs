@@ -11,7 +11,7 @@ namespace MistIsle.World
         private const int ContactOrder = -31874;
         private const int SlateOrder = -31868;
         private const int StepOrder = -29903;
-        private static readonly Rect LookoutRisers = new Rect(59.02f, 36.28f, 3.96f, 2.03f);
+        private static readonly Rect LookoutRisers = new Rect(59.34f, 36.36f, 3.32f, 2.20f);
         private static readonly WorldWaypoint EastBank = DesignPackWaypoints.Find("east-bridge");
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
         private Tilemap water;
@@ -43,14 +43,11 @@ namespace MistIsle.World
 
             if (IsDryWalkable(LookoutRisers))
             {
-                var steps = new DesignPackSurfaceMesh();
-                steps.Rect(LookoutRisers, Color.white);
-                Draw("Lower slate flight into the lookout steps", steps, shader, 14,
-                    "MapDesignAdditions/CampHutStoneStairV1", StepOrder);
+                BuildLookoutSteps();
                 DesignPackWorldBuilder.Edge(collision.transform, "Foundation-Lookout west lower stair cheek",
-                    new Vector2(59.48f, 36.52f), new Vector2(59.62f, 37.35f), new Vector2(59.69f, 38.21f));
+                    new Vector2(59.48f, 36.52f), new Vector2(59.62f, 37.35f), DesignPackTidewindGeometry.LookoutWestStairJoin);
                 DesignPackWorldBuilder.Edge(collision.transform, "Foundation-Lookout east lower stair cheek",
-                    new Vector2(62.53f, 36.52f), new Vector2(62.40f, 37.35f), new Vector2(62.29f, 38.21f));
+                    new Vector2(62.53f, 36.52f), new Vector2(62.40f, 37.35f), DesignPackTidewindGeometry.LookoutEastStairJoin);
                 groundContact.Disc(new Vector2(61f, 36.49f), new Vector2(2.1f, .66f),
                     new Color(.17f, .16f, .13f, .39f));
                 Plant("West stair wildflowers", "Environment/FlowerBlue", new Vector2(58.69f, 37.89f), .67f);
@@ -62,6 +59,26 @@ namespace MistIsle.World
 
             if (!groundContact.IsEmpty)
                 Draw("Slate and rock contact shadows", groundContact, shader, 13, null, ContactOrder);
+        }
+
+        private void BuildLookoutSteps()
+        {
+            var deck = Resources.Load<Sprite>("Art/MapDesignAdditions/TidewindLookoutDeckV1");
+            if (deck == null) throw new InvalidOperationException("Missing Tidewind lookout deck art.");
+            Rect image = deck.rect;
+            // The bottom three stone courses and cheeks of the original 1108×963 deck.
+            var masonry = new Rect(image.x + image.width * (337f / 1108f), image.y,
+                image.width * (429f / 1108f), image.height * (196f / 963f));
+            var extension = Sprite.Create(deck.texture, masonry, new Vector2(.5f, 0f), deck.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+            extension.name = "Tidewind lookout stone courses";
+            owned.Add(extension);
+            var steps = DesignPackWorldBuilder.Prop(transform, "Lower flight of the lookout stone stairs", extension,
+                new Vector2(LookoutRisers.center.x, LookoutRisers.yMin), LookoutRisers.height, spriteLit);
+            Vector3 scale = steps.transform.localScale;
+            scale.x = LookoutRisers.width / extension.bounds.size.x;
+            steps.transform.localScale = scale;
+            // The lookout's original bottom tread covers the top of this extension.
+            steps.GetComponent<SpriteRenderer>().sortingOrder = StepOrder;
         }
 
         private bool BackedByShelf(int left, int right, int south)

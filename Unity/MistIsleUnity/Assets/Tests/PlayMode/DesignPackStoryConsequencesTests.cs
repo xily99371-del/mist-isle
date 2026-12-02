@@ -328,6 +328,43 @@ namespace MistIsle.Tests
             Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(initialDew + 1));
         }
 
+        [UnityTest]
+        public IEnumerator DefeatedForestGuardianRevealsTheRestoredFootAndReturnsToFullOpacityForDialogue()
+        {
+            const string guardianId = "glowglade-warden";
+            Resume(room: "glowglade-0", rootBridge: true);
+            Vector2 origin = DesignPackCatalog.GetMap("M02").Origin;
+            Vector2 legacyFoot = origin + new Vector2(79.08203f, 51.354996f);
+            var guardian = session.World.GetActor(guardianId).GetComponentInChildren<SpriteRenderer>();
+            Color original = guardian.color;
+            MovePlayer(legacyFoot);
+            yield return new WaitForSecondsRealtime(.22f);
+            Assert.That(guardian.color, Is.EqualTo(original), "The trial's first view should retain the whole guardian.");
+
+            session.Progress.seals.RecordGuardianVictory(guardianId);
+            session.RefreshDesignWorldConsequences();
+            session.Save(false);
+            yield return Restart();
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, legacyFoot), Is.LessThan(.05f));
+            guardian = session.World.GetActor(guardianId).GetComponentInChildren<SpriteRenderer>();
+            var traveler = session.PlayerTransform.GetComponentInChildren<SpriteRenderer>();
+            yield return new WaitForSecondsRealtime(.22f);
+            Assert.That(guardian.sortingOrder, Is.GreaterThan(traveler.sortingOrder));
+            Assert.That(guardian.color, Is.EqualTo(new Color(original.r, original.g, original.b, original.a * .30f)));
+
+            yield return InteractNearby(guardianId);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            yield return null;
+            Assert.That(guardian.color, Is.EqualTo(original), "The post-trial conversation should show the guardian at full opacity.");
+            yield return ReadDialogue();
+            yield return new WaitForSecondsRealtime(.22f);
+            Assert.That(guardian.color.a, Is.EqualTo(original.a * .30f));
+
+            MovePlayer(origin + new Vector2(85.72f, 51.35f));
+            yield return new WaitForSecondsRealtime(.22f);
+            Assert.That(guardian.color, Is.EqualTo(original), "Leaving the guardian's silhouette should restore the original image.");
+        }
+
         private IEnumerator WalkForestRoute(params Vector2[] localPoints)
         {
             Vector2 origin = DesignPackCatalog.GetMap("M02").Origin;

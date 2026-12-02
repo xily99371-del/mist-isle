@@ -81,6 +81,60 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator GuardianCourtRetainingWallsAndStairCheeksBlockTheVisibleStone()
+        {
+            var solids = forest.Find("Collision");
+            var west = solids.Find("West guardian dais retaining edge").GetComponent<EdgeCollider2D>();
+            var east = solids.Find("East guardian dais retaining edge").GetComponent<EdgeCollider2D>();
+            var checks = new[]
+            {
+                (edge: west, from: new Vector2(74.45f, 46.0f), to: new Vector2(74.45f, 49.35f)),
+                (edge: east, from: new Vector2(83.15f, 45.55f), to: new Vector2(83.15f, 49.15f)),
+                (edge: west, from: new Vector2(79f, 47.04f), to: new Vector2(76.7f, 47.04f)),
+                (edge: east, from: new Vector2(79f, 47.04f), to: new Vector2(81.32f, 47.04f))
+            };
+            foreach (var check in checks)
+            {
+                Place(origin + check.from);
+                yield return new WaitForFixedUpdate();
+                yield return Drive(origin + check.to, check.edge);
+                Assert.That(feet.IsTouching(check.edge), Is.True, "The capsule did not meet " + check.edge.name);
+                Assert.That(Vector2.Distance(body.position, origin + check.to), Is.GreaterThan(.45f));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator GuardianCourtKeepsTheCenterRouteEastLandingAndNorthApproachOpen()
+        {
+            var map = DesignPackCatalog.GetMap("M02");
+            Assert.That(layout.OpenField("M02_SEAL_GATE"), Is.True);
+            Assert.That(layout.OpenField("M02_SANCTUARY_RETURN"), Is.True);
+
+            // Real stair foot saved on 0.4.59 and summit foot saved on 0.4.57.
+            var oldEastFoot = new Vector2(82.92169f, 46.73313f);
+            var oldCourtFoot = new Vector2(79.08203f, 52.22382f);
+            Assert.That(PlayerFootprintSafety.IsClear(feet, origin + oldEastFoot, map.Bounds), Is.True);
+            Assert.That(PlayerFootprintSafety.IsClear(feet, origin + oldCourtFoot, map.Bounds), Is.True);
+
+            var landing = new Vector2(79f, 45.20f);
+            var turn = new Vector2(83f, 45.20f);
+            Place(origin + new Vector2(83f, 42.35f));
+            yield return new WaitForFixedUpdate();
+            yield return Walk(origin + turn);
+            yield return Walk(origin + landing);
+            yield return Walk(origin + new Vector2(79f, 49.9f));
+            yield return Walk(origin + landing);
+            yield return Walk(origin + turn);
+            yield return Walk(origin + new Vector2(83f, 42.35f));
+
+            Place(origin + new Vector2(81f, 63.2f));
+            yield return new WaitForFixedUpdate();
+            yield return Walk(origin + new Vector2(81f, 59f));
+            yield return Walk(origin + new Vector2(79.2f, 55.6f));
+            yield return Walk(origin + oldCourtFoot);
+        }
+
+        [UnityTest]
         public IEnumerator WaterfallPixelsAndNativeSprayActuallyChangeOverTime()
         {
             var sun=new GameObject("ForestTestDaylight",typeof(Light2D));sun.transform.SetParent(root.transform,false);
@@ -168,11 +222,12 @@ namespace MistIsle.Tests
             Assert.That(Vector2.Distance(body.position,target),Is.LessThan(.16f),"A solid cell stopped the real capsule before "+target+" at "+body.position);
         }
 
-        private IEnumerator Drive(Vector2 target)
+        private IEnumerator Drive(Vector2 target, Collider2D stopAt = null)
         {
             Vector2 direction=(target-body.position).normalized;
             int frames=Mathf.CeilToInt(Vector2.Distance(target,body.position)/(4.2f*Time.fixedDeltaTime))+7;
-            for(int i=0;i<frames&&Vector2.Dot(target-body.position,direction)>.025f;i++)
+            for(int i=0;i<frames&&Vector2.Dot(target-body.position,direction)>.025f
+                &&(stopAt==null||!feet.IsTouching(stopAt));i++)
             {body.linearVelocity=direction*4.2f;yield return new WaitForFixedUpdate();}
             body.linearVelocity=Vector2.zero;
         }

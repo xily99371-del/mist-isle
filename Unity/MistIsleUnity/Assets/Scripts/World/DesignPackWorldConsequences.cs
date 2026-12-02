@@ -10,6 +10,7 @@ namespace MistIsle.World
     {
         private const string HostName = "Forest recovery";
         private GameObject restoredGrove;
+        private DefeatedGuardianOcclusion forestGuardianOcclusion;
         public bool ForestRestored { get; private set; }
 
         public static DesignPackWorldConsequences Attach(Transform forestMapRoot)
@@ -62,6 +63,13 @@ namespace MistIsle.World
             var westernGlade = transform.parent.GetComponentInChildren<DesignPackForestWesternGlade>(true);
             westernGlade?.ApplyForestRecovery(restored);
         }
+
+        internal void WatchGuardian(Transform traveler, Transform guardian, Func<bool> isExploring)
+            => forestGuardianOcclusion = new DefeatedGuardianOcclusion(traveler, guardian, isExploring);
+
+        private void LateUpdate() => forestGuardianOcclusion.Update(ForestRestored);
+
+        private void OnDisable() => forestGuardianOcclusion.Restore();
 
         /// <summary>Call on the actual interactable transform, so the record is visible at its reading point.</summary>
         public static void DecorateRecord(Transform interactionRoot, DesignPackNode node)

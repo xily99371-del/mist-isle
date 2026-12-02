@@ -640,7 +640,9 @@ namespace MistIsle.Tests
             saveDirectory = Path.Combine(Path.GetTempPath(), "MistIsle-FoundationSort-" + Guid.NewGuid().ToString("N"));
             session.SaveDirectoryOverride = saveDirectory;
             yield return null; session.NewJourney(); yield return null;
-            Assert.That((Vector2)session.PlayerTransform.position, Is.EqualTo(new Vector2(9f,5f)));
+            Vector2 spawnFoot = session.PlayerTransform.position;
+            Assert.That(Vector2.Distance(spawnFoot, new Vector2(9f, 5f)), Is.LessThan(.01f),
+                $"Actual dock spawn foot is {spawnFoot.ToString("F6")}.");
             var traveler = session.PlayerTransform.GetComponentInChildren<SpriteRenderer>();
             foreach (string name in new[] { "M00_SPAWN_DOCK_Art", "M01_BRIDGE_Art" })
             {

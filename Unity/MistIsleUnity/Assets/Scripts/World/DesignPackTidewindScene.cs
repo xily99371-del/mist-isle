@@ -185,9 +185,9 @@ namespace MistIsle.World
             Rail(new Vector2(64.85f, 41.01f), new Vector2(64.84f, 43.33f));
             Rail(new Vector2(64.84f, 43.33f), new Vector2(63.99f, 45.74f));
             DesignPackWorldBuilder.Edge(solids, "Foundation-Lookout west deck stair cheek",
-                new Vector2(59.68f, 38.27f), new Vector2(59.73f, 40.60f), new Vector2(59.42f, 41.01f));
+                DesignPackTidewindGeometry.LookoutWestStairJoin, new Vector2(59.73f, 40.60f), new Vector2(59.42f, 41.01f));
             DesignPackWorldBuilder.Edge(solids, "Foundation-Lookout east deck stair cheek",
-                new Vector2(62.29f, 38.27f), new Vector2(62.24f, 40.60f), new Vector2(62.58f, 41.01f));
+                DesignPackTidewindGeometry.LookoutEastStairJoin, new Vector2(62.24f, 40.60f), new Vector2(62.58f, 41.01f));
 
             Place("Lookout brass telescope", "MapDesignAdditions/TidewindLookoutScopeV1", new Vector2(61.3f, 44.2f), 2.4f);
             Collider("Lookout tripod", new Vector2(61.3f, 44.43f), new Vector2(1.02f, .46f));
@@ -199,6 +199,14 @@ namespace MistIsle.World
                 Place("Moss on the lookout ledge", "Environment/RockLarge", point, 1.25f);
                 Place("Flowering lookout ledge", "MapDesignAdditions/ForestGlowFlowers", point + new Vector2(.46f, .26f), .83f);
             }
+
+            var stoneContact = new DesignPackSurfaceMesh();
+            var shade = new Color(.16f, .20f, .15f, .46f);
+            stoneContact.Disc(new Vector2(55.6f, 38.84f), new Vector2(3.61f, .68f), shade);
+            stoneContact.Disc(new Vector2(66.53f, 38.91f), new Vector2(3.67f, .64f), shade);
+            Draw("Lookout cliff foot shadows", stoneContact, 13, TerrainOrder + 125);
+            Place("Mossy stone at the west end of the lookout cliff", "Environment/RockLarge", new Vector2(52.32f, 39.04f), .98f);
+            Place("Loose slate at the east end of the lookout cliff", "Environment/RockSmall", new Vector2(69.71f, 39.05f), .78f);
         }
 
         private void Rail(Vector2 start, Vector2 end)

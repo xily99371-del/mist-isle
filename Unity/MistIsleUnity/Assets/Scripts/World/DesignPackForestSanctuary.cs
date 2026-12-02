@@ -62,6 +62,7 @@ namespace MistIsle.World
         {
             Vector2 center = DesignPackForestGeometry.ArenaCenter;
             Place("Carved Forest Seal sanctuary", "ForestGuardianDaisV1", new Rect(center.x - 6.22f, 44.85f, 12.44f, 10.9f), FloorOrder);
+            BuildCourtEdges();
             foreach (float degrees in new[] { 27f, 61f, 119f, 153f, 199f, 239f, 307f, 341f })
             {
                 float angle = degrees * Mathf.Deg2Rad;
@@ -72,6 +73,20 @@ namespace MistIsle.World
             }
             PointLight(transform, "Leaf light in the guardian court", center + Vector2.up * 1.16f, new Color(.77f, 1f, .65f), 8.1f, .2f);
             AddFlowerPatch("Young plants around the court", center, 7.25f, 4.8f, 14);
+        }
+
+        private void BuildCourtEdges()
+        {
+            // Follow the upper face of each retaining shoulder and turn up onto the stair cheeks.
+            // The ground at their feet stays open between the dais stair and the eastern return flight.
+            DesignPackWorldBuilder.Edge(solids, "West guardian dais retaining edge",
+                new Vector2(73.56f, 50.85f), new Vector2(73.72f, 49.63f), new Vector2(74.19f, 48.38f),
+                new Vector2(75.08f, 47.33f), new Vector2(76.20f, 46.34f), new Vector2(77.23f, 45.81f),
+                new Vector2(77.45f, 46.85f), new Vector2(77.76f, 47.97f));
+            DesignPackWorldBuilder.Edge(solids, "East guardian dais retaining edge",
+                new Vector2(84.56f, 50.84f), new Vector2(84.33f, 49.37f), new Vector2(83.89f, 48.35f),
+                new Vector2(82.77f, 47.30f), new Vector2(81.90f, 46.29f), new Vector2(80.81f, 45.81f),
+                new Vector2(80.61f, 46.85f), new Vector2(80.26f, 47.97f));
         }
 
         private void BuildSealGate(CoastalWorldLayout layout)
@@ -132,6 +147,8 @@ namespace MistIsle.World
                 float angle = i * 2.39996f;
                 float radius = .68f + (i % 4) * .1f;
                 Vector2 point = center + new Vector2(Mathf.Cos(angle) * rx, Mathf.Sin(angle) * ry) * radius;
+                if (point.y < 48f && Mathf.Abs(point.x - center.x) < 1.7f)
+                    point.x = center.x - 2.23f;
                 string sprite = i % 4 == 1 ? "Environment/FlowerBlue" : i % 4 == 3 ? "Environment/BushPink" : ArtRoot + "ForestGlowFlowers";
                 Prop(transform, name, sprite, point, .65f + (i % 5) * .105f);
             }

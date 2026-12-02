@@ -336,6 +336,7 @@ namespace MistIsle.World
                 {
                     Vector2 delta = (route[i] - route[i - 1]).normalized;
                     Vector2 point = route[i] + new Vector2(-delta.y, delta.x) * 3.4f;
+                    if (map.Id == "M03" && DesignPackRuinsGeometry.ArchiveEastRelayStair.Contains(point)) continue;
                     if (plan.NearNode(point, 3f) || plan.Water(point)) continue;
                     Prop(layers["PropsBack"], "RouteFlowerClump", art.Get(map.Index >= 2 ? "Environment/FlowerBlue" : "Environment/FlowerWhite"), point, 1.15f, art.Material);
                     Prop(layers["PropsBack"], "RouteStone", art.Get("Environment/RockSmall"), point + new Vector2(.85f, .4f), .65f, art.Material);

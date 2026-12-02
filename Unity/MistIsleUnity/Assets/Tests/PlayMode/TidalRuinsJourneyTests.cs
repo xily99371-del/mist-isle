@@ -887,6 +887,39 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator ArchiveTerraceWallsStopTheTravelerWhileBothStairsCarryTheTour()
+        {
+            var walls = ruins.Find("Collision").GetComponentsInChildren<EdgeCollider2D>();
+            var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+            foreach (var probe in new[] { (85.4f, "Archive west terrace wall"), (96.55f, "Archive east terrace wall") })
+            {
+                Move(origin + new Vector2(probe.Item1, 35.55f));
+                var wall = walls.Single(edge => edge.name == probe.Item2);
+                motor.enabled = false;
+                try
+                {
+                    for (int step = 0; step < 28 && !feet.IsTouching(wall); step++)
+                    {
+                        body.linearVelocity = Vector2.up * 4.2f;
+                        yield return new WaitForFixedUpdate();
+                    }
+                    Assert.That(feet.IsTouching(wall), Is.True, "The traveler passed into the visible terrace wall.");
+                    Assert.That((body.position - origin).y, Is.LessThan(37f));
+                }
+                finally { body.linearVelocity = Vector2.zero; motor.enabled = true; }
+            }
+
+            Move(origin + new Vector2(91f, 35.55f));
+            yield return WalkRealFeet(new Vector2(91f, 37.8f), new Vector2(91f, 35.8f),
+                new Vector2(95.55f, 34.15f), new Vector2(99.15f, 35.25f), new Vector2(101.75f, 40f),
+                new Vector2(99.2f, 43.8f), new Vector2(91f, 44f));
+            yield return WalkRealFeet(new Vector2(99.2f, 43.8f), new Vector2(101.75f, 40f),
+                new Vector2(99.15f, 35.25f));
+        }
+
+        [UnityTest]
         public IEnumerator TheTideTempleKeepsItsStoneStepsOpenAndItsColonnadeFeetSolid()
         {
             Move(origin + new Vector2(28.5f, 57.8f));

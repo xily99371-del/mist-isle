@@ -66,6 +66,8 @@ namespace MistIsle.Runtime
             RefreshLighthouseProgress();
             CreatePlayer();
             lighthouse.WatchTraveler(motor.transform);
+            GetComponentInChildren<DesignPackWorldConsequences>(true)?.WatchGuardian(motor.transform,
+                World.GetActor(DesignPackForestGeometry.Guardian), () => Panel == GamePanel.Explore && Progress.roomId == "glowglade-0");
             GetComponentInChildren<DesignPackRuinsComposition>(true)?.WatchTideShallows(motor.transform,
                 World.GetActor("tidal-warden"), () => Panel == GamePanel.Explore && Progress.roomId == "tidal-0");
             DesignPackEncounterZone.Install(this, transform);
