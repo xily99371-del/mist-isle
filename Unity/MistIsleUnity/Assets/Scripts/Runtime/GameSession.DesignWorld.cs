@@ -222,9 +222,9 @@ namespace MistIsle.Runtime
                     if (!NodeAvailable(id)) { Notify("这里的资源还在恢复。 "); return true; }
                     if (string.IsNullOrEmpty(node.ItemId)) { Notify("这处资源尚未配置。 "); return true; }
                     bool hasMistSpores = id == DesignPackForestSporeCluster.ResourceId;
-                    if (hasMistSpores && (Inventory.GetCount(GameCatalog.MistSporesId) == int.MaxValue
-                        || Inventory.GetCount(node.ItemId) > int.MaxValue - node.Amount))
-                    { Notify("背包里的花粉或瀑雾孢粉已满。"); return true; }
+                    if (Inventory.GetCount(node.ItemId) > int.MaxValue - node.Amount
+                        || hasMistSpores && Inventory.GetCount(GameCatalog.MistSporesId) == int.MaxValue)
+                    { Notify(hasMistSpores ? "背包里的花粉或瀑雾孢粉已满。" : "背包里的" + GameCatalog.ItemName(node.ItemId) + "已满。"); return true; }
                     Inventory.Add(node.ItemId, node.Amount);
                     if (hasMistSpores) Inventory.Add(GameCatalog.MistSporesId);
                     DepleteNode(id, node.RespawnSeconds);

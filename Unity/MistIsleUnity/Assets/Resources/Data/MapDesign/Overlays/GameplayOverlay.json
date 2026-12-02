@@ -69,6 +69,7 @@
     { "id": "M03_CRYSTAL_SNAIL_SIGN", "map_id": "M03", "name": "读晶角蜗牛踪迹", "type": "vantage", "kind": "story", "xy": [19.2, 42.25], "narrative_record": true },
     { "id": "M03_CRYSTAL_SNAIL_SIGHTING", "map_id": "M03", "name": "接近晶角蜗牛", "type": "encounter", "xy": [23.6, 42.15], "encounter_species_ids": ["wild-09"], "min_level": 4, "max_level": 5, "respawn_seconds": 90, "sprite_key": "Creatures/wild-09" },
     { "id": "M03_TIDE_ENCOUNTER", "map_id": "M03", "name": "遗迹浅湾生物", "type": "encounter", "kind": "encounter", "xy": [26, 52], "rect": [23.75, 49.25, 2.75, 6.5], "encounter_species_ids": ["wild-07", "wild-08", "wild-09"], "min_level": 5, "max_level": 8, "sprite_key": "Creatures/wild-07" },
+    { "id": "M03_TIDE_KELP", "map_id": "M03", "name": "采浅湾潮藻", "type": "gather", "xy": [24.78, 54.98], "item_id": "tide-kelp", "amount": 2, "respawn_seconds": 165, "resource_height": 1.08, "sprite_key": "MapDesignAdditions/TideKelpBedReadyV1", "collected_sprite_key": "MapDesignAdditions/TideKelpBedCutV1" },
     { "id": "M03_SLUICE_WEST_VALVE", "map_id": "M03", "name": "西侧直泄试阀", "type": "vantage", "kind": "story", "xy": [35.1, 50.8] },
     { "id": "M03_SLUICE_EAST_VALVE", "map_id": "M03", "name": "东侧回蓄试阀", "type": "vantage", "kind": "story", "xy": [40.9, 50.8] },
     { "id": "M03_SLUICE_SHELLS", "map_id": "M03", "name": "闸底贝屑", "type": "gather", "xy": [39.4, 54.5], "item_id": "shell", "amount": 2, "respawn_seconds": 150, "requires_field": "M03_WATER_CHANNEL", "sprite_key": "MapDesignAdditions/ShellBankV1" },

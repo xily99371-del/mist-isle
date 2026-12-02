@@ -727,16 +727,19 @@ namespace MistIsle.World
         private sealed class TerrainPlan
         {
             private readonly DesignPackMap map;
+            private readonly DesignPackNode[] terrainNodes;
             private readonly List<Vector2[]> corridors = new List<Vector2[]>();
             public TerrainPlan(DesignPackMap data)
             {
                 map = data;
+                // Kelp grows on the existing wading bed. A path spur or cleared footprint would cut into its bank.
+                terrainNodes = data.Nodes.Where(node => node.Id != "M03_TIDE_KELP").ToArray();
                 Vector2[][] routes = map.Id == "M01"
                     ? map.Routes.Where(route => !DesignPackTidewindGeometry.IsLookoutSketch(route))
                         .Append(DesignPackTidewindGeometry.LookoutPath).Append(DesignPackTidewindGeometry.LookoutEastLoop).ToArray()
                     : map.Routes;
                 corridors.AddRange(routes);
-                foreach (var node in map.Nodes)
+                foreach (var node in terrainNodes)
                 {
                     Vector2 target = node.ApproachPosition - map.Origin;
                     if (node.Type == "spawn" || node.Type == "spawn_transition" || node.Type == "puzzle_zone" || node.Type == "main_route") continue;
@@ -797,7 +800,7 @@ namespace MistIsle.World
                     corridors.Add(DesignPackLighthouseGeometry.ReturnTrail);
                 }
             }
-            public bool NearNode(Vector2 point, float radius) => map.Nodes.Any(node => Vector2.Distance(point, node.ApproachPosition - map.Origin) < radius);
+            public bool NearNode(Vector2 point, float radius) => terrainNodes.Any(node => Vector2.Distance(point, node.ApproachPosition - map.Origin) < radius);
             public bool OnRoute(Vector2 point, float radius)
             {
                 foreach (var route in corridors)

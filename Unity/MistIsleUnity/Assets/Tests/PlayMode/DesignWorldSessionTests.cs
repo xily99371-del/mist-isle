@@ -216,6 +216,69 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TideKelpCareSelectsOnePartyMemberAndSavesTheirEvolution()
+        {
+            ResumeExploration("moatail");
+            var starter = session.Party.Members.Single();
+            int starterBond = starter.bond, starterExperience = starter.experience;
+            var moss = new CreatureInstance(session.Catalog["moss-lumi"], 3, false) {
+                experience = GrowthRules.ExperienceToNextLevel(3) - 1, bond = 12
+            };
+            Assert.That(session.Party.TryAdd(moss), Is.True);
+            session.OpenParty();
+            session.FeedTideKelp(moss.instanceId);
+            Assert.That(session.Toast, Does.Contain("缺少浅湾潮藻"));
+            Assert.That(moss.speciesId, Is.EqualTo("moss-lumi"));
+            session.Inventory.Add(GameCatalog.TideKelpId, 2);
+            session.FeedTideKelp("absent-companion");
+            Assert.That(session.Inventory.GetCount(GameCatalog.TideKelpId), Is.EqualTo(2));
+            session.FeedTideKelp(moss.instanceId);
+
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Party));
+            Assert.That(session.Toast, Does.Contain("进化"));
+            Assert.That(session.Progress.discoveredSpeciesIds, Does.Contain("moss-lumi-evolved"));
+            yield return RestartFromDisk();
+            var caredFor = session.Party.Members.Single(member => member.instanceId == moss.instanceId);
+            Assert.That(caredFor.speciesId, Is.EqualTo("moss-lumi-evolved"));
+            Assert.That(caredFor.level, Is.EqualTo(4));
+            Assert.That(caredFor.bond, Is.EqualTo(14));
+            Assert.That(caredFor.experience, Is.EqualTo(GameSession.TideKelpExperience - 1));
+            var unchanged = session.Party.Members.Single(member => member.instanceId == starter.instanceId);
+            Assert.That(unchanged.bond, Is.EqualTo(starterBond));
+            Assert.That(unchanged.experience, Is.EqualTo(starterExperience));
+            Assert.That(session.Inventory.GetCount(GameCatalog.TideKelpId), Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator TideKelpRemainsAvailableAtTheGrowthCapAndSellsAtTheCampCounter()
+        {
+            ResumeExploration();
+            var member = session.Party.Members.Single();
+            member.level = GrowthRules.LevelCap;
+            member.bond = 99;
+            session.Inventory.Add(GameCatalog.TideKelpId, 2);
+            session.FeedTideKelp(member.instanceId);
+            Assert.That(session.Inventory.GetCount(GameCatalog.TideKelpId), Is.EqualTo(2));
+            session.OpenParty();
+            session.FeedTideKelp(member.instanceId);
+            Assert.That(session.Toast, Does.Contain("经验 +0，亲密 +1"));
+            Assert.That(member.bond, Is.EqualTo(100));
+            session.FeedTideKelp(member.instanceId);
+            Assert.That(session.Toast, Does.Contain("成长已满"));
+            Assert.That(session.Inventory.GetCount(GameCatalog.TideKelpId), Is.EqualTo(1));
+            session.ReturnFromParty();
+
+            yield return Interact(Target("M00_SUPPLY_SHOP"));
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Shop));
+            int coins = session.Inventory.GetCount(ShopCatalog.CurrencyItemId);
+            session.SellSupply(GameCatalog.TideKelpId);
+            session.SellSupply(GameCatalog.TideKelpId);
+            yield return RestartFromDisk();
+            Assert.That(session.Inventory.GetCount(GameCatalog.TideKelpId), Is.Zero);
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(coins + 3));
+        }
+
+        [UnityTest]
         public IEnumerator RealShopNodePurchasesSurviveDestructionAndContinuationWithTheSameBalanceAndPosition()
         {
             ResumeExploration();

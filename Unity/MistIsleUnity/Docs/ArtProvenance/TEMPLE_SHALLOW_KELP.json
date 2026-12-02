@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-02",
+  "generator": "built-in image_gen.imagegen (RGBA)",
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M03_TidalRuins/Blueprint.png",
+    "Assets/Resources/Art/MapDesignAdditions/CanalSeaweedCoralV1.png"
+  ],
+  "sourceSheets": [
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/TempleShallowsKelpV1-source.png",
+      "generatedFilename": "exec-3b18ed33-dbf4-4bb5-a3b5-5292278f1f79.png",
+      "sha256": "847c9ad56c2d8a5a05cbb007ddb51799343d4d60636234f55a1e1090425c37a7",
+      "prompt": "Create an original Mist Isle RGBA pixel RPG animation/variant sprite sheet of the SAME harvestable sea-kelp rock in TWO states, exactly two cutouts with wide fully transparent margins. References are the approved M03 blueprint and the in-game reef art: use its soft lilac blue-grey rock, modest olive/jade translucent water plants, 3/4 top-down front perspective and hand-placed angular pixel cluster style; ignore all graphic layout/characters from the refs. LEFT fully grown: a clearly legible fan of long curling golden olive and sea-green blades rooted into exactly one flat weathered bluish-lavender slate rock anchor, a few moss patches, no corals. RIGHT harvested: near identical rock silhouette, size, angle, center and moss, just two tiny bent stubs and one short frond visible. Baselines at identical y. Both horizontal, mature width ~1.45x height, cool stone color and natural small angular pixel blocks. Render true transparent outside artwork. No ground, geometry blob, background, checkerboard, screen effects, signs, reflections, text, character, water or unnatural shadow. Medium texture separation in native 130 px wide game output.",
+      "outputs": [
+        {
+          "sprite": "TideKelpBedReadyV1",
+          "crop": [
+            238,
+            56,
+            948,
+            682
+          ],
+          "size": [
+            135,
+            119
+          ],
+          "sha256": "f58e02d87378cf8ab75fea3d53b2ebd418c9ef65494f2556037c085d4067a996"
+        },
+        {
+          "sprite": "TideKelpBedCutV1",
+          "crop": [
+            1154,
+            316,
+            1864,
+            682
+          ],
+          "size": [
+            135,
+            70
+          ],
+          "sha256": "9f6137bacfda9a96ddde3c827467b72dd394d1556a2fb0c34adb5aca5f5e87d5"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/TideKelpBundleV1-source.png",
+      "generatedFilename": "exec-e9b26b90-e105-402b-aef7-0e76bda7c3a2.png",
+      "sha256": "b1194a7f09bc80982535358e8050ed48cbffc0915daddbbd71d2f3432fdc4912",
+      "prompt": "Make one faithful original flat RGBA inventory pixel sprite for Mist Isle, a small bundle of harvested olive/jade curled sea kelp fronds tied with a single pale weathered fiber. References are the submitted M03 blueprint and its in-game reef sprite; this is a new small item matching the reef olive/jade blades with warm chartreuse edges, larger pixel clusters (40px screen scale), very readable silhouette, cool deep-green inside shadows, centered icon with fully transparent margins. Three-quarter top-down game perspective. No glow, floor, rock, coral, water, black hard outer border, text, checkerboard, background or dropped decoration.",
+      "outputs": [
+        {
+          "sprite": "TideKelpBundleV1",
+          "crop": [
+            329,
+            34,
+            1106,
+            1047
+          ],
+          "size": [
+            62,
+            81
+          ],
+          "sha256": "e01553676444ff1cfa7daf901fc1cd98a7a3346dbab306af3cd81ada8ca3f883"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/TideTempleProcessionalPavingV1-source.png",
+      "generatedFilename": "exec-d0cbb0ac-3cfb-42a0-9292-17051a2c5914.png",
+      "sha256": "72f4279be9f1ced93adf719d890f6dc1bec6ddcf4a1cebba230761260c4f3da7",
+      "prompt": "Create ONE independent top-down 3/4 original pixel-art ground sprite asset for Mist Isle, using ONLY the tide temple court's incised wave pattern and stonework from this user M03 blueprint as art direction. Transparent alpha. This must be the flat worn flagstones people walk on between the two stairs, overall projected aspect near 0.70 (tall rectangle with worn asymmetrical left and right edges and flat north and south main runs). Narrow central long path of small, level individual soft blue-grey/pale lavender ashlar arranged in staggered paving, flares modestly toward its center-north around a chiseled tide spiral set INTO the flooring between the flat stone blocks. Tide spiral at approx 47% from top, using faded dusty teal and very faint grey-violet for shallow recessed lines, old chipped masonry, no bright lines or beam or dark border. Moss small and localized near edges. Tile sizes varied but should read like approx 6 tiles wide and 7 tiles high, carefully hand-placed chunky pixel clusters. Cracked flagstone edges taper into independently transparent perimeters to transition to existing adjacent square stone paving. The top and bottom join flat horizontal flagstones, with sparse fragments elsewhere, clean pixel sharp corners, full painted paving within the object. Use a restrained palette, highlights from upper left, low contrast in general. Zero external shadows, no dais or disc extruded off floor, no stairs, no platform cliff, no climbing rocks, no plants, no figures, no props, no water, no wall, no labels, no background. Render the whole object only with true empty transparency; grounded pixel art, no raster blur.",
+      "outputs": [
+        {
+          "sprite": "TideTempleProcessionalPavingV1",
+          "crop": [
+            126,
+            19,
+            894,
+            1480
+          ],
+          "size": [
+            207,
+            394
+          ],
+          "sha256": "9731ddba814f544584e10d8dafced21feb4d05022a714fc9bb0f0e291b2ba5bd"
+        }
+      ]
+    }
+  ],
+  "import": "Independent alpha-trimmed resources with nearest-neighbor resizing, point filter, bottom-center pivot, 16 PPU, no mipmaps or texture compression. The two field cutouts share the rock-centered baseline and pixel scale."
+}

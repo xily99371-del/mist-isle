@@ -485,9 +485,28 @@ namespace MistIsle.Tests
             var roadCell=new Vector3Int(28,52,0);
             Assert.That(water.HasTile(roadCell),Is.False,"The temple's optional bypass was flooded.");
             Assert.That(collision.HasTile(roadCell),Is.False);
+            var offshore=new Vector3Int(20,52,0);
+            Assert.That(water.HasTile(offshore),Is.True,"The new western rock joins belong to the deep shore.");
+            Assert.That(collision.HasTile(offshore),Is.True,"Dressing the deep shore must not open a second crossing.");
 
+            var feet=player.GetComponent<CapsuleCollider2D>();
+            var hits=new RaycastHit2D[8];
+            var solids=new ContactFilter2D { useTriggers=false };
+            yield return WalkTo(Point(28.5f,50.95f));
+            int hitCount=feet.Cast(Vector2.left,solids,hits,2f);
+            Assert.That(hits.Take(hitCount).Any(hit=>hit.collider.name=="Tide Temple south processional stair west cheek"),Is.True,
+                "The visible lower stair cheek must stop the real capsule sliding off the tread.");
             yield return WalkTo(Point(28.5f,56.15f));
+            yield return WalkTo(Point(28.5f,59.13f));
+            hitCount=feet.Cast(Vector2.right,solids,hits,2f);
+            Assert.That(hits.Take(hitCount).Any(hit=>hit.collider.name=="Tide Temple upper stair east cheek"),Is.True,
+                "The upper stair must also stop a lateral step through its visible stone cheek.");
+            yield return null;
+            Assert.That(session.PlayerTransform.GetComponent<PlayerInteractionSensor>().Current,
+                Is.SameAs(session.World.Interactions.Single(target=>target.Id=="M03_CISTERN_DOOR")),
+                "The intact stairs must lead to the real temple door.");
             // The current sluice has a solid valve pedestal. Approach it from the south apron.
+            yield return WalkTo(Point(28.5f,56.15f));
             yield return WalkTo(Point(28.5f,49.6f));
             yield return WalkTo(Point(35.1f,49.6f));
             yield return WalkTo(Point(35.1f,50f));
@@ -519,6 +538,10 @@ namespace MistIsle.Tests
             session.LeaveBattle();
             Assert.That(session.NodeAvailable(node.Id),Is.True,"A safe retreat spent the old point's 120-second victory/capture cooldown.");
             Assert.That(session.Progress.nodeRefreshStates.Any(state=>state.id==node.Id),Is.False);
+            zone.Configure(session,node,new EncounterZoneSettings(3f,0f,.2f,0f),()=>1f);
+            yield return WalkTo(Point(24.8f,57.31f));
+            Assert.That(water.HasTile(Vector3Int.FloorToInt((Vector3)(player.position-map.Origin))),Is.False,
+                "The shallow bay stairs must reach the dry north landing.");
         }
 
         private IEnumerator UseRuinsHabitat(Vector2 localFoot,string encounterId="M03_CRYSTAL_ENCOUNTER")

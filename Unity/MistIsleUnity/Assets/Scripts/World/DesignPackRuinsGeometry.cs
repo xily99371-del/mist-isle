@@ -41,6 +41,7 @@ namespace MistIsle.World
         internal static readonly Rect CrystalShoreCanopyGap = Rect.MinMaxRect(101.5f, 24.25f, 111f, 34.15f);
         internal static readonly Rect DressedSouthCausewayWater = Rect.MinMaxRect(42f, 19f, 73.75f, 34f);
         internal static readonly Rect DressedCentralCanalWater = Rect.MinMaxRect(39f, 34f, 63.5f, 48.5f);
+        internal static readonly RectInt DressedTempleWestWater = new RectInt(14, 46, 13, 19);
         internal static readonly Rect DressedTideCourtWater = Rect.MinMaxRect(59.7f, 35f, 75.75f, 43.2f);
         internal static readonly Rect DressedArchiveEastWater = Rect.MinMaxRect(101f, 27f, 112f, 44.95f);
         internal static readonly Rect DressedCrystalCourtWater = Rect.MinMaxRect(82.5f, 48f, 109.75f, 65.5f);

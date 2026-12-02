@@ -965,6 +965,78 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator ShallowKelpRegrowsAtItsSavedDeadlineAndKeepsTheOriginalTempleInteractions()
+        {
+            const string kelp = "M03_TIDE_KELP";
+            var bed = new Vector2(24.78f, 54.98f);
+            var approach = new Vector2(24.78f, 54.32f);
+            Assert.That(DesignPackCatalog.TryGetInteraction(kelp, out var node), Is.True);
+            Assert.That(Vector2.Distance(node.Position - origin, bed), Is.LessThan(.001f));
+            Assert.That(node.ItemId, Is.EqualTo(GameCatalog.TideKelpId));
+            var cell = Vector3Int.FloorToInt(bed);
+            Assert.That(ruins.Find("Water").GetComponent<Tilemap>().HasTile(cell), Is.True);
+            Assert.That(ruins.Find("Collision").GetComponent<Tilemap>().HasTile(cell), Is.False);
+            yield return Interact("M03_TIDE_TEMPLE", Vector2.down * .55f);
+            yield return FinishRoutePlaque("潮藻", "同行伙伴", "试阀");
+
+            Move(origin + new Vector2(24.78f, 53.55f));
+            yield return WalkRealFeet(approach);
+            AssertBed(true);
+            session.Inventory.Add(GameCatalog.TideKelpId, int.MaxValue - 1);
+            yield return TapNearby(kelp);
+            Assert.That(session.Inventory.GetCount(GameCatalog.TideKelpId), Is.EqualTo(int.MaxValue - 1));
+            Assert.That(session.Progress.nodeRefreshStates.Any(state => state.id == kelp), Is.False);
+            AssertBed(true);
+            Assert.That(session.Inventory.TryConsume(GameCatalog.TideKelpId, int.MaxValue - 1), Is.True);
+            long before = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            yield return TapNearby(kelp);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            Assert.That(session.Inventory.GetCount(GameCatalog.TideKelpId), Is.EqualTo(2));
+            AssertBed(false);
+            Assert.That(session.NodeAvailable("M03_TIDE_ENCOUNTER"), Is.True);
+            long deadline = session.Progress.nodeRefreshStates.Single(state => state.id == kelp).availableAtUtc;
+            Assert.That(deadline, Is.InRange(before + 165, DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 165));
+            yield return Restart();
+            AssertBed(false);
+            Assert.That(session.Inventory.GetCount(GameCatalog.TideKelpId), Is.EqualTo(2));
+            var saved = session.Progress.nodeRefreshStates.Single(state => state.id == kelp);
+            Assert.That(saved.availableAtUtc, Is.EqualTo(deadline));
+            saved.availableAtUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 1;
+            session.Save(false);
+            yield return Restart();
+            AssertBed(true);
+            yield return TapNearby(kelp);
+            Assert.That(session.Inventory.GetCount(GameCatalog.TideKelpId), Is.EqualTo(4));
+            Assert.That(session.Progress.nodeRefreshStates.Count(state => state.id == kelp), Is.EqualTo(1));
+
+            var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+            foreach (var stop in new[] {
+                (WestSluiceValve, new Vector2(35.1f, 50f)),
+                ("M03_CISTERN_DOOR", new Vector2(28.5f, 59.13f))
+            })
+            {
+                Move(origin + stop.Item2);
+                yield return new WaitForSecondsRealtime(.24f);
+                Assert.That(sensor.Current, Is.SameAs(Target(stop.Item1)));
+            }
+            yield return Interact("M03_TIDE_ENCOUNTER", Vector2.down * .45f);
+            Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.Wild));
+            Assert.That(session.Progress.completedFieldIds, Is.Empty);
+
+            void AssertBed(bool ready)
+            {
+                var objects = ruins.Find("Objects");
+                var standing = objects.Find(kelp + "_Pickup").GetComponent<SpriteRenderer>();
+                var cut = objects.Find(kelp + "_Picked").GetComponent<SpriteRenderer>();
+                Assert.That(standing.sprite.name, Is.EqualTo("TideKelpBedReadyV1"));
+                Assert.That(cut.sprite.name, Is.EqualTo("TideKelpBedCutV1"));
+                Assert.That(standing.gameObject.activeInHierarchy, Is.EqualTo(ready));
+                Assert.That(cut.gameObject.activeInHierarchy, Is.EqualTo(!ready));
+                Assert.That(Target(kelp).CanInteract, Is.EqualTo(ready));
+            }
+        }
+
+        [UnityTest]
         public IEnumerator TheTideTempleKeepsItsStoneStepsOpenAndItsColonnadeFeetSolid()
         {
             Move(origin + new Vector2(28.5f, 57.8f));

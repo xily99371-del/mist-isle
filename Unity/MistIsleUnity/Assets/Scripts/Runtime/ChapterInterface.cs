@@ -21,6 +21,7 @@ namespace MistIsle.Runtime
         private GamePanel lastPanel;
         private readonly TitlePresentation titlePresentation = new TitlePresentation();
         private int starterSelection;
+        private string partyCareInstanceId;
         private float panelOpenedAt;
         private float viewportScale;
         private Vector2 viewportOffset;
@@ -274,6 +275,9 @@ namespace MistIsle.Runtime
         private void DrawParty()
         {
             BeginWindow("旅队 · 最多六位同行，三位出战");
+            GUI.Label(new Rect(619, 146, 507, 38), "出战顺序即行动顺序，战斗中换阵会消耗一次行动。", small);
+            var careTarget = Session.Party.Members.FirstOrDefault(member => member.instanceId == partyCareInstanceId)
+                ?? Session.Party.Members.FirstOrDefault();
             for (int i = 0; i < Session.Party.Members.Count; i++)
             {
                 var c = Session.Party.Members[i];
@@ -282,7 +286,13 @@ namespace MistIsle.Runtime
                 GUI.Box(new Rect(x, y, 466, 114), GUIContent.none, card);
                 DrawCreature(c.speciesId, new Rect(x + 7, y + 4, 92, 100));
                 string starterStatus = c.isStarter ? (c.awakened ? " · 已超进化" : " · 初始伙伴") : "";
-                GUI.Label(new Rect(x + 105, y + 6, 350, 32), species.displayName + "  Lv." + c.level + starterStatus, body);
+                GUI.Label(new Rect(x + 105, y + 6, 258, 32), species.displayName + "  Lv." + c.level + starterStatus, body);
+                if (GUI.Button(new Rect(x + 364, y + 7, 87, 30), careTarget == c ? "已选中" : "照料", button))
+                {
+                    partyCareInstanceId = c.instanceId;
+                    careTarget = c;
+                }
+                if (careTarget == c) DrawRule(new Rect(x, y + 2, 3, 110), InventoryHighlight);
                 GUI.Label(new Rect(x + 105, y + 41, 350, 30), "HP " + c.currentHp + "/" + CreatureInstance.MaxHp(species, c.level)
                     + "   亲密 " + c.bond + "   " + ElementName(species.primaryElement) + "系" + (c.currentHp == 0 ? " · 需休息" : ""), small);
                 if (GUI.Button(new Rect(x + 105, y + 77, 107, 32), Session.Party.DeployedIds.Contains(c.instanceId) ? "取消出战" : "加入出战", button)) Session.ToggleDeployment(c);
@@ -293,8 +303,26 @@ namespace MistIsle.Runtime
                 GUI.enabled = enabledBefore;
                 if (species.evolutionTarget != null && GUI.Button(new Rect(x + 334, y + 77, 117, 32), "进化条件", button)) Session.Evolve(c);
             }
-            GUI.Label(new Rect(160, 585, 700, 44), "出战顺序即行动顺序。替换伙伴会消耗战斗中的一次行动。", small);
+            if (careTarget != null) DrawPartyFeeding(careTarget);
             if (GUI.Button(new Rect(925, 600, 180, 40), "返回", button)) Session.ReturnFromParty();
+        }
+
+        private void DrawPartyFeeding(CreatureInstance creature)
+        {
+            int stock = Session.Inventory.GetCount(GameCatalog.TideKelpId);
+            string experience = creature.level >= GrowthRules.LevelCap ? "等级已满"
+                : "经验 " + creature.experience + "/" + GrowthRules.ExperienceToNextLevel(creature.level);
+            DrawRule(new Rect(158, 574, 949, 1), InventoryLineColor);
+            DrawItemIcon(GameCatalog.TideKelpId, new Rect(161, 585, 48, 50));
+            GUI.Label(new Rect(220, 578, 463, 30), creature.nickname + "  ·  " + experience + "  ·  亲密 " + creature.bond + "/100", small);
+            GUI.Label(new Rect(220, 607, 465, 31), "浅湾潮藻 ×" + stock + "  ·  每份最多经验 +" + GameSession.TideKelpExperience
+                + "、亲密 +" + GameSession.TideKelpBond, small);
+            string requirement = Session.TideKelpCareRequirement(creature);
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = wasEnabled && requirement == null;
+            if (GUI.Button(new Rect(685, 596, 212, 45), requirement ?? "投喂潮藻 ×1", button))
+                Session.FeedTideKelp(creature.instanceId);
+            GUI.enabled = wasEnabled;
         }
 
         private void DrawStorage()

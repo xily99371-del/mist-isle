@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using MistIsle.Creatures;
 using MistIsle.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -333,6 +334,21 @@ namespace MistIsle.Editor
             Shot("south-causeway-cache-spur", new Vector2(44, 24.9f));
             Shot("temple-podium", new Vector2(29.2f, 56.8f));
             Shot("temple-tide-habitat", new Vector2(25.9f, 52.6f));
+            foreach (var kelp in layout.Interactions)
+            {
+                if (!DesignPackCatalog.TryGetInteraction(kelp.Id, out var node) || node.MapId != "M03"
+                    || node.ItemId != GameCatalog.TideKelpId || !kelp.CanInteract) continue;
+                camera.orthographicSize = 3.4f;
+                var kelpView = (Vector2)kelp.transform.position - origin + Vector2.up * .32f;
+                Shot("temple-kelp-ready", kelpView);
+                try
+                {
+                    kelp.Collect();
+                    Shot("temple-kelp-cut", kelpView);
+                }
+                finally { kelp.SetAvailable(true); }
+                break;
+            }
             camera.orthographicSize = 10.4f;
             Shot("temple", new Vector2(29.2f, 58.75f));
             Shot("archive", new Vector2(91, 40.65f));

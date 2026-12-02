@@ -79,6 +79,7 @@ namespace MistIsle.World
             waterTiles = water.GetComponent<TilemapRenderer>();
             waterTiles.enabled = false;
             BuildBankFaces();
+            BuildTideTempleWestBank();
             BuildArchiveEastShore();
             BuildCourts();
             BuildLandmarks();
@@ -152,6 +153,7 @@ namespace MistIsle.World
             // The Tide arena uses the shape of its own carved footings at the waterline.
             if (x >= 60 && x < 75 && y >= 39 && y <= 51) return false;
             if (x >= 83 && x < 109 && y == 52) return false;
+            if (DesignPackRuinsGeometry.DressedTempleWestWater.Contains(new Vector2Int(x, y - 1))) return false;
             var wetNeighbour = new Vector2(x + .5f, y - .5f);
             return !Wet(x, y) && Wet(x, y - 1) && !DesignPackRuinsGeometry.SluiceBed.Contains(wetNeighbour)
                 && !DesignPackRuinsGeometry.TideShallows.Contains(wetNeighbour)
@@ -174,7 +176,6 @@ namespace MistIsle.World
         private void BuildTideTempleForecourt()
         {
             var paving = new SurfaceMesh();
-            var shade = new SurfaceMesh();
             Color apron = Color.Lerp(Limestone, TideStone, .35f);
 
             // The long colonnade shares a single stone podium, with its centre opening onto the court below.
@@ -187,13 +188,11 @@ namespace MistIsle.World
                 new Vector2(33.91f, 57.73f), new Vector2(22.47f, 57.73f), apron);
             paving.Quad(new Vector2(26.10f, 53.82f), new Vector2(32.19f, 53.82f),
                 new Vector2(33.15f, 56.05f), new Vector2(26.10f, 56.05f), apron);
-            paving.Quad(new Vector2(26.59f, 51.52f), new Vector2(30.46f, 51.52f),
+            paving.Quad(new Vector2(26.41f, 51.53f), new Vector2(30.62f, 51.53f),
                 new Vector2(32.19f, 53.82f), new Vector2(26.10f, 53.82f), apron);
 
             var baseStone = new Color(.87f, .92f, .98f);
-            var shadow = new Color(.15f, .19f, .24f, .52f);
-            shade.Disc(new Vector2(22.48f, 58.82f), new Vector2(4.32f, .98f), shadow);
-            shade.Disc(new Vector2(34.54f, 58.8f), new Vector2(4.32f, .98f), shadow);
+            BuildTemplePodiumFooting();
             DesignPackWorldBuilder.PlaceArt(transform, "West temple wing seated in weathered limestone",
                 "MapDesignAdditions/TidewindCacheTerraceV1", new Rect(18.82f, 58.66f, 7.44f, 2.69f), spriteLit, CourtOrder - 3)
                 .color = baseStone;
@@ -201,22 +200,16 @@ namespace MistIsle.World
                 "MapDesignAdditions/TidewindCacheTerraceV1", new Rect(30.72f, 58.69f, 7.46f, 2.64f), spriteLit, CourtOrder - 3);
             eastWing.color = baseStone;
             eastWing.flipX = true;
-            DesignPackWorldBuilder.PlaceArt(transform, "Limestone stair between the temple plinths",
-                "MapDesignAdditions/CampHutStoneStairV1", new Rect(26.12f, 58.80f, 4.76f, 1.89f), spriteLit, CourtOrder + 2)
-                .color = baseStone;
+            BuildTempleStair("Tide Temple upper stair", new Rect(26.12f, 58.80f, 4.76f, 1.89f), baseStone);
 
-            var wornPlaque = new SurfaceMesh();
-            wornPlaque.Disc(new Vector2(28.4f, 55.83f), new Vector2(2.14f, 1.58f),
-                Color.Lerp(Limestone, TideStone, .67f));
             Render(transform, "Tide Temple continuous limestone forecourt", paving, 2, CourtOrder - 6);
-            Render(transform, "Temple court plaque set into the paving", wornPlaque, 3, CourtOrder - 4);
-            Render(transform, "Temple podium contact shade", shade, contactShade, CourtOrder - 5);
-
-            var stair = DesignPackWorldBuilder.PlaceArt(transform, "Tide Temple south processional stair",
-                "MapDesignAdditions/CampHutStoneStairV1", new Rect(26.62f, 50f, 3.76f, 1.96f), spriteLit, CourtOrder + 2);
-            stair.color = new Color(.83f, .9f, .94f);
-            TempleBorder("Salt-stained slate on the western apron", "Environment/RockLarge", new Vector2(23.43f, 56.91f), 1.16f);
-            TempleBorder("West court blooms between flagstones", "Environment/FlowerBlue", new Vector2(24.31f, 56.63f), .66f);
+            DesignPackWorldBuilder.PlaceArt(transform, "Temple processional flags and incised tide seal",
+                "MapDesignAdditions/TideTempleProcessionalPavingV1",
+                new Rect(25.98f, 51.64f, 5.04f, 7.42f), spriteLit, CourtOrder - 4).color = baseStone;
+            BuildTempleStair("Tide Temple south processional stair", new Rect(26.62f, 50f, 3.76f, 1.96f),
+                new Color(.83f, .90f, .94f));
+            TempleBorder("Salt-stained slate on the western apron", "Environment/RockLarge", new Vector2(22.77f, 56.55f), .91f);
+            TempleBorder("West court blooms between flagstones", "Environment/FlowerBlue", new Vector2(23.14f, 57.55f), .56f);
             TempleBorder("White flowers below the western podium", "Environment/FlowerWhite", new Vector2(21.18f, 59.15f), .71f);
             TempleBorder("East remnant of the temple foundation", "Environment/RockLarge", new Vector2(30.77f, 58.13f), 1.26f);
             TempleBorder("Temple east foundation flowers", "MapDesignAdditions/ForestGlowFlowers", new Vector2(31.12f, 57.67f), .75f);

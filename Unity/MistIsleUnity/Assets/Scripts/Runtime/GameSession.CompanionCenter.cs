@@ -15,6 +15,8 @@ namespace MistIsle.Runtime
         public const int ForestNurseryCompostSeconds = 120;
         public const int ForestNurseryExperience = 24;
         public const int ForestNurseryBond = 6;
+        public const int TideKelpExperience = 8;
+        public const int TideKelpBond = 2;
         public const int ForestNurserySeedReturn = 1;
         internal const string ForestNurseryClue = "M02_RESTORED_CLEARING";
         internal static readonly int[] CollectionTargets = { 3, 6, 12, 18 };
@@ -149,6 +151,26 @@ namespace MistIsle.Runtime
             Inventory.Add("pollen", ForestNurserySeedReturn);
             Progress.nurseryPlots.Remove(plot);
             FinishCenterAction(growth + "留种：花粉 ×" + ForestNurserySeedReturn + "。");
+        }
+
+        public string TideKelpCareRequirement(CreatureInstance creature)
+        {
+            if (creature == null || !Party.Members.Contains(creature)) return "请选择随身伙伴";
+            if (creature.level >= GrowthRules.LevelCap && creature.bond >= 100) return "成长已满";
+            return Inventory.GetCount(GameCatalog.TideKelpId) > 0 ? null : "缺少浅湾潮藻";
+        }
+
+        public void FeedTideKelp(string instanceId)
+        {
+            if (Panel != GamePanel.Party || Battle != null) return;
+            var creature = Party.Members.FirstOrDefault(member => member.instanceId == instanceId);
+            string requirement = TideKelpCareRequirement(creature);
+            if (requirement != null) { Notify(requirement); return; }
+            if (!Inventory.TryConsume(GameCatalog.TideKelpId)) return;
+            string growth = GrantCareGrowth(creature, TideKelpExperience, TideKelpBond, "吃下了浅湾潮藻");
+            PlaySound("pickup");
+            Notify(growth);
+            Save(false);
         }
 
         private string GrantCareGrowth(CreatureInstance creature, int experience, int bond, string activity)
