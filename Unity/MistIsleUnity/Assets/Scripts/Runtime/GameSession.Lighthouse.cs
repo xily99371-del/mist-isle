@@ -35,6 +35,8 @@ namespace MistIsle.Runtime
                 ? "伙伴带伤。可去西侧半山篝火休息、登记回返点，也可继续上共鸣广场。" : null;
         internal bool LighthouseWestRelayRestored => Progress.storyFlags.Contains(LighthouseWestRelayRestoredFlag);
         internal bool LighthouseWestRelayInscriptionRead => Progress.storyFlags.Contains("M04_FORECOURT");
+        internal bool LighthouseUpperCacheTaken => Progress.openedChestIds.Contains(DesignPackNarrative.LighthouseUpperCache);
+        public bool LighthouseUpperCacheKnown => LighthouseUpperCacheTaken || Progress.storyFlags.Contains(DesignPackNarrative.LighthouseForecourt);
         internal int LighthouseInsertedSeals => InsertedSealCount();
         internal bool AtLighthouseCampfire => Panel == GamePanel.Campfire && Progress.roomId == "lighthouse-0"
             && Vector2.Distance(motor.transform.position, World.GetLandmarkPosition(DesignPackLighthouseGeometry.HalfwayCamp)) <= 2.1f;
@@ -135,7 +137,10 @@ namespace MistIsle.Runtime
 
             Vector2 foot = (Vector2)PlayerTransform.position - DesignPackCatalog.GetMap("M04").Origin;
             if (foot.y >= 57f) return "先走塔顶南侧的石阶下到前庭，再向东绕行。";
-            if (foot.y >= 50f && foot.x < 55.5f) return "在前庭向右转，沿暖灯绕过圆庭，到东崖回梯下山。";
+            if (foot.y >= 50f && foot.x < 55.5f)
+                return LighthouseUpperCacheKnown && !LighthouseUpperCacheTaken
+                    ? "在前庭向右转，走东崖回梯下山。途中可去东侧石台取守灯人遗物。"
+                    : "在前庭向右转，沿暖灯绕过圆庭，到东崖回梯下山。";
             if (foot.x >= 55.5f && foot.y >= 46.5f) return "东崖回梯已通。沿暖灯往南下阶，接上东回廊。";
             if (foot.x >= 54f && foot.y >= 37f)
                 return Progress.storyFlags.Contains(DesignPackLighthouseGeometry.EastLookout)

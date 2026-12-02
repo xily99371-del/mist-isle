@@ -5,7 +5,7 @@ namespace MistIsle.World
     internal static class DesignPackLighthouseEffects
     {
         internal static void BuildThreshold(DesignPackLighthouseScene scene, Transform sealedPath,
-            Transform revealedPath, Material spriteLit)
+            Transform revealedPath)
         {
             var opening = DesignPackLighthouseGeometry.FinalOpening;
             var vapor = new DesignPackSurfaceMesh();
@@ -15,13 +15,14 @@ namespace MistIsle.World
             DesignPackLighthouseScene.PointLight(sealedPath, "Violet reflection across the blocked stair",
                 opening.center, new Color(.60f, .46f, .96f), 4.65f, .38f);
 
-            foreach (float edge in new[] { opening.xMin, opening.xMax })
+            foreach (float x in new[] { 37.45f, 42.55f })
             {
-                Vector2 foot = new Vector2(edge, opening.yMin - .48f);
-                DesignPackWorldBuilder.PlaceArt(scene.StageRoot, "Threshold stair lantern",
-                    "Environment/Lantern", new Rect(foot.x - .44f, foot.y, .88f, 1.47f), spriteLit, -5660);
+                // Both lamps stand on the upper landing, behind the front coping.
+                var foot = new Vector2(x, 59.28f);
+                scene.SpriteProp("Threshold stair lantern", "MapDesignAdditions/ForestSouthLanternPierV1", foot, 1.62f);
+                scene.Foundation("Threshold lantern base", foot + Vector2.up * .11f, new Vector2(.50f, .23f));
                 DesignPackLighthouseScene.PointLight(revealedPath, "Lantern reveals the summit steps",
-                    foot + new Vector2(.18f, .99f), new Color(1f, .78f, .45f), 3.65f, .58f);
+                    foot + Vector2.up * 1.18f, new Color(1f, .78f, .45f), 3.65f, .58f);
             }
         }
 

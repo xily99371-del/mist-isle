@@ -1,0 +1,12 @@
+{
+    "tool":  "Built-in ImageGen",
+    "usage":  "M04_UPPER_CACHE",
+    "source":  "Assets/Art/MapDesignAdditions/Source/LighthouseKeeperCofferV1-source.png",
+    "sourceSha256":  "61C279371A720C19685C909CD124BF3D1100FCF440C4CBE2798EEA45868B16E2",
+    "prompt":  "Create one production animation asset for an original 2D pixel JRPG: a horizontal strip of exactly two sequential frames of the SAME lighthouse keeper\u0027s relic coffer, left closed and right open and visibly empty. Genuine transparent background around each, broad clear gap. Both boxes face the camera straight on from a slightly overhead 3/4 RPG walking view. Identical dark plum wood body, warm gold brass banding and small engraved eight-point compass clasp on the front, dark indigo enamel lid with ivory rim. In second frame lid hinged upright, dark empty interior, SAME front feet, same viewpoint, same body width, same baseline. Bold, readable hand-placed pixel clusters, restrained 16-bit palette with crisp dark-violet edges, light upper left. Detailed enough to read around 80 pixels wide. Flat pixel sprite with actual materials and warm tiny glints. No text, no glow beyond silhouette, no ground, no plinth, no cast shadow, no treasure spilling out, no other objects. Both sprites isolated with ample transparent space, complete uncropped outlines.",
+    "processing":  "Split the two states at the sheet midpoint, crop to alpha \u003e= 128 bounds, scale each to 96 pixels wide with box filtering and apply a 128 alpha threshold. Both use bottom-center pivot, 64 PPU, point filtering, no mipmaps and no texture compression.",
+    "runtime":  [
+                    "Assets/Resources/Art/MapDesignAdditions/LighthouseKeeperCofferClosedV1.png",
+                    "Assets/Resources/Art/MapDesignAdditions/LighthouseKeeperCofferOpenV1.png"
+                ]
+}

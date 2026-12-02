@@ -178,7 +178,7 @@ namespace MistIsle.World
 
             var threshold = Barrier("Final arena veiled threshold", DesignPackLighthouseGeometry.FinalOpening);
             var revealed = Child(transform, "Summit path revealed by the fourth trial");
-            DesignPackLighthouseEffects.BuildThreshold(this, threshold, revealed, spriteLit);
+            DesignPackLighthouseEffects.BuildThreshold(this, threshold, revealed);
             revealed.gameObject.SetActive(false);
             layout.RegisterField(DesignPackLighthouseGeometry.Threshold, threshold.gameObject, null, revealed.gameObject);
 

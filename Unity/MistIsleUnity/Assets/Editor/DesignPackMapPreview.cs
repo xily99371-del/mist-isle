@@ -219,6 +219,7 @@ namespace MistIsle.Editor
             Shot("summit-ascent-open", new Vector2(40, 55.6f));
             Shot("summit-west-bearing", new Vector2(35.85f, 56.55f));
             Shot("summit-east-bearing", new Vector2(44.15f, 56.55f));
+            Shot("forecourt-reliquary", new Vector2(47.6f, 54.1f));
             Shot("summit-traveler-scale", new Vector2(40, 60.65f));
             camera.orthographicSize = 10.5f;
             Shot("observer-final-arena", new Vector2(40, 65.4f));

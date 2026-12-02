@@ -16,6 +16,8 @@ namespace MistIsle.Runtime
         private readonly Dictionary<string, RenderTexture> mapTextures = new Dictionary<string, RenderTexture>();
         private Camera chartCamera;
         private GUIStyle mapPinLabel;
+        private Color LighthouseUpperCacheColor => Session.LighthouseUpperCacheTaken
+            ? new Color(.76f, .79f, .81f) : new Color(1f, .65f, .84f);
         private static readonly Color HabitatPinColor = new Color(.83f, .66f, 1f);
         private static readonly Color ReturnTrailColor = new Color(.77f, .58f, 1f);
         private static readonly Color WaypointPinColor = new Color(1f, .56f, .44f);
@@ -792,6 +794,13 @@ namespace MistIsle.Runtime
                     + (returnOpen ? "　紫色虚线：东阶回程" : "")
                     + (westStairKnown ? "\n橙色虚线 · " + (knowWesternGallery ? "半山石阶与西廊旧路" : "半山通往西廊的石阶") : "")
                     + "\n" + WaypointLegend, small);
+            if (revealed && Session.LighthouseUpperCacheKnown)
+            {
+                DrawRule(new Rect(165, 601, 12, 12), ink);
+                DrawRule(new Rect(167, 603, 8, 8), LighthouseUpperCacheColor);
+                GUI.Label(new Rect(184, 592, 367, 30), "前庭东侧 · 守灯人遗物箱 · "
+                    + (Session.LighthouseUpperCacheTaken ? "已领" : "未取"), small);
+            }
         }
 
         private void DrawLighthouseLandmarks(Rect mapRect, Rect bounds, bool westStairKnown)
@@ -838,9 +847,9 @@ namespace MistIsle.Runtime
                 DrawNamedPin(mapRect, bounds, plaza.Position, "共鸣广场 · " + seals + "/3", surveyed, 15f);
             if (DesignPackCatalog.TryGetInteraction(DesignPackLighthouseGeometry.Gate, out var gate))
                 DrawNamedPin(mapRect, bounds, gate.Position, doorOpen ? "三印之门 · 已开启"
-                    : seals == 3 ? "三印之门 · 可开启" : "三印之门", surveyed, -12f);
-            if (doorOpen)
-                DrawChartLandmark(mapRect, bounds, "M04_LIGHTHOUSE_FORECOURT", surveyed);
+                    : seals == 3 ? "三印之门 · 可开启" : "三印之门", surveyed, Session.LighthouseUpperCacheKnown ? -2f : -12f);
+            if (doorOpen && DesignPackCatalog.TryGetInteraction(DesignPackNarrative.LighthouseForecourt, out var forecourt))
+                DrawNamedPin(mapRect, bounds, forecourt.Position, forecourt.DisplayName, surveyed, westOfPin: Session.LighthouseUpperCacheKnown);
             if (Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Threshold))
                 DrawChartLandmark(mapRect, bounds, "M04_FINAL_ARENA", surveyed);
             if (Session.Progress.storyFlags.Contains(DesignPackNarrative.LighthouseEastLookout)
@@ -850,6 +859,11 @@ namespace MistIsle.Runtime
                 var cacheColor = taken ? new Color(.77f, .82f, .85f) : new Color(.54f, 1f, .63f);
                 DrawNamedPin(mapRect, bounds, cache.Position, taken ? "东瞭望台补给 · 已领" : "东瞭望台补给 · 未取", cacheColor);
             }
+            if (Session.LighthouseUpperCacheKnown && DesignPackCatalog.TryGetInteraction(DesignPackNarrative.LighthouseUpperCache, out var relic))
+            {
+                MapDot(mapRect, bounds, relic.Position, ink, 10f);
+                MapDot(mapRect, bounds, relic.Position, LighthouseUpperCacheColor, 6f);
+            }
         }
 
         private void DrawChartLandmark(Rect mapRect, Rect bounds, string id, Color color)
@@ -858,7 +872,8 @@ namespace MistIsle.Runtime
             DrawNamedPin(mapRect, bounds, landmark.Position, landmark.DisplayName, color);
         }
 
-        private void DrawNamedPin(Rect mapRect, Rect bounds, Vector2 point, string name, Color color, float labelShiftY = 0f)
+        private void DrawNamedPin(Rect mapRect, Rect bounds, Vector2 point, string name, Color color, float labelShiftY = 0f,
+            bool westOfPin = false)
         {
             if (mapPinLabel == null)
                 mapPinLabel = new GUIStyle(small) {
@@ -868,7 +883,8 @@ namespace MistIsle.Runtime
             Vector2 pixel = MapPoint(mapRect, bounds, point);
             var label = new GUIContent(name);
             float width = mapPinLabel.CalcSize(label).x + 10f;
-            var backing = new Rect(Mathf.Clamp(pixel.x + 8f, mapRect.xMin, mapRect.xMax - width),
+            float x = westOfPin ? pixel.x - 8f - width : pixel.x + 8f;
+            var backing = new Rect(Mathf.Clamp(x, mapRect.xMin, mapRect.xMax - width),
                 Mathf.Clamp(pixel.y - 10f + labelShiftY, mapRect.yMin, mapRect.yMax - 20f), width, 20f);
             DrawRule(backing, new Color(.095f, .12f, .17f, .91f));
             GUI.Label(new Rect(backing.x + 5f, backing.y, backing.width - 5f, backing.height), label, mapPinLabel);
@@ -890,7 +906,8 @@ namespace MistIsle.Runtime
             var landing = MapPoint(mapRect, bounds, region.Origin + DesignPackLighthouseGeometry.SouthLandingTrail[1]);
             DrawChartDashes(previous, landing, ReturnTrailColor);
             DrawChartDashes(landing, MapPoint(mapRect, bounds, region.Spawn), ReturnTrailColor);
-            DrawNamedPin(mapRect, bounds, region.Origin + summitStair, "塔顶南阶", ReturnTrailColor, 16f);
+            DrawNamedPin(mapRect, bounds, region.Origin + summitStair, "塔顶南阶", ReturnTrailColor,
+                Session.LighthouseUpperCacheKnown ? -12f : 16f, westOfPin: Session.LighthouseUpperCacheKnown);
             DrawNamedPin(mapRect, bounds, region.Origin + DesignPackLighthouseGeometry.ReturnTrail[2],
                 "东崖回梯", ReturnTrailColor, -16f);
         }

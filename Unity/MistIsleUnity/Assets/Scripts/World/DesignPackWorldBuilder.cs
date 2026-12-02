@@ -498,6 +498,18 @@ namespace MistIsle.World
                 }
                 string prompt = node.Id == DesignPackCompanionCenter.DoorIn ? "储物棚 · 伙伴中心入口" : node.DisplayName;
                 var interaction = Interaction(layers["Triggers"], layout, node.Kind, node.Id, prompt, local, .6f, onInteract, visual);
+                if (node.Id == DesignPackLighthouseGeometry.UpperCache)
+                {
+                    var open = art.Get("MapDesignAdditions/LighthouseKeeperCofferOpenV1");
+                    float openHeight = visual.transform.localScale.y * open.bounds.size.y;
+                    interaction.SetCollectedVisual(Prop(layers["Objects"], node.Id + "_Open", open, local, openHeight, art.Material));
+                    var baseStone = new Rect(local.x - 1.60f, local.y - .66f, 3.20f, 1.44f);
+                    PlaceArt(layers["PropsBack"], "Forecourt reliquary plinth", "MapDesignAdditions/WayfinderPlinthV1",
+                        baseStone, art.Material, -30975);
+                    var body = Box(layers["Collision"], "Foundation-Forecourt relic coffer", local + Vector2.up * .20f,
+                        new Vector2(1.37f, .40f));
+                    interaction.RegisterInteractionBody(body);
+                }
                 DesignPackWorldConsequences.DecorateRecord(interaction.transform, node);
                 if (node.Id == "M00_NOTICE")
                 {

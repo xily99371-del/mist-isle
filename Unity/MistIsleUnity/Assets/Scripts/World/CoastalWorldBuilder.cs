@@ -1127,6 +1127,7 @@ namespace MistIsle.World
     {
         private Action<string, string> callback;
         private GameObject visual;
+        private GameObject collectedVisual;
         private readonly HashSet<Collider2D> interactionBodies=new HashSet<Collider2D>();
         public string Kind { get; private set; }
         public string Id { get; private set; }
@@ -1141,12 +1142,18 @@ namespace MistIsle.World
         public bool OwnsCollider(Collider2D collider) => collider!=null &&
             (interactionBodies.Contains(collider)||collider.transform==transform||collider.transform.IsChildOf(transform));
         public void Collect() => SetAvailable(false);
+        internal void SetCollectedVisual(GameObject representation)
+        {
+            collectedVisual = representation;
+            collectedVisual.SetActive(!CanInteract);
+        }
         public void SetAvailable(bool available)
         {
             CanInteract = available;
             var shape = GetComponent<Collider2D>();
             if (shape != null) shape.enabled = available;
             if (visual != null) visual.SetActive(available);
+            if (collectedVisual != null) collectedVisual.SetActive(!available);
         }
     }
 }

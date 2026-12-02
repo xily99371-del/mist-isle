@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MistIsle.World
@@ -6,6 +7,7 @@ namespace MistIsle.World
     {
         private const string Art = "MapDesignAdditions/";
         private const int CourtOrder = -30995;
+        private static readonly Rect DaisArea = new Rect(29.40f, 56.86f, 21.20f, 8.03f);
         private static readonly Color SaltedStone = new Color(.95f, .92f, .99f);
         private static readonly Color Slate = new Color(.75f, .82f, .94f);
 
@@ -25,9 +27,7 @@ namespace MistIsle.World
             var lantern = Resources.Load<Sprite>("Art/" + Art + "ForestSouthLanternPierV1");
             var lampColor = new Color(1f, .83f, .60f);
 
-            // The two upper lamps sit on the existing blocked stone shoulders. The next two pick up the east turn from the bottom tread.
-            AddLamp("West lamp on the summit stair cheek", new Vector2(35.68f, 59f), 1.62f);
-            AddLamp("East lamp on the summit stair cheek", new Vector2(44.32f, 59f), 1.62f);
+            // The threshold lamps already light the upper landing after the fourth trial.
             AddLamp("Forecourt east-turn lamp below the stair", new Vector2(43.72f, 55.78f), 1.54f);
             AddLamp("Forecourt lamp leading to the eastern descent", new Vector2(49.95f, 54.83f), 1.54f);
 
@@ -142,7 +142,7 @@ namespace MistIsle.World
             scene.Draw(stage, "Summit stone resting on the visible cliff shoulders", shade, 13, CourtOrder - 7);
 
             Place(stage, spriteLit, "Walkable summit ring and carved lighthouse compass", "LighthouseSummitDaisV1",
-                new Rect(29.40f, 56.86f, 21.20f, 8.03f), Color.white, CourtOrder - 4);
+                DaisArea, Color.white, CourtOrder - 4);
             Place(stage, spriteLit, "Footing connecting the west cloister to exposed rock", "TidewindCacheTerraceV1",
                 new Rect(27.90f, 59.68f, 7.61f, 2.63f), SaltedStone, CourtOrder - 6);
             Place(stage, spriteLit, "Footing connecting the east cloister to exposed rock", "TidewindCacheTerraceV1",
@@ -164,40 +164,71 @@ namespace MistIsle.World
                 new Vector2(35.35f, 57.42f), new Vector2(37.15f, 57.07f)
             };
             float[] depth = { .47f, .84f, 1.06f, 1.18f, .99f };
-            var ashlar = new DesignPackSurfaceMesh();
-            var joints = new DesignPackSurfaceMesh();
+            // Rows in the original 394 px painting delimit the visible lower edge of its masonry.
+            float[] sampleX = { 29.58f, 30.2f, 31.33f, 32.1f, 33.36f, 34.4f, 35.35f, 36.1f, 37.15f };
+            int[] westRows = { 273, 304, 341, 352, 370, 378, 385, 389, 392 };
+            int[] eastRows = { 272, 306, 338, 354, 370, 378, 386, 389, 392 };
+            var original = Resources.Load<Sprite>("Art/" + Art + "LighthouseSummitDaisV1");
+            Rect pixels = original.rect;
+            var stone = new DesignPackSurfaceMesh();
+            var stoneUv = new List<Vector2>();
             var shadow = new DesignPackSurfaceMesh();
             foreach (int side in new[] { -1, 1 })
             {
-                var crown = new Vector2[arc.Length];
                 var toe = new Vector2[arc.Length];
                 for (int i = 0; i < arc.Length; i++)
                 {
-                    crown[i] = side < 0 ? arc[i] : new Vector2(80f - arc[i].x, arc[i].y + .04f);
-                    toe[i] = crown[i] - Vector2.up * depth[i];
+                    var crown = side < 0 ? arc[i] : new Vector2(80f - arc[i].x, arc[i].y + .04f);
+                    toe[i] = crown - Vector2.up * depth[i];
                 }
-                for (int i = 1; i < arc.Length; i++)
+
+                int[] sourceRows = side < 0 ? westRows : eastRows;
+                var previous = FromPaintedEdge(0, 0);
+                for (int i = 1; i < sampleX.Length; i++)
                 {
-                    Course(i, 0f, .16f, new Color(.42f, .43f, .56f));
-                    Course(i, .16f, .47f, new Color(.65f, .65f, .76f));
-                    Course(i, .49f, .86f, new Color(.78f, .76f, .88f));
-                    Course(i, .86f, 1f, new Color(.92f, .88f, .95f));
-                    joints.Quad(Vector2.Lerp(toe[i - 1], crown[i - 1], .465f), Vector2.Lerp(toe[i], crown[i], .465f),
-                        Vector2.Lerp(toe[i], crown[i], .495f), Vector2.Lerp(toe[i - 1], crown[i - 1], .495f),
-                        new Color(.49f, .50f, .62f));
+                    var current = FromPaintedEdge(i, (i - 1) / 2);
+                    stone.Quad(previous.Foot, current.Foot, current.Lip, previous.Lip, Color.white);
+                    stoneUv.Add(previous.LowerUv);
+                    stoneUv.Add(current.LowerUv);
+                    stoneUv.Add(current.UpperUv);
+                    stoneUv.Add(previous.UpperUv);
+                    previous = current;
                 }
-                // The foot trace sits against the visible riser and leaves the existing east turn below it.
+                // Match the visible footing to the tested collider without filling the open center tread.
                 DesignPackWorldBuilder.Edge(scene.SolidRoot, side < 0 ? "West summit retaining wing" : "East summit retaining wing", toe);
                 shadow.Disc(new Vector2(40f + side * 6.05f, 56.67f), new Vector2(3.30f, .70f),
                     new Color(.19f, .21f, .32f, .51f));
 
-                void Course(int i, float bottom, float top, Color tint)
-                    => ashlar.Quad(Vector2.Lerp(toe[i - 1], crown[i - 1], bottom), Vector2.Lerp(toe[i], crown[i], bottom),
-                        Vector2.Lerp(toe[i], crown[i], top), Vector2.Lerp(toe[i - 1], crown[i - 1], top), tint);
+                (Vector2 Foot, Vector2 Lip, Vector2 LowerUv, Vector2 UpperUv) FromPaintedEdge(int index, int interval)
+                {
+                    float interpolation = Mathf.InverseLerp(arc[interval].x, arc[interval + 1].x, sampleX[index]);
+                    Vector2 foot = Vector2.Lerp(toe[interval], toe[interval + 1], interpolation);
+                    float column = Mathf.InverseLerp(DaisArea.xMin, DaisArea.xMax, foot.x);
+                    float bottom = (393.5f - sourceRows[index]) / 394f;
+                    var lip = new Vector2(foot.x, DaisArea.yMin + DaisArea.height * bottom + .18f);
+                    float sourceBand = Mathf.Clamp((lip.y - foot.y) / DaisArea.height, .045f, .15f);
+                    return (foot, lip, AtlasUv(column, bottom), AtlasUv(column, bottom + sourceBand));
+                }
             }
-            scene.Draw(scene.StageRoot, "Ashlar carried down to the two summit cliff shoulders", ashlar, 2, CourtOrder - 8);
-            scene.Draw(scene.StageRoot, "Recessed joints below the summit stone lip", joints, 2, CourtOrder - 8);
+
+            const string footingName = "Original summit ashlar bonded to the two retaining feet";
+            var mesh = stone.Create(footingName);
+            mesh.SetUVs(0, stoneUv);
+            scene.TrackAsset(mesh);
+            var material = new Material(Resources.Load<Shader>("Art/MapDesignAdditions/RuinsMasonry")) { name = footingName };
+            material.SetFloat("_Mode", 14);
+            material.SetTexture("_Stone", original.texture);
+            scene.TrackAsset(material);
+            var foundation = new GameObject(footingName, typeof(MeshFilter), typeof(MeshRenderer));
+            foundation.transform.SetParent(scene.StageRoot, false);
+            foundation.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = foundation.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.sortingOrder = CourtOrder - 8;
             scene.Draw(scene.StageRoot, "Contact shade at the foot of the summit retaining wings", shadow, 13, CourtOrder - 7);
+
+            Vector2 AtlasUv(float x, float y) => new Vector2((pixels.x + x * pixels.width) / original.texture.width,
+                (pixels.y + y * pixels.height) / original.texture.height);
         }
 
         private static SpriteRenderer Place(Transform parent, Material lit, string name, string asset, Rect area, Color tint, int order)

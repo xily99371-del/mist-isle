@@ -2,7 +2,7 @@
 
 目标：第一章完整版，18–24 个可收集形态、四枚封印、观测者终局与初始伙伴超进化；60–90 分钟为尚待实际游玩验证的目标。
 
-当前分支为 **unity/design-pack-world**。本地 **0.4.72** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.72/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.72-20261202.zip`。完整地图包和第一章仍待逐区制作及验收。
+当前分支为 **unity/design-pack-world**。本地 **0.4.73** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.73/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.73-20261202.zip`。完整地图包和第一章仍待逐区制作及验收。
 
 ## 已接入的内容
 
@@ -43,6 +43,14 @@
 Unity 独立产品名与 persistentDataPath，**本轮仍为schema 4 / mapContentVersion 1**，原美术与既有迁移档保留。支持schema1/2/3迁移，保留队伍、寄存、封印、背包和开场进度；旧18房绝对坐标切到相应新图安全入口。迁移前原文件另存内容寻址 `.before-map-v1.*.history`，不被后续自动存档备份轮换抹去。当前格式保存采集刷新时刻、故事交接、到访图和一次性宝箱；中断的成功剧情可重播而不重复奖励。超额伙伴转寄存、坏档备份回退、未来版本拒读及新旅程归档继续保留。
 
 原 C/raylib v3.0.1 源码、发行文件与二进制旧档保持隔离。所有新内容均在 Unity/MistIsleUnity；当前工作分支unity/design-pack-world继承开场返工分支，未经用户另行授权不合并main。
+
+## 0.4.73 灯塔前庭的守灯人遗物
+
+前庭勘记留下守灯人的换班习惯。读完后航图会标出东侧遗物箱，旅人也可以直接发现它。箱子置于低石台上，领取后保持开盖，箱身脚下有独立碰撞。第四试炼前即可取得灯塔遗物，读档会恢复勘记、航图和开箱外观。遗物箱美术来源、两帧的游戏路径和制作提示见 [素材记录](ArtProvenance/LIGHTHOUSE_FORECOURT_RELIC.json)。
+
+塔顶圆台两翼向下延续原图的石砖和苔痕，直到实际挡边。阶口石灯立在上层平台，第四试炼开放通道时点亮。灯塔复明后，前庭向东的路灯再点亮，引导下山。
+
+Windows x64 最终构建通过 234 项 EditMode 和 14 项定向 PlayMode。两份真实旧档分别验证战前开箱、重启重读，以及通关后塔顶两翼四处挡边、中央石阶和返程至潮汐遗迹。箱中既有的 20 枚共鸣贝、1 个共鸣捕获器和 1 件灯塔遗物各领取一次。实拍与报告位于 `Builds/Verification/20261202-design-0473/native`。
 
 ## 0.4.72 灯塔台地、半山锚点与三印航图
 

@@ -24,6 +24,8 @@ namespace MistIsle.Tests
         private const string HalfwayCamp = "M04_CAMP";
         private const string EastLookout = "M04_EAST_LOOKOUT";
         private const string EastCache = "M04_EAST_LOOKOUT_CACHE";
+        private const string Forecourt = "M04_LIGHTHOUSE_FORECOURT";
+        private const string UpperCache = "M04_UPPER_CACHE";
         private const string WestRelay = "M04_WEST_RELAY";
         private const string WestRelayFlag = "lighthouse:west-relay-restored";
         private GameObject root;
@@ -569,6 +571,83 @@ namespace MistIsle.Tests
             Assert.That(session.Battle, Is.Null, "The compatibility path skipped its final introduction.");
             yield return OpeningTestDriver.FinishDialogue(session);
             Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.FinalBoss));
+        }
+
+        [UnityTest]
+        public IEnumerator TheForecourtRecordChartsAnOptionalRelicBeforeTheFourthTrial()
+        {
+            session.Progress.completedFieldIds.Add(Gate);
+            session.Save(false);
+            yield return Restart();
+            Assert.That(session.LighthouseUpperCacheKnown, Is.False);
+            Assert.That(session.World.IsFieldOpen(Return), Is.False);
+            int relics = session.Inventory.GetCount("lighthouse-relic");
+            yield return TapWorld(Forecourt);
+            Assert.That(session.DialogueText, Does.Contain("前庭东侧石台"));
+            yield return new WaitForSecondsRealtime(.18f);
+            session.AdvanceDialogue();
+            Assert.That(session.DialogueText, Does.Contain("记在航图"));
+            Assert.That(session.LighthouseUpperCacheKnown, Is.False, "The marker belongs to the finished record.");
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.LighthouseUpperCacheKnown, Is.True);
+            Assert.That(session.Objective, Does.Contain("第四试炼"));
+            var objects = stage.transform.parent.Find("Objects");
+            Assert.That(objects.Find(UpperCache + "_Chest").gameObject.activeSelf, Is.True);
+            Assert.That(objects.Find(UpperCache + "_Open").gameObject.activeSelf, Is.False);
+            yield return WalkLocal(new Vector2(40f, 53f), new Vector2(45f, 54.95f), new Vector2(45.8f, 52.6f), new Vector2(47.6f, 52.6f));
+            yield return TapNearby(UpperCache);
+            Assert.That(session.Progress.openedChestIds, Does.Contain(UpperCache));
+            Assert.That(session.Inventory.GetCount("lighthouse-relic"), Is.EqualTo(relics + 1));
+            Assert.That(session.World.IsFieldOpen(SummitThreshold), Is.False);
+            Assert.That(session.World.IsFieldOpen(Return), Is.False);
+            Assert.That(session.Objective, Does.Contain("第四试炼"));
+            yield return Restart();
+            var spent = session.World.Interactions.Single(item => item.Id == UpperCache);
+            objects = stage.transform.parent.Find("Objects");
+            Assert.That(objects.Find(UpperCache + "_Chest").gameObject.activeSelf, Is.False);
+            Assert.That(objects.Find(UpperCache + "_Open").gameObject.activeSelf, Is.True);
+            var foot = stage.transform.parent.Find("Collision/Foundation-Forecourt relic coffer").GetComponent<BoxCollider2D>();
+            Assert.That(foot.enabled && spent.OwnsCollider(foot), Is.True);
+            Assert.That(spent.CanInteract, Is.False);
+            spent.Interact();
+            Assert.That(session.Inventory.GetCount("lighthouse-relic"), Is.EqualTo(relics + 1));
+            yield return TapWorld(Forecourt);
+            yield return new WaitForSecondsRealtime(.18f);
+            session.AdvanceDialogue();
+            Assert.That(session.DialogueText, Does.Contain("遗物已经收好"));
+            yield return OpeningTestDriver.FinishDialogue(session);
+        }
+
+        [UnityTest]
+        public IEnumerator OldForecourtRecordsAndOldOpenedRelicChestsRestoreTheRightReturnGuidance()
+        {
+            session.Progress.completedFieldIds.Add(Gate);
+            session.Progress.seals.RecordGuardianVictory("lighthouse-warden");
+            session.Progress.chapterCompleted = true;
+            session.Progress.storyFlags.Add(Forecourt);
+            session.Inventory.Add("lighthouse-relic", 3);
+            MoveTo(LighthousePoint(new Vector2(45f, 55f)));
+            session.Save(false);
+            yield return Restart();
+            Assert.That(session.LighthouseUpperCacheKnown, Is.True, "An older forecourt record already counts as a discovery.");
+            Assert.That(session.Objective, Does.Contain("东崖回梯").And.Contain("可去东侧石台"));
+            Assert.That(session.Progress.openedChestIds, Does.Not.Contain(UpperCache));
+            yield return WalkLocal(new Vector2(45.8f, 52.6f), new Vector2(47.6f, 52.6f));
+            yield return TapNearby(UpperCache);
+            Assert.That(session.Objective, Does.Contain("东崖回梯").And.Not.Contain("遗物"));
+            Assert.That(session.Inventory.GetCount("lighthouse-relic"), Is.EqualTo(4));
+
+            // Older versions allowed the chest to be found without ever reading the record.
+            session.Progress.storyFlags.Remove(Forecourt);
+            session.Save(false);
+            yield return Restart();
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain(Forecourt));
+            Assert.That(session.LighthouseUpperCacheKnown, Is.True);
+            Assert.That(session.World.Interactions.Single(item => item.Id == UpperCache).CanInteract, Is.False);
+            Assert.That(session.Inventory.GetCount("lighthouse-relic"), Is.EqualTo(4));
+            yield return WalkLocal(new Vector2(49.5f, 54f), new Vector2(53f, 53.65f), new Vector2(58.5f, 51f),
+                new Vector2(58.5f, 46.8f));
+            Assert.That(session.Objective, Does.Contain("往南下阶").And.Not.Contain("遗物"));
         }
 
         [UnityTest]

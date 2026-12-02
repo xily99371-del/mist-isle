@@ -641,8 +641,9 @@ namespace MistIsle.Tests
             Assert.That(summitReturn.activeInHierarchy, Is.False, "The fourth trial opens the summit without lighting the return lamps.");
             Assert.That(layout.SetFieldOpen("M04_RETURN_STAIRS", true), Is.True);
             stage.SetRecovered(true);
-            Assert.That(summitReturn.GetComponentsInChildren<SpriteRenderer>(), Has.Length.EqualTo(4));
-            Assert.That(summitReturn.GetComponentsInChildren<Light2D>(), Has.Length.EqualTo(4));
+            Assert.That(summitReturn.GetComponentsInChildren<SpriteRenderer>(), Has.Length.EqualTo(2));
+            Assert.That(summitReturn.GetComponentsInChildren<Light2D>(), Has.Length.EqualTo(2));
+            Assert.That(stage.GetComponentsInChildren<Light2D>().Count(light => light.name == "Lantern reveals the summit steps"), Is.EqualTo(2));
             var route = new[] { new Vector2(40, 59), new Vector2(40, 56), new Vector2(45, 55),
                 new Vector2(53, 53.65f), new Vector2(58.5f, 51), new Vector2(58.5f, 46),
                 new Vector2(57, 39), new Vector2(52, 34), new Vector2(52, 29), new Vector2(48, 23),

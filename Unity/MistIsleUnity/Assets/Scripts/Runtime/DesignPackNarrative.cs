@@ -9,6 +9,8 @@ namespace MistIsle.Runtime
     {
         internal const string HomecomingReply = "chapter:reply-sent";
         internal const string LighthouseEastLookout = DesignPackLighthouseGeometry.EastLookout;
+        internal const string LighthouseForecourt = "M04_LIGHTHOUSE_FORECOURT";
+        internal const string LighthouseUpperCache = DesignPackLighthouseGeometry.UpperCache;
         internal const string CampShellSign = "M00_SHELL_PATH_SIGN";
         internal const string CampBerrySpot = "小院西南边靠篝火一侧的粉花灌木";
         internal const string CampDewSpot = "小院南边略偏东的蓝花";
@@ -307,9 +309,7 @@ namespace MistIsle.Runtime
                 case "M04_THREE_SEAL_GATE": return Lines(
                     L("narrator", "三印之门的纹路连成一线，通往灯塔前庭的道路让开了。印槽旁最后一行字是：‘见证有效，请接受守望者的最终核验。’"),
                     L("traveler", "门开了。还有观测者的第四试炼，我们一起去。"));
-                case "M04_LIGHTHOUSE_FORECOURT": return Lines(
-                    L("narrator", "灯塔前庭的光环同时映出三枚封印。其后的旧装置仍在检查所有靠近灯芯的回响，这里是观测者核验同行者的地方。"),
-                    L("traveler", "一路上都有人在替我们守住来路。现在轮到我们把承诺带过去了。"));
+                case LighthouseForecourt: return LighthouseForecourtNotes(false, false);
                 case "M04_FINAL_ARENA": return Lines(
                     L("narrator", "灯芯的声音在最终战场上回旋，几乎盖过了身边的脚步。最初的伙伴仍贴近你的身侧，等你看向它。"),
                     L("traveler", "无论它的回响多响，我都会听你的回应。准备好了，我们就一起往前。"));
@@ -319,10 +319,11 @@ namespace MistIsle.Runtime
         }
 
         public static StoryLine[] Observe(string stablePoiId, SealProgression seals, bool completed, bool replySent = false,
-            bool westRelayRestored = false)
+            bool westRelayRestored = false, bool upperCacheTaken = false)
         {
             if (stablePoiId == "M00_NOTICE") return Notice(seals, completed, replySent);
             if (stablePoiId == DesignPackRuinsGeometry.NorthPassRecord) return NorthPassNotes(seals);
+            if (stablePoiId == LighthouseForecourt) return LighthouseForecourtNotes(completed, upperCacheTaken);
             if (stablePoiId == "M04_FORECOURT" && westRelayRestored) return LighthouseWestInscription(true);
             if (stablePoiId == DesignPackLighthouseGeometry.WestRelay) return WestRelayNotes(completed, replySent);
             if (stablePoiId == HomecomingReply) return Lines(
@@ -365,6 +366,11 @@ namespace MistIsle.Runtime
                     : "东阶的接合处被锁住了。值守记录说，只有灯火回应岛上的请求，回程阶梯才会重新靠合。"));
             return Observe(stablePoiId);
         }
+
+        private static StoryLine[] LighthouseForecourtNotes(bool completed, bool upperCacheTaken) => Lines(
+            L("narrator", "前庭的光环映出三枚封印。石刻记着观测者核验同行者的规矩，末尾另有一行小字：“换班时，请把旧灯具收在前庭东侧石台的箱子里。”"),
+            L("traveler", (upperCacheTaken ? "箱里的守灯人遗物已经收好了。" : "我把遗物箱的位置记在航图上了。")
+                + (completed ? "带它回去，也让下一班人知道谁守过这盏灯。" : "一路上都有人替我们守住来路。现在轮到我们把承诺带过去了。")));
 
         private static StoryLine[] NorthPassNotes(SealProgression seals)
         {

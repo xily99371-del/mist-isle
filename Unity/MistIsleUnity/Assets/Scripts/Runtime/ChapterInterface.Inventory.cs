@@ -155,7 +155,7 @@ namespace MistIsle.Runtime
             "unlit-wick" => "灯塔三枚印记归位后取出的灯芯，记录在古守灯簿里。",
             "observer-core" => "回响观测者留下的核心，见证灯塔的重新点亮。",
             "resonance-crystal" => "灯塔终局留下的共鸣结晶。",
-            "lighthouse-relic" => "重新点亮灯塔后带回的遗物。",
+            "lighthouse-relic" => "守灯人留下的旧灯具，边缘还刻着交接班时用的记号。",
             _ => CampfireExperiments.Use(itemId) ?? "这件物品已收进随身背包。"
         };
 

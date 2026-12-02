@@ -10,6 +10,7 @@ namespace MistIsle.World
         internal const string SouthExit = "C04_03";
         internal const string SouthEntry = "M04_SOUTH_ENTRY";
         internal const string LandingCache = "M04_LANDING_CACHE";
+        internal const string UpperCache = "M04_UPPER_CACHE";
         internal const string HalfwayCamp = "M04_CAMP";
         internal const string Threshold = "M04_FINAL_THRESHOLD";
         internal const string Shortcut = "M04_RETURN_STAIRS";

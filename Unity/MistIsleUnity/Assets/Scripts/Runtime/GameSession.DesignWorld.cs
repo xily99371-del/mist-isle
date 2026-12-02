@@ -490,7 +490,8 @@ namespace MistIsle.Runtime
                     World.IsFieldOpen(DesignPackForestGeometry.LookoutShortcutGate)),
                 string story when story.StartsWith("after:", StringComparison.Ordinal) => DesignPackNarrative.AfterGuardian(story.Substring(6),
                     World.IsFieldOpen(DesignPackRuinsGeometry.TwinSealCrossingGate)),
-                _ => DesignPackNarrative.Observe(id, Progress.seals, Progress.chapterCompleted, HomecomingReplySent, LighthouseWestRelayRestored)
+                _ => DesignPackNarrative.Observe(id, Progress.seals, Progress.chapterCompleted, HomecomingReplySent,
+                    LighthouseWestRelayRestored, LighthouseUpperCacheTaken)
             };
             // Mark after the final page: quitting during a clue must not permanently swallow that clue.
             Progress.pendingStoryId = id;
