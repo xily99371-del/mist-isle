@@ -72,6 +72,7 @@ namespace MistIsle.World
             BuildTimberCrossing();
             BuildBridgeFork();
             BuildLookout();
+            BuildLookoutEastLoop();
             BuildGates();
             BuildEastRuins();
             BuildVegetation();
@@ -194,7 +195,7 @@ namespace MistIsle.World
             Place("Lookout supply basket", "Environment/Barrel", new Vector2(64.2f, 42.1f), 1.04f);
             Collider("Lookout supply basket", new Vector2(64.2f, 42.35f), new Vector2(.66f, .46f));
             foreach (var point in new[] { new Vector2(54.1f,38.93f), new Vector2(56.12f,39.43f),
-                new Vector2(66.72f,39.28f), new Vector2(68.97f,39.35f) })
+                new Vector2(64.9f,39.06f) })
             {
                 Place("Moss on the lookout ledge", "Environment/RockLarge", point, 1.25f);
                 Place("Flowering lookout ledge", "MapDesignAdditions/ForestGlowFlowers", point + new Vector2(.46f, .26f), .83f);
@@ -203,10 +204,56 @@ namespace MistIsle.World
             var stoneContact = new DesignPackSurfaceMesh();
             var shade = new Color(.16f, .20f, .15f, .46f);
             stoneContact.Disc(new Vector2(55.6f, 38.84f), new Vector2(3.61f, .68f), shade);
-            stoneContact.Disc(new Vector2(66.53f, 38.91f), new Vector2(3.67f, .64f), shade);
+            stoneContact.Disc(new Vector2(64.55f, 38.88f), new Vector2(1.68f, .64f), shade);
+            stoneContact.Disc(new Vector2(69.5f, 38.91f), new Vector2(.79f, .49f), shade);
             Draw("Lookout cliff foot shadows", stoneContact, 13, TerrainOrder + 125);
             Place("Mossy stone at the west end of the lookout cliff", "Environment/RockLarge", new Vector2(52.32f, 39.04f), .98f);
             Place("Loose slate at the east end of the lookout cliff", "Environment/RockSmall", new Vector2(69.71f, 39.05f), .78f);
+        }
+
+        private void BuildLookoutEastLoop()
+        {
+            // The narrow flight climbs through the existing slate shoulders, beside the wooden lookout.
+            var stair = DesignPackWorldBuilder.PlaceArt(transform, "Lookout east trail stone flight",
+                "MapDesignAdditions/TidewindRuinedStoneStairV1", new Rect(65.02f, 38.10f, 4.62f, 3.95f),
+                spriteLit, FloorOrder - 4);
+            stair.color = new Color(.96f, .97f, 1f);
+            DesignPackWorldBuilder.Edge(solids, "Foundation-Lookout east trail west stair cheek",
+                new Vector2(65.89f,38.34f), new Vector2(66.55f,39.17f), new Vector2(66.99f,40.03f),
+                new Vector2(67.28f,40.86f), new Vector2(67.45f,41.55f));
+            DesignPackWorldBuilder.Edge(solids, "Foundation-Lookout east trail east stair cheek",
+                new Vector2(67.86f,38.34f), new Vector2(68.22f,39.17f), new Vector2(68.49f,40.03f),
+                new Vector2(68.64f,40.86f), new Vector2(68.83f,41.55f));
+
+            var contact = new DesignPackSurfaceMesh();
+            contact.Disc(new Vector2(66.46f, 38.22f), new Vector2(1.58f, .59f), new Color(.17f, .19f, .15f, .42f));
+            contact.Disc(new Vector2(68.75f, 41.63f), new Vector2(1.62f, .43f), new Color(.20f, .24f, .16f, .28f));
+            Draw("Contact shadows at the east lookout flight", contact, 13, TerrainOrder + 124);
+
+            // Low stems frame the approach without disguising the accessible tread or the adjoining grass shoulder.
+            Place("Flowers below the east lookout trail", "Environment/FlowerWhite", new Vector2(64.83f,37.47f), .58f);
+            Place("Grass above the west lookout trail cheek", "MapDesignAdditions/ForestShrub", new Vector2(66.37f,41.90f), .73f);
+            Place("Flowers above the narrow slate shoulder", "Environment/FlowerBlue", new Vector2(70.06f,43.38f), .61f);
+            Place("Blossoms alongside the ruin return", "Environment/BushPink", new Vector2(73.19f,36.60f), .77f);
+
+            // The two legacy trees now frame the grass apron from below, clear of the entire flight.
+            MoveLookoutTree(new Vector2(65.95f,34f), new Vector2(63.53f,32.35f), 3.75f);
+            MoveLookoutTree(new Vector2(69.6f,36.4f), new Vector2(70.53f,34.32f), 3.19f);
+
+            var markerFoot = new Vector2(73.63f,44.46f);
+            Place("Weathered boundary marker beside the east lookout trail", "MapDesignAdditions/IslandStoneColumnV1", markerFoot, 1.62f);
+            Collider("Boundary marker beside the east lookout trail", markerFoot + Vector2.up * .18f, new Vector2(.52f,.35f));
+            var buriedMasonry = new Vector2(72.91f,44.22f);
+            Place("Slate remnants at the old boundary marker", "Environment/RockLarge", buriedMasonry, .78f);
+            Collider("Slate remnants at the old boundary marker", buriedMasonry + Vector2.up * .14f, new Vector2(.62f,.28f));
+            Place("Loose masonry below the boundary marker", "Environment/RockSmall", new Vector2(74.10f,44.22f), .60f);
+            Place("Grass against the old boundary marker", "MapDesignAdditions/ForestShrub", new Vector2(73.43f,44.19f), .62f);
+        }
+
+        private void MoveLookoutTree(Vector2 original, Vector2 foot, float height)
+        {
+            Place("Shelter tree at the lookout's lower verge", DesignPackForestSanctuary.TreeKey(original), foot, height);
+            DesignPackWorldBuilder.Box(solids, "PatrolTreeTrunk", foot + Vector2.up * .22f, new Vector2(.67f,.44f));
         }
 
         private void Rail(Vector2 start, Vector2 end)
@@ -254,6 +301,7 @@ namespace MistIsle.World
                     if (grove && detail.NextDouble() < .58)
                     {
                         float height = 4.35f + Jitter(1.14f);
+                        if (point.x > 76.65f && point.y > 35f && point.y < 43.5f) height = Mathf.Min(height, 3.2f);
                         string treeArt = detail.NextDouble() < .47 ? DesignPackForestSanctuary.TreeKey(point) : "Environment/Tree";
                         Color tint = Color.Lerp(new Color(.73f, .89f, .82f), new Color(1f, 1f, .83f), (float)detail.NextDouble());
                         if (HeadwaterPathDistance(point + Vector2.up * .3f) < .97f) continue;
@@ -334,7 +382,7 @@ namespace MistIsle.World
                 new Vector2(56.6f,18.6f), new Vector2(59.15f,15.35f), new Vector2(62.6f,12.8f),
                 new Vector2(66.4f,14.75f), new Vector2(70.3f,14.1f), new Vector2(73.85f,17.45f),
                 new Vector2(45.5f,48.4f), new Vector2(46.4f,43.3f), new Vector2(48.3f,37.35f),
-                new Vector2(53.0f,36.8f), new Vector2(64.25f,34.4f), new Vector2(69.2f,38.1f)
+                new Vector2(53.0f,36.8f), new Vector2(64.25f,34.4f), new Vector2(71.08f,36.78f)
             };
             string[] botanicals = { "ForestShrub", "ForestGlowFlowers", "ForestGlowFlowers" };
             foreach (Vector2 bed in beds)
@@ -351,7 +399,7 @@ namespace MistIsle.World
             }
 
             var grove = new[] { new Vector2(46.65f,48.4f), new Vector2(43.65f,41.9f), new Vector2(49.4f,37.1f),
-                new Vector2(55.85f,32.35f), new Vector2(65.95f,34f), new Vector2(69.6f,36.4f), new Vector2(71.45f,41.55f),
+                new Vector2(55.85f,32.35f), new Vector2(71.45f,41.55f),
                 new Vector2(9.35f,17.25f), new Vector2(12.4f,12.8f), new Vector2(24.75f,11.1f),
                 new Vector2(59.95f,11.85f), new Vector2(67.5f,11.1f), new Vector2(72.9f,14.24f) };
             foreach (Vector2 foot in grove)
@@ -368,7 +416,7 @@ namespace MistIsle.World
                 new Vector2(10,32), new Vector2(13,25), new Vector2(14,15), new Vector2(21,15),
                 new Vector2(24,20), new Vector2(25,37), new Vector2(35,43), new Vector2(34,50),
                 new Vector2(44,36), new Vector2(46,23), new Vector2(52,32), new Vector2(55,39),
-                new Vector2(67,41), new Vector2(65,35), new Vector2(69,23), new Vector2(66,16)
+                new Vector2(66.85f,43.25f), new Vector2(65,35), new Vector2(69,23), new Vector2(66,16)
             };
             for (int group = 0; group < gardens.Length; group++)
                 for (int i = 0; i < 5; i++)

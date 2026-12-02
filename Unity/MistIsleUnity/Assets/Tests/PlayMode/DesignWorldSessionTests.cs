@@ -897,7 +897,14 @@ namespace MistIsle.Tests
                 Assert.That(session.DialoguePageIndex, Is.EqualTo(page));
                 Assert.That(camera.FocusPoint, Is.Not.Null);
                 Assert.That(camera.FocusSize, Is.Not.Null);
-                if (page == 1) Assert.That(Vector2.Distance(camera.FocusPoint.Value, firstView), Is.GreaterThan(1f));
+                if (page == 1)
+                {
+                    Assert.That(Vector2.Distance(camera.FocusPoint.Value, firstView), Is.GreaterThan(1f));
+                    Vector2 local = camera.FocusPoint.Value - DesignPackCatalog.GetMap("M01").Origin;
+                    Assert.That(local.x, Is.InRange(69f, 73f), "The telescope should frame the east return loop.");
+                    Assert.That(local.y, Is.InRange(35f, 41f));
+                    Assert.That(session.DialogueText, Does.Contain("旧石阶").And.Contain("遗迹路"));
+                }
             }
             Assert.That(session.TidewindLookoutSurveyed, Is.False, "The chart should update only after finishing the last page.");
             yield return ReadDialogue();

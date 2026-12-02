@@ -51,7 +51,7 @@ namespace MistIsle.World
             var shader = Resources.Load<Shader>("Art/MapDesignAdditions/ForestComposition");
             if (shader == null) throw new InvalidOperationException("Missing forest composition shader.");
             Texture data = BuildSurfaceData();
-            materials = new Material[12];
+            materials = new Material[RootValleyMossMode + 1];
             for (int mode = 0; mode < materials.Length; mode++)
             {
                 var material = new Material(shader) { name = "M02 forest surface " + mode };
@@ -59,7 +59,7 @@ namespace MistIsle.World
                 material.SetTexture("_SurfaceData", data);
                 material.SetTexture("_GrassTex", RequiredSprite("DesignPack/Tiles/Forest/Tile_004").texture);
                 material.SetTexture("_PathTex", RequiredSprite("DesignPack/Tiles/Forest/Tile_012").texture);
-                material.SetTexture("_CliffTex", RequiredSprite(mode == 9
+                material.SetTexture("_CliffTex", RequiredSprite(mode == 9 || mode == RootValleyRockMode
                     ? "MapDesignAdditions/CoastalSlateFaceV1" : "Environment/GrassCliff").texture);
                 material.SetTexture("_RockTex", RequiredSprite("Environment/RockLarge").texture);
                 material.SetTexture("_StoneTex", RequiredSprite("DesignPack/Tiles/Forest/Tile_026").texture);
@@ -68,6 +68,8 @@ namespace MistIsle.World
             materials[0].SetTexture("_LowGrassArt", Resources.Load<Texture2D>("Art/MapDesignAdditions/LowGrassGroundV1"));
             materials[10].SetTexture("_FallTex", RequiredSprite("MapDesignAdditions/TidewindHeadwaterFallV1").texture);
             materials[11].SetTexture("_FallTex", RequiredSprite("MapDesignAdditions/ForestWaterfallCurtainV1").texture);
+            materials[RootValleyWaterMode].SetTexture("_WaterTex", RequiredSprite("DesignPack/Tiles/Forest/Tile_044").texture);
+            materials[RootValleyMossMode].SetTexture("_LowGrassArt", materials[0].GetTexture("_LowGrassArt"));
             var floor = new Batch(); floor.Quad(Vector2.zero, new Vector2(96,0), new Vector2(96,72), new Vector2(0,72));
             Render("Continuous forest floor and root-worn court", floor, 0, -31996); HasBlendedGround = true;
             Render("Animated woodland streams and soft river banks", floor, 8, -31897);
@@ -85,6 +87,7 @@ namespace MistIsle.World
             BuildStairs();
             BuildSouthPass();
             BuildFireflyMeadow();
+            BuildRootValley();
             BuildEastBank();
             AddWoodlandBorders();
         }

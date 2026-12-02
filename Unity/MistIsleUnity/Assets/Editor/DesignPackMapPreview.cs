@@ -145,6 +145,7 @@ namespace MistIsle.Editor
             camera.orthographicSize = 7.2f;
             Shot("leeward-supply-trail", new Vector2(61.8f, 20.35f));
             Shot("lookout-steps", new Vector2(60.8f, 39.5f));
+            Shot("lookout-east-loop", new Vector2(69f, 39.5f));
             Shot("headwater", new Vector2(27.5f, 47.5f));
             Shot("lookout", new Vector2(61, 42.35f));
             camera.orthographicSize = 6.2f;
@@ -271,8 +272,13 @@ namespace MistIsle.Editor
             Shot("waterfall-terrace-from-path", new Vector2(23.7f, 56.7f));
             camera.orthographicSize = 7.5f;
             SetRootPaths(false);
+            Shot("root-valley-closed", new Vector2(59.85f, 35.35f));
             Shot("east-spring-before-bridge", new Vector2(82.65f, 27.65f));
             SetRootPaths(true);
+            Shot("root-valley-restored", new Vector2(59.85f, 35.35f));
+            camera.orthographicSize = 5.6f;
+            Shot("root-valley-west-landing", new Vector2(55.45f, 36.85f));
+            camera.orthographicSize = 7.5f;
             layout.ResetCollected(id => DesignPackCatalog.TryGetInteraction(id, out var node)
                 && !string.IsNullOrEmpty(node.RequiredFieldId) && !layout.IsFieldOpen(node.RequiredFieldId));
             Shot("east-spring-open", new Vector2(82.65f, 27.65f));

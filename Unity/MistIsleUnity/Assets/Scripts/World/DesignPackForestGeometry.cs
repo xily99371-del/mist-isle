@@ -87,10 +87,16 @@ namespace MistIsle.World
         public static bool InRootValley(Vector2 point)
         {
             if (point.y <= 24f || point.y >= 48f) return false;
-            float fromBridge = Mathf.Sign(point.y - 37f) * Mathf.Max(0f, Mathf.Abs(point.y - 37f) - 1.5f);
-            float center = 60f + Mathf.Sin(fromBridge * .17f) * Mathf.Min(3.4f, Mathf.Abs(fromBridge) * .58f);
-            float width = 3.5f * Mathf.SmoothStep(.29f, 1f, Mathf.Min((point.y - 24f) / 7f, (48f - point.y) / 8f));
+            var (center, width) = RootValleySection(point.y);
             return Mathf.Abs(point.x - center) < width;
+        }
+
+        internal static (float Center, float HalfWidth) RootValleySection(float y)
+        {
+            float fromBridge = Mathf.Sign(y - 37f) * Mathf.Max(0f, Mathf.Abs(y - 37f) - 1.5f);
+            float center = 60f + Mathf.Sin(fromBridge * .17f) * Mathf.Min(3.4f, Mathf.Abs(fromBridge) * .58f);
+            float width = 3.5f * Mathf.SmoothStep(.29f, 1f, Mathf.Min((y - 24f) / 7f, (48f - y) / 8f));
+            return (center, width);
         }
 
         internal static bool OnFixedWall(Vector2 point)

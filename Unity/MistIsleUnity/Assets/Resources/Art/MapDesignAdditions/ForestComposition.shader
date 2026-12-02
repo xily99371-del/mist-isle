@@ -9,6 +9,7 @@ Shader "MistIsle/Forest Composition"
         _RockTex("Approved natural slate",2D)="white" {}
         _StoneTex("Approved worn stone floor",2D)="white" {}
         _FallTex("Painted cascade",2D)="white" {}
+        _WaterTex("Approved forest stream tile",2D)="white" {}
         _SurfaceData("Actual route and walkable floor",2D)="white" {}
         _MapSize("Map dimensions",Vector)=(96,72,0,0)
         _SurfaceMode("Ground,cliff,fall,pool,foam,stone,mist",Float)=0
@@ -36,6 +37,7 @@ Shader "MistIsle/Forest Composition"
             TEXTURE2D(_RockTex); SAMPLER(sampler_RockTex);
             TEXTURE2D(_StoneTex); SAMPLER(sampler_StoneTex);
             TEXTURE2D(_FallTex); SAMPLER(sampler_FallTex);
+            TEXTURE2D(_WaterTex); SAMPLER(sampler_WaterTex);
             TEXTURE2D(_SurfaceData); SAMPLER(sampler_SurfaceData);
             CBUFFER_START(UnityPerMaterial) float4 _MapSize; half _SurfaceMode; CBUFFER_END
             Varyings Vert(Attributes input)
@@ -165,7 +167,7 @@ Shader "MistIsle/Forest Composition"
                     albedo = lerp(half3(.26,.33,.37),face.rgb,face.a)*half3(.79,.91,.88);
                     alpha = max(face.a, (1-smoothstep(.54,.90,input.uv.y))*.91);
                 }
-                else
+                else if (_SurfaceMode<11.5)
                 {
                     float2 uv=input.uv;
                     half4 water=SAMPLE_TEXTURE2D(_FallTex,sampler_FallTex,uv);
@@ -178,6 +180,44 @@ Shader "MistIsle/Forest Composition"
                     albedo=water.rgb*half3(.81,.94,.97)*(.77+glint*.36);
                     albedo+=glint*half3(.074,.096,.094);
                     alpha=water.a*.96;
+                }
+                else if (_SurfaceMode<12.5)
+                {
+                    // Face depth supplies shade and blending, while the stone pillars stay upright in world space.
+                    float faceHeight=input.uv.y;
+                    float2 grain=frac(p*float2(.217,.324)+float2(.33,.19));
+                    float2 facing=float2(.20+grain.x*.61,.19+abs(grain.y*2-1)*.36);
+                    half4 slate=SAMPLE_TEXTURE2D(_CliffTex,sampler_CliffTex,facing);
+                    half4 slateAlongSeam=SAMPLE_TEXTURE2D(_CliffTex,sampler_CliffTex,float2(.20+frac(grain.x+.5)*.61,facing.y));
+                    slate=lerp(slate,slateAlongSeam,1-smoothstep(.025,.12,min(grain.x,1-grain.x)));
+                    float brokenEdge=(Noise(p*2.9)-.5)*.35;
+                    float toe=smoothstep(.02,.25,faceHeight+brokenEdge*.53);
+                    float crest=1-smoothstep(.76,1.05,faceHeight+brokenEdge);
+                    albedo=lerp(slate.rgb*half3(.42,.56,.65),slate.rgb*half3(.90,.95,.98),smoothstep(.06,.84,faceHeight));
+                    alpha=slate.a*toe*crest;
+                }
+                else if (_SurfaceMode<13.5)
+                {
+                    float wet=SAMPLE_TEXTURE2D(_SurfaceData,sampler_SurfaceData,p/_MapSize.xy).b;
+                    float shore=abs(input.uv.x*2-1);
+                    float shallows=smoothstep(.22,.89,shore);
+                    float2 flow=p*float2(1.86,.56)+float2(0,_Time.y*.76);
+                    float current=Noise(flow)*.67+Noise(flow*1.89+15)*.33;
+                    half3 painted=SAMPLE_TEXTURE2D(_WaterTex,sampler_WaterTex,
+                        frac(p*float2(.29,.39)+float2(0,_Time.y*.15))).rgb;
+                    float glint=smoothstep(.57,.87,current)*(.29+shallows*.71);
+                    albedo=lerp(half3(.048,.195,.29),half3(.12,.41,.47),shallows);
+                    albedo+=glint*(half3(.13,.24,.22)+painted*.10);
+                    albedo*=.91+current*.22;
+                    alpha=smoothstep(.24,.70,wet)*(1-smoothstep(.92,1,shore))*.98;
+                }
+                else
+                {
+                    float moss=input.uv.y;
+                    float leafBreak=(Noise(p*4.6)-.5)*.38;
+                    half3 olive=lerp(half3(.34,.47,.27),half3(.43,.57,.29),Noise(p*1.75));
+                    albedo=SampleLowGrassGround(input.local,olive);
+                    alpha=smoothstep(-.21,.20,moss+leafBreak)*(1-smoothstep(.28,.93,moss+leafBreak));
                 }
                 alpha*=input.color.a; albedo*=input.color.rgb;
                 SurfaceData2D surface; InputData2D lighting;

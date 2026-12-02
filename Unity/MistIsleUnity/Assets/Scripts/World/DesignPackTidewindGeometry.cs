@@ -28,6 +28,20 @@ namespace MistIsle.World
         internal static readonly Vector2[] LookoutPath = {
             new Vector2(51, 28), new Vector2(57, 34), new Vector2(61, 38), new Vector2(61, 43)
         };
+        private static readonly Vector2 EastBench = new Vector2(69f, 42f);
+        private static readonly Vector2 EastTurn = new Vector2(76f, 42f);
+        // World and chart share the walk from below the wooden lookout to the eastern main road.
+        internal static readonly Vector2[] LookoutEastLoop = {
+            new Vector2(61f, 36f), new Vector2(63.35f, 36.12f), new Vector2(66.4f, 38.05f),
+            new Vector2(67.52f, 39.55f), new Vector2(68.16f, 41.60f), EastBench,
+            new Vector2(72.65f, 42.14f), EastTurn, new Vector2(75.72f, 38.9f),
+            new Vector2(74.18f, 35.65f), new Vector2(71.1f, 33.65f), new Vector2(70.3f, 29.05f)
+        };
+
+        internal static bool IsLookoutSketch(Vector2[] route)
+            => route.Length == 4 && route[0] == LookoutPath[0] && route[1] == LookoutPath[2]
+                && route[2] == EastBench && route[3] == EastTurn;
+
         internal static readonly Vector2[] MeadowBypass = {
             new Vector2(12,28), new Vector2(12,23), new Vector2(15,19), new Vector2(21,18), new Vector2(27,21),
             new Vector2(27,24), new Vector2(25.65f,24), new Vector2(25.65f,29), new Vector2(28,34)
@@ -57,7 +71,6 @@ namespace MistIsle.World
             MeadowBypass,
             MeadowShortTrail,
             new[] { new Vector2(15,19), new Vector2(16,16.4f), new Vector2(18.6f,14.6f), new Vector2(22.2f,15.55f), new Vector2(23,18) },
-            LookoutPath,
             RuinsFoothillRoute,
             RockStairTrail
         };
@@ -71,7 +84,8 @@ namespace MistIsle.World
             new Rect(4,23,6,2), new Rect(14,23,4,2), new Rect(22,23,4,2),
             new Rect(59,23,7,2), EastStairShelf,
             new Rect(4,46,21,2), new Rect(4,51,20,2), new Rect(32,46,4,2),
-            new Rect(52,39,7,2), new Rect(63,39,7,2),
+            // The opening at x66–69 is the east lookout flight. Both shoulders remain solid.
+            new Rect(52,39,7,2), new Rect(63,39,3,2), new Rect(69,39,1,2),
             new Rect(27,25,5,3), ForkShelf
         };
 

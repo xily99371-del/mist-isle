@@ -571,15 +571,17 @@ namespace MistIsle.World
                 node.FieldAbility == "verdant" ? new Vector2(7f, .7f) : ruinsGate ? new Vector2(1.2f, .62f) : new Vector2(5f, .7f);
             var body = barrier.gameObject.AddComponent<BoxCollider2D>(); body.size = size;
             float gateHeight = node.FieldAbility == "verdant" ? 2.1f : .8f;
-            if (tidewindGate)
+            bool rootBridge = node.Id == DesignPackForestGeometry.RootBridge;
+            GameObject open = null;
+            if (rootBridge)
+                open = DesignPackForestComposition.BuildRootBridgeArt(barrier, parent, point, art.Material);
+            else if (tidewindGate)
                 DesignPackTidewindScene.DecorateShortcut(barrier, node.Footprint.x, node.FieldAbility == "verdant", art.Material);
             else if (!ruinsGate && !lighthouseGate)
+            {
                 Prop(barrier, "ClosedGate", art.Get(node.FieldAbility == "verdant" ? "Environment/Log" : "Environment/StoneWall"), Vector2.zero, gateHeight, art.Material);
-            bool rootBridge = node.Id == "M02_ROOT_BRIDGE";
-            var open = ruinsGate || lighthouseGate || tidewindGate ? null : Prop(parent, "OpenGate-" + node.Id,
-                art.Get(rootBridge ? "MapDesignAdditions/RootBridgeV1" : "Environment/FlowerBlue"),
-                rootBridge ? point + Vector2.down * 1.5f : point, rootBridge ? 2.9f : .8f, art.Material);
-            if (rootBridge && open != null) open.GetComponent<SpriteRenderer>().sortingOrder = -29900;
+                open = Prop(parent, "OpenGate-" + node.Id, art.Get("Environment/FlowerBlue"), point, .8f, art.Material);
+            }
             if (open != null) open.SetActive(false);
             Vector2 approach = ruinsGate || lighthouseGate || tidewindGate ? point : rootBridge ? point + Vector2.left * (node.Footprint.x * .5f + 1.1f) : point + Vector2.down * 1.1f;
             var interaction = Interaction(parent, layout, node.Kind, node.Id, node.DisplayName, approach, .65f, onInteract);
@@ -699,13 +701,18 @@ namespace MistIsle.World
             private readonly List<Vector2[]> corridors = new List<Vector2[]>();
             public TerrainPlan(DesignPackMap data)
             {
-                map = data; corridors.AddRange(map.Routes);
+                map = data;
+                Vector2[][] routes = map.Id == "M01"
+                    ? map.Routes.Where(route => !DesignPackTidewindGeometry.IsLookoutSketch(route))
+                        .Append(DesignPackTidewindGeometry.LookoutPath).Append(DesignPackTidewindGeometry.LookoutEastLoop).ToArray()
+                    : map.Routes;
+                corridors.AddRange(routes);
                 foreach (var node in map.Nodes)
                 {
                     Vector2 target = node.ApproachPosition - map.Origin;
                     if (node.Type == "spawn" || node.Type == "spawn_transition" || node.Type == "puzzle_zone" || node.Type == "main_route") continue;
                     Vector2 nearest = target; float distance = float.MaxValue;
-                    foreach (var route in map.Routes)
+                    foreach (var route in routes)
                         for (int i = 1; i < route.Length; i++) {
                             Vector2 point = Closest(target, route[i - 1], route[i]); float d = Vector2.SqrMagnitude(point - target);
                             if (d < distance) { distance = d; nearest = point; }
@@ -714,14 +721,14 @@ namespace MistIsle.World
                 }
                 foreach (var exit in map.Exits) {
                     Vector2 target = exit.TriggerRect.center - map.Origin;
-                    Vector2 nearest = map.Routes.SelectMany(route => route).OrderBy(point => Vector2.SqrMagnitude(point - target)).First();
+                    Vector2 nearest = routes.SelectMany(route => route).OrderBy(point => Vector2.SqrMagnitude(point - target)).First();
                     corridors.Add(new[] { nearest, target });
                 }
                 foreach (var arrival in DesignPackCatalog.Maps.SelectMany(item => item.Exits).Where(exit => exit.TargetMap == map.Id))
                 {
                     Vector2 target = arrival.Spawn - map.Origin;
                     Vector2 nearest = target; float distance = float.MaxValue;
-                    foreach (var route in map.Routes)
+                    foreach (var route in routes)
                         for (int i = 1; i < route.Length; i++) {
                             Vector2 point = Closest(target, route[i - 1], route[i]); float d = Vector2.SqrMagnitude(point - target);
                             if (d < distance) { distance = d; nearest = point; }

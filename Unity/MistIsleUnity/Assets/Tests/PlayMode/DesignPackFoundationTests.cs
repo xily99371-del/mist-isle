@@ -189,6 +189,33 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheEastLookoutLoopWalksBothWaysToTheRuinsRoadAndKeepsSolidStairEdges()
+        {
+            Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;
+            Vector2[] checkpoints = {
+                new Vector2(61f,36f), new Vector2(63.35f,36.12f), new Vector2(66.4f,38.05f),
+                new Vector2(67.52f,39.55f), new Vector2(68.16f,41.60f), new Vector2(69f,42f),
+                new Vector2(72.65f,42.14f), new Vector2(76f,42f), new Vector2(75.72f,38.9f),
+                new Vector2(74.18f,35.65f), new Vector2(71.1f,33.65f), new Vector2(70.3f,29.05f)
+            };
+            Place(origin + checkpoints[0]);
+            yield return new WaitForFixedUpdate();
+            foreach (var point in checkpoints.Skip(1).Concat(checkpoints.Reverse().Skip(1)))
+            {
+                yield return MoveToward(origin + point);
+                Assert.That(Vector2.Distance(body.position, origin + point), Is.LessThan(.15f),
+                    "The east lookout loop stopped before " + point + " at " + (body.position - origin));
+            }
+
+            var edges = root.GetComponentsInChildren<EdgeCollider2D>();
+            var west = edges.Single(edge => edge.name == "Foundation-Lookout east trail west stair cheek");
+            var east = edges.Single(edge => edge.name == "Foundation-Lookout east trail east stair cheek");
+            Vector2 mid = origin + new Vector2(67.52f, 39.55f);
+            yield return SolidLeg(mid, origin + new Vector2(65.9f, 39.55f), west);
+            yield return SolidLeg(mid, origin + new Vector2(69.1f, 39.55f), east);
+        }
+
+        [UnityTest]
         public IEnumerator TheWaterfallClimbKeepsItsOriginalTurnAndBlocksSideEntryThroughStone()
         {
             Vector2 origin = DesignPackCatalog.GetMap("M02").Origin;

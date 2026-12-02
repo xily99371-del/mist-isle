@@ -547,7 +547,7 @@ namespace MistIsle.Runtime
                         Progress.storyFlags.Add(DesignPackTravelerHut.Journal);
                     Notify("外海驿站已收到求援回执。");
                 }
-                if (newSurvey) Notify("航图已记录北林门、东侧遗迹路和背风坡补给支路。按 M 查看。");
+                if (newSurvey) Notify("航图已记录高台东回环、两处出口与背风坡支路。按 M 查看。");
                 if (newBridgeFork) Notify("航图已记下溪桥岔口的两个出口。按 M 查看。");
                 if (newHeadwater) Notify("航图已记下双瀑东岸的小路。按 M 查看。");
                 if (newRuinsSurvey) Notify("航图已记录神殿、档案馆与西桥头支路。按 M 查看。");

@@ -229,7 +229,9 @@ namespace MistIsle.Runtime
                     regionNote = "贴着溪岸往北，抵达辉光林地。\n顺坡脚宽路往东，抵达潮汐遗迹。\n坡上的灯照向瞭望高台。";
                 if (campGathering)
                     regionNote = $"已准备 野莓 {Mathf.Min(2, Session.Inventory.GetCount("berry"))}/2、露水 {Mathf.Min(1, Session.Inventory.GetCount("dew"))}/1\n材料齐了，到中央篝火搓一份莓果团。";
-                string chartStatus = headwaterKnown ? "上游水位刻石 · 已记" : null;
+                string chartStatus = surveyedTidewind
+                    ? (headwaterKnown ? "东回环、上游水位刻石已记" : "高台东回环已记")
+                    : (headwaterKnown ? "上游水位刻石 · 已记" : null);
                 if (forestClearingFound)
                 {
                     if (!forestKnown && !forestLookoutKnown) regionNote = "从草甸北缘沿苔径回花圃。";
@@ -247,7 +249,7 @@ namespace MistIsle.Runtime
                 string mapLegend = waypoints != null && waypoints.Count > 0
                     ? WaypointLegend : "地图会随抵达区域展开。";
                 if (habitat != null || surveyedForest || readCrystalHabitat || readTideHabitat) mapLegend += "\n淡紫色：已记录的伙伴栖地";
-                if (tidewindRoutesKnown) mapLegend += "\n浅青线：绕路　金色线：已开捷径" + (surveyedTidewind ? "\n灰紫线：尚未开启" : "");
+                if (tidewindRoutesKnown) mapLegend += "\n浅青线：勘路与绕路　金色线：已开捷径" + (surveyedTidewind ? "\n灰紫线：尚未开启" : "");
                 if (tidewindForkKnown) mapLegend += "\n浅绿线：北林路　砂金线：遗迹路";
                 if (headwaterKnown) mapLegend += "\n水蓝线：双瀑东岸回环";
                 if (ferryChart) mapLegend += sluiceOpen ? "\n蓝色虚线：浮台水路" : "\n灰色虚线：浮台停运";
@@ -259,6 +261,7 @@ namespace MistIsle.Runtime
                 var legendRect = ruinsSidebar ? new Rect(163, 447, 388, northBoundRuins ? 154 : 129) : chartStatus == null
                     ? new Rect(163, 465, 388, forestLookoutShortcutOpen || twinSealCrossingOpen ? 145 : 109)
                     : new Rect(163, 473, 388, 145);
+                if (selectedRegion.Id == "M01") legendRect.yMax = 618f;
                 string baseLegend = ruinsSidebar ? "金色：位置　蓝色：出入口　绿色：服务与补给\n"
                     : "金色：你的位置\n蓝色：出入口　绿色：服务与补给\n";
                 GUI.Label(legendRect, baseLegend + mapLegend, small);
@@ -402,6 +405,8 @@ namespace MistIsle.Runtime
             if (Event.current.type != EventType.Repaint) return;
 
             DrawChartPath(mapRect, bounds, region.Origin, DesignPackTidewindGeometry.LookoutPath, SurveyTrailColor);
+            var eastLoop = DesignPackTidewindGeometry.LookoutEastLoop;
+            DrawChartPath(mapRect, bounds, region.Origin, eastLoop, SurveyTrailColor);
             DrawChartPath(mapRect, bounds, region.Origin, DesignPackTidewindSupplies.ApproachRoute, SurveyTrailColor);
             foreach (var exit in region.Exits)
             {
@@ -409,6 +414,7 @@ namespace MistIsle.Runtime
                 if (name != null) DrawNamedPin(mapRect, bounds, exit.TriggerRect.center, name, new Color(.4f, .83f, 1f));
             }
             DrawNamedPin(mapRect, bounds, region.Origin + new Vector2(61f, 43f), "瞭望高台", SurveyTrailColor);
+            DrawNamedPin(mapRect, bounds, region.Origin + eastLoop[6], "东回环", SurveyTrailColor, -22f);
             DrawNamedPin(mapRect, bounds, region.Origin + DesignPackTidewindSupplies.Approach, "背风坡补给牌", new Color(.54f, 1f, .63f));
             var anchor = DesignPackWaypoints.Find("east-bridge");
             if (!Session.IsWaypointUnlocked(anchor.Id))

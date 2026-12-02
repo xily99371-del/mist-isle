@@ -20,7 +20,7 @@ namespace MistIsle.Runtime
             var (target, size) = page switch
             {
                 0 => (new Vector2(42f, 47f), 9.2f),
-                1 => (new Vector2(68f, 27f), 8.1f),
+                1 => (new Vector2(71f, 36.15f), 8.45f),
                 _ => (new Vector2(59.5f, 19.75f), 9.3f)
             };
             follow.FocusPoint = DesignPackCatalog.GetMap("M01").Origin + target;

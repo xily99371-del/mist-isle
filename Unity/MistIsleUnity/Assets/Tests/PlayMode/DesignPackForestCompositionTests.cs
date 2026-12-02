@@ -135,6 +135,54 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator RootValleyKeepsItsOriginalBridgeFootprintAndWaterWithBothBanksJoined()
+        {
+            const string bridgeId = "M02_ROOT_BRIDGE";
+            var map = DesignPackCatalog.GetMap("M02");
+            var objects = forest.Find("Objects");
+            var barrier = objects.Find("FieldBarrier-" + bridgeId);
+            var bridge = objects.Find("OpenGate-" + bridgeId);
+            var gate = barrier.GetComponent<DesignPackFieldMechanism>();
+            var water = forest.Find("Water").GetComponent<Tilemap>();
+            var solids = forest.Find("Collision");
+            var crossingCell = new Vector3Int(59, 37, 0);
+            Assert.That(gate.LocalFootprint, Is.EqualTo(new Rect(56.5f, 35.5f, 7f, 3f)));
+            Assert.That(barrier.GetComponentsInChildren<SpriteRenderer>().Length, Is.EqualTo(2));
+            Assert.That(bridge.gameObject.activeSelf, Is.False);
+            Assert.That(water.HasTile(crossingCell), Is.True);
+            var lips = solids.GetComponentsInChildren<EdgeCollider2D>().Where(edge => edge.name.Contains("root valley")).ToArray();
+            Assert.That(lips.Length, Is.EqualTo(4));
+            foreach (var face in lips)
+                Assert.That(face.points.All(point => point.y < gate.LocalFootprint.yMin || point.y > gate.LocalFootprint.yMax), Is.True);
+
+            var oldWestFoot = new Vector2(55.03888f, 36.98917f);
+            Assert.That(PlayerFootprintSafety.IsClear(feet, origin + oldWestFoot, map.Bounds), Is.True);
+            Place(origin + oldWestFoot);
+            yield return new WaitForFixedUpdate();
+            yield return Drive(origin + new Vector2(60f, oldWestFoot.y), solids.GetComponent<CompositeCollider2D>());
+            Assert.That((body.position - origin).x, Is.LessThan(56.25f), "The closed bridge let the capsule over deep water.");
+
+            Assert.That(layout.OpenField(bridgeId), Is.True);
+            Assert.That(barrier.gameObject.activeSelf, Is.False);
+            Assert.That(bridge.gameObject.activeSelf, Is.True);
+            Bounds rootDeck = bridge.GetComponent<SpriteRenderer>().bounds;
+            Assert.That(rootDeck.min.x - origin.x, Is.LessThan(gate.LocalFootprint.xMin));
+            Assert.That(rootDeck.max.x - origin.x, Is.GreaterThan(gate.LocalFootprint.xMax));
+            Assert.That(water.HasTile(crossingCell), Is.True, "Restoring the roots drained the water below.");
+            yield return Walk(origin + new Vector2(60f, 37f));
+            yield return Walk(origin + new Vector2(65.2f, 37f));
+            yield return Walk(origin + new Vector2(68f, 36.9f));
+            yield return Walk(origin + new Vector2(68f, 31f));
+            yield return Walk(origin + new Vector2(74f, 28.9f));
+            yield return Walk(origin + new Vector2(78.8f, 28.45f));
+            yield return Walk(origin + new Vector2(74f, 28.9f));
+            yield return Walk(origin + new Vector2(68f, 31f));
+            yield return Walk(origin + new Vector2(68f, 36.9f));
+            yield return Walk(origin + new Vector2(60f, 37f));
+            yield return Walk(origin + new Vector2(55.1f, 37f));
+        }
+
+        [UnityTest]
         public IEnumerator WaterfallPixelsAndNativeSprayActuallyChangeOverTime()
         {
             var sun=new GameObject("ForestTestDaylight",typeof(Light2D));sun.transform.SetParent(root.transform,false);
