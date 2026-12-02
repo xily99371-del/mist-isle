@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-03",
+  "generator": "built-in image_gen.imagegen (RGBA)",
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M04_LighthouseCourtyard/Blueprint.png",
+    "Assets/Resources/Art/MapDesignAdditions/TideCanalSideStairV1.png",
+    "Assets/Resources/Art/MapDesignAdditions/LighthouseResonanceTerraceV1.png"
+  ],
+  "sourceSheets": [
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/LighthouseResonanceWestJoinV1-source.png",
+      "generatedFilename": "exec-1d7c5818-a2c9-48b9-ae85-08b0818dc940.png",
+      "sha256": "47d85d50455c0c041684cc5cbcd2c8904998d68f880c835283e608a3bcc9cb1e",
+      "prompt": "Build one original pixel-art transparent RGBA doorway stairs sprite for Mist Isle lighthouse round terrace. Use image 1 of EXISTING side staircase as strict orientation REFERENCE, preserve its descending LEFT-to-RIGHT profile and direction exactly, with its LEFT END visibly HIGHER in screen (less image y) than right end. This project?s paved route walks from left higher to right slightly lower in the game, never goes from lower left to upper right. Each stair tread extends mostly vertically in image and crossing goes horizontally. Use image 2 of LIGHTHOUSE plaza only for beige eggshell weathered pigment, masonry size and low curving rails. Make a pale beige and very pale slate four shallow step transition with broad walkable treads, generous flat landing at both ends, guide just slightly angled down to the right. Only waist-high low side walls in both sides follow direction, thin precise brass rim, subtly curved returns on the RIGHT side surrounding but not obstructing the entrance into a large plaza outside the crop. First tread and final tread both have exact same walkway width. Keep the rectangle that player walks about 1/3 of image sprite height on both sides, with supporting stone block foundation and rare purple low flowers at lower south outside edge. Flat right hand exit joins into the unseen floor of the round plaza. Left end joins covered older stone trail. Side cutout, no ground scene, no characters, no hidden door, no uncropped tower, no props. No shadows outside sprite, completely NO gradient halo outside masonry, no floor plane outside, absolutely true transparent. Controlled 16-bit sharp stepped pixels. Overall cutout wide, ratio about 2.0:1; independent environment module, no text.",
+      "outputs": [
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/LighthouseResonanceWestJoinV1.png",
+          "crop": [
+            10,
+            59,
+            1768,
+            791
+          ],
+          "size": [
+            540,
+            225
+          ],
+          "sha256": "2c86b5fd9da723df8e59288eb82ffb60fc0548e52160a625c166c06376bf5161"
+        }
+      ]
+    }
+  ],
+  "import": "Trimmed RGBA, point filtering, no mipmaps or compression, bottom-center pivot."
+}

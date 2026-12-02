@@ -2,7 +2,7 @@
 
 目标：第一章完整版，18–24 个可收集形态、四枚封印、观测者终局与初始伙伴超进化；60–90 分钟为尚待实际游玩验证的目标。
 
-当前分支为 **unity/design-pack-world**。本地 **0.4.79** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.79/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.79-20261203.zip`。完整地图包和第一章仍待逐区制作及验收。
+当前分支为 **unity/design-pack-world**。本地 **0.4.80** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.80/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.80-20261203.zip`。完整地图包和第一章仍待逐区制作及验收。
 
 ## 已接入的内容
 
@@ -43,6 +43,11 @@
 Unity 独立产品名与 persistentDataPath，**本轮仍为schema 4 / mapContentVersion 1**，原美术与既有迁移档保留。支持schema1/2/3迁移，保留队伍、寄存、封印、背包和开场进度；旧18房绝对坐标切到相应新图安全入口。迁移前原文件另存内容寻址 `.before-map-v1.*.history`，不被后续自动存档备份轮换抹去。当前格式保存采集刷新时刻、故事交接、到访图和一次性宝箱；中断的成功剧情可重播而不重复奖励。超额伙伴转寄存、坏档备份回退、未来版本拒读及新旅程归档继续保留。
 
 原 C/raylib v3.0.1 源码、发行文件与二进制旧档保持隔离。所有新内容均在 Unity/MistIsleUnity；当前工作分支unity/design-pack-world继承开场返工分支，未经用户另行授权不合并main。
+
+## 0.4.80 灯塔西回廊接共鸣广场
+
+- 沿前庭回廊的旧存档走线接入铜边短阶。广场弧墙在踏步尽头让出入口，阶帮下方有石基承托，踏步两侧有实体挡边。
+- 西回廊铭文提示西口及瞭望台方向。旅人可由西口进入共鸣广场放入三印，也可从广场走回西廊或沿南阶下行。
 
 ## 0.4.79 晶桥南台与守卫战前取景
 

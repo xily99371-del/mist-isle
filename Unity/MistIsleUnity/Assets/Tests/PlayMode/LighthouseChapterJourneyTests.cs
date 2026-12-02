@@ -726,6 +726,45 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheWestCloisterStairLeadsToTheSealSocketAndKeepsBothWallReturnsSolid()
+        {
+            var west = new Vector2(28.2f, 35.53f);
+            var threshold = new Vector2(33f, 34.5f);
+            var socket = new Vector2(39.2f, 33.65f);
+            var stairCenter = new Vector2(31.62f, 34.80f);
+            var southLanding = new Vector2(36.60f, 31.25f);
+            var southRoad = new Vector2(34.90f, 27.55f);
+
+            MoveTo(LighthousePoint(west));
+            yield return WalkLocal(threshold, socket);
+            var plaza = session.World.Interactions.Single(interaction => interaction.Id == Plaza);
+            Assert.That(plaza.Prompt, Does.Contain("放入森印"));
+            yield return TapNearby(Plaza);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(plaza.Prompt, Does.Contain("放入潮印"));
+            Assert.That(session.World.IsFieldOpen(Gate), Is.False);
+
+            yield return WalkLocal(threshold, west, stairCenter);
+            var collisions = stage.transform.parent.Find("Collision");
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            foreach (var side in new[] { "north", "south" })
+            {
+                bool north = side == "north";
+                var wall = collisions.Find("Foundation-West resonance stair " + side + " cheek");
+                Assert.That(wall, Is.Not.Null, side + " stair wall is missing.");
+                var collider = wall.GetComponent<BoxCollider2D>();
+                Assert.That(collider.isTrigger, Is.False);
+                yield return PressDirection(north ? Vector2.up : Vector2.down, .35f);
+                Assert.That(feet.IsTouching(collider), Is.True, "The traveler's feet should meet the " + side + " wall.");
+                float travel = session.PlayerTransform.GetComponent<Rigidbody2D>().position.y - LighthousePoint(stairCenter).y;
+                Assert.That(north ? travel : -travel, Is.InRange(.30f, .88f),
+                    "The traveler should reach the wall without passing through it.");
+                yield return WalkLocal(stairCenter);
+            }
+            yield return WalkLocal(threshold, socket, southLanding, southRoad, southLanding, socket);
+        }
+
+        [UnityTest]
         public IEnumerator TheWestRelayAcceptsOneCrystalWithoutOpeningTheGateAndItsMessageReachesTheReply()
         {
             const string inscription = "M04_FORECOURT";

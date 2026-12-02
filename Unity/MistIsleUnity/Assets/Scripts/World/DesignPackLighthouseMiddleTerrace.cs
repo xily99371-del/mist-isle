@@ -62,15 +62,82 @@ namespace MistIsle.World
             eastTrail.Quad(bendLow, new Vector2(54.33f, 36.54f), new Vector2(54.04f, 37.98f), bendHigh, oldStone);
             scene.Draw(stage, "Worn flags linking the east fork to the resonance court", eastTrail, 2, PlazaOrder - 4);
 
-            Place(stage, spriteLit, "West promenade stone landing against the resonance rim", "TidewindCacheTerraceV1",
-                new Rect(28.58f, 34.80f, 5.02f, 2.62f), VeinedStone, PlazaOrder - 2);
-            Place(stage, spriteLit, "Dressed oval resonance terrace with a load-bearing foundation", "LighthouseResonanceTerraceV1",
+            var terrace = Place(stage, spriteLit, "Dressed oval resonance terrace with a load-bearing foundation", "LighthouseResonanceTerraceV1",
                 new Rect(30.68f, 29.94f, 18.64f, 12.18f), Color.white, PlazaOrder);
+            BuildWestPlazaJoin(scene, spriteLit, terrace);
             Place(stage, spriteLit, "Short diagonal flight into the south resonance opening", "TidewindRuinedStoneStairV1",
                 new Rect(36.11f, 29.26f, 5.48f, 3.03f), PaleStone, PlazaOrder + 1);
             // The broad north landing starts before the long gate flight so the return path has no visual gap.
             Place(stage, spriteLit, "North landing at the foot of the three-seal staircase", "TidewindCacheTerraceV1",
                 new Rect(36.10f, 40.78f, 7.90f, 2.98f), PaleStone, PlazaOrder - 1);
+        }
+
+        private static void BuildWestPlazaJoin(DesignPackLighthouseScene scene, Material lit, SpriteRenderer terrace)
+        {
+            // Keep the original southern and northern openings. Only the west rim across
+            // the cloister footpath needs replacing, where the new stair meets the paved floor.
+            OpenWestRim(scene, terrace);
+            Place(scene.StageRoot, lit, "West stair from the cloister into the resonance court", "LighthouseResonanceWestJoinV1",
+                new Rect(27.90f, 33.16f, 7.15f, 3.50f), Color.white, PlazaOrder + 1);
+
+            // Follow the short stair instead of closing the whole west terrace. The lower
+            // camp walk skirts the foot of the southern cheek on its way to the main steps.
+            var angle = Quaternion.Euler(0f, 0f, -12f);
+            var north = scene.Foundation("West resonance stair north cheek", new Vector2(31.62f, 35.92f),
+                new Vector2(2.16f, .34f));
+            north.transform.localRotation = angle;
+            var south = scene.Foundation("West resonance stair south cheek", new Vector2(31.62f, 34.16f),
+                new Vector2(2.16f, .34f));
+            south.transform.localRotation = angle;
+        }
+
+        private static void OpenWestRim(DesignPackLighthouseScene scene, SpriteRenderer terrace)
+        {
+            // Cut the rendered sprite into registered slices so that the remaining limestone
+            // keeps its original UVs, nearest filtering and 2D lighting.
+            Sprite source = terrace.sprite;
+            Transform original = terrace.transform;
+            Vector3 origin = original.localPosition;
+            Vector3 scale = original.localScale;
+            float ppu = source.pixelsPerUnit;
+            Rect pixels = source.rect;
+            int PixelX(float x) => Mathf.RoundToInt(source.pivot.x + (x - origin.x) * ppu / scale.x);
+            int PixelY(float y) => Mathf.RoundToInt(source.pivot.y + (y - origin.y) * ppu / scale.y);
+            int splitX = PixelX(32.80f);
+
+            Part("Original court and east rim", new Rect(splitX, 0, pixels.width - splitX, pixels.height));
+            Part("Original west rim south of the stair", new Rect(0, 0, splitX, PixelY(34f)));
+            // Each cut finishes below the corresponding top of the sloped new rail.
+            // The pieces overlap the stair art so the base tiles never show at the joint.
+            NorthRim(0, PixelX(31.44f), 35.90f);
+            NorthRim(PixelX(31.44f), PixelX(32.15f), 35.73f);
+            NorthRim(PixelX(32.15f), splitX, 35.46f);
+            terrace.enabled = false;
+
+            void NorthRim(int fromPixel, int toPixel, float endHeight)
+            {
+                int bottom = PixelY(endHeight);
+                Part("Original west rim north of the stair",
+                    new Rect(fromPixel, bottom, toPixel - fromPixel, pixels.height - bottom));
+            }
+
+            void Part(string name, Rect portion)
+            {
+                Rect textureRect = new Rect(pixels.position + portion.position, portion.size);
+                var art = Sprite.Create(source.texture, textureRect, Vector2.zero, ppu, 0, SpriteMeshType.FullRect);
+                art.name = name;
+                scene.TrackAsset(art);
+
+                var child = new GameObject(name, typeof(SpriteRenderer));
+                child.transform.SetParent(original, false);
+                child.transform.localPosition = (portion.position - source.pivot) / ppu;
+                var renderer = child.GetComponent<SpriteRenderer>();
+                renderer.sprite = art;
+                renderer.sharedMaterial = terrace.sharedMaterial;
+                renderer.color = terrace.color;
+                renderer.sortingLayerID = terrace.sortingLayerID;
+                renderer.sortingOrder = terrace.sortingOrder;
+            }
         }
 
         private static void BuildGateTerrace(DesignPackLighthouseScene scene, Material spriteLit)
