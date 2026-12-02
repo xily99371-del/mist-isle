@@ -61,6 +61,7 @@ namespace MistIsle.Editor
             ImportTideCourtReturn();
             ImportLighthouseEasternDescent();
             ImportLowGrassGround();
+            ImportCampWharfJoin();
             Import(Source + "StorageShedV1-source.png", null, "StorageShedV1");
             Import(Source + "GuideStationV1-source.png", null, "GuideStationV1");
             Import(Source + "ShellBankV1-source.png", null, "ShellBankV1");
@@ -267,6 +268,13 @@ namespace MistIsle.Editor
             if (texture == null || texture.width != 1024 || texture.height != 1024 ||
                 texture.filterMode != FilterMode.Point || texture.mipmapCount != 1)
                 throw new InvalidDataException("The low-grass albedo requires a square 1024-pixel point texture without mipmaps.");
+        }
+
+        public static void ImportCampWharfJoin()
+        {
+            const string name = "CampWharfJoinV1";
+            Import(Source + name + "-source.png", null, name, cutoutLongSide: 714);
+            Validate(name);
         }
 
         private static void ValidateForestSanctuary()

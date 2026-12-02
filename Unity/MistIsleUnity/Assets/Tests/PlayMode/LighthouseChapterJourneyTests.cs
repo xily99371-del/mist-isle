@@ -470,6 +470,49 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator AshlarStairCheeksBlockSideClippingWhileTheCenterAndSavedStepsStayUsable()
+        {
+            EdgeCollider2D Cheek(string name) => stage.transform.parent.GetComponentsInChildren<EdgeCollider2D>(true)
+                .Single(edge => edge.name.Contains(name, StringComparison.Ordinal));
+            Assert.That(Cheek("West return stair cheek").gameObject.activeInHierarchy, Is.False);
+            Assert.That(Cheek("East return stair cheek").gameObject.activeInHierarchy, Is.False);
+            Assert.That(Cheek("West summit stair cheek").gameObject.activeInHierarchy, Is.True);
+            Assert.That(Cheek("East summit stair cheek").gameObject.activeInHierarchy, Is.True);
+            Assert.That(session.World.IsFieldOpen(Return), Is.False);
+
+            session.Progress.seals.RecordGuardianVictory("lighthouse-warden");
+            session.Progress.completedFieldIds.Add(Gate);
+            session.Progress.chapterCompleted = true;
+            session.Save(false);
+            yield return Restart();
+
+            Assert.That(session.World.IsFieldOpen(Return), Is.True);
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            foreach (var (step, pressSeconds, flight) in new[] {
+                (new Vector2(40f, 56.37f), .62f, "summit stair"),
+                (new Vector2(58.5f, 46.85f), .70f, "return stair")
+            })
+            {
+                foreach (var (direction, side) in new[] { (Vector2.left, "West"), (Vector2.right, "East") })
+                {
+                    MoveTo(LighthousePoint(step));
+                    yield return PressDirection(direction, pressSeconds);
+                    var edge = Cheek(side + " " + flight + " cheek");
+                    Assert.That(feet.IsTouching(edge), Is.True, side + " " + flight + " did not stop the real traveler.");
+                }
+            }
+
+            MoveTo(LighthousePoint(new Vector2(40f, 58f)));
+            yield return WalkLocal(new Vector2(40f, 56f), new Vector2(45f, 55f), new Vector2(53f, 53.65f), new Vector2(58.5f, 51f));
+            yield return WalkLocal(new Vector2(58.5f, 46f));
+            Vector2 savedFoot = session.PlayerTransform.position;
+            session.Save(false);
+            yield return Restart();
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, savedFoot), Is.LessThan(.01f));
+            yield return WalkLocal(new Vector2(57f, 39f));
+        }
+
+        [UnityTest]
         public IEnumerator AnOldOpenGateSaveCanClaimItsMissingWickAndStillReachTheFinalTrial()
         {
             // These are the fields an already-open pre-wick save really contains.
@@ -616,7 +659,9 @@ namespace MistIsle.Tests
             Assert.That(session.Progress.storyFlags, Does.Contain("chapter:reply-sent"));
         }
 
-        private IEnumerator PressNorth()
+        private IEnumerator PressNorth() => PressDirection(Vector2.up, 1.3f);
+
+        private IEnumerator PressDirection(Vector2 direction, float duration)
         {
             var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
             var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
@@ -624,10 +669,10 @@ namespace MistIsle.Tests
             motor.enabled = false;
             try
             {
-                int steps = Mathf.CeilToInt(1.3f / Time.fixedDeltaTime);
+                int steps = Mathf.CeilToInt(duration / Time.fixedDeltaTime);
                 for (int i = 0; i < steps; i++)
                 {
-                    body.linearVelocity = Vector2.up * 4.2f;
+                    body.linearVelocity = direction * 4.2f;
                     yield return new WaitForFixedUpdate();
                 }
             }

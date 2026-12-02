@@ -965,6 +965,13 @@ namespace MistIsle.Tests
             session.Progress.seals.RecordGuardianVictory("tidal-warden");
             session.Progress.seals.RecordGuardianVictory("crystal-warden");
             session.RefreshDesignWorldConsequences();
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Move(origin + new Vector2(56f, 73.53f));
+                yield return DriveRealFeet(Vector2.right * side);
+                float displacement = (session.PlayerTransform.position.x - origin.x - 56f) * side;
+                Assert.That(displacement, Is.InRange(1.1f, 2.05f), "The north stairs must stop a real lateral step at the cheek.");
+            }
             Move(origin + new Vector2(40f, 64f));
             yield return WalkRealFeet(new Vector2(52f, 66f), new Vector2(56f, 70f), new Vector2(56f, 77.3f));
             Vector2 oldGateFoot = session.PlayerTransform.position;

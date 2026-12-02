@@ -118,6 +118,11 @@ namespace MistIsle.World
             AddLookoutFlight(flights, new Vector2(17.82f, 53.04f), new Vector2(19.08f, 54.83f), 3.03f);
             DrawMasonry("Fitted stone flights climbing the west hillside", flights, 14, -29890,
                 Resources.Load<Texture2D>("Art/" + Art + "TidewindRuinedStoneStairV1"));
+            // Trace the stone cheeks of the lower flight, leaving the turn onto the upper treads open.
+            DesignPackWorldBuilder.Edge(solids, "Foundation-Waterfall climb west stair cheek",
+                new Vector2(16.55f, 50.46f), new Vector2(16.73f, 51.55f), new Vector2(16.94f, 52.88f));
+            DesignPackWorldBuilder.Edge(solids, "Foundation-Waterfall climb east stair cheek",
+                new Vector2(18.49f, 50.46f), new Vector2(18.61f, 51.55f), new Vector2(18.64f, 52.88f));
 
             Foot("Lookout retaining foot", new Vector2(24.89f, 53.42f), new Vector2(4.42f, .50f));
             Foot("West lookout rail pier", new Vector2(20.65f, 57.96f), new Vector2(.54f, .33f));

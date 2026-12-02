@@ -1,0 +1,19 @@
+{
+    "imported":  "2026-12-02",
+    "generator":  "Built-in image_gen",
+    "visualReference":  "Docs/MapDesignSource/v01/01_Maps/M00_CoastalCamp/Blueprint.png and the 0.4.66 Unity landing preview at exploration scale.",
+    "import":  "Independent transparent cutout with point filtering, 16 PPU, bottom-center pivot, and no mipmaps. The lower wharf, ramp and rails are one sprite set against the original playable landing geometry.",
+    "source":  "Assets/Art/MapDesignAdditions/Source/CampWharfJoinV1-source.png",
+    "sourcePixels":  [
+                         1368,
+                         1149
+                     ],
+    "sourceSHA256":  "f91e2e70b5ae052cdb296aa620c14eeea0787665cc80044c7d4a4ed1e345aeea",
+    "output":  "Assets/Resources/Art/MapDesignAdditions/CampWharfJoinV1.png",
+    "pixels":  [
+                   716,
+                   626
+               ],
+    "outputSHA256":  "c4233dbd2dbaae26b25079ad42a0e7079fff24fccea429101987885724348258",
+    "prompt":  "Authentic independent transparent RGBA pixel-art timber wharf transition sprite for the original Mist Isle top-down 2D RPG. Image 1 is the official M00 blueprint for palette and deck style; image 2 is a Unity screenshot for exact connectivity and the problem to solve. Paint ONLY one integrated solid connector from the narrow lower timber wharf to the broader upper stone/sand shore landing. The whole silhouette is about 5 units wide and 4.2 units tall, slightly wider than tall. Precise XY layout across the canvas: the lower half is a straight narrow 3-unit wide timber plank neck aligned LEFT, taking x=0.0 to 3.0 of the full 5.0 width. Its bottom edge is open and horizontal to join onto the bigger foreground dock below it in Unity. The higher half is a 4-unit wide wooden ramp or very short, shallow set of three broad stair treads, shifted ONE unit to the RIGHT, spanning x=1.0 to 5.0 of the full 5.0 width. Upper edge is open and horizontal to greet a sand path at the top. At the center join around 49% image height, the actual walkable opening is x=1.0 to 3.0, with a short carved wood cheek and visible dark timber fascia under the upper ramp overhang to the right, closing the rest and showing how the upper and lower parts are made of the same built timber structure. Maintain the 5:4.2 apparent proportions and that exact shifted footprint, with no taper that closes either opening. Use carved natural posts and low subtle side battens on the far left/right edges, warm spruce and sun-faded oak, darker reddish umber crevices, delicate forged nails, side plank grain and a few sea-grey damp edges. Crisp deliberate clustered pixels in an elevated 3/4 orthographic view looking from the south, no heavy black ground shadow. NO visible ground or sand, water, boxes, flowers, text, detached prop, big overhanging spikes, excess posts, marching arrows, divided piles of material, or background. A single coherent carefully drawn terrain cutout whose disconnected interior corners have genuine transparent pixels."
+}

@@ -73,7 +73,7 @@ namespace MistIsle.World
             spray.Disc(basin + new Vector2(.01f, -.36f), new Vector2(width * .86f, .59f), new Color(.40f, .80f, .98f, .54f));
         }
 
-        private void BuildNorthClimb()
+        private void BuildNorthClimb(Transform solids)
         {
             var shade = new DesignPackSurfaceMesh();
             shade.Disc(new Vector2(53.10f, 66.38f), new Vector2(3.65f, 1.15f), new Color(.20f, .21f, .30f, .55f));
@@ -87,6 +87,12 @@ namespace MistIsle.World
                 new Rect(51.35f, 68.0f, 9.30f, 3.28f), StairOrder - 2).color = NorthSlate;
             Art("Long flight up to the seal gate", "NorthSealProcessionalStairsV1",
                 new Rect(52.05f, 69.45f, 7.90f, 8.27f), StairOrder).color = new Color(.91f, .93f, 1f);
+            // The western inspection landing connects the seal plaque to the gate above the stair.
+            DesignPackWorldBuilder.Edge(solids, "North stair west cheek", new Vector2(53.45f, 69.50f),
+                new Vector2(53.68f, 71.45f), new Vector2(54.01f, 73.55f), new Vector2(54.30f, 75.40f));
+            DesignPackWorldBuilder.Edge(solids, "North stair east cheek", new Vector2(58.55f, 69.50f),
+                new Vector2(58.32f, 71.45f), new Vector2(57.99f, 73.55f), new Vector2(57.67f, 75.59f),
+                new Vector2(57.49f, 77.56f));
 
             BuildRearGatePassage();
         }

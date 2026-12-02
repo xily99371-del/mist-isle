@@ -251,7 +251,7 @@ namespace MistIsle.World
 
             BuildArchiveFront();
             foreach (var point in new[] { new Vector2(23, 49), new Vector2(32, 50),
-                new Vector2(45, 42), new Vector2(50.4f, 68.15f), new Vector2(58.5f, 73.7f) })
+                new Vector2(45, 42), new Vector2(50.4f, 68.15f), new Vector2(59.26f, 73.76f) })
             {
                 if (Wet(Mathf.FloorToInt(point.x), Mathf.FloorToInt(point.y))) continue;
                 Pillar(transform, "Weathered pillar", point, .57f, 2.4f + .8f * Mathf.Abs(Mathf.Sin(point.x)), point.x > 80 ? CrystalStone : Limestone, true);

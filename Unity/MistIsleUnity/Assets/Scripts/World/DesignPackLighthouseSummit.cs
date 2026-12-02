@@ -100,8 +100,37 @@ namespace MistIsle.World
             scene.Draw(stage, "Worn keeper's compass worked into the forecourt paving", engraving, 3, CourtOrder - 8);
 
             // The upper tread ends behind the ring's stone lip, between its existing stair cheeks.
+            var stair = new Rect(36.12f, 54.34f, 7.76f, 3.08f);
             Place(stage, spriteLit, "Limestone stair bonded to the summit threshold", "LighthouseAshlarStairV1",
-                new Rect(36.12f, 54.34f, 7.76f, 3.08f), Color.white, CourtOrder - 5);
+                stair, Color.white, CourtOrder - 5);
+            BuildAshlarStairEdges(scene.SolidRoot, "summit stair", stair, lowerLandingIsOpen: true);
+        }
+
+        internal static void BuildAshlarStairEdges(Transform parent, string name, Rect stair,
+            bool lowerLandingIsOpen = false, bool upperWestLandingIsOpen = false)
+        {
+            // The summit's lower treads meet the forecourt at the same level.
+            // Start the cheek above the old turn from the forecourt toward the east path.
+            Vector2[] profile = lowerLandingIsOpen
+                ? new[] { new Vector2(.139f, .54f), new Vector2(.258f, .99f) }
+                : new[] { new Vector2(.027f, .015f), new Vector2(.029f, .163f),
+                    new Vector2(.058f, .235f), new Vector2(.258f, .99f) };
+            var west = new Vector2[profile.Length];
+            var east = new Vector2[profile.Length];
+            for (int i = 0; i < profile.Length; i++)
+            {
+                float y = stair.yMin + stair.height * profile[i].y;
+                west[i] = new Vector2(stair.xMin + stair.width * profile[i].x, y);
+                east[i] = new Vector2(stair.xMax - stair.width * profile[i].x, y);
+            }
+            if (upperWestLandingIsOpen)
+            {
+                // The return flight meets its upper landing from the west.
+                float y = stair.yMin + stair.height * .837f;
+                west[^1] = Vector2.Lerp(west[^2], west[^1], Mathf.InverseLerp(west[^2].y, west[^1].y, y));
+            }
+            DesignPackWorldBuilder.Edge(parent, "West " + name + " cheek", west);
+            DesignPackWorldBuilder.Edge(parent, "East " + name + " cheek", east);
         }
 
         private static void BuildSummitDais(DesignPackLighthouseScene scene, Material spriteLit)

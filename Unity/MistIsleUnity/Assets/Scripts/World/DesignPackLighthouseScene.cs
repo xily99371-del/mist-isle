@@ -40,6 +40,7 @@ namespace MistIsle.World
         private float openTime;
         private Action completeOpening;
         internal Transform StageRoot => transform;
+        internal Transform SolidRoot => solids;
         public bool IsGateOpening => completeOpening != null;
         public bool BeaconRelit => lampRoom != null && lampRoom.enabled;
 
@@ -187,8 +188,10 @@ namespace MistIsle.World
             Draw(broken, "Unopened east shelf", rock, 6, FloorOrder + 21);
             var shortcut = Child(transform, "Opened eastern return stairs");
             DesignPackLighthouseEastLookout.BuildReturnLandings(this, shortcut, spriteLit);
+            var eastStair = new Rect(55.83f, 45.13f, 5.33f, 6.88f);
             DesignPackWorldBuilder.PlaceArt(shortcut, "Long east return stair with bound ashlar cheeks",
-                "MapDesignAdditions/LighthouseAshlarStairV1", new Rect(55.83f, 45.13f, 5.33f, 6.88f), spriteLit, FloorOrder + 24);
+                "MapDesignAdditions/LighthouseAshlarStairV1", eastStair, spriteLit, FloorOrder + 24);
+            DesignPackLighthouseSummit.BuildAshlarStairEdges(shortcut, "return stair", eastStair, upperWestLandingIsOpen: true);
             shortcut.gameObject.SetActive(false);
             layout.RegisterField(DesignPackLighthouseGeometry.Shortcut, broken.gameObject, null, shortcut.gameObject);
             returnGuides = Child(transform, "Restored path lamps").gameObject;

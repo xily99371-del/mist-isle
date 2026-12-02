@@ -157,6 +157,32 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheTidewindLookoutStairsKeepTheirOpenTreadsAndSolidStoneCheeks()
+        {
+            Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;
+            var edges = root.GetComponentsInChildren<EdgeCollider2D>();
+            var lowerWest = edges.Single(edge => edge.name == "Foundation-Lookout west lower stair cheek");
+            var deckEast = edges.Single(edge => edge.name == "Foundation-Lookout east deck stair cheek");
+            yield return ClearLeg(origin + new Vector2(61f, 35.97f), origin + new Vector2(61f, 43f));
+            yield return SolidLeg(origin + new Vector2(61f, 37.10f), origin + new Vector2(58.91f, 37.10f), lowerWest);
+            yield return SolidLeg(origin + new Vector2(61f, 39.65f), origin + new Vector2(62.86f, 39.65f), deckEast);
+        }
+
+        [UnityTest]
+        public IEnumerator TheWaterfallClimbKeepsItsOriginalTurnAndBlocksSideEntryThroughStone()
+        {
+            Vector2 origin = DesignPackCatalog.GetMap("M02").Origin;
+            var edges = root.GetComponentsInChildren<EdgeCollider2D>();
+            var west = edges.Single(edge => edge.name == "Foundation-Waterfall climb west stair cheek");
+            var east = edges.Single(edge => edge.name == "Foundation-Waterfall climb east stair cheek");
+            yield return ClearLeg(origin + new Vector2(17f, 50f), origin + new Vector2(18f, 54f));
+            yield return MoveToward(origin + new Vector2(21f, 56f));
+            Assert.That(Vector2.Distance(body.position, origin + new Vector2(21f, 56f)), Is.LessThan(.15f));
+            yield return SolidLeg(origin + new Vector2(17.54f, 52.13f), origin + new Vector2(16.35f, 52.13f), west);
+            yield return SolidLeg(origin + new Vector2(17.54f, 52.13f), origin + new Vector2(18.87f, 52.13f), east);
+        }
+
+        [UnityTest]
         public IEnumerator TheForestSealGateSortsAtItsFeetAndKeepsTheOpenedArchWalkable()
         {
             Vector2 origin = DesignPackCatalog.GetMap("M02").Origin;
@@ -434,10 +460,11 @@ namespace MistIsle.Tests
             Assert.That(grounding.ReceivesShadowAt(new Vector2(17.5f, 10.5f)), Is.False);
             var landingArt = camp.GetComponentsInChildren<SpriteRenderer>();
             var dockArt = landingArt.Single(renderer => renderer.name == "M00_SPAWN_DOCK_Art");
-            var rampArt = landingArt.Single(renderer => renderer.name == "Upper landing ramp");
-            Assert.That(dockArt.bounds.max.y, Is.EqualTo(9f).Within(.02f));
-            Assert.That(rampArt.bounds.min.x, Is.EqualTo(10f).Within(.02f));
-            Assert.That(rampArt.bounds.max.x, Is.EqualTo(14f).Within(.02f));
+            Assert.That(dockArt.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/CampWharfJoinV1")));
+            Assert.That(dockArt.bounds.min.y, Is.LessThan(7f));
+            Assert.That(dockArt.bounds.max.y, Is.GreaterThan(11f));
+            var eastRampRail = camp.GetComponentsInChildren<EdgeCollider2D>()
+                .Single(edge => edge.name == "East upper landing rail");
             foreach (var cell in new[] { new Vector3Int(17,10,0), new Vector3Int(52,5,0) })
             {
                 Assert.That(water.HasTile(cell), Is.True, "A wading shelf is drawn dry.");
@@ -446,6 +473,7 @@ namespace MistIsle.Tests
             }
             yield return ClearLeg(new Vector2(9,5), new Vector2(10.65f,5.45f));
             yield return ClearLeg(new Vector2(10.65f,5.45f), new Vector2(10.65f,10.65f));
+            yield return SolidLeg(new Vector2(13.44f,10.35f), new Vector2(14.85f,10.35f), eastRampRail);
             yield return SolidLeg(new Vector2(13.06f, 9.45f), new Vector2(13.06f, 8.47f), sea);
             yield return ClearLeg(new Vector2(11.1f,9.68f), new Vector2(13.67f,9.68f));
             yield return ClearLeg(new Vector2(13.67f,9.68f), new Vector2(13.67f,11.75f));
@@ -603,7 +631,8 @@ namespace MistIsle.Tests
             var dock = root.GetComponentsInChildren<SpriteRenderer>().Single(renderer => renderer.name == "M00_SPAWN_DOCK_Art");
             var bridge = root.GetComponentsInChildren<SpriteRenderer>().Single(renderer => renderer.name == "M01_BRIDGE_Art");
             Assert.That(Resources.Load<Sprite>("Art/MapDesignAdditions/Dock"), Is.Not.Null, "The standalone approved dock was not imported.");
-            Assert.That(dock.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/Dock")), "The spawn dock silently fell back to the old rope-platform image.");
+            Assert.That(dock.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/CampWharfJoinV1")),
+                "The coastal landing must use the integrated timber neck and ramp.");
             Assert.That(bridge.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/TidewindFootbridgeV1")));
             var timberDeck = root.GetComponentsInChildren<SpriteRenderer>().Single(value => value.name == "M01_LOOKOUT_Art");
             Assert.That(timberDeck.sprite.name, Is.EqualTo("TidewindLookoutDeckV1"));

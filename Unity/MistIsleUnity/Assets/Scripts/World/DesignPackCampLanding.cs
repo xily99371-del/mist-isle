@@ -47,15 +47,22 @@ namespace MistIsle.World
 
         private void Build(Material material)
         {
-            // The narrow wharf ends at its own deck edge. Only the ramp fascia hangs below the higher deck.
-            var landing = DesignPackWorldBuilder.PlaceArt(transform, "M00_SPAWN_DOCK_Art", "MapDesignAdditions/Dock",
-                new Rect(Neck.xMin + .06f, Neck.yMin, Neck.width - .12f, Neck.height), material, -31487);
-            DesignPackWorldBuilder.PlaceArt(transform, "Upper landing ramp", "MapDesignAdditions/CampLandingRampV1",
-                new Rect(Ramp.xMin, Ramp.yMin - .21f, Ramp.width, Ramp.height + .41f), material, -31493);
-            Rect source = landing.sprite.rect;
+            DesignPackWorldBuilder.PlaceArt(transform, "M00_SPAWN_DOCK_Art", "MapDesignAdditions/CampWharfJoinV1",
+                new Rect(8.98f, 6.93f, 5.38f, 4.31f), material, -31487);
+            DesignPackWorldBuilder.Edge(transform, "West narrow wharf rail",
+                new Vector2(9.06f, 7.1f), new Vector2(9.14f, 8.88f));
+            DesignPackWorldBuilder.Edge(transform, "East narrow wharf rail",
+                new Vector2(11.94f, 7.1f), new Vector2(11.82f, 8.86f));
+            DesignPackWorldBuilder.Edge(transform, "West upper landing rail",
+                new Vector2(9.42f, 9.1f), new Vector2(9.68f, 10.75f));
+            DesignPackWorldBuilder.Edge(transform, "East upper landing rail",
+                new Vector2(14.13f, 9.08f), new Vector2(14.03f, 10.75f));
+
+            var originalDock = Resources.Load<Sprite>("Art/MapDesignAdditions/Dock");
+            Rect source = originalDock.rect;
             // Reuse the original pile from the wharf sprite for the seaward supports.
-            var pile = Sprite.Create(landing.sprite.texture, new Rect(source.x + 86, source.y + 2, 18, 80),
-                new Vector2(.5f, 0f), landing.sprite.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+            var pile = Sprite.Create(originalDock.texture, new Rect(source.x + 86, source.y + 2, 18, 80),
+                new Vector2(.5f, 0f), originalDock.pixelsPerUnit, 0, SpriteMeshType.FullRect);
             owned.Add(pile);
             BuildTimber();
             foreach (var foot in new[]
@@ -87,11 +94,10 @@ namespace MistIsle.World
             var shader = Resources.Load<Shader>("Art/MapDesignAdditions/CoastalComposition");
             var timber = Resources.Load<Sprite>("Art/DesignPack/Tiles/Coastal/Tile_032").texture;
             RenderTimber("Seaward timber crossing", new[] { Pier }, 8, -31500, shader, timber);
-            RenderTimber("Timber neck and fingers", new[] { Neck, Finger }, 9, -31500, shader, timber);
+            RenderTimber("Seaward finger deck", new[] { Finger }, 9, -31500, shader, timber);
             RenderTimber("Shadowed exposed dock fascia", new[]
             {
-                new Rect(8f, 3.67f, 7f, .33f), new Rect(12f, 2.67f, 3f, .33f),
-                new Rect(Neck.xMax, Ramp.yMin - .35f, Ramp.xMax - Neck.xMax, .25f)
+                new Rect(8f, 3.67f, 7f, .33f), new Rect(12f, 2.67f, 3f, .33f)
             }, 10, -31502, shader, timber);
         }
 

@@ -648,6 +648,14 @@ namespace MistIsle.World
         { int layer = LayerMask.NameToLayer("Interactable"); if (layer >= 0) target.layer = layer; }
         internal static BoxCollider2D Box(Transform parent, string name, Vector2 point, Vector2 size)
         { var child = Child(parent, name); child.localPosition = point; var body = child.gameObject.AddComponent<BoxCollider2D>(); body.size = size; return body; }
+        internal static EdgeCollider2D Edge(Transform parent, string name, params Vector2[] points)
+        {
+            var body = Child(parent, name).gameObject.AddComponent<EdgeCollider2D>();
+            body.points = points;
+            body.edgeRadius = .065f;
+            return body;
+        }
+
         internal static GameObject Prop(Transform parent, string name, Sprite sprite, Vector2 point, float height, Material material)
         {
             if (sprite == null) return null;

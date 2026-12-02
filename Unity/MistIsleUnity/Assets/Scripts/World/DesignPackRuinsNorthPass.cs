@@ -41,9 +41,10 @@ namespace MistIsle.World
             pass.spriteLit = artMaterial;
             pass.exitBarrier = mapRoot.Find("Triggers/ExitBarrier-C03_04").gameObject;
             pass.water = mapRoot.Find("Water").GetComponent<Tilemap>();
+            Transform solids = mapRoot.Find("Collision");
             pass.BuildCascadeTerraces();
-            pass.BuildNorthClimb();
-            pass.BuildGateApproach(mapRoot.Find("Collision"));
+            pass.BuildNorthClimb(solids);
+            pass.BuildGateApproach(solids);
             pass.RefreshGateVisual(true);
         }
 

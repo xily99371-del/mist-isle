@@ -47,6 +47,10 @@ namespace MistIsle.World
                 steps.Rect(LookoutRisers, Color.white);
                 Draw("Lower slate flight into the lookout steps", steps, shader, 14,
                     "MapDesignAdditions/CampHutStoneStairV1", StepOrder);
+                DesignPackWorldBuilder.Edge(collision.transform, "Foundation-Lookout west lower stair cheek",
+                    new Vector2(59.48f, 36.52f), new Vector2(59.62f, 37.35f), new Vector2(59.69f, 38.21f));
+                DesignPackWorldBuilder.Edge(collision.transform, "Foundation-Lookout east lower stair cheek",
+                    new Vector2(62.53f, 36.52f), new Vector2(62.40f, 37.35f), new Vector2(62.29f, 38.21f));
                 groundContact.Disc(new Vector2(61f, 36.49f), new Vector2(2.1f, .66f),
                     new Color(.17f, .16f, .13f, .39f));
                 Plant("West stair wildflowers", "Environment/FlowerBlue", new Vector2(58.69f, 37.89f), .67f);

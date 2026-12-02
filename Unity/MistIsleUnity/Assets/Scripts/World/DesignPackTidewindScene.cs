@@ -184,6 +184,10 @@ namespace MistIsle.World
             Rail(new Vector2(57.16f, 43.33f), new Vector2(58.0f, 45.74f));
             Rail(new Vector2(64.85f, 41.01f), new Vector2(64.84f, 43.33f));
             Rail(new Vector2(64.84f, 43.33f), new Vector2(63.99f, 45.74f));
+            DesignPackWorldBuilder.Edge(solids, "Foundation-Lookout west deck stair cheek",
+                new Vector2(59.68f, 38.27f), new Vector2(59.73f, 40.60f), new Vector2(59.42f, 41.01f));
+            DesignPackWorldBuilder.Edge(solids, "Foundation-Lookout east deck stair cheek",
+                new Vector2(62.29f, 38.27f), new Vector2(62.24f, 40.60f), new Vector2(62.58f, 41.01f));
 
             Place("Lookout brass telescope", "MapDesignAdditions/TidewindLookoutScopeV1", new Vector2(61.3f, 44.2f), 2.4f);
             Collider("Lookout tripod", new Vector2(61.3f, 44.43f), new Vector2(1.02f, .46f));
