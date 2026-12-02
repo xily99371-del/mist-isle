@@ -259,6 +259,20 @@ namespace MistIsle.Tests
             var groove = Effect("Archive conduit forecourt and east gallery/Dark inset silver channel around the east archive gallery")
                 .GetComponent<MeshFilter>();
             Vector3[] grooveCorners = groove.sharedMesh.vertices;
+            var litGroove = eastRelays.transform.Find("Lit inlay around the archive's east ground").GetComponent<MeshFilter>();
+            Vector3[] litCorners = litGroove.sharedMesh.vertices;
+            var stairCheek = ruins.Find("Collision").GetComponentsInChildren<EdgeCollider2D>()
+                .Single(edge => edge.name == "West cheek of the archive relay stair");
+            foreach (var corner in stairCheek.points)
+            {
+                Vector3 inlay = stairCheek.transform.TransformPoint(corner + stairCheek.offset + Vector2.right * .12f);
+                Assert.That(DistanceToConduitGroove(groove.transform.InverseTransformPoint(inlay), grooveCorners), Is.LessThan(.08f),
+                    "The dormant silver channel should follow the physical stair rail at every bend.");
+                Assert.That(DistanceToConduitGroove(litGroove.transform.InverseTransformPoint(inlay), litCorners), Is.LessThan(.08f),
+                    "The light should sit inside the same stone rail after power returns.");
+            }
+            Assert.That(DistanceToConduitGroove(new Vector2(100.60f, 37.54f), grooveCorners), Is.GreaterThan(.75f),
+                "The conduit should leave the central stair treads free for the traveler.");
             Assert.That(eastRelays.activeSelf || bridgeRelays.activeSelf, Is.False,
                 "The crossing is usable while the surge is still traveling toward its landing.");
             AssertCrystalBridgeState(true);
@@ -267,10 +281,9 @@ namespace MistIsle.Tests
             while (pulse.gameObject.activeSelf && Time.realtimeSinceStartup < deadline)
             {
                 Vector2 point = groove.transform.InverseTransformPoint(pulse.position);
-                if (point.y < 44f)
-                    Assert.That(DistanceToConduitGroove(point, grooveCorners), Is.LessThan(.025f), "The pulse left the drawn grooves.");
-                else
-                    Assert.That(point.x, Is.EqualTo(91f).Within(.025f), "The pulse left the bridge center.");
+                bool onNorthSpan = point.y >= 44f && Mathf.Abs(point.x - 91f) < .025f;
+                Assert.That(onNorthSpan || DistanceToConduitGroove(point, grooveCorners) < .025f, Is.True,
+                    "The pulse left the east gallery's masonry groove or the raised bridge center at " + point);
                 passedEastGallery |= point.x > 100f;
                 if (bridgeRelays.activeSelf) Assert.That(eastRelays.activeSelf, Is.True);
                 yield return null;
@@ -305,19 +318,37 @@ namespace MistIsle.Tests
             Assert.That(session.Progress.completedFieldIds, Is.EquivalentTo(new[] { Conduit }));
             Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(initialCoins + 12));
             Assert.That(Effect(pulsePath).gameObject.activeSelf, Is.False, "Loading an already powered conduit should not replay the wake.");
+            Assert.That(Effect(eastRelayPath).gameObject.activeSelf, Is.True);
             Assert.That(Effect(bridgeRelayPath).gameObject.activeSelf, Is.True);
             Assert.That(Target(ConduitShards).CanInteract, Is.True, "The old field ID should also expose the new harvest.");
+            AssertShardGrowth(true);
 
             yield return WalkRealFeet(new Vector2(91f, 43.75f), new Vector2(94.7f, 43.0f));
             yield return TapNearby(ConduitShards);
             Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(initialCrystal + 1));
+            AssertShardGrowth(false);
             long readyAt = session.Progress.nodeRefreshStates.Single(state => state.id == ConduitShards).availableAtUtc;
             Assert.That(readyAt - DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Is.InRange(176L, 180L));
+            yield return new WaitForSecondsRealtime(.24f);
+            Assert.That(session.PlayerTransform.GetComponent<PlayerInteractionSensor>().TryInteractCurrent(), Is.False);
+            Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(initialCrystal + 1));
             yield return Restart();
             AssertCrystalBridgeState(true);
             Assert.That(session.Inventory.GetCount("crystal"), Is.EqualTo(initialCrystal + 1));
             Assert.That(session.Progress.nodeRefreshStates.Single(state => state.id == ConduitShards).availableAtUtc, Is.EqualTo(readyAt));
             Assert.That(Target(ConduitShards).CanInteract, Is.False);
+            AssertShardGrowth(false);
+
+            void AssertShardGrowth(bool mature)
+            {
+                var objects = ruins.Find("Objects");
+                var growth = objects.Find(ConduitShards + "_Pickup").GetComponent<SpriteRenderer>();
+                var spent = objects.Find(ConduitShards + "_Picked").GetComponent<SpriteRenderer>();
+                Assert.That(growth.sprite.name, Is.EqualTo("ArchiveConduitGrowthV1"));
+                Assert.That(spent.sprite.name, Is.EqualTo("ArchiveConduitSpentV1"));
+                Assert.That(growth.gameObject.activeInHierarchy, Is.EqualTo(mature));
+                Assert.That(spent.gameObject.activeInHierarchy, Is.EqualTo(!mature));
+            }
         }
 
         private static float DistanceToConduitGroove(Vector2 point, Vector3[] corners)
@@ -978,30 +1009,41 @@ namespace MistIsle.Tests
             var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
             var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
             var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
-            foreach (var probe in new[] { (85.4f, "Archive west terrace wall"), (96.55f, "Archive east terrace wall") })
+            IEnumerator PressStone(string wallName, Vector2 direction)
             {
-                Move(origin + new Vector2(probe.Item1, 35.55f));
-                var wall = walls.Single(edge => edge.name == probe.Item2);
+                var wall = walls.Single(edge => edge.name == wallName);
                 motor.enabled = false;
                 try
                 {
-                    for (int step = 0; step < 28 && !feet.IsTouching(wall); step++)
+                    for (int step = 0; step < 36 && !feet.IsTouching(wall); step++)
                     {
-                        body.linearVelocity = Vector2.up * 4.2f;
+                        body.linearVelocity = direction * 4.2f;
                         yield return new WaitForFixedUpdate();
                     }
-                    Assert.That(feet.IsTouching(wall), Is.True, "The traveler passed into the visible terrace wall.");
-                    Assert.That((body.position - origin).y, Is.LessThan(37f));
+                    Assert.That(feet.IsTouching(wall), Is.True, "The traveler should physically touch the stone at " + wallName);
                 }
                 finally { body.linearVelocity = Vector2.zero; motor.enabled = true; }
             }
+            foreach (var probe in new[] { (85.4f, "Archive west terrace wall"), (96.55f, "Archive east terrace wall") })
+            {
+                Move(origin + new Vector2(probe.Item1, 35.55f));
+                yield return PressStone(probe.Item2, Vector2.up);
+                Assert.That((body.position - origin).y, Is.LessThan(37f));
+            }
 
             Move(origin + new Vector2(91f, 35.55f));
+            var stairCentre = new Vector2(100.60f, 37.54f);
             yield return WalkRealFeet(new Vector2(91f, 37.8f), new Vector2(91f, 35.8f),
-                new Vector2(95.55f, 34.15f), new Vector2(99.15f, 35.25f), new Vector2(101.75f, 40f),
+                new Vector2(95.55f, 34.15f), new Vector2(99.15f, 35.25f), stairCentre);
+            foreach (var (side, direction) in new[] { ("West", Vector2.left), ("East", Vector2.right) })
+            {
+                yield return PressStone(side + " cheek of the archive relay stair", direction);
+                yield return WalkRealFeet(stairCentre);
+            }
+            yield return WalkRealFeet(new Vector2(100.91f, 38.41f), new Vector2(101.75f, 40f),
                 new Vector2(99.2f, 43.8f), new Vector2(91f, 44f));
             yield return WalkRealFeet(new Vector2(99.2f, 43.8f), new Vector2(101.75f, 40f),
-                new Vector2(99.15f, 35.25f));
+                stairCentre, new Vector2(99.15f, 35.25f));
         }
 
         [UnityTest]
@@ -1047,6 +1089,24 @@ namespace MistIsle.Tests
             yield return WalkRealFeet(new Vector2(104.6f, 34.3f), new Vector2(100.5f, 34.8f),
                 oldStairFoot - origin, new Vector2(100.91f, 37.65f), new Vector2(100.91f, 38.41f),
                 new Vector2(101.62f, 39.02f), oldGalleryFoot - origin);
+
+            // Older journeys can resume on these steps with only the original conduit ID.
+            Assert.That(session.Saves.TryLoad(session.Catalog, out var legacy, out var error), Is.True, error);
+            int coins = session.Inventory.GetCount(ShopCatalog.CurrencyItemId);
+            legacy.hasPosition = true;
+            legacy.playerX = oldStairFoot.x;
+            legacy.playerY = oldStairFoot.y;
+            legacy.completedFieldIds.Add(Conduit);
+            Assert.That(session.Saves.Save(legacy, out error), Is.True, error);
+            yield return Restart();
+            AssertCrystalBridgeState(true);
+            Assert.That(session.Progress.completedFieldIds, Is.EquivalentTo(new[] { Conduit }));
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, oldStairFoot), Is.LessThan(.01f));
+            var gallery = ruins.GetComponentInChildren<DesignPackRuinsComposition>().transform.Find("Archive conduit forecourt and east gallery");
+            Assert.That(gallery.Find("Powered east gallery relays").gameObject.activeSelf, Is.True);
+            Assert.That(gallery.Find("Moving crystal surge").gameObject.activeSelf, Is.False);
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(coins));
+            yield return WalkRealFeet(new Vector2(100.91f, 38.41f), new Vector2(101.62f, 39.02f), oldGalleryFoot - origin);
         }
 
         [UnityTest]

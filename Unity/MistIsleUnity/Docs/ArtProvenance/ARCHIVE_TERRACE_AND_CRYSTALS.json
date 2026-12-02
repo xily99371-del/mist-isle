@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-03",
+  "generator": "built-in image_gen.imagegen (RGBA)",
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M03_TidalRuins/Blueprint.png",
+    "Assets/Resources/Art/MapDesignAdditions/CrystalArchiveFacadeV1.png",
+    "Assets/Resources/Art/MapDesignAdditions/CrystalClusterV1.png"
+  ],
+  "sourceSheets": [
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/ArchiveTerraceStoneV1-source.png",
+      "generatedFilename": "exec-503e3291-ea01-4bbd-a140-030c62a1dd03.png",
+      "sha256": "7f3fabf7e690817438542734a37b44dc5f4a266ffd9db0af3cbcb2f5c4fe767e",
+      "prompt": "Original Mist Isle sprite atlas on true transparent RGBA, containing only TWO independent cutouts of ancient decorative stone terrace retaining walls in the top-down 3/4 camera of the supplied project's CrystalArchiveFacadeV1 reference. The user's M03 blueprint establishes a continuous load-bearing stone rim below the bookshelves. Scale and colors match that stone: subdued grey lilac limestone, sand-beige worn coping, cool deep shaded foot seams, sparse olive moss. Bank silhouette wider than tall, larger chunky pixel masonry blocks, staggered joints, front stone seen nearly straight on, narrow TOP ledge and front wall. Near the very bottom expose some anchored rough stone faces. Unit will be used beneath the building at 6 game tiles wide x 1.2 tall. LEFT/main patch: wide continuous straight terrace facing the viewer with left and right contours closed, aspect 5:1, several of the coping stones are thicker, one thin aged band across broad center, lower stones interlock with existing wall. RIGHT/separate patch: a short broader corner buttress matching the strips, sturdy piled ashlar, width about 1.7 times the height, slight return edge, no tall pillar. Whole baseline of each unit in frame, modest discreet angular pixel detail, contrast fits the references. Pixel art cutouts only. No shelves, books, doors, windows, columns, crystals, prop on top, floor outside unit, external shadow, artificial glow, checkerboard, lettering or scaffolding. Clean transparent separation across center and real alpha around all painted edges. Independent architecture modules.",
+      "outputs": [
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/ArchiveTerraceCourseV1.png",
+          "crop": [
+            31,
+            251,
+            1642,
+            552
+          ],
+          "size": [
+            600,
+            112
+          ],
+          "sha256": "3d121cebe12f4b859dc27b60c429a13bc6958e7ba65c8939602aed49cd550be3"
+        },
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/ArchiveTerraceButtressV1.png",
+          "crop": [
+            1731,
+            248,
+            2139,
+            552
+          ],
+          "size": [
+            159,
+            118
+          ],
+          "sha256": "b623f7cb8c9fc736b0793c1937257a136c4df0da3debfbd98a542214b4d8e92b"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/ArchiveCrystalGrowthV1-source.png",
+      "generatedFilename": "exec-316e1813-c2b7-4e45-8f82-f4aa401c63e5.png",
+      "sha256": "69363bfa13a06ac9626516dfbfdeb470becdcea2f2ced66e9cf974d428416f15",
+      "prompt": "Draw the SAME small original crystal deposit with exactly two harvest-state cutouts for Mist Isle's top-down 2D game, one side by side pair separated by a wide totally transparent gutter. Use the user's M03 Crystal Archive reference scene and the attached original violet crystal cluster PNG for palette, perspective and style. Shared identical stable base: a long weathered grey-purple slab embedded in a single irregular low rubble rock as if reusing one masonry foundation from a magical library, enough broad silhouette, some chips from age. LEFT at full: three small-to-medium distinct leaning lilac facets growing from the horizontal mineral seam in the slab, a few little green tufts beside but no red, quiet violet reflecting along seams. RIGHT after collection: the same foundation slab with the same size and angle in the same scale, three short broken fossil crystal chips remaining near where each crystal grew. Intent is visibly cut, not fully blank. Both base foot centers align to one baseline, tints compatible with arch gray stone and warm pearl edges in the blueprint. Each isolated completely, no glow halo, no water, no background, no labels, no separate loose chips outside the slab, no shadow outside the cutout. Pixel aesthetic with angular solid groupings, no raster blur. The field sprite will be about 70 px high. True transparent RGBA.",
+      "outputs": [
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/ArchiveConduitGrowthV1.png",
+          "crop": [
+            122,
+            181,
+            808,
+            732
+          ],
+          "size": [
+            146,
+            117
+          ],
+          "sha256": "76bf68a6c015383209c87e99793ccb9e08dc2354a1318653f490e6113f371b64"
+        },
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/ArchiveConduitSpentV1.png",
+          "crop": [
+            1049,
+            463,
+            1735,
+            732
+          ],
+          "size": [
+            146,
+            57
+          ],
+          "sha256": "6e2bc266903f9deb5aae91cdb5691594e80e79c35b2736ef044b404637e5b304"
+        }
+      ]
+    }
+  ],
+  "import": "Independent alpha-trimmed sprites with point filtering, 16 PPU, no mipmaps or compression, and bottom-center pivots. Both crystal-state cutouts share the anchor and pixel scale."
+}

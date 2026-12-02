@@ -267,9 +267,6 @@ namespace MistIsle.World
         {
             var archiveFoot = new Vector2(91f, 38.25f);
             var plaza = new SurfaceMesh();
-            var plinths = new SurfaceMesh();
-            var wall = new SurfaceMesh();
-            var ledges = new SurfaceMesh();
             var shade = new SurfaceMesh();
 
             // Continuous upper ashlar joins the facade buttresses to the open landing above the conduit.
@@ -287,24 +284,21 @@ namespace MistIsle.World
             archiveFacade = front;
             // The central foundation keeps the original circulation; the two enlarged end supports sit away from the door and eastern path.
             Foundation("Archive masonry foundation", archiveFoot + Vector2.up * .65f, new Vector2(front.bounds.size.x * .79f, 1.16f));
-            BuildArchiveAbutment(new Vector2(80.65f,38.24f), new Vector2(82.0f,40.45f), false, plinths, ledges, shade);
-            BuildArchiveAbutment(new Vector2(102.95f,38.24f), new Vector2(104.25f,39.5f), true, plinths, ledges, shade);
+            BuildArchiveAbutment(new Vector2(80.65f,38.24f), new Vector2(82.0f,40.45f), false, shade);
+            BuildArchiveAbutment(new Vector2(102.95f,38.24f), new Vector2(104.25f,39.5f), true, shade);
 
-            var eastStairWest = new Vector2(99.25f, 37.16f);
+            var westCheek = DesignPackRuinsGeometry.ArchiveEastRelayWestCheek;
             var eastStairEast = new Vector2(101.84f, 37.35f);
             BuildArchiveForecourtWall("Archive west terrace wall", new Vector2(80.45f, 37.33f),
-                new Vector2(84.19f, 37.02f), new Vector2(88.88f, 36.98f), wall, ledges);
+                new Vector2(84.19f, 37.02f), new Vector2(88.88f, 36.98f));
             BuildArchiveForecourtWall("Archive east terrace wall", new Vector2(93.12f, 36.98f),
-                new Vector2(97.78f, 37.10f), eastStairWest, wall, ledges);
+                new Vector2(97.78f, 37.10f), westCheek[2]);
             BuildArchiveForecourtWall("Archive east stair abutment", eastStairEast,
-                new Vector2(102.46f, 37.42f), new Vector2(103.05f, 37.44f), wall, ledges);
+                new Vector2(102.46f, 37.42f), new Vector2(103.05f, 37.44f), shortReturn: true);
             shade.Disc(new Vector2(91f, 36.18f), new Vector2(2.82f, .60f), new Color(.16f, .13f, .24f, .46f));
             shade.Disc(new Vector2(100.67f, 35.65f), new Vector2(2.27f, .72f), new Color(.16f, .13f, .24f, .40f));
 
             Render(transform, "Archive stone approach terrace", plaza, 2, CourtOrder - 8);
-            Render(transform, "Archive structural wings and lower retaining wall", plinths, 6, CourtOrder - 7);
-            Render(transform, "Dressed archive forecourt retaining walls", wall, 2, CourtOrder - 7);
-            Render(transform, "Dressed stone coping above the archive retaining wall", ledges, 2, CourtOrder - 6);
             Render(transform, "Archive natural grounding shadows", shade, contactShade, CourtOrder - 4);
             var stair = DesignPackWorldBuilder.PlaceArt(transform, "Wide cut-stone steps from the conduit to the archive",
                 "MapDesignAdditions/WayfinderPlinthV1", new Rect(88.25f, 35.90f, 5.50f, 2.43f), spriteLit, CourtOrder - 2);
@@ -313,8 +307,7 @@ namespace MistIsle.World
                 "MapDesignAdditions/LighthouseAshlarStairV1", DesignPackRuinsGeometry.ArchiveEastRelayStair, spriteLit, CourtOrder - 2);
             eastStair.color = new Color(.87f, .85f, .98f);
             SpriteProp(transform, "Blue flowers by the relay stair wall", "Environment/FlowerBlue", new Vector2(97.35f, 37.04f), .86f);
-            DesignPackWorldBuilder.Edge(solids, "West cheek of the archive relay stair",
-                new Vector2(98.31f, 35.81f), new Vector2(98.78f, 36.64f), eastStairWest, new Vector2(99.49f, 38.19f));
+            DesignPackWorldBuilder.Edge(solids, "West cheek of the archive relay stair", westCheek);
             DesignPackWorldBuilder.Edge(solids, "East cheek of the archive relay stair",
                 new Vector2(102.79f, 35.81f), new Vector2(102.43f, 36.64f), eastStairEast, new Vector2(101.76f, 38.19f));
             Light(transform, "Archive shelf light", archiveFoot + Vector2.up * 2.4f, new Color(.74f,.54f,1f), 8.8f, .27f);
@@ -322,24 +315,18 @@ namespace MistIsle.World
         }
 
         private void BuildArchiveForecourtWall(string name, Vector2 left, Vector2 bend, Vector2 right,
-            SurfaceMesh wall, SurfaceMesh ledges)
+            bool shortReturn = false)
         {
-            var stone = Color.Lerp(CrystalStone, Limestone, .60f);
-            Course(left, bend, 0f, .19f, stone * .63f);
-            Course(bend, right, 0f, .19f, stone * .63f);
-            Course(left, bend, .19f, .77f, stone * .84f);
-            Course(bend, right, .19f, .77f, stone * .84f);
-            Course(left, bend, .77f, .94f, stone * .72f);
-            Course(bend, right, .77f, .94f, stone * .72f);
-            Vector2 crest = Vector2.up * .94f;
-            Vector2 cap = Vector2.up * 1.12f;
-            ledges.Quad(left + crest, bend + crest, bend + cap, left + cap, stone * .99f);
-            ledges.Quad(bend + crest, right + crest, right + cap, bend + cap, stone * .99f);
-            DesignPackWorldBuilder.Edge(solids, name, left + Vector2.up * .08f, bend + Vector2.up * .08f, right + Vector2.up * .08f);
-
-            void Course(Vector2 start, Vector2 end, float foot, float top, Color tint)
-                => wall.Quad(start + Vector2.up * foot, end + Vector2.up * foot,
-                    end + Vector2.up * top, start + Vector2.up * top, tint);
+            float baseY = Mathf.Min(left.y, bend.y, right.y) - .11f;
+            float topY = Mathf.Max(left.y, bend.y, right.y) + 1.16f;
+            string artwork = shortReturn ? "ArchiveTerraceButtressV1" : "ArchiveTerraceCourseV1";
+            var rect = Rect.MinMaxRect(left.x - .07f, baseY, right.x + .07f, topY);
+            var frontage = DesignPackWorldBuilder.PlaceArt(transform, name + " ashlar face",
+                "MapDesignAdditions/" + artwork, rect, spriteLit, CourtOrder - 6);
+            frontage.color = new Color(.78f, .78f, .87f);
+            frontage.flipX = !shortReturn && left.x < 90f;
+            Vector2 edge = Vector2.up * .08f;
+            DesignPackWorldBuilder.Edge(solids, name, left + edge, bend + edge, right + edge);
         }
 
         private static void BuildArchiveRetainingWing(Vector2 left, Vector2 bend, Vector2 right,
@@ -353,18 +340,18 @@ namespace MistIsle.World
             ledges.Quad(bend + crest, right + crest, right + crest + cap, bend + crest + cap, Limestone * .90f);
         }
 
-        private void BuildArchiveAbutment(Vector2 pivot, Vector2 canopy, bool east,
-            SurfaceMesh plinths, SurfaceMesh ledges, SurfaceMesh shadow)
+        private void BuildArchiveAbutment(Vector2 pivot, Vector2 canopy, bool east, SurfaceMesh shadow)
         {
             float side = east ? 1f : -1f;
             float outer = pivot.x + side * 2.02f;
             float inner = pivot.x - side * 1.62f;
             float west = Mathf.Min(outer, inner);
             float eastEdge = Mathf.Max(outer, inner);
-            var sill = new Vector2(west, pivot.y + .2f);
-            plinths.Quad(new Vector2(west - .15f, pivot.y - 1.09f), new Vector2(eastEdge + .07f, pivot.y - .96f),
-                new Vector2(eastEdge, pivot.y + .46f), sill, CrystalStone);
-            ledges.Rect(new Rect(west, pivot.y + .13f, eastEdge - west, .40f), Limestone);
+            var footing = DesignPackWorldBuilder.PlaceArt(transform, "Archive outer column masonry",
+                "MapDesignAdditions/ArchiveTerraceButtressV1",
+                Rect.MinMaxRect(west - .09f, pivot.y - 1.14f, eastEdge + .07f, pivot.y + .40f), spriteLit, CourtOrder - 7);
+            footing.color = new Color(.80f, .80f, .89f);
+            footing.flipX = !east;
             shadow.Disc(pivot + new Vector2(.42f, -.31f), new Vector2(2.43f,1.02f), new Color(.12f,.10f,.19f,.57f));
 
             var wingFoot = pivot + new Vector2(side * -1.05f, .97f);

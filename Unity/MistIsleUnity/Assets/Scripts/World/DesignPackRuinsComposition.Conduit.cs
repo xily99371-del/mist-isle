@@ -10,6 +10,9 @@ namespace MistIsle.World
         private static readonly Vector2 ConduitReceiver = new Vector2(91f, 34f);
         private static readonly Vector2 ArchiveSocket = new Vector2(87.15f, 34.42f);
         private static readonly Vector2 TideSocket = new Vector2(94.85f, 34.42f);
+        private static readonly Vector2 LowerGalleryRelay = new Vector2(98.19f, 35.52f);
+        private static readonly Vector2 ArcadeRelay = new Vector2(102.70f, 39.24f);
+        private static readonly Vector2 UpperGalleryRelay = new Vector2(94.04f, 44.05f);
         private static readonly Color ConduitStone = new Color(.83f, .80f, .96f);
         private static readonly Color ConduitViolet = new Color(.74f, .57f, 1f);
         private static readonly Color ConduitInlayStone = new Color(.69f, .65f, .79f);
@@ -20,6 +23,7 @@ namespace MistIsle.World
         private static readonly Vector2[] TideTrialPath = {
             TideSocket, new Vector2(95.62f, 34.24f), new Vector2(96.86f, 33.92f), new Vector2(98.48f, 33.65f)
         };
+        private static readonly Vector2[] GalleryInlay = BuildGalleryInlay();
 
         private GameObject conduitReceiverGlow;
         private GameObject conduitGalleryGlow;
@@ -31,6 +35,19 @@ namespace MistIsle.World
         private float conduitPulseDuration;
         private float conduitPulseLength;
         private bool conduitWaking;
+
+        private static Vector2[] BuildGalleryInlay()
+        {
+            var west = DesignPackRuinsGeometry.ArchiveEastRelayWestCheek;
+            var route = DesignPackRuinsGeometry.ConduitRoute;
+            Vector2 coping = Vector2.right * .12f;
+            return new[] {
+                ConduitReceiver, new Vector2(96.70f, 34.74f), LowerGalleryRelay + new Vector2(-.05f, -.09f),
+                west[0] + coping, west[1] + coping, west[2] + coping, west[3] + coping,
+                new Vector2(99.75f, 38.44f), new Vector2(101.45f, 38.61f),
+                ArcadeRelay + new Vector2(-.14f, -.11f), route[2], route[3], UpperGalleryRelay, route[4], route[5]
+            };
+        }
 
         private void BuildCrystalConduitMasonry()
         {
@@ -88,11 +105,9 @@ namespace MistIsle.World
 
         private void BuildConduitGallery(Transform masonry, Transform glow)
         {
-            var route = DesignPackRuinsGeometry.ConduitRoute;
+            var route = GalleryInlay;
             var retainingStone = new DesignPackSurfaceMesh();
             var coping = new DesignPackSurfaceMesh();
-            BuildArchiveRetainingWing(new Vector2(96.93f, 34.75f), new Vector2(98.36f, 35.27f),
-                new Vector2(98.80f, 35.54f), retainingStone, coping);
             BuildArchiveRetainingWing(new Vector2(98.55f, 42.87f), new Vector2(100.85f, 42.48f),
                 new Vector2(102.43f, 41.65f), retainingStone, coping);
             Render(masonry, "Terraced archive retaining stone beside the crystal route", retainingStone, 6, CourtOrder - 6);
@@ -111,18 +126,28 @@ namespace MistIsle.World
             owned.Add(luminescence);
             Render(glow, "Lit inlay around the archive's east ground", activeChannel, luminescence, CourtOrder + 1);
 
-            BuildGalleryRelay(masonry, glow, "Lower east terrace relay", new Vector2(98.52f, 35.55f), 1.0f);
-            BuildGalleryRelay(masonry, glow, "East arcade wall relay", new Vector2(102.7f, 39.24f), .89f, true);
-            BuildGalleryRelay(masonry, glow, "Upper relay in the north landing", new Vector2(94.04f, 44.05f), .82f);
+            BuildGalleryRelay(masonry, glow, "Lower east terrace relay", LowerGalleryRelay, 1.0f,
+                stairBearing: new Rect(96.99f, 35.03f, 2.28f, 1.21f));
+            BuildGalleryRelay(masonry, glow, "East arcade wall relay", ArcadeRelay, .89f, true);
+            BuildGalleryRelay(masonry, glow, "Upper relay in the north landing", UpperGalleryRelay, .82f);
         }
 
-        private void BuildGalleryRelay(Transform masonry, Transform glow, string name, Vector2 foot, float scale, bool mirrored = false)
+        private void BuildGalleryRelay(Transform masonry, Transform glow, string name, Vector2 foot, float scale,
+            bool mirrored = false, Rect? stairBearing = null)
         {
-            var shade = new DesignPackSurfaceMesh();
-            shade.Disc(foot + new Vector2(.10f, -.12f), new Vector2(.95f, .50f) * scale, new Color(.15f, .13f, .24f, .55f));
-            Render(masonry, name + " contact shade", shade, contactShade, CourtOrder - 3);
-            PlaceConduitArt(masonry, name + " footing", "TidewindCacheTerraceV1",
-                new Rect(foot.x - .93f * scale, foot.y - .28f * scale, 1.86f * scale, .77f * scale), foot.y + .11f, ConduitStone);
+            if (stairBearing is Rect bearing)
+            {
+                PlaceConduitArt(masonry, name + " masonry joined to the stair cheek", "TidewindCacheTerraceV1",
+                    bearing, ConduitStone, CourtOrder - 3);
+            }
+            else
+            {
+                var shade = new DesignPackSurfaceMesh();
+                shade.Disc(foot + new Vector2(.10f, -.12f), new Vector2(.95f, .50f) * scale, new Color(.15f, .13f, .24f, .55f));
+                Render(masonry, name + " contact shade", shade, contactShade, CourtOrder - 3);
+                PlaceConduitArt(masonry, name + " footing", "TidewindCacheTerraceV1",
+                    new Rect(foot.x - .93f * scale, foot.y - .28f * scale, 1.86f * scale, .77f * scale), foot.y + .11f, ConduitStone);
+            }
             var fixture = PlaceConduitArt(masonry, name, "WayfinderMonumentV1",
                 new Rect(foot.x - .44f * scale, foot.y + .02f, .88f * scale, 1.92f * scale), foot.y, ConduitStone);
             fixture.flipX = mirrored;
@@ -207,7 +232,7 @@ namespace MistIsle.World
             conduitGalleryGlow.SetActive(false);
             conduitBridgeGlow.SetActive(false);
             conduitWaking = true;
-            BeginConduitPulse(DesignPackRuinsGeometry.ConduitRoute, ConduitViolet, ConduitWakeDuration);
+            BeginConduitPulse(GalleryInlay, ConduitViolet, ConduitWakeDuration);
         }
 
         private void BeginConduitPulse(Vector2[] path, Color color, float duration)
