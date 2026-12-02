@@ -14,6 +14,7 @@ namespace MistIsle.Player
         private SpriteFrameAnimator frameAnimator;
         private Vector2 previous;
         internal float WalkFps = 8f;
+        internal bool GuidedSteps { get; set; }
 
         private void Awake()
         {
@@ -37,7 +38,7 @@ namespace MistIsle.Player
             Vector2 position = transform.position;
             float distance = Vector2.Distance(position, previous);
             previous = position;
-            bool walking = motor.IsMoving && distance > .001f && distance < .75f;
+            bool walking = (motor.IsMoving || GuidedSteps) && distance > .001f && distance < .75f;
             if (frameAnimator != null) frameAnimator.SetMotion(motor.Facing, walking);
         }
 

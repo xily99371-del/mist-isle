@@ -362,6 +362,7 @@ namespace MistIsle.Tests
         public IEnumerator SluiceUnlocksTheWalkedQuaysAndFerryRoundTripAndTheRestoredBedSurvivesReload()
         {
             var ferry = root.GetComponentInChildren<DesignPackTideFerry>();
+            AssertFerryDocking(ferry, west: true, powered: false);
             Assert.That(FerryLamp("West").intensity, Is.Zero);
             Assert.That(FerryLamp("East").intensity, Is.Zero);
             var stonework = ferry.GetComponentInChildren<SpriteRenderer>();
@@ -383,8 +384,26 @@ namespace MistIsle.Tests
             Assert.That(FerryLamp("West").intensity, Is.GreaterThan(.8f));
             Assert.That(FerryLamp("East").intensity, Is.InRange(.1f, .4f));
             Assert.That(stonework.color, Is.EqualTo(Color.white));
+            AssertFerryDocking(ferry, west: true, powered: true);
 
             yield return WalkToWestQuay();
+            var playerFeet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            var stairCentre = new Vector2(46.52f, 44.44f);
+            var southLanding = new Vector2(46.52f, 43.50f);
+            yield return WalkRealFeet(southLanding, new Vector2(46.52f, 46.18f), stairCentre);
+            foreach (var (side, direction) in new[] { ("left", Vector2.left), ("right", Vector2.right) })
+            {
+                var footing = ruins.GetComponentsInChildren<BoxCollider2D>().Single(value => value.name == "Foundation-West quay entrance stair " + side + " footing");
+                yield return DriveRealFeet(direction);
+                Assert.That(playerFeet.IsTouching(footing), Is.True, "The traveler's capsule should touch the " + side + " stone footing.");
+                yield return WalkRealFeet(stairCentre);
+            }
+            yield return WalkRealFeet(southLanding);
+            yield return WalkRealFeet(new Vector2(48.9f, 43f));
+            yield return DriveRealFeet(Vector2.up);
+            var cheek = ruins.GetComponentsInChildren<BoxCollider2D>().Single(value => value.name == "Foundation-West quay north stair cheek");
+            Assert.That(playerFeet.IsTouching(cheek), Is.True,
+                "The flight's raised stone cheek must stop the traveler's real feet.");
             yield return WalkRealFeet(new Vector2(48.3f, 43f));
             yield return DriveRealFeet(Vector2.right);
             Assert.That(session.PlayerTransform.position.x - origin.x, Is.InRange(49.3f, 49.99f),
@@ -393,7 +412,14 @@ namespace MistIsle.Tests
             Vector2 departure = session.PlayerTransform.position;
             yield return TapNearby(WestPier);
             Assert.That(ferry.IsRiding, Is.True);
-            yield return new WaitForSeconds(1.45f);
+            var firstBerth = (Vector2)ferry.transform.position;
+            Assert.That(Vector2.Distance(departure, session.PlayerTransform.position), Is.LessThan(.55f),
+                "Mounting at the pier must not teleport the traveler across the quay.");
+            yield return new WaitForSeconds(.25f);
+            Assert.That(Vector2.Distance(firstBerth, ferry.transform.position), Is.LessThan(.03f));
+            Assert.That(session.PlayerTransform.position.x - departure.x, Is.InRange(.65f, 2.5f));
+            Assert.That(session.PlayerTransform.GetComponent<SpriteFrameAnimator>().IsMoving, Is.True);
+            yield return new WaitForSeconds(1.2f);
             Vector2 aboard = session.PlayerTransform.position;
             Assert.That(aboard.x - origin.x, Is.InRange(50f, 59.5f));
             Assert.That(Vector2.Distance(aboard, ferry.transform.position), Is.LessThan(.04f));
@@ -403,7 +429,15 @@ namespace MistIsle.Tests
             session.Save(false);
             Assert.That(session.Saves.TryLoad(session.Catalog, out var midway, out var error), Is.True, error);
             Assert.That(Vector2.Distance(departure, new Vector2(midway.playerX, midway.playerY)), Is.LessThan(.01f));
+            float landBy = Time.realtimeSinceStartup + 6f;
+            while (ferry.IsMoving && session.PlayerTransform.position.x < origin.x + 59.7f && Time.realtimeSinceStartup < landBy)
+                yield return null;
+            Assert.That(ferry.IsRiding, Is.True, "The traveler should step from the stationary platform towards the dry pier before regaining control.");
+            Assert.That(Vector2.Distance(ferry.transform.position, origin + new Vector2(58f, 42.45f)), Is.LessThan(.03f));
+            Assert.That(session.PlayerTransform.position.x - origin.x, Is.InRange(59.7f, 61.40f));
+            Assert.That(session.PlayerTransform.GetComponent<SpriteFrameAnimator>().IsMoving, Is.True);
             yield return WaitForDock(ferry);
+            AssertFerryDocking(ferry, west: false, powered: true);
             Assert.That(session.PlayerTransform.GetComponent<Rigidbody2D>().simulated, Is.True);
             Assert.That(Vector2.Distance(session.PlayerTransform.position, Target(EastPier).transform.position), Is.LessThan(.025f));
             Assert.That(session.PlayerTransform.GetComponent<TopDownPlayerMotor>().InputEnabled, Is.True);
@@ -424,17 +458,68 @@ namespace MistIsle.Tests
             Assert.That(Target(Shells).CanInteract, Is.False);
             Assert.That(session.Progress.nodeRefreshStates.Single(value => value.id == Shells).availableAtUtc, Is.EqualTo(ready));
             ferry = root.GetComponentInChildren<DesignPackTideFerry>();
+            AssertFerryDocking(ferry, west: true, powered: true);
             Assert.That(Target(EastPier).Prompt, Does.Contain("召回"));
             Assert.That(FerryLamp("West").intensity, Is.GreaterThan(.8f));
             yield return WalkRealFeet(new Vector2(63.45f, 42.1f), new Vector2(62.15f, 42.6f));
+            Vector2 waitingFoot = session.PlayerTransform.position;
             yield return TapNearby(EastPier);
             Assert.That(ferry.IsMoving, Is.True);
             Assert.That(ferry.IsRiding, Is.False);
+            yield return new WaitForSeconds(.75f);
+            ferry.enabled = false;
+            ferry.enabled = true;
+            AssertFerryDocking(ferry, west: true, powered: true);
+            Assert.That(Target(EastPier).Prompt, Does.Contain("召回"));
+            yield return TapNearby(EastPier);
             yield return WaitForDock(ferry);
+            AssertFerryDocking(ferry, west: false, powered: true);
+            Assert.That(Vector2.Distance(waitingFoot, session.PlayerTransform.position), Is.LessThan(.03f),
+                "Summoning the empty platform must leave the traveler on the dry bank.");
             yield return TapNearby(EastPier);
             Assert.That(ferry.IsRiding, Is.True);
             yield return WaitForDock(ferry);
+            AssertFerryDocking(ferry, west: true, powered: true);
             Assert.That(Vector2.Distance(session.PlayerTransform.position, Target(WestPier).transform.position), Is.LessThan(.025f));
+        }
+
+        private void AssertFerryDocking(DesignPackTideFerry ferry, bool west, bool powered)
+        {
+            string bank = west ? "West" : "East";
+            var dryFoot = (Vector2)Target(west ? WestPier : EastPier).transform.position;
+            var berth = new Vector2(west ? 52f : 58f, 42.45f);
+            Assert.That(Vector2.Distance(ferry.transform.position, origin + berth), Is.LessThan(.02f));
+            Assert.That(Vector2.Distance(ferry.transform.position, dryFoot), Is.GreaterThan(3f));
+            var collision = ruins.Find("Collision").GetComponent<Tilemap>();
+            var water = ruins.Find("Water").GetComponent<Tilemap>();
+            foreach (var layer in new[] { water, collision })
+            {
+                Assert.That(layer.HasTile(layer.WorldToCell(origin + berth)), Is.True);
+                Assert.That(layer.HasTile(layer.WorldToCell(dryFoot)), Is.False);
+            }
+
+            var deck = ferry.GetComponentInChildren<SpriteRenderer>();
+            float wetWidth = Mathf.Min(origin.x + 60f, deck.bounds.max.x) - Mathf.Max(origin.x + 50f, deck.bounds.min.x);
+            Assert.That(wetWidth / deck.bounds.size.x, Is.GreaterThan(.90f), "Most of the moored deck should visibly float in the canal.");
+            Transform stonework = ruins.GetComponentInChildren<DesignPackRuinsComposition>().transform;
+            var stair = stonework.Find(bank + " ferry boarding stair").GetComponent<SpriteRenderer>();
+            var high = stonework.Find("High tide over the boarding steps");
+            var low = stonework.Find("Low water at the boarding steps");
+            Assert.That(high.gameObject.activeSelf, Is.EqualTo(!powered));
+            Assert.That(low.gameObject.activeSelf, Is.EqualTo(powered));
+            var highWater = high.Find(bank + " foam at the high water mark").GetComponent<SpriteRenderer>();
+            var lowWater = low.Find(bank + " wash at the exposed foot").GetComponent<SpriteRenderer>();
+            Vector3 highMark = highWater.transform.TransformPoint(highWater.sprite.bounds.center);
+            Vector3 lowMark = lowWater.transform.TransformPoint(lowWater.sprite.bounds.center);
+            Assert.That((lowMark.x - highMark.x) * (west ? 1f : -1f), Is.InRange(.70f, 1.15f),
+                "The waterline should visibly retreat along the flight towards the canal, mirrored on the two banks.");
+            Assert.That(Mathf.Abs(lowMark.y - highMark.y), Is.LessThan(.45f));
+            Assert.That(highWater.sortingOrder, Is.GreaterThan(stair.sortingOrder).And.LessThan(deck.sortingOrder));
+            Assert.That(lowWater.sortingOrder, Is.GreaterThan(stair.sortingOrder).And.LessThan(deck.sortingOrder));
+            var wetStone = high.Find(bank + " submerged treads").GetComponent<SpriteRenderer>();
+            Assert.That(wetStone.sprite.texture, Is.SameAs(stair.sprite.texture));
+            Assert.That(wetStone.sprite.rect.width, Is.GreaterThan(0f).And.LessThan(stair.sprite.rect.width));
+            Assert.That(wetStone.sprite.rect.height, Is.EqualTo(stair.sprite.rect.height).Within(1f));
         }
 
         private Light2D FerryLamp(string bank) => ruins.GetComponentInChildren<DesignPackRuinsComposition>()

@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-03",
+  "generator": "built-in image_gen.imagegen (RGBA)",
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M03_TidalRuins/Blueprint.png",
+    "Assets/Resources/Art/MapDesignAdditions/TidewindRuinedStoneStairV1.png"
+  ],
+  "sourceSheets": [
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/TideCanalSideStairV1-source.png",
+      "generatedFilename": "exec-14334fcd-0256-44b7-80b1-0c83a1ab3557.png",
+      "sha256": "4a14609c40729816bb6be847b507f40cb6ec13b05625f0337458130ebc513f73",
+      "prompt": "Create one independent crisp ORIGINAL pixel art stone quay stair sprite for this user's Mist Isle top-down RPG, matching style only of M03 Tidal Ruins blueprints and existing front-facing ruins stair. True alpha transparence outside cutout. It must turn 90 degrees in world space compared with the attached stair, viewed from same elevated camera; the walkable centerline of the stair goes horizontally from LEFT higher inland to RIGHT lower outer step, looking like a broad stair in profile with the flat stone top faces visible from overhead. The individual treads are long vertical on screen (extend in screen Y), and five or six courses advance LEFT-TO-RIGHT. Player walks across X toward their right/screen east as the stone surface goes down. See angled stone cuts, flat muted pale purple-grey ashlar top faces catching creamy light and textured grey-lilac vertical drops, chipped edges. Rail side at back has two low short old ribs joining the tread, like knee-height pieces of dressed stone, near side only a narrow bas-relief foundation without high rail, visible side wall of stair following the descending profile. Both ends fully painted and intact: broad flat unornamented LEFT abutment sits flush into inland pavement with no projecting pillars, RIGHT lowest two treads end in a flat open landing at waterline with no front-facing barrier, enough width for a player. The ends have similar vertical width in screen Y. Short irregular stone base with sparse faint aged moss on rim; no plants in center. Projected aspect approximately 2.05:1 wide, like 3.4x1.65 in game. Broad legible stone blocks, angled manually placed pixel clusters, no blur. No water render, waves, floor beyond stone geometry, background, lettering, text, logos, glow, floor plan, conceptual diagram, grass border, ocean backdrop, additional objects or characters. It is a single top down RIGHT-facing stair cutout, never downhill toward the viewer. Render subpixel no painterly.",
+      "sprite": "Assets/Resources/Art/MapDesignAdditions/TideCanalSideStairV1.png",
+      "crop": [
+        37,
+        76,
+        1755,
+        828
+      ],
+      "size": [
+        360,
+        158
+      ],
+      "spriteSha256": "d905e35f800f71d5fc3741eabbf0b39f070ce3d5fa398807bfb76f3261fd9fa5"
+    },
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/TideCanalQuayAshlarV1-source.png",
+      "generatedFilename": "exec-3f631e60-2754-41f4-ba7f-982f03fef9cd.png",
+      "sha256": "203ccccd8355162385a14bc240116d7b9ce065d7827f3ad3d42ad295dbe99b95",
+      "prompt": "Make one original independent pixel-art game asset for Mist Isle using the user's M03 Tidal Ruins blueprint only as art direction of its massive canal bank masonry. True transparent background RGBA. A single wide irregular stone quay forecourt cutout of pale bluish grey taupe-lilac ancient salt-worn limestone ashlar, matching the camera of this top-down 2D Unity game. Approx 1.45 width for 1 projected height. Broad walkable paved slab with no emblem. Gentle upright rim blocks on distant north edge (no rail, no posts), oriented towards the screen-right canal: the inland LEFT transitions through chipped flat broad flags, while the screen-RIGHT edge arises out of thick structurally bonded horizontal layers of masonry. The front edge slopes slightly down towards your right and has heavy cut-stone courses: medium shaded detailed side wall on bottom 24 percent, with a heavier dark ashlar foot, breaks and sparse salt moss. Middle RIGHT edge should be flat and open for a completely different side-descending stair sprite to overlap. No staircase, no floating deck, no crest or text, no object, no columns, no humans. Weathered stone palette low saturation, closely matches the wrecked ivory blue-grey temple from the blueprint. Exact clean independence, no water, no reflection, no background, no square or flat geometry vector shapes, show pixel clusters, sharp at 200?400px texture.",
+      "sprite": "Assets/Resources/Art/MapDesignAdditions/TideCanalQuayAshlarV1.png",
+      "crop": [
+        2,
+        2,
+        1510,
+        1036
+      ],
+      "size": [
+        440,
+        302
+      ],
+      "spriteSha256": "20e4f66b96165a10f7386a111e5ca74d66ff3e6fd8b6a7398bad9ffb2af5e20a"
+    }
+  ],
+  "import": "Independent alpha-trimmed resources with point filtering, 16 PPU, no mipmaps or compression, and a bottom-center pivot. Both quays reuse these masonry resources with a mirrored orientation."
+}

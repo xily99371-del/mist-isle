@@ -8,31 +8,42 @@ namespace MistIsle.World
     public sealed class DesignPackTideFerry : MonoBehaviour
     {
         private const float TripSeconds = 3.2f;
+        private const float LandingWalkSpeed = 5.4f;
         private WorldInteraction west;
         private WorldInteraction east;
         private DesignPackRuinsComposition scenery;
         private Transform deck;
         private Transform wake;
         private Rigidbody2D rider;
+        private TravelerPresentation traveler;
         private Action<bool> onDisembark;
         private Vector2 departureFoot;
+        private Vector2 departurePier;
         private Vector2 start;
         private Vector2 destination;
         private float elapsed;
+        private float boardSeconds;
         private bool powered;
         private bool moving;
         private bool westDocked = true;
+        private bool destinationIsWest;
 
         public bool IsRiding => rider != null;
         public bool IsMoving => moving;
         internal bool IsDockedAtWest => !moving && westDocked;
         public Vector2 SafeSavePosition => departureFoot;
+        internal bool WalkingAtQuay { get; private set; }
+
+        private Vector2 Pier(bool atWest) => atWest ? west.transform.position : east.transform.position;
+        private Vector2 Berth(bool atWest) => transform.parent.TransformPoint(atWest
+            ? DesignPackRuinsGeometry.WestFerryBerth : DesignPackRuinsGeometry.EastFerryBerth);
 
         internal bool TryGetCompanionDeckPose(out Vector2 shore, out Vector2 seat, out Vector2 facing, out float verticalBob)
         {
             shore = departureFoot;
             facing = destination.x > start.x ? Vector2.right : Vector2.left;
-            seat = (Vector2)transform.position - facing * 1.06f + Vector2.down * .30f;
+            Vector2 lead = rider == null ? (Vector2)transform.position : rider.position;
+            seat = lead - facing * 1.06f + Vector2.down * .30f;
             verticalBob = deck.localPosition.y;
             return IsRiding;
         }
@@ -52,6 +63,7 @@ namespace MistIsle.World
         internal void SetCanalOpen(bool open)
         {
             powered = open;
+            scenery.ShowQuayWaterLevel(open);
             if (!open) ResetAtWestBank();
             UpdatePrompts();
         }
@@ -61,7 +73,7 @@ namespace MistIsle.World
             if (rider != null) ReleaseRider(departureFoot, false);
             westDocked = true;
             moving = false;
-            transform.position = west.transform.position;
+            transform.position = Berth(true);
             if (deck != null) deck.localPosition = Vector3.zero;
             if (wake != null) wake.gameObject.SetActive(false);
             UpdatePrompts();
@@ -70,20 +82,31 @@ namespace MistIsle.World
         internal string Use(string landingId, TopDownPlayerMotor motor, Action<bool> disembarked)
         {
             bool fromWest = landingId == west.Id;
-            Vector2 landing = fromWest ? west.transform.position : east.transform.position;
+            Vector2 landing = Pier(fromWest);
             if (Vector2.Distance(motor.transform.position, landing) > 2.35f) return "靠近岸边的浮台石柱再操作。";
             if (!powered) return "浮台搁浅，水位高过靠泊刻度。往西北找控水台，请潮汐伙伴调水。";
             if (moving) return "浮台正在靠岸，稍等片刻。";
 
             bool calling = westDocked != fromWest;
-            destination = calling ? landing : (Vector2)(fromWest ? east.transform.position : west.transform.position);
+            destinationIsWest = calling ? fromWest : !fromWest;
+            start = transform.position;
+            destination = Berth(destinationIsWest);
+            boardSeconds = 0f;
             if (!calling)
             {
                 var feet = motor.GetComponent<CapsuleCollider2D>();
-                if (!PlayerFootprintSafety.IsClear(feet, destination, DesignPackCatalog.GetMap("M03").Bounds))
+                Rect bounds = DesignPackCatalog.GetMap("M03").Bounds;
+                if (!PlayerFootprintSafety.IsClear(feet, Pier(destinationIsWest), bounds))
                     return "对岸暂时不能靠泊。等落脚处空出来再乘坐。";
                 departureFoot = motor.transform.position;
+                int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(departureFoot, landing) / .25f));
+                for (int step = 1; step <= steps; step++)
+                    if (!PlayerFootprintSafety.IsClear(feet, Vector2.Lerp(departureFoot, landing, (float)step / steps), bounds))
+                        return "石栏挡住了去路。绕到两道石栏之间，从短阶上浮台。";
+                departurePier = landing;
+                boardSeconds = (Vector2.Distance(departureFoot, landing) + Vector2.Distance(landing, start)) / LandingWalkSpeed;
                 rider = motor.GetComponent<Rigidbody2D>();
+                traveler = motor.GetComponent<TravelerPresentation>();
                 onDisembark = disembarked;
                 motor.InputEnabled = false;
                 motor.SetFacing(fromWest ? Vector2.right : Vector2.left);
@@ -91,13 +114,11 @@ namespace MistIsle.World
                 // The deck is the only safe route through the water. During this
                 // short ride it owns the traveler's position and releases on dry land.
                 rider.simulated = false;
-                PlaceRider(landing);
+                SetLandingSteps(true);
             }
 
-            start = transform.position;
             elapsed = 0f;
             moving = true;
-            wake.gameObject.SetActive(true);
             UpdatePrompts();
             return calling ? "回水拉动浮台，正在靠向这边。" : "踏上浮台，顺水横渡。";
         }
@@ -109,20 +130,46 @@ namespace MistIsle.World
             if (!moving) return;
 
             elapsed += Time.deltaTime;
-            float progress = Mathf.Clamp01(elapsed / TripSeconds);
+            if (rider != null && elapsed < boardSeconds)
+            {
+                float walked = elapsed * LandingWalkSpeed;
+                float toPier = Vector2.Distance(departureFoot, departurePier);
+                PlaceRider(walked < toPier ? Vector2.MoveTowards(departureFoot, departurePier, walked)
+                    : Vector2.MoveTowards(departurePier, start, walked - toPier));
+                return;
+            }
+            float progress = Mathf.Clamp01((elapsed - boardSeconds) / TripSeconds);
             Vector2 position = Vector2.Lerp(start, destination, Mathf.SmoothStep(0f, 1f, progress));
             transform.position = position;
+            wake.gameObject.SetActive(progress < 1f);
             float wakeLength = Mathf.Lerp(.38f, 1f, Mathf.Sin(progress * Mathf.PI));
             wake.localScale = new Vector3(Mathf.Sign(destination.x - start.x) * wakeLength, 1f, 1f);
             scenery.ShowFerrySignal(powered, moving, westDocked);
-            if (rider != null) PlaceRider(position);
-            if (progress < 1f) return;
+            if (progress < 1f)
+            {
+                SetLandingSteps(false);
+                if (rider != null) PlaceRider(position);
+                return;
+            }
+            if (rider != null)
+            {
+                SetLandingSteps(true);
+                Vector2 landing = Pier(destinationIsWest);
+                Vector2 foot = Vector2.MoveTowards(destination, landing, (elapsed - boardSeconds - TripSeconds) * LandingWalkSpeed);
+                PlaceRider(foot);
+                if (foot != landing) return;
+            }
 
             moving = false;
-            wake.gameObject.SetActive(false);
-            westDocked = Vector2.Distance(destination, west.transform.position) < .01f;
+            westDocked = destinationIsWest;
             UpdatePrompts();
-            if (rider != null) ReleaseRider(destination, true);
+            if (rider != null) ReleaseRider(Pier(destinationIsWest), true);
+        }
+
+        private void SetLandingSteps(bool walking)
+        {
+            WalkingAtQuay = walking;
+            if (traveler != null) traveler.GuidedSteps = walking;
         }
 
         private void PlaceRider(Vector2 point)
@@ -134,6 +181,8 @@ namespace MistIsle.World
         private void ReleaseRider(Vector2 point, bool arrived)
         {
             var callback = onDisembark;
+            SetLandingSteps(false);
+            traveler = null;
             PlaceRider(point);
             rider.simulated = true;
             rider = null;
@@ -145,8 +194,14 @@ namespace MistIsle.World
         private void OnDisable()
         {
             if (rider != null) ReleaseRider(departureFoot, false);
+            if (moving && transform.parent != null) transform.position = Berth(westDocked);
             moving = false;
             if (wake != null) wake.gameObject.SetActive(false);
+        }
+
+        private void OnEnable()
+        {
+            if (deck != null) UpdatePrompts();
         }
 
         private void UpdatePrompts()

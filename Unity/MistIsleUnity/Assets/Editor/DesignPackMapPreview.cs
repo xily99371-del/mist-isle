@@ -2,7 +2,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Reflection;
 using MistIsle.Creatures;
+using MistIsle.Player;
 using MistIsle.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -365,6 +368,9 @@ namespace MistIsle.Editor
             Shot("ferry-quays-unpowered", new Vector2(55, 43.5f));
             camera.orthographicSize = 5.6f;
             Shot("ferry-west-approach-unpowered", new Vector2(46.9f, 43.15f));
+            var ferry = root.GetComponentInChildren<DesignPackTideFerry>();
+            Vector2 westBerth = (Vector2)ferry.transform.position - origin;
+            Shot("ferry-west-berth-high-water", westBerth + new Vector2(-.65f, .68f));
             camera.orthographicSize = 9.2f;
             Shot("conduit-bridge-before", new Vector2(91, 47));
             camera.orthographicSize = 5.6f;
@@ -391,6 +397,7 @@ namespace MistIsle.Editor
             Shot("ferry-quays-open", new Vector2(55, 43.5f));
             camera.orthographicSize = 5.6f;
             Shot("ferry-west-approach-open", new Vector2(46.9f, 43.15f));
+            CaptureFerryRoute(root, layout, ferry, origin, westBerth, Shot);
             root.GetComponentInChildren<DesignPackRuinsComposition>().ApplyGuardianRecovery(true, false);
             layout.ResetCollected(id => DesignPackCatalog.TryGetInteraction(id, out var node)
                 && !string.IsNullOrEmpty(node.RequiredFieldId) && !layout.IsFieldOpen(node.RequiredFieldId));
@@ -444,6 +451,51 @@ namespace MistIsle.Editor
             camera.transform.position = new Vector3(archive.center.x, archive.yMin + 19.55f, -10f);
             camera.orthographicSize = 6.10f;
             Save(camera, 1250, 570, Path.Combine(directory, "M03-archive-upper-gallery-world-only.png"));
+        }
+
+        private static void CaptureFerryRoute(GameObject root, CoastalWorldLayout layout, DesignPackTideFerry ferry,
+            Vector2 origin, Vector2 westBerth, Action<string, Vector2> shot)
+        {
+            shot("ferry-west-berth-docked", westBerth + new Vector2(-.65f, .68f));
+            var west = layout.Interactions.Single(target => target.Id == "M03_FLOATING_PLATFORMS");
+            var rider = new GameObject("Preview traveler on the ferry", typeof(TopDownPlayerMotor));
+            rider.transform.SetParent(root.transform, false);
+            rider.transform.position = west.transform.position + Vector3.left * .62f;
+            var feet = rider.GetComponent<CapsuleCollider2D>();
+            feet.direction = CapsuleDirection2D.Horizontal;
+            feet.size = new Vector2(.52f, .34f);
+            feet.offset = Vector2.up * .17f;
+            // Capture only the scenery while a physics-only rider drives the runtime trip.
+            const BindingFlags access = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+            var type = typeof(DesignPackTideFerry);
+            var run = type.GetMethod("Use", access);
+            var update = type.GetMethod("Update", access);
+            var elapsed = type.GetField("elapsed", access);
+            var reset = type.GetMethod("ResetAtWestBank", access);
+            try
+            {
+                Physics2D.SyncTransforms();
+                string result = (string)run.Invoke(ferry, new object[] { west.Id, rider.GetComponent<TopDownPlayerMotor>(), null });
+                if (!ferry.IsRiding || !ferry.IsMoving)
+                    throw new InvalidOperationException("Could not capture the real ferry departure: " + result);
+                float boardTime = (float)type.GetField("boardSeconds", access).GetValue(ferry);
+                float tripTime = (float)type.GetField("TripSeconds", access).GetRawConstantValue();
+                elapsed.SetValue(ferry, boardTime + tripTime * .5f);
+                update.Invoke(ferry, null);
+                shot("ferry-mid-channel-in-motion", (Vector2)ferry.transform.position - origin + Vector2.up * .68f);
+
+                elapsed.SetValue(ferry, boardTime + tripTime + 2f);
+                update.Invoke(ferry, null);
+                if (ferry.IsRiding || ferry.IsMoving)
+                    throw new InvalidOperationException("The ferry did not reach the east mooring for the preview.");
+                rider.SetActive(false);
+                shot("ferry-east-berth-docked", (Vector2)ferry.transform.position - origin + new Vector2(.65f, .68f));
+            }
+            finally
+            {
+                reset.Invoke(ferry, null);
+                UnityEngine.Object.DestroyImmediate(rider);
+            }
         }
 
         private static void Save(Camera camera, int width, int height, string path)

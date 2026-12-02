@@ -27,6 +27,9 @@ namespace MistIsle.World
         internal static readonly Vector2 TempleForkStair = new Vector2(26.83f, 43.17f);
         internal static readonly Vector2 WestPier = new Vector2(48.55f, 43f);
         internal static readonly Vector2 EastPier = new Vector2(61.45f, 43f);
+        // The piers above are dry interaction and save points. These berths carry the raft on canal water.
+        internal static readonly Vector2 WestFerryBerth = new Vector2(52f, 42.45f);
+        internal static readonly Vector2 EastFerryBerth = new Vector2(58f, 42.45f);
         internal static readonly Rect FerryWestQuay = Rect.MinMaxRect(46.5f, 41.5f, 50f, 44.5f);
         internal static readonly Rect FerryEastQuay = Rect.MinMaxRect(60f, 41.5f, 63.5f, 44.5f);
         internal static readonly Rect BackwaterLanding = Rect.MinMaxRect(62f, 40f, 66f, 42.5f);

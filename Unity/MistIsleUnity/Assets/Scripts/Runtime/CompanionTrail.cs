@@ -177,7 +177,7 @@ namespace MistIsle.Runtime
                 if (progress >= 1f) ferryPhase = FerryPhase.Aboard;
                 Vector2 point = Vector2.Lerp(ferryStepFrom, seat, Mathf.SmoothStep(0f, 1f, progress));
                 Vector2 boardStep = point - (Vector2)transform.position;
-                bool boarding = ferryPhase == FerryPhase.Boarding;
+                bool boarding = ferryPhase == FerryPhase.Boarding || ferry.WalkingAtQuay;
                 transform.position = point;
                 PresentMotion(boarding ? boardStep : ferryFacing, boardStep.magnitude, boarding, bob * progress, true);
                 return true;

@@ -44,8 +44,12 @@ namespace MistIsle.World
 
             PlaceCanalApproachArt(approach, "Low stairs emerging from the lower ferry approach", "CampHutStoneStairV1",
                 new Rect(45.17f, 36.89f, 3.21f, 1.51f), CourtOrder - 7, new Color(.87f, .93f, .98f));
-            PlaceCanalApproachArt(approach, "Short stone treads connecting the north turn to the west berth", "LighthouseAshlarStairV1",
-                new Rect(45.16f, 44.89f, 2.22f, 1.24f), CourtOrder - 7, new Color(.90f, .95f, 1f));
+            PlaceCanalApproachArt(approach, "Stone landing between the north walk and the west quay", "TidewindCacheTerraceV1",
+                new Rect(44.70f, 45.84f, 3.33f, 1.65f), CourtOrder - 5, new Color(.86f, .91f, .98f));
+            PlaceCanalApproachArt(approach, "West quay entrance stair joined to the raised walk", "TidewindRuinedStoneStairV1",
+                new Rect(45.22f, 43.97f, 2.61f, 2.19f), CourtOrder - 3, new Color(.89f, .93f, .98f));
+            Foundation("West quay entrance stair left footing", new Vector2(45.52f, 44.48f), new Vector2(.36f, .46f));
+            Foundation("West quay entrance stair right footing", new Vector2(47.53f, 44.48f), new Vector2(.36f, .46f));
         }
 
         private void BuildWestRunoffInlet(Transform approach)
