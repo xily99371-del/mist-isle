@@ -125,46 +125,68 @@ namespace MistIsle.World
         private void BuildCoast()
         {
             var faces = new DesignPackSurfaceMesh(); var rims = new DesignPackSurfaceMesh(); var wash = new DesignPackSurfaceMesh();
-            var boulderMaterial = new Material(rockMaterial) { name = "Approved slate boulders at waterline" };
-            boulderMaterial.SetFloat("_SurfaceMode", 4f);
-            boulderMaterial.SetTexture("_RockTex", RequiredSprite("Environment/RockLarge").texture);
-            owned.Add(boulderMaterial);
-            for (int y = 1; y < 12; y++) for (int x = 1; x < map.Width - 1; x++)
+            int x = 0;
+            while (x < map.Width)
             {
-                var cell = new Vector3Int(x, y, 0);
-                if (!water.HasTile(cell) || !collision.HasTile(cell) || water.HasTile(cell + Vector3Int.up)
-                    || !ground.HasTile(cell + Vector3Int.up) || collision.HasTile(cell + Vector3Int.up)) continue;
-                // Do not turn the landing or the shell-gathering approach into a decorative wall.
-                var bank = new Vector2(x + .5f, y + 1f);
-                if (Vector2.Distance(bank, map.Spawn - map.Origin) < 5f
-                    || Vector2.Distance(bank, new Vector2(55f, 7f)) < 3.2f) continue;
-                float cliffVariation = Mathf.PerlinNoise(x * .24f, .4f);
-                float depth = water.HasTile(cell + Vector3Int.down) && collision.HasTile(cell + Vector3Int.down)
-                    ? Mathf.Lerp(.94f, 2.02f, cliffVariation) : .72f;
-                float leftDepth = depth + Mathf.Sin(x * 2.3f) * .13f, rightDepth = depth + Mathf.Sin((x + 1) * 2.3f) * .13f;
-                var a = new Vector2(x, y + 1f); var b = new Vector2(x + 1f, y + 1f);
-                var c = new Vector2(x + 1f, y + 1f - rightDepth); var d = new Vector2(x, y + 1f - leftDepth);
-                var tint = new Color(1f, 1f, 1f, .94f + .06f * Mathf.Sin(x * 7f));
-                faces.Quad(d, c, b, a, tint);
-                rims.Quad(a + Vector2.down * .06f, b + Vector2.down * .06f, b + Vector2.up * .3f, a + Vector2.up * .3f, Color.white);
-                wash.Quad(d + Vector2.down * .15f, c + Vector2.down * .15f, c + Vector2.up * .12f, d + Vector2.up * .12f, Color.white);
-                if (x % 9 == 2 || x % 9 == 3)
+                if (!SolidCoastalColumn(x))
                 {
-                    var rock = new GameObject("Layered slate shoulder", typeof(SpriteRenderer)); rock.transform.SetParent(transform, false);
-                    var sprite = RequiredSprite("Environment/RockLarge");
-                    float height = x % 9 == 2 ? 1.65f : 1.05f;
-                    float scale = height / sprite.bounds.size.y;
-                    rock.transform.localScale = Vector3.one * scale;
-                    Vector2 foot = bank + Vector2.down * (depth + .38f);
-                    rock.transform.localPosition = (Vector3)foot - new Vector3(sprite.bounds.center.x * scale, sprite.bounds.min.y * scale, 0f);
-                    var renderer = rock.GetComponent<SpriteRenderer>(); renderer.sprite = sprite;
-                    renderer.sharedMaterial = boulderMaterial; renderer.sortingOrder = -31887;
+                    x++;
+                    continue;
                 }
-                CliffSegmentCount++;
+                int first = x++;
+                while (x < map.Width && SolidCoastalColumn(x)) x++;
+                // A lone tile beside a sandy approach makes a pointed shard, not a rock bank.
+                if (x - first >= 2) AddCoastalStrip(first, x, faces, rims, wash);
             }
             Render("Gray rock faces at solid water banks", faces, rockMaterial, -31890);
             Render("Low grass and stone bank lip", rims, rimMaterial, -31889);
             Render("Wave wash beneath coastal rock ledges", wash, washMaterial, -31888);
+        }
+
+        private bool SolidCoastalColumn(int x)
+        {
+            for (int y = 1; y < 12; y++)
+            {
+                var cell = new Vector3Int(x, y, 0);
+                if (!water.HasTile(cell) || !collision.HasTile(cell) || water.HasTile(cell + Vector3Int.up)
+                    || !ground.HasTile(cell + Vector3Int.up)) continue;
+                // Leave the landing and shell-gathering approach open to sand and shallow water.
+                var bank = new Vector2(x + .5f, y + 1f);
+                return Vector2.Distance(bank, map.Spawn - map.Origin) >= 5f
+                    && Vector2.Distance(bank, new Vector2(55f, 7f)) >= 3.2f;
+            }
+            return false;
+        }
+
+        private void AddCoastalStrip(int first, int end, DesignPackSurfaceMesh faces, DesignPackSurfaceMesh rims, DesignPackSurfaceMesh wash)
+        {
+            // Adjacent panels share exact crest and toe points, sampled from the same shore as the tide.
+            // Only the ends beside a sand approach taper down.
+            (Vector2 Crest, Vector2 Toe, float U) CrossSection(float x)
+            {
+                float west = first == 0 ? 1f : Mathf.Clamp01((x - first) / .8f);
+                float east = end == map.Width ? 1f : Mathf.Clamp01((end - x) / .8f);
+                float taper = Mathf.SmoothStep(0f, 1f, Mathf.Min(west, east));
+                float shore = DesignPackCampLanding.WaterDepth(new Vector2(x, 0f));
+                var crest = new Vector2(x, shore + .055f);
+                float relief = Mathf.Lerp(.88f, 1.94f, Mathf.PerlinNoise(x * .24f, .4f)) + Mathf.Sin(x * 2.3f) * .13f;
+                var toe = crest + Vector2.down * Mathf.Lerp(.12f, relief, taper);
+                return (crest, toe, .5f * (west + 1f - east));
+            }
+
+            const int samplesPerTile = 4;
+            var left = CrossSection(first);
+            for (int sample = first * samplesPerTile + 1; sample <= end * samplesPerTile; sample++)
+            {
+                var right = CrossSection((float)sample / samplesPerTile);
+                faces.Quad(left.Toe, right.Toe, right.Crest, left.Crest, Color.white, left.U, right.U);
+                rims.Quad(left.Crest + Vector2.down * .10f, right.Crest + Vector2.down * .10f,
+                    right.Crest + Vector2.up * .22f, left.Crest + Vector2.up * .22f, Color.white, left.U, right.U);
+                wash.Quad(left.Toe + Vector2.down * .16f, right.Toe + Vector2.down * .16f,
+                    right.Toe + Vector2.up * .14f, left.Toe + Vector2.up * .14f, Color.white, left.U, right.U);
+                left = right;
+                CliffSegmentCount++;
+            }
         }
 
         private void BuildTide(Shader shader, Texture data)

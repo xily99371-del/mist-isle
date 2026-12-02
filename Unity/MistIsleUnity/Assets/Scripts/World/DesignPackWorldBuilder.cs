@@ -283,8 +283,15 @@ namespace MistIsle.World
             {
                 foreach (var point in new[] { new Vector2(23f, 27f), new Vector2(37f, 27f), new Vector2(39f, 31f), new Vector2(48f, 31f) })
                     Prop(layers["PropsBack"], "CourtyardLantern", art.Get("Environment/Lantern"), point, 1.8f, art.Material);
-                foreach (var point in new[] { new Vector2(9f, 14f), new Vector2(12f, 15f), new Vector2(51f, 36f), new Vector2(54f, 36f) })
-                    Prop(layers["PropsBack"], "UsefulSupplyCrates", art.Get("Environment/Crate"), point, 1.2f, art.Material);
+                var crate = art.Get("Environment/Crate");
+                foreach (var (name, foot) in new[] { ("Lower harbor delivery crate", new Vector2(9f, 14f)),
+                    ("Upper harbor delivery crate", new Vector2(12f, 15f)) })
+                {
+                    Prop(layers["PropsBack"], name, crate, foot, 1.2f, art.Material);
+                    Box(layers["Collision"], "Foundation-" + name, foot + new Vector2(-.045f, .18f), new Vector2(1.16f, .35f));
+                }
+                foreach (var point in new[] { new Vector2(51f, 36f), new Vector2(54f, 36f) })
+                    Prop(layers["PropsBack"], "UsefulSupplyCrates", crate, point, 1.2f, art.Material);
                 foreach (var point in new[] { new Vector2(38f, 32f), new Vector2(41f, 33f), new Vector2(44f, 34f) })
                 {
                     Prop(layers["PropsBack"], "CompanionGardenFence", art.Get("Environment/FenceTimber"), point, 1.5f, art.Material);

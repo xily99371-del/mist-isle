@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using System.Reflection;
 using MistIsle.World;
 using NUnit.Framework;
 using UnityEngine;
@@ -64,15 +65,34 @@ namespace MistIsle.Tests
             var mesh = composition.GetComponentsInChildren<MeshFilter>().Single(item => item.name == "Gray rock faces at solid water banks").sharedMesh;
             var points = mesh.vertices;
             Assert.That(points.Length, Is.EqualTo(composition.CliffSegmentCount * 4));
+            var landing = typeof(DesignPackWorldBuilder).Assembly.GetType("MistIsle.World.DesignPackCampLanding", true);
+            const BindingFlags staticGeometry = BindingFlags.NonPublic | BindingFlags.Static;
+            var depthMethod = landing.GetMethod("WaterDepth", staticGeometry);
+            var deckMethod = landing.GetNestedType("Deck", BindingFlags.NonPublic).GetMethod("Contains", staticGeometry);
+            var waterDepth = (System.Func<Vector2, float>)depthMethod.CreateDelegate(typeof(System.Func<Vector2, float>));
+            var onDeck = (System.Func<Vector2, bool>)deckMethod.CreateDelegate(typeof(System.Func<Vector2, bool>));
+            Assert.That(points.First().x, Is.Zero, "The rock bank should join the west cliff at the waterline.");
+            Assert.That(points.Max(point => point.x), Is.EqualTo(64f), "The rock bank should join the east cliff at the waterline.");
+            Assert.That(points.Any(point => point.x > 14f && point.x < 15f), Is.False,
+                "A single rock strip should not reappear to the right of the wooden ramp.");
+            int joinedSections = 0;
             for (int index = 0; index < points.Length; index += 4)
             {
                 Vector2 top = (points[index + 2] + points[index + 3]) * .5f;
-                var waterCell = Vector3Int.FloorToInt(top + Vector2.down * .25f);
-                Assert.That(water.HasTile(waterCell) && collision.HasTile(waterCell), Is.True);
-                Assert.That(water.HasTile(waterCell + Vector3Int.up), Is.False);
-                Assert.That(Vector2.Distance(top, new Vector2(9f, 5f)), Is.GreaterThanOrEqualTo(5f));
-                Assert.That(Vector2.Distance(top, new Vector2(55f, 7f)), Is.GreaterThanOrEqualTo(3.2f));
+                Assert.That(waterDepth(top), Is.EqualTo(-.055f).Within(.015f));
+                Assert.That(onDeck(top), Is.False);
+                int x = Mathf.FloorToInt(top.x);
+                Assert.That(Enumerable.Range(1, 11).Any(y =>
+                {
+                    var bank = new Vector3Int(x, y, 0);
+                    return water.HasTile(bank) && collision.HasTile(bank) && !water.HasTile(bank + Vector3Int.up);
+                }), Is.True, "Rock coverage entered a walkable shallow.");
+                if (index == 0 || !Mathf.Approximately(points[index - 3].x, points[index].x)) continue;
+                Assert.That(points[index], Is.EqualTo(points[index - 3]), "Adjacent toes leave a seam.");
+                Assert.That(points[index + 3], Is.EqualTo(points[index - 2]), "Adjacent crests leave a seam.");
+                joinedSections++;
             }
+            Assert.That(joinedSections, Is.GreaterThan(composition.CliffSegmentCount / 2));
             yield return null;
         }
 

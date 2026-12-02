@@ -49,6 +49,9 @@ namespace MistIsle.Editor
                 camera.orthographicSize = 5.6f;
                 camera.transform.position = new Vector3(12.7f, 10.05f, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M00-sand-ramp-world-only.png"));
+                camera.orthographicSize = 7.2f;
+                camera.transform.position = new Vector3(13f, 8.8f, -10f);
+                Save(camera, 1600, 900, Path.Combine(directory, "M00-western-cove-banks-world-only.png"));
                 camera.orthographicSize = 6.1f;
                 camera.transform.position = new Vector3(53.2f, 7.25f, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M00-shell-cove-world-only.png"));

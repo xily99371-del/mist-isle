@@ -146,6 +146,26 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator HarborDeliveryCratesBlockTheirVisibleBasesAndLeaveTheWalkingRouteOpen()
+        {
+            var props = root.GetComponentsInChildren<SpriteRenderer>();
+            var boxes = root.GetComponentsInChildren<BoxCollider2D>();
+            foreach (string name in new[] { "Lower harbor delivery crate", "Upper harbor delivery crate" })
+            {
+                var crate = props.Single(renderer => renderer.name == name);
+                var box = boxes.Single(collider => collider.name == "Foundation-" + name);
+                Assert.That(box.bounds.min.y, Is.EqualTo(crate.bounds.min.y).Within(.02f));
+                Vector2 bottom = new Vector2(crate.bounds.center.x, crate.bounds.min.y);
+                yield return SolidLeg(bottom - Vector2.up * .78f, bottom + Vector2.up * .21f, box);
+            }
+
+            yield return ClearLeg(new Vector2(12.3f, 11.15f), new Vector2(14.9f, 13.6f));
+            var bend = new Vector2(15.5f, 16.4f);
+            yield return MoveToward(bend);
+            Assert.That(Vector2.Distance(body.position, bend), Is.LessThan(.15f));
+        }
+
+        [UnityTest]
         public IEnumerator TheEasternRuinsGatewayKeepsTheMainArchAndRoadOpenButTheBrokenSillSolid()
         {
             Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;

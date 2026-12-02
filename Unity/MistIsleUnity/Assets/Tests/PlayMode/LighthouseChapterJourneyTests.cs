@@ -451,7 +451,17 @@ namespace MistIsle.Tests
             Assert.That(session.Objective, Does.Contain("塔顶南侧").And.Contain("下到前庭"));
             yield return WalkLocal(new Vector2(40f, 58f), new Vector2(40f, 56f));
             Assert.That(session.Objective, Does.Contain("前庭向右转").And.Contain("东崖回梯"));
-            yield return WalkLocal(new Vector2(45f, 55f), new Vector2(53f, 53.65f), new Vector2(58.5f, 51f));
+            yield return WalkLocal(new Vector2(45f, 55f));
+            yield return new WaitForSecondsRealtime(.24f);
+            var arch = stage.transform.Find("Three seals permanent stone arch").GetComponent<SpriteRenderer>();
+            Assert.That(arch.color.a, Is.LessThan(.4f), "The upper arch should reveal the stair and traveler at the east turn.");
+            Vector4 fade = arch.sharedMaterial.GetVector("_ArchFadeRange");
+            Bounds masonry = arch.sprite.bounds;
+            Assert.That(arch.sharedMaterial.shader.name, Is.EqualTo("MistIsle/2D/Lighthouse Arch Fade"));
+            Assert.That(fade.x, Is.GreaterThan(masonry.min.y), "The grounded end should retain the full texture opacity.");
+            Assert.That(fade.y - fade.x, Is.GreaterThan(masonry.size.y * .2f), "The middle of the column needs a gradual transition.");
+            yield return WalkLocal(new Vector2(53f, 53.65f), new Vector2(58.5f, 51f));
+            Assert.That(arch.color.a, Is.EqualTo(1f).Within(.01f), "The whole arch should return as soon as it clears the traveler.");
             Assert.That(session.Objective, Does.Contain("东崖回梯已通").And.Contain("往南下阶"));
             yield return WalkLocal(new Vector2(58.5f, 46f), new Vector2(57f, 39f));
             Assert.That(session.Objective, Does.Contain("顺路去东瞭望台"));

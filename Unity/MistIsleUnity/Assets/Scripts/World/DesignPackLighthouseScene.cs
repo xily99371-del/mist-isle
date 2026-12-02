@@ -229,6 +229,13 @@ namespace MistIsle.World
             gateFrame = SpriteProp("Three seals permanent stone arch", "MapDesignAdditions/ThreeSealArchV1", new Vector2(40, 48.64f), frameHeight);
             gateFrame.sortingOrder = -4860;
             float width = gateFrame.bounds.size.x;
+            var fadeShader = Resources.Load<Shader>("Art/MapDesignAdditions/LighthouseArchFade");
+            var masonry = new Material(fadeShader) { name = "Three Seal arch height fade" };
+            Bounds localArt = gateFrame.sprite.bounds;
+            masonry.SetVector("_ArchFadeRange", new Vector4(localArt.min.y + localArt.size.y * .14f,
+                localArt.min.y + localArt.size.y * .43f, 0f, 0f));
+            gateFrame.sharedMaterial = masonry;
+            materialsAndMeshes.Add(masonry);
             // The original fourteen-tile gate breach contains permanent column feet.
             // Its central four-unit portal is the route left after the shutter opens.
             Foundation("Western Three Seal arch foot", new Vector2(35.55f, 49), new Vector2(5.1f, 1.32f));
@@ -442,9 +449,12 @@ namespace MistIsle.World
             if (traveler != null)
             {
                 Vector2 player = transform.InverseTransformPoint(traveler.position);
-                bool behindArch = gateOpen && Mathf.Abs(player.x - 40f) < 3.15f && player.y > 49.35f && player.y < 55.8f;
+                Bounds gateProjection = gateFrame.bounds;
+                Vector2 foot = traveler.position;
+                bool behindArch = gateOpen && player.y > 49.35f && foot.y < gateProjection.max.y + .25f
+                    && foot.x > gateProjection.min.x - .26f && foot.x < gateProjection.max.x + .26f;
                 Color tint = gateFrame.color;
-                tint.a = Mathf.MoveTowards(tint.a, behindArch ? .42f : 1f, Time.deltaTime * 5f);
+                tint.a = Mathf.MoveTowards(tint.a, behindArch ? .25f : 1f, Time.deltaTime * 6f);
                 if (tint.a != gateFrame.color.a) gateFrame.color = tint;
                 // The south opening is real alpha; its lintel only fades as the traveler climbs behind it.
                 bool behindLandingLintel = Mathf.Abs(player.x - 39f) < 5.2f && player.y > 7.2f && player.y < 11.4f;
