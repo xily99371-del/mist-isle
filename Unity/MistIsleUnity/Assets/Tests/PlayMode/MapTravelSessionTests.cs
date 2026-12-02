@@ -121,7 +121,12 @@ namespace MistIsle.Tests
             foreach (string guardian in new[] { "glowglade-warden", "tidal-warden", "crystal-warden" })
                 session.Progress.seals.RecordGuardianVictory(guardian);
             Assert.That(session.ChangeRoom("lighthouse-0", false), Is.True);
-            Check(Local("lighthouse-0", 24.5f, 32.12f), true);
+            var midway = session.World.Interactions.Single(target => target.Kind == "waypoint" && target.Id == "midway");
+            Check(Local("lighthouse-0", 24.5f, 32.12f), false);
+            yield return null;
+            Assert.That(session.PlayerTransform.GetComponent<PlayerInteractionSensor>().Current, Is.Not.SameAs(midway),
+                "The former site should not offer the relocated waypoint.");
+            Check((Vector2)midway.transform.position + Vector2.down * 1.23f, true);
             Vector2 summit = Local("lighthouse-0", 40f, 63.5f);
             Check(summit, true);
 

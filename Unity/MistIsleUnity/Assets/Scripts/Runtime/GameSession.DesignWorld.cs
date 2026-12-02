@@ -298,8 +298,8 @@ namespace MistIsle.Runtime
                     }
                     if (node.SourceId == DesignPackLighthouseGeometry.Plaza) { InsertLighthouseSeal(); return true; }
                     if (node.SourceId == DesignPackLighthouseGeometry.Gate) { OpenLighthouseGate(); return true; }
-                    if (node.SourceId == ShiguangWorkbenchId && Progress.roomId == node.RoomId)
-                    { OpenShiguangWorkbench(); return true; }
+                    if (node.SourceId is ShiguangWorkbenchId or YardPrepBenchId)
+                    { OpenShiguangWorkbench(node.Id); return true; }
                     ObserveDesignStory(node.SourceId); Save(false); return true;
                 default: return false;
             }

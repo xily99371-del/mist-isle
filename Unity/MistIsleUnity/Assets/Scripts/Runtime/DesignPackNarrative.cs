@@ -48,7 +48,7 @@ namespace MistIsle.Runtime
             Replace(story, "ingredients",
                 L("shiguang", "材料够了。回篝火旁，用两份野莓和一份露水做莓果团吧。先让它闻到香味，知道我们愿意等它安静下来。"));
             Replace(story, "food-ready",
-                L("shiguang", "闻起来很好！我也替你装了一枚共鸣捕获器。先看清它的伤势和回应，再决定怎样靠近。"),
+                L("shiguang", "闻起来很好！下次想补做莓果团，来我的工作台就行。我替你装了一枚共鸣捕获器。先看清它的伤势和回应，再决定怎样靠近。"),
                 L("traveler", "{partner}，一起去看看那位溪边的朋友吧。"),
                 L("shiguang", "从营地东口出去就是潮风小径。沿溪边的小路走，我会在前面等你；桥上游那片草地还湿，慢一些。"));
             Replace(story, "crab",

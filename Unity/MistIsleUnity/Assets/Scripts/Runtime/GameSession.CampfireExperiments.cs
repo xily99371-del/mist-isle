@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using MistIsle.Creatures;
 using MistIsle.Items;
 using MistIsle.World;
@@ -9,8 +10,9 @@ namespace MistIsle.Runtime
     public sealed partial class GameSession
     {
         private const string ShiguangWorkbenchId = "M00_SHIGUANG_STATION";
+        private const string YardPrepBenchId = "M00_YARD_PREP_BENCH";
         private CampfireRecipe sporeTreatRecipe;
-        private bool usingShiguangWorkbench;
+        private WorldInteraction activeWorkbench;
         private readonly List<CampfireRecipe> campfireNotebook = new List<CampfireRecipe>();
         private readonly Dictionary<int, CampfireRecipe> discoveredMixtures = new Dictionary<int, CampfireRecipe>();
         private readonly HashSet<string> discoveredMaterials = new HashSet<string>();
@@ -19,16 +21,48 @@ namespace MistIsle.Runtime
         public bool CampfireExperimentsUnlocked => OpeningPhase == OpeningStage.Complete
             || OpeningPhase == OpeningStage.None && Party.Count > 0;
 
-        public bool AtShiguangWorkbench => usingShiguangWorkbench && Panel == GamePanel.Campfire && Progress.roomId == "camp-0";
+        public bool AtShiguangWorkbench => Panel == GamePanel.Campfire && InWorkbenchReach(activeWorkbench);
+        public string ActiveWorkbenchName => activeWorkbench == null ? null : activeWorkbench.Prompt;
         public bool ShiguangSporeTreatUnlocked => CampfireExperimentsUnlocked
             && Progress.storyFlags.Contains(DesignPackNarrative.ForestWaterfallLookout);
         public CampfireRecipe ShiguangSporeTreatRecipe => sporeTreatRecipe ??= GameCatalog.CreateSporeTreatRecipe();
 
-        private void OpenShiguangWorkbench()
+        internal IEnumerable<CampfireRecipe> WorkbenchRecipes()
         {
+            var berryTreat = Recipes.Find(recipe => recipe.recipeId == "berry-treat");
+            if (berryTreat != null) yield return berryTreat;
+            yield return ShiguangSporeTreatRecipe;
+            foreach (var recipe in Recipes)
+                if (recipe != berryTreat && recipe.outputItemId != GameCatalog.SporeTreatId) yield return recipe;
+        }
+
+        internal string RecipeStationRequirement(CampfireRecipe recipe)
+        {
+            if (Panel != GamePanel.Campfire || activeWorkbench != null && !AtShiguangWorkbench)
+                return "靠近篝火或工作台制作";
+            if (AtShiguangWorkbench && recipe?.recipeId == "berry-treat"
+                && OpeningPhase > OpeningStage.None && OpeningPhase <= OpeningStage.CraftTreat)
+                return "第一份去中央篝火做";
+            if (recipe?.outputItemId != GameCatalog.SporeTreatId) return null;
+            if (!AtShiguangWorkbench) return "在拾光工作台制作";
+            return ShiguangSporeTreatUnlocked && ReferenceEquals(recipe, ShiguangSporeTreatRecipe)
+                ? null : "需读瀑布观景台记录";
+        }
+
+        private bool InWorkbenchReach(WorldInteraction bench)
+        {
+            if (bench == null || !bench.CanInteract || Progress.roomId != "camp-0") return false;
+            return bench.IsWithinApproach(motor.transform.position, WorldInteractionRadius);
+        }
+
+        private void OpenShiguangWorkbench(string benchId)
+        {
+            var bench = World.Interactions.FirstOrDefault(point => point.Id == benchId);
+            if (!InWorkbenchReach(bench)) return;
             void Open()
             {
-                usingShiguangWorkbench = true;
+                if (!InWorkbenchReach(bench)) return;
+                activeWorkbench = bench;
                 SetPanel(GamePanel.Campfire);
             }
 
@@ -53,6 +87,7 @@ namespace MistIsle.Runtime
 
         public string CampfireExperimentRequirement(int materialMask)
         {
+            if (activeWorkbench != null && !AtShiguangWorkbench) return "回到备料桌旁再试制";
             if (Panel != GamePanel.Campfire || !CampfireExperimentsUnlocked) return "完成首次捕获教学后开放试制";
             if (!CampfireExperiments.IsValidCombination(materialMask)) return "选择两到三份原料";
             for (int i = 0; i < CampfireExperiments.Materials.Count; i++)

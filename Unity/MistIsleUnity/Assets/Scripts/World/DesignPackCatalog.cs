@@ -148,6 +148,8 @@ namespace MistIsle.World
                 RequiredFieldId = Text(extra, "requires_field"),
                 IsNarrativeRecord = extra.TryGetValue("narrative_record", out var record) && record is bool marked && marked,
                 Reward = Text(extra, "reward"), SpriteKey = Text(extra, "sprite_key"), Raw = source,
+                CollectedSpriteKey = Text(extra, "collected_sprite_key"),
+                ResourceHeight = extra.TryGetValue("resource_height", out var height) ? Convert.ToSingle(height, CultureInfo.InvariantCulture) : 0f,
                 RewardCoins = Mathf.Max(0, Number(extra, "reward_coins", 20)),
                 RewardCapsules = Mathf.Max(0, Number(extra, "reward_capsules", 1))
             };
@@ -237,6 +239,8 @@ namespace MistIsle.World
         public int RewardCoins { get; internal set; }
         public int RewardCapsules { get; internal set; }
         public string SpriteKey { get; internal set; }
+        public string CollectedSpriteKey { get; internal set; }
+        public float ResourceHeight { get; internal set; }
         public IReadOnlyDictionary<string, object> Raw { get; internal set; }
     }
     public sealed class DesignPackExit

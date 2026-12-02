@@ -1128,6 +1128,7 @@ namespace MistIsle.World
         private Action<string, string> callback;
         private GameObject visual;
         private GameObject collectedVisual;
+        private Collider2D alternateApproach;
         private readonly HashSet<Collider2D> interactionBodies=new HashSet<Collider2D>();
         public string Kind { get; private set; }
         public string Id { get; private set; }
@@ -1138,6 +1139,13 @@ namespace MistIsle.World
         { Kind = kind; Id = id; Prompt = prompt; callback = onInteract; visual = representation; }
         public void Interact() { if (CanInteract) callback?.Invoke(Kind, Id); }
         internal void SetPrompt(string prompt) => Prompt = prompt;
+        internal void SetAlternateApproach(Collider2D trigger) => alternateApproach = trigger;
+        internal bool IsWithinApproach(Vector2 point, float radius)
+        {
+            bool Reaches(Collider2D zone) => zone != null && zone.enabled &&
+                (zone.ClosestPoint(point) - point).sqrMagnitude <= radius * radius;
+            return Reaches(GetComponent<Collider2D>()) || Reaches(alternateApproach);
+        }
         public void RegisterInteractionBody(Collider2D collider) { if(collider!=null) interactionBodies.Add(collider); }
         public bool OwnsCollider(Collider2D collider) => collider!=null &&
             (interactionBodies.Contains(collider)||collider.transform==transform||collider.transform.IsChildOf(transform));
@@ -1152,6 +1160,7 @@ namespace MistIsle.World
             CanInteract = available;
             var shape = GetComponent<Collider2D>();
             if (shape != null) shape.enabled = available;
+            if (alternateApproach != null) alternateApproach.enabled = available;
             if (visual != null) visual.SetActive(available);
             if (collectedVisual != null) collectedVisual.SetActive(!available);
         }

@@ -86,6 +86,16 @@ namespace MistIsle.Editor
                 Save(camera, 1600, 900, Path.Combine(directory, "M00-harbor-market-stair-and-wall-world-only.png"));
                 camera.transform.position = new Vector3(54.0f, 25.15f, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M00-east-trail-world-only.png"));
+                camera.orthographicSize = 5.6f;
+                camera.transform.position = new Vector3(48.8f, 32.45f, -10f);
+                Save(camera, 1600, 900, Path.Combine(directory, "M00-guide-workyard-world-only.png"));
+                camera.transform.position = new Vector3(41.6f, 21.6f, -10f);
+                Save(camera, 1600, 900, Path.Combine(directory, "M00-guide-garden-ripe-world-only.png"));
+                layout.SetCollected("berry-camp-0-0");
+                layout.SetCollected("dew-camp-0-1");
+                Save(camera, 1600, 900, Path.Combine(directory, "M00-guide-garden-picked-world-only.png"));
+                foreach (var plant in layout.Interactions)
+                    if (plant.Id is "berry-camp-0-0" or "dew-camp-0-1") plant.SetAvailable(true);
                 foreach (string landmark in new[] { "M02_ANCIENT_GROVE", "M02_WATERFALL_LOOKOUT", "M02_ROOT_BRIDGE" }) {
                     Vector2 point = layout.GetLandmarkPosition(landmark);
                     camera.orthographicSize = landmark == "M02_WATERFALL_LOOKOUT" ? 7.2f : 6.5f;

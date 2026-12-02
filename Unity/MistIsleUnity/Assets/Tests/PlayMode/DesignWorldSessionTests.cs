@@ -239,6 +239,36 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator CampPlantsShowHarvestedLeavesThroughReloadUntilTheirGatheringDeadline()
+        {
+            ResumeExploration();
+            var sites = new[] { "berry-camp-0-0", "dew-camp-0-1" };
+            foreach (var id in sites)
+            {
+                AssertPlant(id, true);
+                yield return Interact(Target(id));
+                AssertPlant(id, false);
+            }
+            yield return RestartFromDisk();
+            foreach (var id in sites)
+            {
+                AssertPlant(id, false);
+                session.Progress.nodeRefreshStates.Single(state => state.id == id).availableAtUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 1;
+            }
+            yield return new WaitForSecondsRealtime(1.2f);
+            foreach (var id in sites) AssertPlant(id, true);
+
+            void AssertPlant(string id, bool available)
+            {
+                var target = Target(id);
+                var objects = target.transform.parent.parent.Find("Objects");
+                Assert.That(target.CanInteract, Is.EqualTo(available), id);
+                Assert.That(objects.Find(id + "_Pickup").gameObject.activeInHierarchy, Is.EqualTo(available), id);
+                Assert.That(objects.Find(id + "_Picked").gameObject.activeInHierarchy, Is.EqualTo(!available), id);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator FreeRecoveryDoesNotRefreshHarvestedResourcesButTheirSavedDeadlineDoes()
         {
             ResumeExploration();
@@ -600,15 +630,89 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheWorkbenchKeepsTheFirstLessonAtTheFireThenMakesBaitByChoice()
+        {
+            yield return OpeningTestDriver.ChooseCompanion(session);
+            yield return Interact(Target("berry-camp-0-0"));
+            yield return Interact(Target("dew-camp-0-1"));
+            yield return ReadDialogue();
+            Assert.That(session.OpeningPhase, Is.EqualTo(OpeningStage.CraftTreat));
+            var recipe = session.Recipes.Single(item => item.recipeId == "berry-treat");
+            var mainBench = Target("M00_SHIGUANG_STATION");
+            MovePlayer(new Vector2(45f, 33.18f));
+            yield return null;
+            Assert.That(session.PlayerTransform.GetComponent<PlayerInteractionSensor>().Current, Is.Not.SameAs(mainBench),
+                "The solid counter must block interaction from the back.");
+            yield return Interact(mainBench, new Vector2(45f, 31.08f) - (Vector2)mainBench.transform.position);
+            yield return ReadDialogue();
+            Assert.That(session.AtShiguangWorkbench, Is.True);
+            Assert.That(session.ActiveWorkbenchName, Is.EqualTo("拾光工作台"));
+            int berries = session.Inventory.GetCount("berry");
+            int dew = session.Inventory.GetCount("dew");
+            session.Craft(recipe);
+            Assert.That(session.Toast, Does.Contain("中央篝火"));
+            Assert.That(session.Inventory.GetCount("berry"), Is.EqualTo(berries));
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(dew));
+            Assert.That(session.Inventory.GetCount("berry-treat"), Is.Zero);
+            Assert.That(session.OpeningPhase, Is.EqualTo(OpeningStage.CraftTreat));
+            session.ClosePanel();
+            yield return Interact(mainBench);
+            Assert.That(session.AtShiguangWorkbench, Is.True, "The original south approach must still open the same bench.");
+            session.ClosePanel();
+
+            yield return Interact(Target("M00_CAMPFIRE"));
+            session.Craft(recipe);
+            yield return ReadDialogue();
+            Assert.That(session.OpeningPhase, Is.EqualTo(OpeningStage.FollowGuide));
+            Assert.That(session.Inventory.GetCount("berry-treat"), Is.EqualTo(1));
+            int capsules = session.Inventory.GetCount("resonance-capsule");
+            Assert.That(session.ChangeRoom("coast-0", false), Is.True);
+            yield return Interact(Target("berry-coast-0-0"));
+            Assert.That(session.ChangeRoom("camp-0", false), Is.True);
+            var sideBench = Target("M00_YARD_PREP_BENCH");
+            yield return Interact(sideBench);
+            Assert.That(session.AtShiguangWorkbench, Is.True);
+            Assert.That(session.ActiveWorkbenchName, Is.EqualTo(sideBench.Prompt));
+            Assert.That(session.Progress.storyFlags.Count(id => id == "M00_SHIGUANG_STATION"), Is.EqualTo(1));
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain(sideBench.Id));
+            Assert.That(session.Inventory.GetCount("berry-treat"), Is.EqualTo(1), "Opening the workbench must wait for a recipe choice.");
+            berries = session.Inventory.GetCount("berry");
+            dew = session.Inventory.GetCount("dew");
+            MovePlayer((Vector2)Target("M00_SHIGUANG_STATION").transform.position + Vector2.down * .8f);
+            Assert.That(session.AtShiguangWorkbench, Is.False, "The second counter must keep its own interaction range.");
+            session.Craft(recipe);
+            Assert.That(session.Inventory.GetCount("berry"), Is.EqualTo(berries));
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(dew));
+            yield return null;
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            sideBench.Interact();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            yield return Interact(sideBench);
+            session.Craft(recipe);
+            Assert.That(session.Inventory.GetCount("berry-treat"), Is.EqualTo(2));
+            Assert.That(session.Inventory.GetCount("berry"), Is.EqualTo(berries - 2));
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(dew - 1));
+            session.Craft(recipe);
+            Assert.That(session.Inventory.GetCount("berry-treat"), Is.EqualTo(2), "A second click with missing ingredients must not yield bait.");
+            Assert.That(session.Inventory.GetCount("resonance-capsule"), Is.EqualTo(capsules), "Extra bait must not repeat the tutorial reward.");
+            session.ClosePanel();
+            yield return RestartFromDisk();
+            Assert.That(session.Inventory.GetCount("berry-treat"), Is.EqualTo(2));
+            Assert.That(session.OpeningPhase, Is.EqualTo(OpeningStage.FollowGuide));
+        }
+
+        [UnityTest]
         public IEnumerator TheLookoutNotesUnlockSporeTreatsAtShiguangsWorkbenchAndTrackRealSpentSupplies()
         {
             ResumeExploration();
-            session.Inventory.Add("berry", 2);
-            session.Inventory.Add("dew", 2);
+            session.Inventory.Add("berry", 4);
+            session.Inventory.Add("dew", 3);
             session.Inventory.Add(GameCatalog.MistSporesId);
-            yield return Interact(Target("M00_SHIGUANG_STATION"));
+            yield return Interact(Target("M00_YARD_PREP_BENCH"));
             yield return ReadDialogue();
             Assert.That(session.AtShiguangWorkbench, Is.True);
+            Assert.That(session.Progress.storyFlags, Does.Contain("M00_SHIGUANG_STATION"));
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain("M00_YARD_PREP_BENCH"));
             Assert.That(session.ShiguangSporeTreatUnlocked, Is.False);
             session.Craft(session.ShiguangSporeTreatRecipe);
             Assert.That(session.Inventory.GetCount(GameCatalog.MistSporesId), Is.EqualTo(1));
@@ -631,6 +735,10 @@ namespace MistIsle.Tests
 
             yield return Interact(Target("M00_SHIGUANG_STATION"));
             Assert.That(session.AtShiguangWorkbench, Is.True);
+            session.Craft(session.Recipes.Single(item => item.recipeId == "berry-treat"));
+            Assert.That(session.Inventory.GetCount("berry-treat"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount(GameCatalog.MistSporesId), Is.EqualTo(2), "Choosing plain bait must leave the spores on the shelf.");
+            Assert.That(session.Inventory.GetCount(GameCatalog.SporeTreatId), Is.Zero);
             session.Craft(session.ShiguangSporeTreatRecipe);
             Assert.That(session.Inventory.GetCount(GameCatalog.SporeTreatId), Is.EqualTo(1));
             Assert.That(session.Inventory.GetCount(GameCatalog.MistSporesId), Is.EqualTo(1));

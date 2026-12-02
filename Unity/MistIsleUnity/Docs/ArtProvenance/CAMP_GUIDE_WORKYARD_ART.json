@@ -1,0 +1,41 @@
+{
+  "tool": "Built-in ImageGen",
+  "scene": "M00 coastal camp, Shiguang guide yard",
+  "reference": "Assets/Resources/Art/MapDesignAdditions/GuideStationV1.png",
+  "sourceDirectory": "Assets/Art/MapDesignAdditions/Source",
+  "runtimeDirectory": "Assets/Resources/Art/MapDesignAdditions",
+  "spriteImport": "Independent bottom-center sprites, point filtering, 64 PPU, no mipmaps or compression. Cropped at alpha 128 and box-resampled. Plant states share the same visible width and foot position, and the two ground patches are walkable.",
+  "assets": [
+    {
+      "source": "GuideDryingAwningV1-source.png",
+      "outputs": [
+        "GuideDryingAwningV1.png"
+      ],
+      "prompt": "Original Unity top-down pixel RPG coastal camp prop, transparent isolated cutout. New subsidiary drying shelter for the blue-and-ivory coastal guide station in reference image. A broad, LOW lean-to supported by honey oak timber, a shallow sloping blue and ivory canvas stretched over a simple single rectangular roof beam; open on the front. Straight-on facing south, looking down at the front with roof visible (same 3/4 front perspective and lighting as reference). Four square wood feet and distinct front counter foot clearly visible. Under the canopy two short racks of small hanging herb bundles, a wicker drying tray of crimson berries and an earthenware bowl. Simple, solid, crisp intentional pixel clusters, natural shadows under the canvas, fine ivory stitching, restrained sea blue/wood tones and rich contact shadows on the structure itself. Low horizontal proportions roughly 1.6x as wide as high. Original practical workshop prop for a dockside village. Only the ONE isolated secondary shelter. No sign, large banner, badge, window, text, letters, floor, grass, landscape, room, scene, character or detached extras. Entire silhouette and feet visible with transparent openings and a clean transparent background."
+    },
+    {
+      "source": "GuideYardForageV1-source.png",
+      "outputs": [
+        "CampDewFlowersReadyV1.png",
+        "CampDewFlowersPickedV1.png",
+        "CampBerryBushReadyV1.png",
+        "CampBerryBushPickedV1.png"
+      ],
+      "prompt": "Single sprite animation sheet on a genuine transparent background for an original top-down 2D coastal pixel RPG. Exactly four ORGANIC plant sprites in a clean 2-column, 2-row grid with very generous transparent gutters; isolated, equal sized, uncropped, no extras or labels. Upper left: a low spreading dewflower tuft with 3 open sky-blue and cream flowers, jade green cupped leaves visibly cradling three pearl-blue dew droplets. Upper right: the identical tuft and exact same blue flowers, leaf footprint and camera with the three dew droplets harvested leaving empty cupped leaves and subtler blossoms. Bottom left: a compact coastal berry shrub with dark leaves and several large distinct clusters of ripe reddish-pink berries. Bottom right: the same shrub in the same footprint after fruit picking with zero berries and intact foliage and branches. Looking down from 3/4 above, light from upper left. Matching relative scale and baseline within each row; opaque pixels in plants, real empty transparent space elsewhere. Very readable disciplined hand-placed pixel clusters, limited pixel art palettes, occasional warm highlights; intended display about 65 pixels width per plant. No grass around the plants, no substrate, rocks, pot, wooden box, horizon, cast shadows, ground, sparkles, particles or type. Dew and fruit should be legible at game size."
+    },
+    {
+      "source": "GuideYardWornPavingV1-source.png",
+      "outputs": [
+        "GuideYardWornPavingV1.png"
+      ],
+      "prompt": "One production TERRAIN DECAL for an original crisp 2D top-down coastal pixel RPG. Horizontal canvas ~1.85:1. An irregular INVERTED T-shaped patch of worn village paving, viewed near-top-down in 3/4 RPG ground projection. A horizontal east-west work lane spans the width in the LOWER half, with a single narrower branch that forks north at 58% of canvas width leading to a shed entrance at TOP. Branch must reach the top and fan out subtly under the step, main route reaches left and right. Pale honey sandstone, small irregular sand-submerged flagstones and shell-gray cobbles, matt lit from upper left, soft warm mineral accents and limited hues, eroded joints half filled by golden sand, irregular gaps/transparent holes between broken islands at ALL edges. Aim a readable footpath of small individual stones mostly sunk flush with the soil. Varied wide and narrower areas, discontinuous patches of light tan sand, matte, sparse tiny thyme and grass rooted in a few gaps. Roughly 35% transparent negative space around and between the paths. Avoid hard straight rectangle silhouettes, brown outlines or dark cast shadows at edge, grid floor or oversized perfect bricks. No structures, props, lamps, furniture, characters, plants taller than one tuft, inlays, ornamental trim, labels or compass. This is a flat stand-alone pixel-art ground texture with truly transparent unused canvas to blend into the game's pale coastal sand and patchy grass. Delicate intentional square pixel clusters that also read at 625x335."
+    },
+    {
+      "source": "GuideYardForageVergeV1-source.png",
+      "outputs": [
+        "GuideYardForageVergeV1.png"
+      ],
+      "prompt": "One very wide, narrow, organically broken LOW seaside herb verge ground decal on genuine transparent background, 3:1 landscape. Original 16bit pixel game ground art, near-top-down RPG view. Two loose root sites of warm dark loam, one near 20% of width in the lower half, another at 78% of width in the upper half, linked only by a sparse chain of fine grassy tussocks and tiny scattered flat river pebbles. Most of the image to be transparent. Muted olive and sage coastal groundcover with pale sand between, tiny golden wildflower dots, exposed brown soil at the root sites left CLEAR for two separate game sprite shrubs. Naturally scalloped broken edges, tiny partially buried stones, occasional short diagonal wood chip. Minimal shadows, no large objects, no silhouettes casting shadows, no black outline to the ground itself. No bushes, berries, dew droplets, mature flowers, trees, big rocks, wooden planters, fences, paving, powerful glow, text, labels, rectangular field, lighting gradient, solid background. A naturally ragged habitat strip where coastal plants take root, crisp readable pixel clusters lit from upper left. Transparent both around the verge and through empty spaces."
+    }
+  ]
+}

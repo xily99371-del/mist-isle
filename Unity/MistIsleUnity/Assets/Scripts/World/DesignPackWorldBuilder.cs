@@ -68,6 +68,7 @@ namespace MistIsle.World
                 DesignPackAtmosphere.Attach(mapRoot, map.Id, map.Bounds);
                 if (map.Id == "M00") {
                     DesignPackCoastalComposition.Attach(mapRoot);
+                    DesignPackCampGuideYard.Attach(mapRoot, art.Material);
                     DesignPackCampTerraces.Attach(mapRoot);
                     DesignPackCampOverlook.Attach(mapRoot, art.Material);
                     DesignPackCampBoundaryCliffs.Attach(mapRoot);
@@ -290,8 +291,6 @@ namespace MistIsle.World
                     Prop(layers["PropsBack"], name, crate, foot, 1.2f, art.Material);
                     Box(layers["Collision"], "Foundation-" + name, foot + new Vector2(-.045f, .18f), new Vector2(1.16f, .35f));
                 }
-                foreach (var point in new[] { new Vector2(51f, 36f), new Vector2(54f, 36f) })
-                    Prop(layers["PropsBack"], "UsefulSupplyCrates", crate, point, 1.2f, art.Material);
                 foreach (var point in new[] { new Vector2(38f, 32f), new Vector2(41f, 33f), new Vector2(44f, 34f) })
                 {
                     Prop(layers["PropsBack"], "CompanionGardenFence", art.Get("Environment/FenceTimber"), point, 1.5f, art.Material);
@@ -458,8 +457,12 @@ namespace MistIsle.World
                 GameObject visual = null;
                 if (node.Kind == "resource")
                 {
+                    float height = node.ResourceHeight > 0f ? node.ResourceHeight : node.ItemId switch
+                    {
+                        "shell" => .55f, "crystal" => 1f, _ => .8f
+                    };
                     visual = Prop(layers["Objects"], node.Id + "_Pickup", node.SpriteKey != "" ? art.Get(node.SpriteKey) : art.Resource(node.ItemId),
-                        local, node.ItemId == "shell" ? .55f : node.ItemId == "crystal" ? 1f : .8f, art.Material);
+                        local, height, art.Material);
                     if (node.Id == DesignPackForestSporeCluster.ResourceId)
                         DesignPackForestSporeCluster.Attach(visual, node.ApproachPosition);
                     else if (node.Id == DesignPackForestComposition.PollenId)
@@ -498,11 +501,25 @@ namespace MistIsle.World
                 }
                 string prompt = node.Id == DesignPackCompanionCenter.DoorIn ? "储物棚 · 伙伴中心入口" : node.DisplayName;
                 var interaction = Interaction(layers["Triggers"], layout, node.Kind, node.Id, prompt, local, .6f, onInteract, visual);
+                if (node.Id == "M00_SHIGUANG_STATION")
+                {
+                    var approach = Child(interaction.transform, "Counter front approach");
+                    approach.localPosition = new Vector2(45f, 31.08f) - local;
+                    approach.gameObject.layer = interaction.gameObject.layer;
+                    var counter = approach.gameObject.AddComponent<CircleCollider2D>();
+                    counter.isTrigger = true;
+                    counter.radius = .45f;
+                    interaction.SetAlternateApproach(counter);
+                }
+                if (!string.IsNullOrEmpty(node.CollectedSpriteKey))
+                {
+                    var spent = art.Get(node.CollectedSpriteKey);
+                    float spentHeight = visual.transform.localScale.y * spent.bounds.size.y;
+                    string suffix = node.Kind == "chest" ? "_Open" : "_Picked";
+                    interaction.SetCollectedVisual(Prop(layers["Objects"], node.Id + suffix, spent, local, spentHeight, art.Material));
+                }
                 if (node.Id == DesignPackLighthouseGeometry.UpperCache)
                 {
-                    var open = art.Get("MapDesignAdditions/LighthouseKeeperCofferOpenV1");
-                    float openHeight = visual.transform.localScale.y * open.bounds.size.y;
-                    interaction.SetCollectedVisual(Prop(layers["Objects"], node.Id + "_Open", open, local, openHeight, art.Material));
                     var baseStone = new Rect(local.x - 1.60f, local.y - .66f, 3.20f, 1.44f);
                     PlaceArt(layers["PropsBack"], "Forecourt reliquary plinth", "MapDesignAdditions/WayfinderPlinthV1",
                         baseStone, art.Material, -30975);

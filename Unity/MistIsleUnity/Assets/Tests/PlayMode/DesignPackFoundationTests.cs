@@ -337,6 +337,7 @@ namespace MistIsle.Tests
         public IEnumerator GuideDeskAndPostsBlockBodiesWithoutMakingTheCanopyAnAirWall()
         {
             var polygon = Foundation("M00_SHIGUANG_STATION");
+            yield return ClearLeg(new Vector2(45f, 29.05f), new Vector2(45f, 31.08f));
             yield return ClearLeg(new Vector2(42.2f,30.9f),new Vector2(47.8f,30.9f));
             // The garden's real fence ends at x42.6/y33.25, beside the west canopy.
             // Walk to that fence rather than expecting to pass through its timber.
@@ -347,6 +348,35 @@ namespace MistIsle.Tests
             Assert.That(polygon.OverlapPoint(new Vector2(45f,35f)), Is.False, "The canvas roof became a full-height air wall.");
             var visual = root.GetComponentsInChildren<SpriteRenderer>().Single(value => value.name == "M00_SHIGUANG_STATION_Art");
             Assert.That(visual.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/GuideStationV1")));
+        }
+
+        [UnityTest]
+        public IEnumerator GuideYardKeepsTheOldDeskStorageAndEastTrailConnectedAroundItsNewBench()
+        {
+            var awning = root.GetComponentsInChildren<SpriteRenderer>()
+                .Single(sprite => sprite.name == "East drying awning and preparation bench");
+            Assert.That(awning.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/GuideDryingAwningV1")));
+            Assert.That(awning.bounds.size.x / awning.bounds.size.y, Is.EqualTo(384f / 228f).Within(.003f));
+            Assert.That(awning.bounds.min.y, Is.EqualTo(29.42f).Within(.003f));
+            var boxes = root.GetComponentsInChildren<BoxCollider2D>();
+            foreach (var (side, x) in new[] { ("west", 50.717f), ("middle", 52.675f), ("east", 54.633f) })
+            {
+                var post = boxes.Single(box => box.name == "Guide drying awning " + side + " foot");
+                Assert.That(post.bounds.min.y, Is.EqualTo(awning.bounds.min.y).Within(.01f));
+                yield return SolidLeg(new Vector2(x, 28.73f), new Vector2(x, 30.02f), post);
+            }
+            var cabinet = boxes.Single(box => box.name == "Guide drying cabinet footprint");
+            yield return SolidLeg(new Vector2(51.52f, 28.73f), new Vector2(51.52f, 30.02f), cabinet);
+            Assert.That(cabinet.bounds.max.y, Is.LessThan(30.10f));
+
+            yield return ClearLeg(new Vector2(45f, 28f), new Vector2(48.65f, 28.78f));
+            yield return ClearLeg(new Vector2(48.65f, 28.78f), new Vector2(52.65f, 28.75f));
+            yield return ClearLeg(new Vector2(52.65f, 28.75f), new Vector2(48.65f, 28.78f));
+            yield return ClearLeg(new Vector2(48.65f, 28.78f), new Vector2(49f, 33f));
+            yield return ClearLeg(new Vector2(49f, 33f), new Vector2(49.5f, 34.45f));
+            yield return ClearLeg(new Vector2(49f, 32.10f), new Vector2(55.55f, 32.01f));
+            yield return ClearLeg(new Vector2(55.66f, 31.01f), new Vector2(55.7f, 27.68f));
+            yield return ClearLeg(new Vector2(55.7f, 27.68f), new Vector2(59f, 24.15f));
         }
 
         [UnityTest]

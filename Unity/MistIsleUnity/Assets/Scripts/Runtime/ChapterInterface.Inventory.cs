@@ -164,7 +164,7 @@ namespace MistIsle.Runtime
             SetUpInventoryStyles();
             bool halfway = Session.AtLighthouseCampfire;
             bool workbench = Session.AtShiguangWorkbench;
-            string titleText = halfway ? "半山营地 · 灯塔整备" : workbench ? "拾光工作台 · 捕获补给" : "篝火 · 烹饪与共鸣合成";
+            string titleText = halfway ? "半山营地 · 灯塔整备" : workbench ? Session.ActiveWorkbenchName + " · 捕获补给" : "篝火 · 烹饪与共鸣合成";
             BeginWindow(titleText);
             DrawRule(new Rect(156, 192, 966, 1), InventoryLineColor);
             if (Session.CampfireExperimentsUnlocked) DrawCampfireTabs();
@@ -175,11 +175,9 @@ namespace MistIsle.Runtime
                 DrawRule(new Rect(156, 227, 966, 28), InventoryDetailPaper);
                 GUI.Label(new Rect(172, 228, 238, 26), notebook ? "试制手记 · 已记录配方" : "产出", small);
                 GUI.Label(new Rect(416, 228, 420, 26), "材料　持有 / 所需", small);
-                IEnumerable<CampfireRecipe> recipes = notebook ? Session.CampfireNotebook : Session.Recipes;
-                if (workbench && !notebook && Session.ShiguangSporeTreatUnlocked) recipes = recipes.Append(Session.ShiguangSporeTreatRecipe);
+                IEnumerable<CampfireRecipe> recipes = notebook ? Session.CampfireNotebook
+                    : workbench ? Session.WorkbenchRecipes() : Session.Recipes;
                 DrawCampfireRecipes(halfway && !notebook, recipes);
-                if (workbench && !notebook && !Session.ShiguangSporeTreatUnlocked)
-                    GUI.Label(new Rect(171, 514, 840, 39), "雾孢莓团配方记在辉光林地的瀑布观景台。", body);
                 if (halfway && !notebook) DrawLighthouseMeal();
             }
             DrawRule(new Rect(156, 588, 966, 1), InventoryLineColor);
@@ -235,7 +233,8 @@ namespace MistIsle.Runtime
                 DrawRecipeMaterial(new Rect(x, y, 143, 44), materials[i].Id, materials[i].Amount);
             }
 
-            bool canCraft = CraftingService.CanCraft(Session.Inventory, recipe, out string reason);
+            string reason = Session.RecipeStationRequirement(recipe);
+            bool canCraft = reason == null && CraftingService.CanCraft(Session.Inventory, recipe, out reason);
             bool enabled = GUI.enabled;
             GUI.enabled = enabled && canCraft;
             string action = canCraft ? "制作 ×" + recipe.outputAmount : reason.TrimEnd('。');

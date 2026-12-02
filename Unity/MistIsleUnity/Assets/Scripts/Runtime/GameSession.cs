@@ -130,6 +130,7 @@ namespace MistIsle.Runtime
         private void Update()
         {
             if (Catalog == null) return;
+            if (activeWorkbench != null && !AtShiguangWorkbench) { ClosePanel(); return; }
             UpdateCompanionCenter();
             if (Panel == GamePanel.CenterReveal) { UpdateCenterReveal(); return; }
             if (Panel == GamePanel.Ending) { UpdateLighthouseEnding(); return; }
@@ -222,7 +223,7 @@ namespace MistIsle.Runtime
 
         public void SetPanel(GamePanel panel)
         {
-            if (panel != GamePanel.Campfire) usingShiguangWorkbench = false;
+            if (panel != GamePanel.Campfire) activeWorkbench = null;
             if (Panel == GamePanel.Battle && panel != GamePanel.Battle && guardianBattleSprite != null)
             {
                 guardianBattleSprite.forceRenderingOff = false;
@@ -505,9 +506,8 @@ namespace MistIsle.Runtime
 
         public void Craft(CampfireRecipe recipe)
         {
-            if (recipe?.outputItemId == GameCatalog.SporeTreatId
-                && (!AtShiguangWorkbench || !ShiguangSporeTreatUnlocked || !ReferenceEquals(recipe, ShiguangSporeTreatRecipe)))
-            { Notify("读完瀑布观景台的记录后，可在拾光工作台制作雾孢莓团。"); return; }
+            string stationRequirement = RecipeStationRequirement(recipe);
+            if (stationRequirement != null) { Notify(stationRequirement); return; }
             if (CampfireExperiments.IsNotebookRecipe(recipe) && !CanCraftNotebookRecipe(recipe))
             { Notify("这份配方需要在篝火手记里解锁。"); return; }
             bool crafted = CraftingService.TryCraft(Inventory, recipe, out var reason);
