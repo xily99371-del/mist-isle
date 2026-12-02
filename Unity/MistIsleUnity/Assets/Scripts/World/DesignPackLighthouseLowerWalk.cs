@@ -6,6 +6,7 @@ namespace MistIsle.World
     {
         private const string Art = "MapDesignAdditions/";
         private const int PathOrder = -30989;
+        private const int PavingOrder = -31027;
         private static readonly Color Flags = new Color(.95f, .91f, .88f, .94f);
         private static readonly Color Stone = new Color(.85f, .83f, .93f);
 
@@ -27,7 +28,8 @@ namespace MistIsle.World
             for (int index = 1; index < main.Length; index++)
                 Pave(paving, main[index - 1], main[index], 1.62f, index > 2 ? 2.05f : 1.68f);
             Pave(paving, main[1], DesignPackLighthouseGeometry.EastLowerJunction, 1.35f, 1.46f);
-            scene.Draw(scene.StageRoot, "Salt-worn paving from the stair turn to the halfway camp and upper road", paving, 18, PathOrder);
+            // The lower path runs under the stair treads and the plaza's front masonry.
+            scene.Draw(scene.StageRoot, "Salt-worn paving from the stair turn to the halfway camp and upper road", paving, 18, PavingOrder);
 
             Place(scene, material, "Stone elbow bonded to the top of the south stair", "LighthouseLowerSwitchbackV1",
                 new Rect(28.26f, 16.97f, 11.23f, 5.16f), PathOrder + 2, new Color(.92f, .91f, .97f));

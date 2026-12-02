@@ -91,9 +91,9 @@ namespace MistIsle.World
             var rearWest = new Vector2(32.16f, 55.74f);
             var rearEast = new Vector2(48.04f, 55.80f);
             var flags = new Color(.93f, .92f, .96f);
-            paving.Quad(frontWest, frontEast, midEast, midWest, flags);
-            paving.Quad(midWest, midEast, rearEast, rearWest, flags);
-            scene.Draw(stage, "Continuous worn forecourt flags above the Three Seal Gate", paving, 2, CourtOrder - 9);
+            paving.Quad(frontWest, frontEast, midEast, midWest, flags, startV: 0f, endV: .34f);
+            paving.Quad(midWest, midEast, rearEast, rearWest, flags, startV: .34f, endV: 1f);
+            scene.Draw(stage, "Weathered forecourt flags meeting the two cliff shoulders", paving, 18, CourtOrder - 9);
 
             var engraving = new DesignPackSurfaceMesh();
             engraving.Disc(new Vector2(40f, 53.61f), new Vector2(4.25f, 1.82f), new Color(.88f, .87f, .92f));
@@ -136,6 +136,7 @@ namespace MistIsle.World
         private static void BuildSummitDais(DesignPackLighthouseScene scene, Material spriteLit)
         {
             var stage = scene.StageRoot;
+            BuildSummitRetainingWings(scene);
             var shade = new DesignPackSurfaceMesh();
             shade.Disc(new Vector2(40f, 57.14f), new Vector2(9.77f, 1.22f), new Color(.18f, .22f, .34f, .48f));
             scene.Draw(stage, "Summit stone resting on the visible cliff shoulders", shade, 13, CourtOrder - 7);
@@ -152,6 +153,51 @@ namespace MistIsle.World
             scene.Draw(stage, "Deep soft contact beneath the lighthouse's cut stone base", towerContact, 13, CourtOrder - 3);
             Place(stage, spriteLit, "Cut stone platform carrying the lighthouse", "WayfinderPlinthV1",
                 new Rect(36.28f, 61.10f, 7.44f, 2.33f), new Color(.88f, .86f, .96f), CourtOrder - 2);
+        }
+
+        private static void BuildSummitRetainingWings(DesignPackLighthouseScene scene)
+        {
+            // The lower courses follow the underside of the existing ring. Both runs end outside the axial stair throat.
+            var arc = new[]
+            {
+                new Vector2(29.58f, 59.54f), new Vector2(31.33f, 58.63f), new Vector2(33.36f, 57.91f),
+                new Vector2(35.35f, 57.42f), new Vector2(37.15f, 57.07f)
+            };
+            float[] depth = { .47f, .84f, 1.06f, 1.18f, .99f };
+            var ashlar = new DesignPackSurfaceMesh();
+            var joints = new DesignPackSurfaceMesh();
+            var shadow = new DesignPackSurfaceMesh();
+            foreach (int side in new[] { -1, 1 })
+            {
+                var crown = new Vector2[arc.Length];
+                var toe = new Vector2[arc.Length];
+                for (int i = 0; i < arc.Length; i++)
+                {
+                    crown[i] = side < 0 ? arc[i] : new Vector2(80f - arc[i].x, arc[i].y + .04f);
+                    toe[i] = crown[i] - Vector2.up * depth[i];
+                }
+                for (int i = 1; i < arc.Length; i++)
+                {
+                    Course(i, 0f, .16f, new Color(.42f, .43f, .56f));
+                    Course(i, .16f, .47f, new Color(.65f, .65f, .76f));
+                    Course(i, .49f, .86f, new Color(.78f, .76f, .88f));
+                    Course(i, .86f, 1f, new Color(.92f, .88f, .95f));
+                    joints.Quad(Vector2.Lerp(toe[i - 1], crown[i - 1], .465f), Vector2.Lerp(toe[i], crown[i], .465f),
+                        Vector2.Lerp(toe[i], crown[i], .495f), Vector2.Lerp(toe[i - 1], crown[i - 1], .495f),
+                        new Color(.49f, .50f, .62f));
+                }
+                // The foot trace sits against the visible riser and leaves the existing east turn below it.
+                DesignPackWorldBuilder.Edge(scene.SolidRoot, side < 0 ? "West summit retaining wing" : "East summit retaining wing", toe);
+                shadow.Disc(new Vector2(40f + side * 6.05f, 56.67f), new Vector2(3.30f, .70f),
+                    new Color(.19f, .21f, .32f, .51f));
+
+                void Course(int i, float bottom, float top, Color tint)
+                    => ashlar.Quad(Vector2.Lerp(toe[i - 1], crown[i - 1], bottom), Vector2.Lerp(toe[i], crown[i], bottom),
+                        Vector2.Lerp(toe[i], crown[i], top), Vector2.Lerp(toe[i - 1], crown[i - 1], top), tint);
+            }
+            scene.Draw(scene.StageRoot, "Ashlar carried down to the two summit cliff shoulders", ashlar, 2, CourtOrder - 8);
+            scene.Draw(scene.StageRoot, "Recessed joints below the summit stone lip", joints, 2, CourtOrder - 8);
+            scene.Draw(scene.StageRoot, "Contact shade at the foot of the summit retaining wings", shadow, 13, CourtOrder - 7);
         }
 
         private static SpriteRenderer Place(Transform parent, Material lit, string name, string asset, Rect area, Color tint, int order)

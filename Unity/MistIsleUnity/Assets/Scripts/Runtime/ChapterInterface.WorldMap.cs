@@ -113,6 +113,10 @@ namespace MistIsle.Runtime
                 || forestRevealed && Session.Progress.storyFlags.Contains(DesignPackNarrative.ForestHiddenClearing);
             bool lighthouseChart = selectedRegion.Id == "M04";
             bool returnOpen = lighthouseChart && revealed && Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Shortcut);
+            bool westStairKnown = lighthouseChart && revealed
+                && (Session.Progress.storyFlags.Contains(DesignPackLighthouseGeometry.SouthEntry)
+                    || Session.Progress.storyFlags.Contains(DesignPackLighthouseGeometry.HalfwayCamp)
+                    || Session.LighthouseCampPrepared || Session.IsWaypointUnlocked("midway") || Session.LighthouseWestRelayInscriptionRead);
             if (selectedMap == 0 && Session.Progress.visitedMapIds.Contains(DesignPackCompanionCenter.RoomId))
             {
                 if (GUI.Button(new Rect(163, 579, 264, 39), showCenterMap ? "查看海岸营地" : "查看伙伴中心", button)) showCenterMap = !showCenterMap;
@@ -154,7 +158,7 @@ namespace MistIsle.Runtime
                 ? DesignPackWaypoints.ForRoom(selectedRegion.RoomId) : null;
             var (habitat, species, habitatHint) = revealed && !showCenterMap && shownChamber == null
                 ? RecordedHabitat(selectedRegion.Id) : (null, null, null);
-            if (lighthouseChart) DrawLighthouseChartNotes(revealed, returnOpen);
+            if (lighthouseChart) DrawLighthouseChartNotes(revealed, returnOpen, westStairKnown);
             else
             {
                 string subtitle = twinSealCrossingOpen
@@ -317,7 +321,7 @@ namespace MistIsle.Runtime
                     foreach (var station in Session.World.Interactions.Where(target => target.Kind == "center-station"))
                         MapDot(mapRect, bounds, station.transform.position, new Color(.54f, 1f, .63f), 6);
                 }
-                else if (lighthouseChart) DrawLighthouseLandmarks(mapRect, bounds);
+                else if (lighthouseChart) DrawLighthouseLandmarks(mapRect, bounds, westStairKnown);
                 else
                 {
                     foreach (var node in selectedRegion.Nodes.Where(n => n.Kind == "shop" || n.Kind == "campfire" || n.Id == "watcher" || n.Id == "shiguang"))
@@ -736,11 +740,27 @@ namespace MistIsle.Runtime
             GUI.matrix = matrix;
         }
 
-        private void DrawLighthouseChartNotes(bool revealed, bool returnOpen)
+        private void DrawLighthouseChartNotes(bool revealed, bool returnOpen, bool westStairKnown)
         {
-            GUI.Label(new Rect(163, 263, 388, 75), revealed
+            GUI.Label(new Rect(163, 263, 388, 60), revealed
                 ? returnOpen ? "灯塔庭院\n东崖回梯已通" : "灯塔庭院\n南阶通共鸣广场，西岔通半山营地"
                 : "灯塔庭院\n入口在潮汐遗迹北侧", body);
+
+            if (revealed)
+            {
+                int placed = Session.LighthouseInsertedSeals;
+                for (int i = 0; i < GameSession.LighthouseSealNames.Count; i++)
+                {
+                    bool next = i == placed && Session.HasThreeSeals;
+                    string status = i < placed ? "已归位" : next ? "下一枚" : "待放入";
+                    Color paper = i < placed ? new Color(.73f, .85f, .74f)
+                        : next ? new Color(.95f, .80f, .54f) : new Color(.85f, .85f, .81f);
+                    var badge = new Rect(163 + i * 131, 323, 126, 26);
+                    DrawRule(badge, paper);
+                    GUI.Label(new Rect(badge.x + 8, badge.y, badge.width - 10, badge.height),
+                        GameSession.LighthouseSealNames[i] + " · " + status, growthLabel);
+                }
+            }
 
             string route;
             if (!revealed)
@@ -769,11 +789,12 @@ namespace MistIsle.Runtime
             }
             if (revealed)
                 GUI.Label(new Rect(163, 486, 388, 109), "金色：你的位置　蓝色：南入口\n绿色：半山营地"
-                    + (returnOpen ? "　紫色虚线：东阶回程" : "") + (knowWesternGallery ? "\n橙色虚线：西廊旧阶" : "")
+                    + (returnOpen ? "　紫色虚线：东阶回程" : "")
+                    + (westStairKnown ? "\n橙色虚线 · " + (knowWesternGallery ? "半山石阶与西廊旧路" : "半山通往西廊的石阶") : "")
                     + "\n" + WaypointLegend, small);
         }
 
-        private void DrawLighthouseLandmarks(Rect mapRect, Rect bounds)
+        private void DrawLighthouseLandmarks(Rect mapRect, Rect bounds, bool westStairKnown)
         {
             if (Event.current.type != EventType.Repaint) return;
             Color surveyed = new Color(.95f, .90f, .75f);
@@ -793,9 +814,11 @@ namespace MistIsle.Runtime
                         taken ? new Color(.76f, .79f, .81f) : camp, 14f);
                 }
             }
+            var galleryColor = new Color(.98f, .71f, .43f);
+            if (westStairKnown)
+                DrawChartPath(mapRect, bounds, bounds.min, DesignPackLighthouseCloister.CampToWestCloister, galleryColor);
             if (Session.LighthouseWestRelayInscriptionRead)
             {
-                var galleryColor = new Color(.98f, .71f, .43f);
                 DrawChartPath(mapRect, bounds, bounds.min, DesignPackLighthouseGeometry.WestCloisterTrail, galleryColor);
                 DrawNamedPin(mapRect, bounds, bounds.min + DesignPackLighthouseGeometry.WestRelayMarker,
                     Session.LighthouseWestRelayRestored ? "西廊 · 已接通" : "西廊回讯标", galleryColor, -24f);

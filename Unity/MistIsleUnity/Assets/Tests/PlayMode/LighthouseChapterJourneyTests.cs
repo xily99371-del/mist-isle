@@ -140,6 +140,11 @@ namespace MistIsle.Tests
             Assert.That(session.Inventory.GetCount("unlit-wick"), Is.Zero);
             Assert.That(Interaction(Plaza).Prompt, Does.Contain("放入森印"));
             Assert.That(Circuit().Find(movingLight).gameObject.activeSelf, Is.False);
+            var paving = stage.transform.Find("Salt-worn paving from the stair turn to the halfway camp and upper road").GetComponent<Renderer>();
+            var terrace = stage.transform.Find("Dressed oval resonance terrace with a load-bearing foundation").GetComponent<SpriteRenderer>();
+            var stair = stage.transform.Find("Short diagonal flight into the south resonance opening").GetComponent<SpriteRenderer>();
+            Assert.That(paving.sortingOrder, Is.LessThan(terrace.sortingOrder), "The path must not wash across the plaza's masonry.");
+            Assert.That(paving.sortingOrder, Is.LessThan(stair.sortingOrder), "The lower path is behind the stair's step faces.");
             CheckSeals(0);
             foreach (var pillar in new[] { new Vector2(36.82f, 36.37f), new Vector2(40, 38.54f), new Vector2(43.18f, 36.37f) })
                 Assert.That(IsSolid(pillar), Is.True, "The ritual pillar needs a solid foot.");
@@ -512,6 +517,15 @@ namespace MistIsle.Tests
                 }
             }
 
+            foreach (var (shore, side) in new[] { (36f, "West"), (44f, "East") })
+            {
+                var wing = Cheek(side + " summit retaining wing");
+                Assert.That(wing.points.All(point => point.x < 37.16f || point.x > 42.84f), Is.True);
+                MoveTo(LighthousePoint(new Vector2(shore, 55.16f)));
+                yield return PressDirection(Vector2.up, .46f);
+                Assert.That(feet.IsTouching(wing), Is.True, "The real traveler crossed the " + side + " visible retaining face.");
+            }
+
             MoveTo(LighthousePoint(new Vector2(40f, 58f)));
             yield return WalkLocal(new Vector2(40f, 56f), new Vector2(45f, 55f), new Vector2(53f, 53.65f), new Vector2(58.5f, 51f));
             yield return WalkLocal(new Vector2(58.5f, 46f));
@@ -606,6 +620,30 @@ namespace MistIsle.Tests
             Assert.That(session.World.Interactions.Single(interaction => interaction.Id == EastCache).CanInteract, Is.False);
             yield return WalkLocal(new Vector2(58.5f, 51.6f), new Vector2(58.5f, 44.3f));
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(previousPollen + 3));
+        }
+
+        [UnityTest]
+        public IEnumerator TheHalfwayCampStairConnectsTheWestCloisterWithoutBlockingThePlazaRoad()
+        {
+            var start = new Vector2(22.1f, 32.15f);
+            MoveTo(LighthousePoint(start));
+            // The previous scene's through-walk to the old relay must still be possible.
+            yield return WalkLocal(new Vector2(22.90f, 35.10f), new Vector2(23.45f, 37.30f));
+            yield return WalkLocal(new Vector2(23.61f, 36.47f), new Vector2(22.90f, 35.10f),
+                new Vector2(22.55f, 33.08f), start);
+            yield return WalkLocal(new Vector2(30.3f, 33.1f), new Vector2(39.2f, 33.65f));
+
+            var cheeks = stage.transform.parent.Find("Collision").GetComponentsInChildren<PolygonCollider2D>();
+            Assert.That(cheeks.Count(shape => shape.name.StartsWith("Foundation-Camp-to-cloister stair")), Is.EqualTo(2));
+            var halfway = LighthousePoint(new Vector2(22.91f, 35.16f));
+            MoveTo(halfway);
+            yield return PressDirection(Vector2.left, .53f);
+            Assert.That(halfway.x - session.PlayerTransform.position.x, Is.InRange(.15f, .90f),
+                "The real traveler should move to the west cheek and stay on the stair.");
+            MoveTo(halfway);
+            yield return PressDirection(Vector2.right, .65f);
+            Assert.That(session.PlayerTransform.position.x - halfway.x, Is.InRange(.15f, 1.56f),
+                "The real traveler should move to the east cheek and stay on the stair.");
         }
 
         [UnityTest]

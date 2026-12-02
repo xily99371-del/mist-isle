@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using MistIsle.Creatures;
 using MistIsle.Player;
@@ -16,7 +17,7 @@ namespace MistIsle.Runtime
         internal const int LighthouseMealExperience = 24;
         internal const int LighthouseMealBond = 6;
         private static readonly string[] LighthouseSeals = { "glowglade-warden", "tidal-warden", "crystal-warden" };
-        private static readonly string[] LighthouseSealNames = { "森印", "潮印", "晶印" };
+        internal static IReadOnlyList<string> LighthouseSealNames { get; } = new[] { "森印", "潮印", "晶印" };
         private static readonly string[] PlacedSealFlags = { "lighthouse-socket:forest", "lighthouse-socket:tide", "lighthouse-socket:crystal" };
         private DesignPackLighthouseScene lighthouse;
         private Vector2 endingCameraStart;

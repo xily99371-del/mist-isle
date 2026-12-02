@@ -16,6 +16,10 @@ namespace MistIsle.World
         private static readonly Color VeinedStone = new Color(.75f, .77f, .88f);
         private static readonly Color MossedSlate = new Color(.60f, .67f, .78f);
         private static readonly Color Lavender = new Color(.95f, .89f, 1f);
+        internal static readonly Vector2[] CampToWestCloister = {
+            DesignPackLighthouseGeometry.HalfwayCampTrail[6], new Vector2(22.55f, 33.08f),
+            new Vector2(22.90f, 35.10f), new Vector2(23.61f, 36.47f), DesignPackLighthouseGeometry.WestCloisterTrail[3]
+        };
 
         internal static GameObject Build(DesignPackLighthouseScene scene)
         {
@@ -49,6 +53,9 @@ namespace MistIsle.World
             pavement.Quad(new Vector2(17.14f, 26.06f), new Vector2(22.19f, 26.13f), stairRim, trailRim, Limestone);
             pavement.Quad(new Vector2(19.55f, 31.71f), new Vector2(24.03f, 31.67f),
                 new Vector2(24.67f, 34.08f), new Vector2(21.12f, 33.12f), Limestone);
+            var waypoint = DesignPackWaypoints.Find("midway").LocalPosition;
+            pavement.Quad(new Vector2(14.00f, 30.96f), rearOfShelter,
+                waypoint + new Vector2(2.18f, .52f), waypoint + new Vector2(-2.18f, .52f), Limestone);
             scene.Draw(stage, "Continuous ashlar from shelter to cloister stairs", pavement, 2, -30984);
 
             var steps = scene.SpriteProp("Stone stair through the halfway camp cliff", StoneSteps, new Vector2(22.85f, 27.53f), 2.58f);
@@ -87,6 +94,7 @@ namespace MistIsle.World
         {
             var material = Resources.Load<Material>("Settings/MistIsleSpriteLit");
             BuildProcessionPaving(scene);
+            BuildCampStair(scene, material);
             BuildUpperArcade(scene, material);
 
             var lectern = new Vector2(20.40f, 38.98f);
@@ -137,12 +145,44 @@ namespace MistIsle.World
             paving.Quad(westCrest, turnCrest, new Vector2(21.37f, 41.27f), new Vector2(13.59f, 41.15f), Limestone);
             scene.Draw(stage, "Connected ashlar of the western processional walk", paving, 2, -31015);
 
-            Retain(scene, "West promenade retaining courses", .87f,
-                new Vector2(11.38f, 36.92f), frontCache, new Vector2(18.06f, 35.83f), frontTurn, lane, eastBend, fromPlaza);
+            Retain(scene, "West promenade retaining courses beyond the camp stair", .87f,
+                new Vector2(11.38f, 36.92f), frontCache, new Vector2(18.06f, 35.83f), new Vector2(22.03f, 35.40f));
+            Retain(scene, "West promenade retaining courses toward the plaza", .87f,
+                new Vector2(25.16f, 34.78f), lane, eastBend, fromPlaza);
             Retain(scene, "Outcrop carrying the raised western arcade", 1.42f,
                 new Vector2(10.58f, 42.28f), new Vector2(13.09f, 42.11f), new Vector2(16.81f, 42.22f));
             Retain(scene, "The arcade's inner buttress retaining course", 1.17f,
                 new Vector2(19.10f, 42.24f), new Vector2(21.04f, 42.34f), new Vector2(22.04f, 42.69f));
+        }
+
+        private static void BuildCampStair(DesignPackLighthouseScene scene, Material material)
+        {
+            var stage = scene.StageRoot;
+            var landings = new DesignPackSurfaceMesh();
+            landings.Quad(new Vector2(20.82f, 32.11f), new Vector2(24.02f, 32.16f),
+                new Vector2(24.42f, 33.58f), new Vector2(21.16f, 33.57f), Limestone);
+            landings.Quad(new Vector2(22.48f, 36.03f), new Vector2(24.77f, 36.03f),
+                new Vector2(25.15f, 37.16f), new Vector2(22.32f, 37.09f), Limestone);
+            scene.Draw(stage, "Weathered landings at the camp-to-cloister stair", landings, 18, -31007);
+
+            var shadows = new DesignPackSurfaceMesh();
+            shadows.Disc(new Vector2(22.51f, 33.15f), new Vector2(2.18f, .59f), new Color(.22f, .23f, .31f, .45f));
+            scene.Draw(stage, "Contact shade below the camp-to-cloister stair", shadows, 13, -31006);
+            var stair = DesignPackWorldBuilder.PlaceArt(stage, "Camp-to-cloister limestone stair", ProcessionStair,
+                new Rect(20.69f, 32.89f, 4.67f, 3.60f), material, -30966);
+            stair.color = new Color(.91f, .91f, .97f);
+
+            StairCheek(scene, "Camp-to-cloister stair west cheek",
+                new Vector2(20.87f, 33.05f), new Vector2(21.46f, 33.05f),
+                new Vector2(22.76f, 36.30f), new Vector2(22.34f, 36.25f));
+            StairCheek(scene, "Camp-to-cloister stair east cheek",
+                new Vector2(23.61f, 33.05f), new Vector2(24.08f, 33.09f),
+                new Vector2(25.17f, 36.26f), new Vector2(24.61f, 36.30f));
+            var collision = stage.parent.Find("Collision");
+            DesignPackWorldBuilder.Edge(collision, "Foundation-Camp stair joined west retaining foot",
+                new Vector2(20.28f, 34.81f), new Vector2(21.35f, 34.69f), new Vector2(22.02f, 34.56f));
+            DesignPackWorldBuilder.Edge(collision, "Foundation-Camp stair joined east retaining foot",
+                new Vector2(24.17f, 34.20f), new Vector2(25.16f, 33.94f), new Vector2(26.27f, 33.68f));
         }
 
         private static void Retain(DesignPackLighthouseScene scene, string name, float depth, params Vector2[] crest)

@@ -185,6 +185,7 @@ namespace MistIsle.Editor
             Shot("south-landing-ascent", new Vector2(36.55f, 13.52f));
             Shot("lower-switchback", new Vector2(34.15f, 19.45f));
             Shot("halfway-camp-south-apron", new Vector2(20.45f, 26.35f));
+            Shot("halfway-west-cloister-stair", new Vector2(23.5f, 34.9f));
             Shot("west-cloister-ascent", new Vector2(25f, 39.10f));
             Shot("west-cloister-cache", new Vector2(16.7f, 41.30f));
             Shot("west-headland-surf", new Vector2(6.78f, 37.54f));
@@ -194,6 +195,7 @@ namespace MistIsle.Editor
             lighthouse.SetWestRelayRestored(true);
             Shot("west-cloister-relit", new Vector2(23.3f, 39.15f));
             lighthouse.SetWestRelayRestored(false);
+            Shot("resonance-south-join", new Vector2(39f, 31.8f));
             camera.orthographicSize = 8f;
             Shot("east-headland", new Vector2(65.4f, 48.55f));
             Shot("east-lookout", new Vector2(62.65f, 42.48f));
@@ -215,6 +217,8 @@ namespace MistIsle.Editor
             layout.SetActorVisible("lighthouse-warden", false);
             layout.SetActorVisible("final-boss", true);
             Shot("summit-ascent-open", new Vector2(40, 55.6f));
+            Shot("summit-west-bearing", new Vector2(35.85f, 56.55f));
+            Shot("summit-east-bearing", new Vector2(44.15f, 56.55f));
             Shot("summit-traveler-scale", new Vector2(40, 60.65f));
             camera.orthographicSize = 10.5f;
             Shot("observer-final-arena", new Vector2(40, 65.4f));

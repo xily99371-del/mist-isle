@@ -397,7 +397,7 @@ namespace MistIsle.Tests
             {
                 ("camp-0", "campfire", 34.5f, 25f), ("coast-0", "east-bridge", 46f, 27.22f),
                 ("glowglade-0", "ancient-grove", 42.2f, 35.2f), ("tidal-0", "ruins-court", 20.6f, 37.55f),
-                ("lighthouse-0", "midway", 24.5f, 32.12f)
+                ("lighthouse-0", "midway", 14.95f, 31.77f)
             };
             var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
             foreach (var site in sites)
