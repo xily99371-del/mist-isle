@@ -50,7 +50,8 @@ namespace MistIsle.World
             var data = CreateSurfaceData();
             westWall = DesignPackCampBoundaryCliffs.WestWall(map);
             groundMaterial = Material(shader, data, 0f);
-            groundMaterial.SetTexture("_LowGrassArt", Resources.Load<Texture2D>("Art/MapDesignAdditions/LowGrassGroundV1"));
+            groundMaterial.SetTexture("_GrassTex", RequiredGroundTexture("CampShortTurfV1"));
+            groundMaterial.SetTexture("_SandTex", RequiredGroundTexture("CampPackedSandV1"));
             groundMaterial.SetTexture("_CampPavingTex", RequiredSprite("DesignPack/Tiles/Coastal/Tile_027").texture);
             rockMaterial = Material(shader, data, 1f);
             rockMaterial.SetFloat("_WestCliffWidth", westWall);
@@ -78,6 +79,12 @@ namespace MistIsle.World
             material.SetTexture("_RockTex", RequiredSprite("MapDesignAdditions/CoastalSlateFaceV1").texture);
             owned.Add(material);
             return material;
+        }
+
+        internal static Texture2D RequiredGroundTexture(string name)
+        {
+            return Resources.Load<Texture2D>("Art/MapDesignAdditions/" + name)
+                ?? throw new InvalidOperationException("Missing camp ground artwork: " + name);
         }
 
         private Texture2D CreateSurfaceData()

@@ -12,6 +12,14 @@ namespace MistIsle.World
     public sealed class DesignPackCampTerraces : MonoBehaviour
     {
         private const string HostName = "North hut terrace";
+        private static readonly Vector2[] WestCrest = {
+            new Vector2(23.65f,33.15f), new Vector2(23.35f,35.8f),
+            new Vector2(23.65f,38.3f), new Vector2(23.2f,41.8f)
+        };
+        private static readonly Vector2[] EastCrest = {
+            new Vector2(35.1f,34.2f), new Vector2(35.65f,36.1f),
+            new Vector2(35.1f,38.8f), new Vector2(35.2f,41.8f)
+        };
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
         private readonly List<PolygonCollider2D> ledges = new List<PolygonCollider2D>();
         private Material cliffMaterial, sideMaterial, boulderMaterial;
@@ -28,11 +36,11 @@ namespace MistIsle.World
             var host = new GameObject(HostName);
             host.transform.SetParent(mapRoot, false);
             var terrace = host.AddComponent<DesignPackCampTerraces>();
-            terrace.Build(ground);
+            terrace.Build();
             return terrace;
         }
 
-        private void Build(Tilemap originalGround)
+        private void Build()
         {
             var shader = Resources.Load<Shader>("Art/MapDesignAdditions/CoastalComposition");
             if (shader == null) throw new InvalidOperationException("Missing approved coastal stone shader.");
@@ -41,7 +49,7 @@ namespace MistIsle.World
             cliffMaterial = StoneMaterial(shader, data, "MapDesignAdditions/CoastalSlateFaceV1", 1f);
             sideMaterial = StoneMaterial(shader, data, "Environment/GrassCliff", 4f);
             boulderMaterial = StoneMaterial(shader, data, "Environment/RockLarge", 4f);
-            BuildGardenFloor(originalGround);
+            BuildGardenFloor(shader);
             BuildLedges();
             BuildStairs();
             AddGardenDetails();
@@ -56,26 +64,23 @@ namespace MistIsle.World
             return material;
         }
 
-        private void BuildGardenFloor(Tilemap original)
+        private void BuildGardenFloor(Shader shader)
         {
-            var host = new GameObject("Raised grass garden and stone landing");
-            host.transform.SetParent(transform, false);
-            var material = new Material(Resources.Load<Shader>("Art/MapDesignAdditions/TerrainLit")) { name = "North terrace grass and paving" };
-            material.SetColor("_Color", new Color(1.03f, 1.02f, .97f, 1f));
-            material.SetFloat("_DetailContrast", .38f); material.SetFloat("_PaletteBlend", .12f); material.SetFloat("_MacroAmount", .02f);
+            var material = new Material(shader) { name = "North garden short turf" };
             owned.Add(material);
-            var grass = Sprite("DesignPack/Tiles/Coastal/Tile_004");
-            var pavingA = Sprite("DesignPack/Tiles/Coastal/Tile_028"); var pavingB = Sprite("DesignPack/Tiles/Coastal/Tile_029");
-            for (int y = 33; y <= 42; y++) for (int x = 23; x <= 35; x++)
-            {
-                bool inside = x + .5f > 23.65f && x + .5f < 35.1f && y + .5f < 42.7f;
-                if (!inside) continue;
-                bool landing = y <= 35 && x >= 26 && x <= 29 || y == 36 && x >= 28 && x <= 30;
-                var cell = new GameObject("Terrace surface cell",typeof(SpriteRenderer));cell.transform.SetParent(host.transform,false);
-                cell.transform.localPosition=original.CellToLocalInterpolated(new Vector3(x,y,0)+original.tileAnchor);
-                var renderer=cell.GetComponent<SpriteRenderer>();renderer.sprite=landing ? (x+y)%2==0 ? pavingA : pavingB : grass;
-                renderer.sharedMaterial=material;renderer.sortingOrder=-31780;
-            }
+            material.SetFloat("_SurfaceMode", 11f);
+            material.SetTexture("_GrassTex", DesignPackCoastalComposition.RequiredGroundTexture("CampShortTurfV1"));
+            var lawn = new MeshBatch();
+            lawn.Quad(WestCrest[0], new Vector2(34.45f,33.15f), EastCrest[0], WestCrest[0], Vector2.zero, Vector2.one);
+            for (int i = 1; i < WestCrest.Length; i++)
+                lawn.Quad(WestCrest[i-1], EastCrest[i-1], EastCrest[i], WestCrest[i], Vector2.zero, Vector2.one);
+            var rearWest = WestCrest[WestCrest.Length-1];
+            var rearEast = EastCrest[EastCrest.Length-1];
+            lawn.Quad(rearWest, rearEast, rearEast + Vector2.up * 1.2f, rearWest + Vector2.up * 1.2f, Vector2.zero, Vector2.one);
+            Render("Raised grass garden", lawn, material, -31780);
+            DesignPackWorldBuilder.PlaceArt(transform, "Stone path from the stair to the cottage door",
+                "MapDesignAdditions/HutGardenApproachV1", new Rect(25.6f,33.07f,3.5f,3.77f),
+                Resources.Load<Material>("Settings/MistIsleSpriteLit"), -31777);
         }
 
         private void BuildLedges()
@@ -85,17 +90,15 @@ namespace MistIsle.World
             var faces = new MeshBatch();var sides = new MeshBatch();
             SolidFaceRun(faces,"West front ledge",new[] {new Vector2(22.45f,33.15f),new Vector2(25.1f,33.15f)},Vector2.down*1.6f);
             SolidFaceRun(faces,"East front ledge",new[] {new Vector2(29.4f,33.15f),new Vector2(34.45f,33.15f),new Vector2(35.1f,34.2f)},Vector2.down*1.6f);
-            var west=new[] {new Vector2(23.65f,33.15f),new Vector2(23.35f,35.8f),new Vector2(23.65f,38.3f),new Vector2(23.2f,41.8f)};
-            var east=new[] {new Vector2(35.1f,34.2f),new Vector2(35.65f,36.1f),new Vector2(35.1f,38.8f),new Vector2(35.2f,41.8f)};
-            SolidFaceRun(sides,"West garden side ledge",west,new Vector2(-1.15f,-.45f),true);
-            SolidFaceRun(sides,"East garden side ledge",east,new Vector2(1.15f,-.45f),true);
+            SolidFaceRun(sides,"West garden side ledge",WestCrest,new Vector2(-1.15f,-.45f),true);
+            SolidFaceRun(sides,"East garden side ledge",EastCrest,new Vector2(1.15f,-.45f),true);
             var corner = new[] {new Vector2(35.1f,32.6f),new Vector2(36.25f,33.75f),new Vector2(35.1f,34.2f)};
             Ledge("East terrace corner",corner);
             faces.Quad(corner[0],corner[1],corner[2],corner[2],Vector2.zero,Vector2.one);
             Render("Layered gray hut terrace faces", faces, cliffMaterial, -31770);
             Render("Textured side rock shoulders", sides, sideMaterial, -31770);
 
-            AddGrassLips(west,90f);AddGrassLips(east,-90f);
+            AddGrassLips(WestCrest,90f);AddGrassLips(EastCrest,-90f);
             AddGrassLips(new[]{new Vector2(22.45f,33.15f),new Vector2(25.1f,33.15f)},0f);
             AddGrassLips(new[]{new Vector2(29.4f,33.15f),new Vector2(34.45f,33.15f)},0f);
 

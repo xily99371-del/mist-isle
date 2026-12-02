@@ -113,7 +113,11 @@ namespace MistIsle.Tests
         {
             var foundation=camp.GetComponentsInChildren<PolygonCollider2D>().Single(item=>item.name=="Foundation-M00_TRAVELER_HUT");
             var wallReferences=terrace.LedgeColliders.ToArray();
-            var floorMaterial=terrace.GetComponentsInChildren<SpriteRenderer>().First(item=>item.name=="Terrace surface cell").sharedMaterial;
+            var floorMaterial=terrace.transform.Find("Raised grass garden").GetComponent<MeshRenderer>().sharedMaterial;
+            var path=terrace.transform.Find("Stone path from the stair to the cottage door").GetComponent<SpriteRenderer>();
+            Assert.That(path.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/HutGardenApproachV1")));
+            var threshold=world.Interactions.Single(item=>item.Id=="M00_TRAVELER_HUT").transform.position;
+            Assert.That(path.bounds.Contains(threshold), Is.True);
             Object.Destroy(terrace.gameObject);yield return null;
             Assert.That(wallReferences.All(shape=>shape==null),Is.True);
             Assert.That(floorMaterial==null,Is.True);

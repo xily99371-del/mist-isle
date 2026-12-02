@@ -4,7 +4,7 @@
 
 Target: Unity **6.3 LTS / 6000.3.28f1**, URP **17.3.0**, Windows x64.
 
-Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.74** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.74/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.74-20261202.zip`. See [the map plan](Docs/MAP_DESIGN_EXECUTION.md) and [the chapter status](Docs/CHAPTER_ONE_STATUS.md).
+Open this Unity project directory in Unity Hub, then play `Assets/Scenes/CoastalCamp.unity`. The local **0.4.75** checkpoint is on `unity/design-pack-world`. Run `Builds/DesignPack/Windows-0.4.75/MistIsle.exe`, or extract `Builds/MistIsle-Unity-DesignPack-0.4.75-20261202.zip`. See [the map plan](Docs/MAP_DESIGN_EXECUTION.md) and [the chapter status](Docs/CHAPTER_ONE_STATUS.md).
 
 The current implementation is a playable chapter prototype, not a production-complete release. It connects starter choice, six-member travel party, three active combatants, wild encounters, feeding/capture, campfire crafting, Watcher recovery/storage, XP/evolution, field-ability side paths, four seals, and the Observer's final awakening encounter.
 
@@ -16,6 +16,7 @@ The current implementation is a playable chapter prototype, not a production-com
 - Gathering has persistent real-time refresh; resting does not regenerate the economy. The camp shop buys surplus materials and sells food/capture supplies. Grass encounters can start through actual walking after the tutorial, with cooldown and breathing room; manual investigation remains available. Press **M** for the visited-region chart.
 - Press **J** for companion records. Known entries show field abilities and feeding preferences. Read local signs to record habitat locations and highlight them on the chart. The partner center collection book opens the same journal.
 - Shiguang teaches the first berry treat at the central campfire. After the lesson, gather berries and dew in the camp garden and press **E** at her guide desk or the drying shed to choose a bait recipe. Read the forest waterfall lookout notes to unlock spore treats, then combine one mist spore with one berry and one dew at either desk. Feeding a spore treat builds additional trust if the wild companion stays.
+- A stone footpath curves from the camp's north stair to the traveler's cottage. The raised garden and the paths around the guide station share the same short grass. Sand and grass use separate point-sampled textures aligned in map space.
 - Both sides of each nursery plot support planting and harvesting. Mature forest herbs can be used to tend companions traveling with you or resting at the center.
 - Press **B** while exploring to browse the backpack. The campfire shows recipe outputs, ingredient icons and the amount held versus required for each ingredient.
 - The western market connects to the wharf through a sand trail, loading awning and walkable deck. After the opening, the shop exchanges two shells and one resonance token for two pollen. The eastern timber banner marks the existing route out of camp.

@@ -220,7 +220,7 @@ namespace MistIsle.World
                 Sprite sprite = null; float height = 1f; Vector2 placement = node.Position - map.Origin;
                 switch (node.SourceId)
                 {
-                    case "M00_TRAVELER_HUT": sprite = art.Get("Environment/House"); height = 9f; placement = new Vector2(29f, 35f); break;
+                    case "M00_TRAVELER_HUT": sprite = art.Get("MapDesignAdditions/CampTravelerHutStructureV1"); height = 9f; placement = new Vector2(29f, 35f); break;
                     case "M00_STORAGE": sprite = art.Get("MapDesignAdditions/StorageShedV1"); height = 6.5f; placement = new Vector2(51f, 35f); break;
                     case "M00_SHIGUANG_STATION": sprite = art.Get("MapDesignAdditions/GuideStationV1"); height = 4.6f; placement = new Vector2(45f, 31.5f); break;
                     case "M00_NOTICE": sprite = art.Get("MapDesignAdditions/CoastalQuestBoardV1"); height = 1.92f; break;

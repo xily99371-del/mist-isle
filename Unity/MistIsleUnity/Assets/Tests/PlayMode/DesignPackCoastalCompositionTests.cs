@@ -55,6 +55,45 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator OnlyTheOutdoorCampGroundUsesTheNewSandAndShortTurf()
+        {
+            var composition = DesignPackCoastalComposition.Attach(camp);
+            var groundMaterial = composition.transform.Find("Worn sand clearing and continuous camp paths")
+                .GetComponent<MeshRenderer>().sharedMaterial;
+            var turf = Resources.Load<Texture2D>("Art/MapDesignAdditions/CampShortTurfV1");
+            var sand = Resources.Load<Texture2D>("Art/MapDesignAdditions/CampPackedSandV1");
+            Assert.That(turf, Is.Not.Null);
+            Assert.That(sand, Is.Not.Null);
+            Assert.That(groundMaterial.GetFloat("_SurfaceMode"), Is.Zero);
+            Assert.That(groundMaterial.GetTexture("_GrassTex"), Is.SameAs(turf));
+            Assert.That(groundMaterial.GetTexture("_SandTex"), Is.SameAs(sand));
+            foreach (var grain in new[] { turf, sand })
+            {
+                Assert.That(grain.filterMode, Is.EqualTo(FilterMode.Point), grain.name);
+                Assert.That(grain.wrapMode, Is.EqualTo(TextureWrapMode.Repeat), grain.name);
+            }
+            var coastalMaterials = root.GetComponentsInChildren<MeshRenderer>(true).Select(mesh => mesh.sharedMaterial)
+                .Where(mat => mat != null && mat.shader == groundMaterial.shader).Distinct().ToArray();
+            var lawns = camp.GetComponentInChildren<DesignPackCampTerraces>().GetComponentsInChildren<MeshRenderer>()
+                .Select(mesh => mesh.sharedMaterial)
+                .Where(mat => mat.shader == groundMaterial.shader && mat.GetFloat("_SurfaceMode") == 11f).Distinct().ToArray();
+            Assert.That(lawns, Is.Not.Empty);
+            foreach (var lawn in lawns)
+            {
+                Assert.That(lawn.GetTexture("_GrassTex"), Is.SameAs(turf));
+                Assert.That(lawn.GetTexture("_SandTex"), Is.Not.SameAs(sand));
+            }
+            var otherSurfaces = coastalMaterials.Where(mat => mat != groundMaterial).Except(lawns).ToArray();
+            Assert.That(otherSurfaces, Is.Not.Empty);
+            foreach (var other in otherSurfaces)
+            {
+                Assert.That(other.GetTexture("_GrassTex"), Is.Not.SameAs(turf), other.name);
+                Assert.That(other.GetTexture("_SandTex"), Is.Not.SameAs(sand), other.name);
+            }
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator CoastalRockFacesFollowSolidWaterBanksAndKeepLandingAndShellApproachClear()
         {
             var shell = DesignPackCatalog.GetMap("M00").Nodes.Single(node => node.SourceId == "M00_GATHER_SHELL");

@@ -61,13 +61,64 @@ Shader "MistIsle/Coastal Camp Composition"
             {
                 return SAMPLE_TEXTURE2D(_SurfaceData,sampler_SurfaceData,(p+float2(0,distance))/_MapSize.xy).g;
             }
+            half3 CampShortTurf(float2 local,out half turfValue)
+            {
+                float2 turfUv=float2(local.x+.13*local.y,local.y-.08*local.x)/11.5
+                    + .019*float2(sin(local.y*.37),sin(local.x*.29));
+                half3 turfArt=SAMPLE_TEXTURE2D(_GrassTex,sampler_GrassTex,turfUv).rgb;
+                turfValue=dot(turfArt,half3(.25,.68,.07))-.576;
+                return half3(.383,.537,.255)+turfValue*half3(1.02,1.18,.66)
+                    + (turfArt.r-turfArt.g+.045)*half3(.15,.02,0);
+            }
+            half3 CampWalkingGround(float2 local)
+            {
+                half turfValue;
+                half3 grass=CampShortTurf(local,turfValue);
+                // Vary the spacing and contrast of the painted pebble groups across open sand.
+                float2 drift=float2(Noise(local*.35+float2(7.1,1.9)),Noise(local*.32+float2(3.2,5.7)));
+                float2 sandUv=(float2(local.x-.11*local.y,local.y+.07*local.x)+(drift-.5)*.82)/15
+                    + float2(.217,.391);
+                half3 sandArt=SAMPLE_TEXTURE2D(_SandTex,sampler_SandTex,sandUv).rgb;
+                half3 sandGrain=sandArt-half3(.988,.818,.561);
+                half grainValue=dot(sandGrain,half3(.24,.66,.10));
+                half pebble=smoothstep(.022,.095,-grainValue);
+                half contrast=lerp(1,lerp(.39,.76,drift.x),pebble);
+                half3 sand=half3(.877,.751,.555)+(sandGrain*.50+grainValue*1.30)*contrast;
+
+                // All three boundaries read the same original footprints as the camp paths and beach.
+                // Only the last few pixels of the edge follow the individual painted blades.
+                float2 p=(floor(local*44)+.5)/44;
+                float path=SAMPLE_TEXTURE2D(_SurfaceData,sampler_SurfaceData,p/_MapSize.xy).r-.51;
+                float shoreDepth=1.2+Noise(float2(p.x*.23,2))*2;
+                float beach=SAMPLE_TEXTURE2D(_SurfaceData,sampler_SurfaceData,(p-float2(0,shoreDepth))/_MapSize.xy).g-.515;
+                float2 court=p-float2(32,24);
+                float plaza=(5.75-length(court*float2(1,.9)))*.56;
+                float edge=max(path,max(plaza,beach)) + (Noise(p*.83)-.5)*.12
+                    + (Noise(p*3.1)-.5)*.045 - clamp(turfValue*1.26,-.15,.15);
+                float sandCoverage=smoothstep(-.024,.024,edge);
+                grass*=lerp(half3(1,1,1),half3(1.055,1.01,.94),smoothstep(-.14,0,edge));
+
+                float wear=1-smoothstep(.63,1.02,length(court/float2(5.15,3.85)));
+                float exposed=smoothstep(.43,.76,Noise(p*.77));
+                half3 cobbles=SAMPLE_TEXTURE2D(_CampPavingTex,sampler_CampPavingTex,frac(p*.96)).rgb;
+                half3 pressedSand=sand*half3(.92,.91,.88);
+                half3 courtSand=lerp(pressedSand,lerp(cobbles,pressedSand,.46),exposed*.66);
+                return lerp(grass,lerp(sand,courtSand,wear*.83),sandCoverage);
+            }
             half4 Frag(Varyings input):SV_Target
             {
                 float2 terrainPosition=floor(input.local*16)/16;
                 half4 data=SAMPLE_TEXTURE2D(_SurfaceData,sampler_SurfaceData,terrainPosition/_MapSize.xy);
                 float stripEnd=smoothstep(.004,.39,min(input.uv.x,1-input.uv.x));
                 half3 albedo; half alpha=1;
-                if (_SurfaceMode>7.5)
+                if (_SurfaceMode>10.5)
+                {
+                    // The elevated hut lawn uses map-local vertices, matching the grass beside its stairs.
+                    half turfValue;
+                    albedo=CampShortTurf(input.local,turfValue);
+                    alpha=input.color.a;
+                }
+                else if (_SurfaceMode>7.5)
                 {
                     bool fascia=_SurfaceMode>9.5;
                     bool alongRamp=_SurfaceMode>8.5 && !fascia;
@@ -124,7 +175,12 @@ Shader "MistIsle/Coastal Camp Composition"
                     albedo=lerp(albedo,half3(.82,.97,.94),saturate(surf*.62+wash));
                     alpha=smoothstep(.43,.61,data.g);
                 }
-                else if (_SurfaceMode<.5||_SurfaceMode>4.5)
+                else if (_SurfaceMode<.5)
+                {
+                    albedo=CampWalkingGround(input.local);
+                    alpha=data.a;
+                }
+                else if (_SurfaceMode>4.5)
                 {
                     float variation=Noise(terrainPosition*.3)*.65+Noise(terrainPosition*.84)*.35;
                     float2 warp=float2(sin(terrainPosition.y*.49),cos(terrainPosition.x*.43))*.17;
@@ -138,31 +194,10 @@ Shader "MistIsle/Coastal Camp Composition"
                         half3 detail=SAMPLE_TEXTURE2D(_GrassDetailTex,sampler_GrassDetailTex,frac(terrainPosition.yx*.53+warp+.315)).rgb;
                         grass=lerp(grassPalette,lerp(primary,detail,smoothstep(.25,.72,variation)*.61),.45);
                     }
-                    half3 sand=SAMPLE_TEXTURE2D(_SandTex,sampler_SandTex,frac(terrainPosition*.81+warp)).rgb;
-                    half3 beachDetail=SAMPLE_TEXTURE2D(_SandDetailTex,sampler_SandDetailTex,frac(terrainPosition*.81+warp)).rgb;
-                    sand=lerp(sand,beachDetail,step(.89,Hash(floor(terrainPosition))));
-                    sand=lerp(half3(.79,.68,.47),sand,.42)*( .96+variation*.08 );
                     float edgeNoise=(variation-.5)*.35+(Noise(terrainPosition*2.6)-.5)*.20;
-                    float plaza=1-smoothstep(5.6,5.9,length((terrainPosition-float2(32,24))*float2(1,.9))+edgeNoise*1.6);
                     float route=smoothstep(.34,.68,data.r+edgeNoise);
-                    float shoreDepth=1.2+Noise(float2(terrainPosition.x*.23,2))*2.0;
-                    float2 shoreProbe=(terrainPosition-float2(0,shoreDepth))/_MapSize.xy;
-                    float beach=smoothstep(.19,.84,SAMPLE_TEXTURE2D(_SurfaceData,sampler_SurfaceData,shoreProbe).g);
-                    if (_SurfaceMode>4.5)
-                    {
-                        half3 paving=lerp(half3(.52,.51,.46),SAMPLE_TEXTURE2D(_SandTex,sampler_SandTex,frac(terrainPosition*.62+warp)).rgb,.72);
-                        albedo=lerp(grass,paving,route);
-                    }
-                    else
-                    {
-                        float2 court=terrainPosition-float2(32,24);
-                        float wear=1-smoothstep(.63,1.02,length(court/float2(5.15,3.85))+edgeNoise);
-                        float exposed=smoothstep(.43,.76,Noise(terrainPosition*.77));
-                        half3 cobbles=SAMPLE_TEXTURE2D(_CampPavingTex,sampler_CampPavingTex,frac(terrainPosition*.96)).rgb;
-                        half3 pressedSand=sand*half3(.92,.91,.88);
-                        half3 courtSand=lerp(pressedSand,lerp(cobbles,pressedSand,.46),exposed*.66);
-                        albedo=lerp(grass,lerp(sand,courtSand,wear*.83),max(beach,max(route,plaza)));
-                    }
+                    half3 paving=lerp(half3(.52,.51,.46),SAMPLE_TEXTURE2D(_SandTex,sampler_SandTex,frac(terrainPosition*.62+warp)).rgb,.72);
+                    albedo=lerp(grass,paving,route);
                     alpha=data.a;
                 }
                 else if (_SurfaceMode<1.5)
