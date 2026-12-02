@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-03",
+  "generator": "built-in image_gen.imagegen (RGBA)",
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M03_TidalRuins/Blueprint.png",
+    "Assets/Resources/Art/MapDesignAdditions/WayfinderPlinthV1.png"
+  ],
+  "sourceSheets": [
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/ArchiveBridgeheadStoneV1-source.png",
+      "generatedFilename": "exec-f8a30e02-cbce-4559-b104-53f4b1cf0913.png",
+      "sha256": "25779016382488bed3ab8cb2007c0e9ef9da360d9b75296bba702f52f0d1c209",
+      "prompt": "Draw TWO independent ORIGINAL pixel RPG cutouts for building the crystal archive bridgehead in Mist Isle. Style of the user's M03 Tidal Ruins blueprint and the attached WayfinderPlinthV1 (style, light, camera, stone only). True transparent RGBA. Neither sprite is a passage, stair, deck, sign, platform floating or column. They are 2 complementary heavy abutments that bolt to the two ends of a short beige-lilac paved bridge landing. Front three-quarters overhead with same light and camera as the existing landing. LEFT unit: asymmetrical West abutment: roughly square silhouette. Broad low weathered grey-lilac ashlar shoulder with top ledge, supported by lower thick exposed cool mauve slate, anchored irregular stone root, a few low violet quartz crystals rooted at the far OUTSIDE LEFT verge (left of masonry), sparse patch of dark olive moss over joints. Inner RIGHT edge flat and visibly stepped to join the matching plinth, its opening unobstructed. RIGHT unit: asymmetrical East abutment, right outward slope descends into a bulk of cracked slate courses. One small fine faceted violet crystal cluster rooted into the rightmost third only, brighter tiny rims; low dull violet stone and an open flat LEFT facing contact edge where the steps will join. Each project about 1.25x wider than high, readable at 110-150 px game size. Separate wide transparent gutter, matching light and age of the exterior archive ruins. No water, letters, shadow outside silhouette, glow, bushes, separate large crystals, background, atmosphere, very tall spire, logo, props on floor, fake grids; no other items and no cropping. Short masonry side pieces around one permanent walkway, same pixel language but asymmetric.",
+      "outputs": [
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/ArchiveBridgeheadWestV1.png",
+          "crop": [
+            37,
+            80,
+            917,
+            633
+          ],
+          "size": [
+            216,
+            136
+          ],
+          "sha256": "abf5574a4b249ad19d1d58e87b4046f35733afa12a40810930519167544e90db"
+        },
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/ArchiveBridgeheadEastV1.png",
+          "crop": [
+            1235,
+            156,
+            2141,
+            631
+          ],
+          "size": [
+            216,
+            113
+          ],
+          "sha256": "e605504a06fe989481b8a878a9283ce17d3ff210a509b9e75571d4dc6469964f"
+        }
+      ]
+    }
+  ],
+  "import": "Independent sprites trimmed to alpha, point filtering, no mipmaps or compression, bottom-center pivot."
+}

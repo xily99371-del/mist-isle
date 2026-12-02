@@ -211,7 +211,9 @@ namespace MistIsle.Runtime
                 if (kind == "boss" && !Progress.seals.CanEnterLighthouse)
                 { Say("灯塔前庭", "观测者仍在等待第四场守护试炼的回应。先到前庭与它见面。 "); return true; }
                 if (Progress.chapterCompleted && kind == "boss") { Say("雾散之后", "航路已经重新开放。你与伙伴仍可以回到各处继续旅行。 "); return true; }
-                SayPages(DesignPackNarrative.BeforeGuardian(id), () => StartEncounter(id, kind == "boss" ? BattleKind.FinalBoss : BattleKind.Guardian));
+                var guardian = World.GetActor(id)?.GetComponentInChildren<SpriteRenderer>();
+                BeginDialoguePages(DesignPackNarrative.BeforeGuardian(id),
+                    () => StartEncounter(id, kind == "boss" ? BattleKind.FinalBoss : BattleKind.Guardian), null, guardian);
                 return true;
             }
             if (!DesignPackCatalog.TryGetInteraction(id, out var node)) return false;

@@ -14,9 +14,23 @@ namespace MistIsle.Player
         internal SpriteRenderer[] GuardianSubjects = System.Array.Empty<SpriteRenderer>();
         internal Vector2? WaypointLandmark;
         private float normalSize;
+        private Bounds? challengeBounds;
+        // Normalized camera viewport. The speaker portrait occupies the left and dialogue begins at GUI y=460/720.
+        private static readonly Rect GuardianDialogueArea = Rect.MinMaxRect(.255f, .39f, .955f, .94f);
         private void Awake() => normalSize = GetComponent<Camera>().orthographicSize;
+
+        internal void FrameGuardian(SpriteRenderer guardian, SpriteRenderer traveler)
+        {
+            var silhouette = guardian.bounds;
+            if (traveler != null && silhouette.SqrDistance(traveler.bounds.center) <= 16f)
+                silhouette.Encapsulate(traveler.bounds);
+            challengeBounds = silhouette;
+            Snap();
+        }
+
         public void ClearFocus()
         {
+            challengeBounds = null;
             if (!FocusPoint.HasValue && !FocusSize.HasValue) return;
             FocusPoint = null;
             FocusSize = null;
@@ -51,6 +65,15 @@ namespace MistIsle.Player
         private Vector3 Desired()
         {
             var camera = GetComponent<Camera>();
+            if (challengeBounds is Bounds encounter)
+            {
+                float aspect = Mathf.Max(.1f, camera.aspect);
+                float halfHeight = Mathf.Max(normalSize, Mathf.Max(encounter.extents.y / GuardianDialogueArea.height,
+                    encounter.extents.x / (GuardianDialogueArea.width * aspect)));
+                Vector2 offset = GuardianDialogueArea.center - Vector2.one * .5f;
+                FocusSize = halfHeight;
+                FocusPoint = (Vector2)encounter.center - Vector2.Scale(offset, new Vector2(2f * halfHeight * aspect, 2f * halfHeight));
+            }
             Vector2 center = FocusPoint ?? (Vector2)Target.position;
             bool playerFollow = !FocusPoint.HasValue && !FocusSize.HasValue;
             float localY = center.y - Bounds.yMin;
@@ -101,7 +124,8 @@ namespace MistIsle.Player
         {
             if (Target == null) return;
             UpdateViewport();
-            transform.position = Vector3.Lerp(transform.position, Desired(), 1f - Mathf.Exp(-8f * Time.deltaTime));
+            Vector3 desired = Desired();
+            transform.position = challengeBounds.HasValue ? desired : Vector3.Lerp(transform.position, desired, 1f - Mathf.Exp(-8f * Time.deltaTime));
         }
     }
 }

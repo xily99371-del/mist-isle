@@ -178,6 +178,92 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator GuardianIntroductionsKeepTheCrownAndTravelerClearOfDialogueAndRestoreExploration()
+        {
+            Assert.That(session.ChangeRoom("tidal-0", false), Is.True);
+            session.Progress.completedFieldIds.Add("M03_CONDUIT");
+            Assert.That(session.World.OpenField("M03_CONDUIT"), Is.True);
+            yield return ReadChallenge("crystal-warden", BattleKind.Guardian);
+            yield return Restart();
+            var camera = Camera.main;
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            Assert.That(session.IsGuardianIntroduction, Is.False);
+            Assert.That(camera.GetComponent<CoastalCamera>().FocusPoint, Is.Null);
+            Assert.That(camera.orthographicSize, Is.EqualTo(5.6f).Within(.001f));
+            session.Say("旅人", "继续走吧。");
+            Assert.That(session.IsGuardianIntroduction, Is.False);
+            Assert.That(camera.GetComponent<CoastalCamera>().FocusSize, Is.Null);
+            yield return OpeningTestDriver.FinishDialogue(session);
+
+            foreach (string id in new[] { "glowglade-warden", "tidal-warden", "crystal-warden" })
+                session.Progress.seals.RecordGuardianVictory(id);
+            Assert.That(session.ChangeRoom("lighthouse-0", false), Is.True);
+            session.Progress.completedFieldIds.Add("M04_THREE_SEAL_GATE");
+            Assert.That(session.World.OpenField("M04_THREE_SEAL_GATE"), Is.True);
+            session.RefreshDesignWorldConsequences();
+            yield return ReadChallenge("lighthouse-warden", BattleKind.Guardian);
+            session.Progress.seals.RecordGuardianVictory("lighthouse-warden");
+            session.Save(false);
+            yield return Restart();
+            yield return ReadChallenge("final-boss", BattleKind.FinalBoss);
+
+            IEnumerator ReadChallenge(string id, BattleKind kind)
+            {
+                var view = Camera.main;
+                var follow = view.GetComponent<CoastalCamera>();
+                var interaction = session.World.Interactions.Single(item => item.Id == id);
+                var subject = session.World.GetActor(id).GetComponentInChildren<SpriteRenderer>();
+                var traveler = session.PlayerTransform.GetComponentInChildren<SpriteRenderer>();
+                MovePlayer((Vector2)interaction.transform.position + Vector2.down * .8f);
+                follow.Snap();
+                yield return new WaitForSecondsRealtime(.24f);
+                var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+                Assert.That(sensor.Current, Is.SameAs(interaction));
+                Assert.That(sensor.TryInteractCurrent(), Is.True);
+                Assert.That(session.DialoguePageCount, Is.EqualTo(4));
+                for (int page = 0; page < 4; page++)
+                {
+                    Assert.That(session.IsGuardianIntroduction, Is.True);
+                    Assert.That(session.DialoguePageIndex, Is.EqualTo(page));
+                    Assert.That(subject.forceRenderingOff, Is.False);
+                    Assert.That(subject.color.a, Is.GreaterThan(.95f));
+                    AssertFramed(view, subject);
+                    AssertFramed(view, traveler);
+                    float height = view.WorldToViewportPoint(subject.bounds.max).y - view.WorldToViewportPoint(subject.bounds.min).y;
+                    Assert.That(height, Is.GreaterThan(.34f), id + " must retain its presence on the world stage.");
+                    if (id == "crystal-warden" && page == 1)
+                    {
+                        view.aspect = .82f;
+                        yield return null;
+                        AssertFramed(view, subject);
+                        AssertFramed(view, traveler);
+                        view.ResetAspect();
+                        follow.Snap();
+                        session.Save(false);
+                    }
+                    yield return new WaitForSecondsRealtime(.18f);
+                    session.AdvanceDialogue();
+                }
+                Assert.That(session.Panel, Is.EqualTo(GamePanel.Battle));
+                Assert.That(session.Battle.Kind, Is.EqualTo(kind));
+                Assert.That(subject.forceRenderingOff, Is.True);
+                Assert.That(session.IsGuardianIntroduction, Is.False);
+                Assert.That(follow.FocusSize, Is.Null);
+                Assert.That(view.orthographicSize, Is.EqualTo(5.6f).Within(.001f));
+            }
+
+            void AssertFramed(Camera view, SpriteRenderer actor)
+            {
+                Vector3 lower = view.WorldToViewportPoint(actor.bounds.min);
+                Vector3 upper = view.WorldToViewportPoint(actor.bounds.max);
+                Assert.That(lower.x, Is.GreaterThan(.24f), actor.name + " overlaps the speaker portrait.");
+                Assert.That(lower.y, Is.GreaterThan(.37f), actor.name + " overlaps the dialogue box.");
+                Assert.That(upper.x, Is.LessThan(.97f));
+                Assert.That(upper.y, Is.LessThan(.96f), actor.name + " is cropped at the crown.");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator NativeRestingWallContactSurvivesRestartButActualPenetrationDoesNot()
         {
             // Captured from the Windows player after walking north into the hut wall.

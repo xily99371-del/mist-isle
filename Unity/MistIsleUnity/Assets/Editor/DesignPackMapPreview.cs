@@ -317,6 +317,7 @@ namespace MistIsle.Editor
         {
             Vector2 origin = DesignPackCatalog.GetMap("M03").Origin;
             Vector2 relayStairView = new Vector2(101.80f, 36.85f);
+            Vector2 bridgeLandingView = new Vector2(91.49f, 43.83f);
             var crystalBed = layout.Interactions.Single(target => target.Id == "M03_CONDUIT_SHARDS");
             Vector2 crystalBedView = (Vector2)crystalBed.transform.position - origin + Vector2.up * .42f;
             var facade = root.GetComponentsInChildren<SpriteRenderer>()
@@ -328,18 +329,18 @@ namespace MistIsle.Editor
                 camera.transform.position = new Vector3(origin.x + local.x, origin.y + local.y, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M03-" + name + "-world-only.png"));
             }
-            void CrystalBedShot(string state)
+            void ArchiveRearShot(string name, Vector2 local, float size)
             {
                 float originalSize = camera.orthographicSize;
                 Color originalTint = facade.color;
-                // Use the facade's settled exploration fade at the crystal bed behind it.
+                // Match the facade's settled fade while walking through the rear gallery.
                 var rearTint = originalTint;
                 rearTint.a = .29f;
                 try
                 {
-                    camera.orthographicSize = 3.65f;
+                    camera.orthographicSize = size;
                     facade.color = rearTint;
-                    Shot("archive-conduit-crystal-bed-" + state, crystalBedView);
+                    Shot(name, local);
                 }
                 finally
                 {
@@ -347,6 +348,7 @@ namespace MistIsle.Editor
                     facade.color = originalTint;
                 }
             }
+            void CrystalBedShot(string state) => ArchiveRearShot("archive-conduit-crystal-bed-" + state, crystalBedView, 3.65f);
             Shot("west-compass-forecourt", new Vector2(14.7f, 41f));
             camera.orthographicSize = 5.6f;
             Shot("arrival-survey-tablet", new Vector2(15.0f, 39.45f));
@@ -403,6 +405,7 @@ namespace MistIsle.Editor
             Shot("archive-east-shore-dormant-traveler-scale", relayStairView);
             CrystalBedShot("dormant");
             Shot("conduit-south-abutment-dormant", new Vector2(91, 47.55f));
+            ArchiveRearShot("conduit-south-landing-closed", bridgeLandingView, 5.6f);
             layout.OpenField("M03_WATER_CHANNEL");
             layout.OpenField("M03_CONDUIT");
             layout.ResetCollected(id => id == "M03_TIDE_RESTORED_SHELLS" || DesignPackCatalog.TryGetInteraction(id, out var node)
@@ -418,6 +421,7 @@ namespace MistIsle.Editor
             }
             finally { crystalBed.SetAvailable(true); }
             Shot("conduit-south-abutment-powered", new Vector2(91, 47.55f));
+            ArchiveRearShot("conduit-south-landing-open", bridgeLandingView, 5.6f);
             camera.orthographicSize = 9.2f;
             Shot("archive-east-shore", new Vector2(103f, 35.6f));
             Shot("conduit-bridge-after", new Vector2(91, 47));

@@ -125,7 +125,7 @@ namespace MistIsle.Runtime
             else if (Session.Panel == GamePanel.Battle) DrawBattle();
             else
             {
-                DrawHud();
+                if (!Session.IsGuardianIntroduction) DrawHud();
                 switch (Session.Panel)
                 {
                     case GamePanel.Dialogue: DrawDialogue(); break;
@@ -150,7 +150,7 @@ namespace MistIsle.Runtime
                         break;
                 }
             }
-            if (Session.Panel != GamePanel.CenterReveal && Session.Panel != GamePanel.Ending
+            if (!Session.IsGuardianIntroduction && Session.Panel != GamePanel.CenterReveal && Session.Panel != GamePanel.Ending
                 && (Session.Panel != GamePanel.Battle || Session.ToastPanel == GamePanel.Battle)
                 && Time.unscaledTime < Session.ToastUntil && !string.IsNullOrEmpty(Session.Toast))
             {

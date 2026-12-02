@@ -67,18 +67,17 @@ namespace MistIsle.World
 
         private void BuildArchiveLanding(DesignPackSurfaceMesh shade)
         {
-            // These two permanent stone shoulders end outside the 89..93 crossing aperture.
-            var west = ArtProp(transform, "West archive bridgehead masonry", "CoastalSlateFaceV1",
-                new Rect(86.65f, 43.55f, 2.32f, 1.56f), Slate, -30959);
-            west.flipX = true;
-            ArtProp(transform, "East archive bridgehead masonry", "CoastalSlateFaceV1",
-                new Rect(93.03f, 43.55f, 2.48f, 1.65f), Slate, -30959);
-            shade.Disc(new Vector2(87.81f, 44.31f), new Vector2(1.42f, .59f), new Color(.18f, .13f, .33f, .55f));
-            shade.Disc(new Vector2(94.27f, 44.35f), new Vector2(1.49f, .61f), new Color(.18f, .13f, .33f, .55f));
-            Plant("Quartz under the west archive buttress", Art + "CrystalClusterV1", new Vector2(87.65f, 44.04f), 1.22f);
-            Plant("Quartz under the east archive buttress", Art + "CrystalClusterV1", new Vector2(94.31f, 44.08f), 1.42f);
-            Plant("Archive bank moisture-loving flowers", "Environment/FlowerWhite", new Vector2(95.38f, 44.12f), .63f);
-
+            // Set the inner edges under the centre landing and keep both outer crowns away from the main stair.
+            var stone = new Color(.86f, .84f, .96f);
+            ArtProp(transform, "West archive bridgehead masonry", "ArchiveBridgeheadWestV1",
+                new Rect(86.40f, 42.89f, 2.72f, 1.92f), stone, -30959);
+            ArtProp(transform, "East archive bridgehead masonry", "ArchiveBridgeheadEastV1",
+                new Rect(92.99f, 42.82f, 2.80f, 1.99f), stone, -30959);
+            shade.Disc(new Vector2(87.68f, 43.13f), new Vector2(1.50f, .51f), new Color(.18f, .13f, .33f, .49f));
+            shade.Disc(new Vector2(94.48f, 43.10f), new Vector2(1.55f, .53f), new Color(.18f, .13f, .33f, .49f));
+            DesignPackWorldBuilder.Box(transform, "West outer bridgehead coping", new Vector2(87.31f, 44.39f), new Vector2(.92f, .32f));
+            DesignPackWorldBuilder.Box(transform, "East outer bridgehead coping", new Vector2(95.07f, 44.39f), new Vector2(.98f, .32f));
+            Plant("Archive bank moisture-loving flowers", "Environment/FlowerWhite", new Vector2(95.61f, 44.36f), .52f);
         }
 
         private SpriteRenderer Cliff(string name, Rect area, Vector2 toe, Vector2 crest, int order)

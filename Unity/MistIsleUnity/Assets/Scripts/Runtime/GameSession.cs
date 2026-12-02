@@ -223,6 +223,7 @@ namespace MistIsle.Runtime
 
         public void SetPanel(GamePanel panel)
         {
+            if (panel != GamePanel.Dialogue) EndGuardianIntroduction();
             if (panel != GamePanel.Campfire) activeWorkbench = null;
             if (Panel == GamePanel.Battle && panel != GamePanel.Battle && guardianBattleSprite != null)
             {

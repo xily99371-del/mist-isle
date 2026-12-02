@@ -158,10 +158,15 @@ namespace MistIsle.World
         {
             var span = DesignPackRuinsGeometry.CrystalSpan;
             var shade = new DesignPackSurfaceMesh();
-            shade.Disc(new Vector2(91.15f, 44.94f), new Vector2(2.63f, .68f), new Color(.08f, .10f, .22f, .48f));
+            shade.Disc(new Vector2(span.center.x + .08f, span.yMin - .02f), new Vector2(2.18f, .38f),
+                new Color(.08f, .10f, .22f, .36f));
             shade.Disc(new Vector2(91.13f, 51.91f), new Vector2(2.54f, .61f), new Color(.08f, .10f, .22f, .48f));
             Render(masonry, "Permanent bridge abutment shadows over the canal", shade, contactShade, CourtOrder);
 
+            // The permanent stone landing includes the south steps. The powered span seats over its north lip.
+            var southLanding = new Rect(span.center.x - 3.16f, span.yMin - 2.52f, 6.32f, 2.51f);
+            PlaceConduitArt(masonry, "Recessed stone steps and south landing of the crystal bridge", "WayfinderPlinthV1",
+                southLanding, new Color(.94f, .91f, .99f), CourtOrder - 2);
             PlaceConduitArt(poweredBridge.transform, "Supported raised crystal causeway", "CrystalConduitBridgeV1",
                 new Rect(span.xMin - .07f, span.yMin - .22f, span.width + .14f, span.height + .49f), Color.white, CourtOrder + 3);
             Light(glow, "South bridge bearings lit by the routed crystal surge", new Vector2(91f, 45.64f), ConduitViolet, 3.95f, .47f);

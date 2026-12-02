@@ -169,8 +169,6 @@ namespace MistIsle.World
             BuildSouthCauseway();
             BuildSouthCausewayBanks();
             BuildSouthCausewayWater();
-
-            AddSteps(transform, new Vector2(91, 42.45f), 3.6f, 2.16f, CrystalStone);
         }
 
         private void BuildTideTempleForecourt()
@@ -221,13 +219,6 @@ namespace MistIsle.World
         {
             if (!Wet(Mathf.FloorToInt(foot.x), Mathf.FloorToInt(foot.y)))
                 SpriteProp(transform, name, artwork, foot, height);
-        }
-
-        private void AddSteps(Transform parent, Vector2 start, float width, float height, Color tint)
-        {
-            var steps = DesignPackWorldBuilder.PlaceArt(parent, "Weathered ruins stairs", "MapDesignAdditions/IslandStoneSteps",
-                new Rect(start.x - width * .5f, start.y, width, height), spriteLit, CourtOrder + 2);
-            steps.color = tint;
         }
 
         private void BuildLandmarks()
