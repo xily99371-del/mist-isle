@@ -252,6 +252,71 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TidewindMeadowLoopStaysWalkableWithTheVinesClosedAndTheLivingPartnerOpensTheStair()
+        {
+            const string gateId = "M01_VINE_SHORTCUT";
+            var feet = player.GetComponent<CapsuleCollider2D>();
+            var vines = root.GetComponentsInChildren<BoxCollider2D>().Single(solid => solid.name == "FieldBarrier-" + gateId);
+            session.Party.Members.Single().currentHp = 0;
+            Assert.That(session.Party.TryAdd(new CreatureInstance(session.Catalog["moatail"], 3, false)), Is.True);
+            Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;
+            var bypass = new[] {
+                new Vector2(12f, 28f), new Vector2(12f, 23f), new Vector2(15f, 19f),
+                new Vector2(21f, 18f), new Vector2(27f, 21f), new Vector2(27f, 24f),
+                new Vector2(26.48f, 24.38f), new Vector2(26.48f, 25.55f), new Vector2(25.65f, 26.1f),
+                new Vector2(25.65f, 29f), new Vector2(28f, 34f)
+            };
+            yield return PlaceAt(origin + bypass[0], false);
+            foreach (var waypoint in bypass.Skip(1)) yield return WalkTo(origin + waypoint);
+            yield return WalkTo(Point(19, 32));
+            yield return WalkTo(origin + bypass[0]);
+            Assert.That(session.World.IsFieldOpen(gateId), Is.False);
+
+            yield return WalkTo(Point(19, 32));
+            yield return WalkTo(Point(20, 28));
+            yield return WalkTo(Point(20, 25.05f));
+            yield return Walk(Vector2.down, .42f);
+            Assert.That(feet.IsTouching(vines), Is.True, "The closed stair must stop the traveler's capsule.");
+            yield return WalkTo(Point(20, 25.05f));
+            yield return TapNearby(gateId);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.World.IsFieldOpen(gateId), Is.False);
+            Assert.That(session.Party.TryAdd(new CreatureInstance(session.Catalog["wild-01"], 3, false)), Is.True);
+            yield return TapNearby(gateId);
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.World.IsFieldOpen(gateId), Is.True);
+            yield return WalkTo(Point(20, 24));
+            yield return WalkTo(Point(20, 18));
+            yield return WalkTo(Point(20, 24));
+            yield return WalkTo(Point(20, 28));
+        }
+
+        [UnityTest]
+        public IEnumerator TidewindWestFordAdmitsTheTravelerWhileTheNextWetCellStopsTheCapsule()
+        {
+            var map = DesignPackCatalog.GetMap("M01");
+            var mapRoot = root.transform.Find("DesignPackWorld/" + map.Id + " — " + map.Name);
+            var water = mapRoot.Find("Water").GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            var collision = mapRoot.Find("Collision").GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            var near = new Vector3Int(29, 17, 0);
+            var deep = new Vector3Int(30, 17, 0);
+            Assert.That(water.HasTile(near) && water.HasTile(deep), Is.True);
+            Assert.That(collision.HasTile(near), Is.False);
+            Assert.That(collision.HasTile(deep), Is.True);
+            var creek = mapRoot.GetComponentsInChildren<MeshRenderer>(true)
+                .Single(layer => layer.name == "Flowing creek and wadeable margins").sharedMaterial;
+            Assert.That(creek.GetFloat("_TidewindFordMask"), Is.EqualTo(1f));
+            yield return PlaceAt(Point(23, 18), false);
+            yield return WalkTo(Point(25.48f, 17.95f));
+            yield return WalkTo(Point(27.4f, 17.5f));
+            yield return WalkTo(Point(29.5f, 17.5f));
+            yield return Walk(Vector2.right, .50f);
+            Assert.That(player.GetComponent<CapsuleCollider2D>().IsTouching(collision.GetComponent<CompositeCollider2D>()), Is.True);
+            Assert.That(player.position.x - map.Origin.x, Is.InRange(29.62f, 29.82f));
+            yield return WalkTo(Point(27.4f, 17.5f));
+        }
+
+        [UnityTest]
         public IEnumerator TheForestArrivalKeepsThePollenSafeAndTheMeadowEncounterOptional()
         {
             yield return PlaceAt(Point(40f, 51.8f), false);
@@ -477,6 +542,9 @@ namespace MistIsle.Tests
             Assert.That(manual.GetComponent<CircleCollider2D>().radius,Is.EqualTo(.6f));
             var map=DesignPackCatalog.GetMap("M03");
             var mapRoot=root.transform.Find("DesignPackWorld/"+map.Id+" — "+map.Name);
+            var canal = mapRoot.GetComponentsInChildren<MeshRenderer>(true)
+                .Single(layer => layer.name == "Continuous flowing canal and pools").sharedMaterial;
+            Assert.That(canal.GetFloat("_TidewindFordMask"), Is.Zero, "The ruins canal must keep its own shallow-water mask.");
             var water=mapRoot.Find("Water").GetComponent<UnityEngine.Tilemaps.Tilemap>();
             var collision=mapRoot.Find("Collision").GetComponent<UnityEngine.Tilemaps.Tilemap>();
             var bayCell=new Vector3Int(24,52,0);

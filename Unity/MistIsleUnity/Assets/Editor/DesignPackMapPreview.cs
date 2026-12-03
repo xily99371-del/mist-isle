@@ -151,6 +151,15 @@ namespace MistIsle.Editor
             }
             Shot("west-entry", new Vector2(10.5f, 28.3f));
             Shot("west-path", new Vector2(23.5f, 32.5f));
+            camera.orthographicSize = 8f;
+            Shot("west-meadow-loop", new Vector2(23.3f, 21.0f));
+            camera.orthographicSize = 5.6f;
+            Shot("south-wadeable-banks", new Vector2(32.8f, 17.5f));
+            Shot("meadow-vine-stair-closed", new Vector2(20.2f, 23.9f));
+            layout.OpenField("M01_VINE_SHORTCUT");
+            Shot("meadow-vine-stair-open", new Vector2(20.2f, 23.9f));
+            layout.SetFieldOpen("M01_VINE_SHORTCUT", false);
+            camera.orthographicSize = 7.2f;
             Shot("west-bridgehead", new Vector2(31.2f, 31.6f));
             Shot("crossing", new Vector2(37, 31.2f));
             Shot("east-bank", new Vector2(48.7f, 32f));

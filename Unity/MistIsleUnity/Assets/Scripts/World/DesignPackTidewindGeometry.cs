@@ -15,6 +15,9 @@ namespace MistIsle.World
         internal static readonly Vector2 LookoutEastStairJoin = new Vector2(62.29f, 38.27f);
         internal static readonly Rect EastStairShelf = new Rect(71f, 23f, 5f, 2f);
         internal static readonly Rect ForkShelf = new Rect(47f, 32f, 4f, 3f);
+        internal static readonly Rect MeadowWestShelf = new Rect(14f, 23f, 4f, 2f);
+        internal static readonly Rect MeadowEastShelf = new Rect(22f, 23f, 4f, 2f);
+        internal static readonly Rect MeadowReturnShelf = new Rect(27f, 25f, 5f, 3f);
         internal static readonly Vector2[] ForkToForest = {
             new Vector2(41.86f, 30.34f), new Vector2(41.62f, 32.35f), new Vector2(40.67f, 35.18f),
             new Vector2(39.70f, 38.00f), new Vector2(39.88f, 41.70f), new Vector2(40f, 45f),
@@ -44,10 +47,22 @@ namespace MistIsle.World
 
         internal static readonly Vector2[] MeadowBypass = {
             new Vector2(12,28), new Vector2(12,23), new Vector2(15,19), new Vector2(21,18), new Vector2(27,21),
-            new Vector2(27,24), new Vector2(25.65f,24), new Vector2(25.65f,29), new Vector2(28,34)
+            new Vector2(27,24), new Vector2(26.48f,24.38f), new Vector2(26.48f,25.55f),
+            new Vector2(25.65f,26.1f), new Vector2(25.65f,29), new Vector2(28,34)
         };
         internal static readonly Vector2[] MeadowShortTrail = {
             new Vector2(20,28), new Vector2(20,24), new Vector2(20,18)
+        };
+        private static readonly Vector2[] MeadowNorthTrail = {
+            new Vector2(20f, 27.65f), new Vector2(20.12f, 29.71f),
+            new Vector2(19.83f, 31.04f), new Vector2(19.20f, 32f)
+        };
+        internal static readonly Vector2[] MeadowForagingTrail = {
+            new Vector2(15,19), new Vector2(16,16.4f), new Vector2(18.6f,14.6f),
+            new Vector2(22.2f,15.55f), new Vector2(23,18)
+        };
+        private static readonly Vector2[] MeadowBankTrail = {
+            new Vector2(23,18), new Vector2(25.48f,17.95f), new Vector2(27.4f,17.5f), new Vector2(28.6f,17.5f)
         };
         internal static readonly Vector2[] RuinsFoothillRoute = {
             new Vector2(56,28), new Vector2(57,23), new Vector2(61,19), new Vector2(68,18),
@@ -70,7 +85,7 @@ namespace MistIsle.World
             new[] { new Vector2(28,34), new Vector2(33,31), new Vector2(35,30), new Vector2(41,30), new Vector2(43,26) },
             MeadowBypass,
             MeadowShortTrail,
-            new[] { new Vector2(15,19), new Vector2(16,16.4f), new Vector2(18.6f,14.6f), new Vector2(22.2f,15.55f), new Vector2(23,18) },
+            MeadowForagingTrail,
             RuinsFoothillRoute,
             RockStairTrail
         };
@@ -81,12 +96,12 @@ namespace MistIsle.World
             new Rect(0,54,35,2), new Rect(45,54,35,2),
             new Rect(0,0,80,2), new Rect(0,2,2,22), new Rect(0,32,2,24),
             new Rect(78,2,2,22), new Rect(78,32,2,24),
-            new Rect(4,23,6,2), new Rect(14,23,4,2), new Rect(22,23,4,2),
+            new Rect(4,23,6,2), MeadowWestShelf, MeadowEastShelf,
             new Rect(59,23,7,2), EastStairShelf,
             new Rect(4,46,21,2), new Rect(4,51,20,2), new Rect(32,46,4,2),
             // The opening at x66–69 is the east lookout flight. Both shoulders remain solid.
             new Rect(52,39,7,2), new Rect(63,39,3,2), new Rect(69,39,1,2),
-            new Rect(27,25,5,3), ForkShelf
+            MeadowReturnShelf, ForkShelf
         };
 
         internal static Vector2 Stream(float y)
@@ -112,7 +127,41 @@ namespace MistIsle.World
         {
             if (point.y < 13f || point.y >= 21f) return false;
             Vector2 channel = Stream(point.y);
-            return Mathf.Abs(point.x - channel.x) > channel.y - .95f;
+            float fromCenter = Mathf.Abs(point.x - channel.x);
+            return fromCenter < channel.y && fromCenter > channel.y - .95f;
+        }
+
+        internal static float MeadowTrail(Vector2 point, float surroundingTrail)
+        {
+            if (point.x > 17.8f && point.x < 21.45f && point.y > 26.4f && point.y < 32.22f)
+            {
+                float taper = Mathf.InverseLerp(32.22f, 31.55f, point.y);
+                surroundingTrail = Mathf.Max(surroundingTrail, TrailWeight(point, MeadowNorthTrail, .62f, 1.13f) * taper);
+            }
+
+            float coverage = Mathf.InverseLerp(10.1f, 11.7f, point.x) * Mathf.InverseLerp(31f, 29.25f, point.x)
+                * Mathf.InverseLerp(11.25f, 12.9f, point.y) * Mathf.InverseLerp(27.6f, 26f, point.y);
+            if (coverage <= 0f) return surroundingTrail;
+            if (Wall(point)) return Mathf.Lerp(surroundingTrail, 0f, coverage);
+
+            float paths = Mathf.Max(TrailWeight(point, MeadowBypass, 1.12f, 1.77f),
+                TrailWeight(point, MeadowShortTrail, .88f, 1.36f));
+            float banks = Mathf.Max(TrailWeight(point, MeadowForagingTrail, .61f, 1.11f),
+                TrailWeight(point, MeadowBankTrail, .60f, 1.15f));
+            return Mathf.Lerp(surroundingTrail, Mathf.Max(paths, banks), coverage);
+        }
+
+        private static float TrailWeight(Vector2 point, Vector2[] route, float center, float edge)
+        {
+            float nearest = float.PositiveInfinity;
+            for (int i = 1; i < route.Length; i++)
+            {
+                Vector2 start = route[i - 1];
+                Vector2 span = route[i] - start;
+                float along = Mathf.Clamp01(Vector2.Dot(point - start, span) / span.sqrMagnitude);
+                nearest = Mathf.Min(nearest, (point - start - span * along).sqrMagnitude);
+            }
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(center, edge, Mathf.Sqrt(nearest)));
         }
 
         internal static bool Wall(Vector2 point)

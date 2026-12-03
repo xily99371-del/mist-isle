@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-03",
+  "generator": "built-in image_gen.imagegen (RGBA)",
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M02_Glowglade/Blueprint.png",
+    "Docs/MapDesignSource/v01/01_Maps/M01_TidewindPath/Layout.json",
+    "Assets/Resources/Art/MapDesignAdditions/TidewindRuinedStoneStairV1.png"
+  ],
+  "referenceNotes": "The supplied illustration titled M01 Tidewind Path is stored in the M02_Glowglade directory. Node and terrain positions come from the M01 layout.",
+  "sourceSheets": [
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/TidewindMeadowVineGateV1-source.png",
+      "generatedFilename": "exec-2121f934-392d-4326-8a45-38fae4cb51dc.png",
+      "sha256": "72054C3700E2C878715DC985B3A4999AF4853A0783965E995C218C3D22FCA7DA",
+      "size": [2172, 724],
+      "brief": "An isolated low tangle of coastal vines and leaves across an old stair, with open cutout holes and no detached stone foundations.",
+      "outputs": [
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/TidewindMeadowVineGateV1.png",
+          "crop": [16, 130, 2136, 505],
+          "size": [2136, 505],
+          "sha256": "46B80D390FA957D75FF2338EC52973FD995E1554A00A8B9B6D2E54249AD7C8DA"
+        }
+      ]
+    }
+  ],
+  "placement": {
+    "mapId": "M01",
+    "closedField": "M01_VINE_SHORTCUT",
+    "localRect": [17.86, 23.59, 4.28, 1.012],
+    "stairRect": [17.48, 22.15, 4.70, 3.907]
+  },
+  "import": "Trimmed original RGBA, Full Rect sprite, bottom-center pivot, point filtering, no mipmaps or compression. A 4096 maximum texture size preserves the native 2136-pixel width."
+}

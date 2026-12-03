@@ -8,6 +8,7 @@ Shader "MistIsle/Tidal Ruins Masonry"
         _ClifftopGrass("M04 vegetation outside paved routes", Float) = 0
         _Meadow("Tidewind grass, soil and freshwater", Float) = 0
         _MeadowArt("Tidewind hand-painted ground", 2D) = "white" {}
+        _TidewindFordMask("Tidewind wadeable cells in shoreline alpha", Float) = 0
         _LowGrassArt("Painted low grass", 2D) = "white" {}
         _CompassStone("Ruins hand-painted compass stone", 2D) = "white" {}
         _UseCompassStone("Use worn compass stone inlay", Float) = 0
@@ -52,6 +53,7 @@ Shader "MistIsle/Tidal Ruins Masonry"
                 half _Mode;
                 half _ClifftopGrass;
                 half _Meadow;
+                half _TidewindFordMask;
                 half _UseCompassStone;
                 half _UseCrystalGravel;
                 float4 _TideStepA, _TideStepB;
@@ -347,10 +349,33 @@ Shader "MistIsle/Tidal Ruins Masonry"
                         albedo = lerp(albedo, half3(.77, .94, .86), whitewater);
                     }
                     alpha = smoothstep(.25, .72, bank.b);
-                    half wade = smoothstep(.18, .8, bank.g);
-                    albedo = lerp(albedo, lerp(half3(.17, .50, .49), half3(.27, .61, .53), broad), wade);
+                    half wade;
+                    half wadeOpacity;
+                    if (_TidewindFordMask > .5)
+                    {
+                        // Clip the riverbed to a walkable cell and let the shade fade before the boundary.
+                        float2 cellUV = (floor(input.local) + .5) / _MapExtent.xy;
+                        half cell = SAMPLE_TEXTURE2D(_Shoreline, sampler_Shoreline, cellUV).a;
+                        half seam = (Weather(p * 2.7) - .5) * .19;
+                        half enclosed = smoothstep(.60, .99, bank.a + seam);
+                        half underwater = smoothstep(.47, .86, bank.b) * (1 - smoothstep(.29, .57, bank.r));
+                        wade = cell * enclosed * underwater;
+                        // Sample the original coastal stone tiles beneath the moving water.
+                        float2 bedUV = frac(p * float2(.72, .81));
+                        half3 bed = SAMPLE_TEXTURE2D(_Stone, sampler_Stone, bedUV).rgb;
+                        half3 gravel = lerp(half3(.31, .61, .60), bed * half3(.74, 1.04, 1.12), .57);
+                        half stonePatches = smoothstep(.22, .72, Weather(p * float2(1.56, 1.21)));
+                        albedo = lerp(albedo, gravel, wade * lerp(.30, .72, stonePatches) * lerp(1, .76, ripple));
+                        wadeOpacity = .90;
+                    }
+                    else
+                    {
+                        wade = smoothstep(.18, .8, bank.g);
+                        albedo = lerp(albedo, lerp(half3(.17, .50, .49), half3(.27, .61, .53), broad), wade);
+                        wadeOpacity = .59;
+                    }
                     albedo += wade * saturate(FootRipple(p, _TideStepA) + FootRipple(p, _TideStepB)) * half3(.49, .69, .70);
-                    alpha *= lerp(1, .59, wade);
+                    alpha *= lerp(1, wadeOpacity, wade);
                 }
                 else if (_Mode > 5.5 && _Mode < 6.5)
                 {

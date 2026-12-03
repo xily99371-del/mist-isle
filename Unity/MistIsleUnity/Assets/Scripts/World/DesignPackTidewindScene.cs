@@ -60,6 +60,7 @@ namespace MistIsle.World
                 surfaces.Add(mode, material);
             }
             surfaces[0].SetTexture("_LowGrassArt", Resources.Load<Texture2D>("Art/MapDesignAdditions/LowGrassGroundV1"));
+            surfaces[5].SetFloat("_TidewindFordMask", 1f);
             var groundMesh = new DesignPackSurfaceMesh();
             groundMesh.Rect(new Rect(0, 0, map.Width, map.Height), Color.white);
             Draw("Meadow and soil paths", groundMesh, 0, TerrainOrder);
@@ -75,6 +76,7 @@ namespace MistIsle.World
             BuildLookoutEastLoop();
             BuildGates();
             BuildEastRuins();
+            BuildMeadowLanding();
             BuildVegetation();
             DesignPackTidewindEntry.Build(root, map, spriteLit);
         }
@@ -94,9 +96,10 @@ namespace MistIsle.World
                     float bank = stream.y - Mathf.Abs(localX - stream.x)
                         + Mathf.Sin(localY * 1.37f) * .15f + Mathf.Sin(localY * 2.38f + localX) * .092f;
                     var point = new Vector2(localX, localY);
+                    var cellCenter = new Vector2(x / samples + .5f, y / samples + .5f);
+                    bool ford = DesignPackTidewindGeometry.Ford(cellCenter);
                     bank = HeadwaterBank(point, bank);
                     float depth = Mathf.Clamp01(bank * .65f) * HeadwaterDepth(point);
-                    if (DesignPackTidewindGeometry.Ford(point)) depth *= .45f;
                     float edge = Mathf.InverseLerp(-.36f, .56f, bank);
                     float straddleX = localX - .5f, straddleY = localY - .5f;
                     int firstX = Mathf.FloorToInt(straddleX), firstY = Mathf.FloorToInt(straddleY);
@@ -106,7 +109,9 @@ namespace MistIsle.World
                         Mathf.Lerp(TrailAt(firstX, firstY + 1), TrailAt(firstX + 1, firstY + 1), t), straddleY - firstY);
                     trail = DesignPackTidewindEntry.VisibleTrail(point, trail);
                     trail = HeadwaterTrail(point, trail);
-                    data[y * width + x] = new Color32((byte)(depth * 255), (byte)(trail * 255), (byte)(edge * 255), 255);
+                    trail = DesignPackTidewindGeometry.MeadowTrail(point, trail);
+                    byte fordWeight = ford ? (byte)255 : (byte)0;
+                    data[y * width + x] = new Color32((byte)(depth * 255), (byte)(trail * 255), (byte)(edge * 255), fordWeight);
                 }
             }
             var mask = new Texture2D(width, height, TextureFormat.RGBA32, false, true)
@@ -132,6 +137,7 @@ namespace MistIsle.World
             foreach (Rect shelf in DesignPackTidewindGeometry.Shelves)
             {
                 if (shelf == DesignPackTidewindGeometry.EastStairShelf || shelf == DesignPackTidewindGeometry.ForkShelf) continue;
+                if (shelf == DesignPackTidewindGeometry.MeadowWestShelf || shelf == DesignPackTidewindGeometry.MeadowEastShelf) continue;
                 if (shelf.height > 3f)
                 {
                     // The flank is continuous up to the west and east trail mouths.
@@ -139,7 +145,8 @@ namespace MistIsle.World
                     continue;
                 }
                 float crest = shelf.yMin >= 46f ? 3.55f : shelf.yMin >= 39f ? 2.8f : 2.12f;
-                AddFace(rocks, shelf.xMin, HeadwaterCliffEnd(shelf), shelf.yMin - .14f, crest);
+                float start = shelf == DesignPackTidewindGeometry.MeadowReturnShelf ? shelf.xMin + 1.45f : shelf.xMin;
+                AddFace(rocks, start, HeadwaterCliffEnd(shelf), shelf.yMin - .14f, crest);
             }
             Draw("Continuous mossy ledges", rocks, 6, TerrainOrder + 126);
         }
@@ -428,6 +435,47 @@ namespace MistIsle.World
                 }
         }
 
+        private void BuildMeadowLanding()
+        {
+            DecorateMeadowShelf(DesignPackTidewindGeometry.MeadowWestShelf, "TidewindHeadwaterLowerWestV1",
+                new Rect(15.08f, 22.79f, 2.92f, 2.68f), false);
+            DecorateMeadowShelf(DesignPackTidewindGeometry.MeadowEastShelf, "TidewindHeadwaterLowerEastV1",
+                new Rect(22.00f, 22.81f, 2.40f, 2.63f), true);
+            var returnRock = DesignPackWorldBuilder.PlaceArt(transform, "Tapered stone at the meadow return path",
+                "MapDesignAdditions/TidewindHeadwaterLowerWestV1", new Rect(27.02f, 24.78f, 2.75f, 2.53f),
+                spriteLit, FloorOrder - 4);
+            returnRock.color = new Color(.94f, .97f, .91f);
+
+            // The same stone stair joins the two fixed shelves before and after the vine is cleared.
+            var stair = DesignPackWorldBuilder.PlaceArt(transform, "Stone stair between the meadow's vine banks",
+                "MapDesignAdditions/TidewindRuinedStoneStairV1", new Rect(17.48f, 22.15f, 4.70f, 3.907f),
+                spriteLit, FloorOrder);
+            stair.color = new Color(.93f, .97f, .91f);
+
+            foreach (Vector2 foot in new[] { new Vector2(12.30f, 21.98f), new Vector2(18.54f, 21.96f),
+                new Vector2(24.95f, 14.74f), new Vector2(26.90f, 19.07f) })
+                Place("Flower bank on the meadow's grass edge", "MapDesignAdditions/ForestMeadowFlowerBankV1", foot, .84f);
+
+            // These are riverbed details below the water pass. They do not extend the ford or block the capsule.
+            foreach (Vector2 foot in new[] { new Vector2(29.36f, 16.52f), new Vector2(29.57f, 17.68f),
+                new Vector2(30.28f, 19.54f), new Vector2(36.58f, 17.32f) })
+            {
+                var stone = Place("Pebble under the shallow water", "Environment/RockSmall", foot, .30f);
+                stone.sortingOrder = TerrainOrder + 90;
+            }
+        }
+
+        private void DecorateMeadowShelf(Rect shelf, string shoulderKey, Rect shoulderRect, bool flip)
+        {
+            var toe = DesignPackWorldBuilder.PlaceArt(transform, "Low slate beneath the meadow shelf",
+                "MapDesignAdditions/CoastalSlateFaceV1", new Rect(shelf.xMin, shelf.yMin - .51f, shelf.width, .84f),
+                spriteLit, FloorOrder - 4);
+            toe.flipX = flip;
+            var shoulder = DesignPackWorldBuilder.PlaceArt(transform, "Upper rock connecting the meadow shelf and its stair",
+                "MapDesignAdditions/" + shoulderKey, shoulderRect, spriteLit, FloorOrder - 3);
+            shoulder.color = new Color(.94f, .97f, .91f);
+        }
+
         private bool IsLandmarkClearance(Vector2 point)
         {
             foreach (var node in map.Nodes)
@@ -445,14 +493,22 @@ namespace MistIsle.World
 
         internal static void DecorateShortcut(Transform barrier, float width, bool vine, Material material)
         {
-            string asset = vine ? "Environment/BushWhite" : "Environment/RockLarge";
-            Sprite sprite = Sprite(asset);
-            int count = vine ? 4 : 3;
+            if (vine)
+            {
+                Sprite vines = Sprite("MapDesignAdditions/TidewindMeadowVineGateV1");
+                float height = (width + .28f) * vines.bounds.size.y / vines.bounds.size.x;
+                DesignPackWorldBuilder.Prop(barrier, "Tangled vines across the meadow stair", vines,
+                    new Vector2(0f, -.41f), height, material);
+                return;
+            }
+
+            Sprite sprite = Sprite("Environment/RockLarge");
+            const int count = 3;
             for (int i = 0; i < count; i++)
             {
                 float offset = Mathf.Lerp(-width * .38f, width * .38f, i / (float)(count - 1));
-                DesignPackWorldBuilder.Prop(barrier, vine ? "Tangled runners" : "Fallen masonry", sprite,
-                    new Vector2(offset, -.39f), (vine ? 1.25f : 1.62f) + i % 2 * .22f, material);
+                DesignPackWorldBuilder.Prop(barrier, "Fallen masonry", sprite,
+                    new Vector2(offset, -.39f), 1.62f + i % 2 * .22f, material);
             }
         }
 
