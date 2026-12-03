@@ -32,17 +32,23 @@ namespace MistIsle.World
             paintedWater.SetTexture("_Stone", Resources.Load<Sprite>("Art/MapDesignAdditions/TidewindHeadwaterFallV1").texture);
             owned.Add(paintedWater);
 
-            var mouths = new DesignPackSurfaceMesh();
-            var depth = new Color(.24f, .32f, .45f);
-            foreach (float x in new[] { 34.34f, 38f, 41.65f })
-                mouths.Rect(new Rect(x - 1.38f, 54.67f, 2.76f, 4.41f), depth);
-            Render(transform, "Dark water chambers recessed inside the stone arches", mouths, 2, CourtOrder + 1);
+            const float recessWidth = 2.8f;
+            const float recessHeight = recessWidth * 1478f / 750f;
+            float[] bayCenters = { 34.34f, 38f, 41.65f };
+            for (int i = 0; i < bayCenters.Length; i++)
+            {
+                var gallery = DesignPackWorldBuilder.PlaceArt(transform, "Recessed stone inside sluice bay " + (i + 1),
+                    SluiceArt + "TideSluiceBayRecessV1",
+                    new Rect(bayCenters[i] - recessWidth * .5f, 54.33f, recessWidth, recessHeight),
+                    spriteLit, CourtOrder + 3);
+                gallery.flipX = i == 2;
+            }
 
             var curtains = new DesignPackSurfaceMesh();
             AddSluiceSpill(curtains, new Vector2(34.34f, 58.69f), new Vector2(35.03f, 52.11f), 2.65f, 2.73f, new Color(.83f, .96f, 1f));
             AddSluiceSpill(curtains, new Vector2(38f, 58.77f), new Vector2(38.09f, 51.87f), 2.81f, 3.12f, Color.white);
             AddSluiceSpill(curtains, new Vector2(41.65f, 58.59f), new Vector2(40.9f, 52.05f), 2.58f, 2.52f, new Color(.85f, .94f, 1f));
-            Render(highWater.transform, "Three streams fed through the sluice arches", curtains, paintedWater, CourtOrder + 2);
+            Render(highWater.transform, "Three streams fed through the sluice arches", curtains, paintedWater, CourtOrder + 4);
 
             var foam = new DesignPackSurfaceMesh();
             var spray = new Color(.61f, .88f, .95f, .48f);
@@ -52,10 +58,10 @@ namespace MistIsle.World
             Render(highWater.transform, "Spill foam meets the basin below the weir", foam, contactShade, CourtOrder + 1);
 
             var runoff = new DesignPackSurfaceMesh();
-            var seep = new Color(.72f, .90f, .96f, .72f);
-            AddSluiceSpill(runoff, new Vector2(34.52f, 55.8f), new Vector2(34.22f, 52.92f), .47f, .67f, seep);
-            AddSluiceSpill(runoff, new Vector2(41.52f, 56.24f), new Vector2(41.72f, 53.08f), .51f, .66f, seep);
-            Render(lowBed.transform, "Side drains keep running after the walkable bed is exposed", runoff, paintedWater, CourtOrder + 8);
+            var seep = new Color(.60f, .77f, .85f, .62f);
+            AddSluiceSpill(runoff, new Vector2(35.31f, 54.86f), new Vector2(35.46f, 53.37f), .22f, .38f, seep);
+            AddSluiceSpill(runoff, new Vector2(40.72f, 54.87f), new Vector2(40.64f, 53.36f), .20f, .35f, seep);
+            Render(lowBed.transform, "Seepage ending in the wet stone beside the dry stairs", runoff, paintedWater, CourtOrder + 5);
         }
 
         private static void AddSluiceSpill(DesignPackSurfaceMesh mesh, Vector2 lip, Vector2 foot, float lipWidth, float footWidth, Color color)

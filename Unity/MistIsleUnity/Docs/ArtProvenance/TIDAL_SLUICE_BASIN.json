@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-03",
+  "generator": "built-in image_gen.imagegen (RGBA)",
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M03_TidalRuins/Blueprint.png",
+    "Assets/Resources/Art/MapDesignAdditions/TideSluiceHeadwallV1.png",
+    "Assets/Resources/Art/MapDesignAdditions/TideCanalQuayAshlarV1.png"
+  ],
+  "sourceSheets": [
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/TideSluiceExposedBedV1-source.png",
+      "generatedFilename": "exec-4801ceb7-819d-4099-8fb3-27c721152578.png",
+      "sha256": "D149899DAB53D340607DE6C24F8E5626001D6F8301CBBAC285B4F8F17ED3EC87",
+      "size": [
+        1624,
+        969
+      ],
+      "brief": "An independent pixel-art wet flagstone basin with a connected low central stone stair and three narrow wet grooves beneath the historic tidal sluice.",
+      "outputs": [
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/TideSluiceExposedBedV1.png",
+          "crop": [
+            10,
+            142,
+            1596,
+            746
+          ],
+          "size": [
+            1596,
+            746
+          ],
+          "sha256": "6DD09BF102F565A5B35FC7136B2784C0BE948F269080DE90E7C36C5D78D307AD"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/TideSluiceBayRecessV1-source.png",
+      "generatedFilename": "exec-79b01e39-f188-447b-a320-5864cde6da83.png",
+      "sha256": "702DAAACCA2F314BF499A168536AC793B5A105C6DF7F9E6A7841B56AE89912C1",
+      "size": [
+        963,
+        1634
+      ],
+      "brief": "A separate arched recess of deep wet stone with a softly broken lower edge, registered behind the original three sluice bays.",
+      "outputs": [
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/TideSluiceBayRecessV1.png",
+          "crop": [
+            101,
+            67,
+            750,
+            1478
+          ],
+          "size": [
+            750,
+            1478
+          ],
+          "sha256": "925A7F9F850939149FEBA7A269820D7CF64A775DDE204F7E7C6AE29A2770D0E4"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/TideSluiceStoneAbutmentV1-source.png",
+      "generatedFilename": "exec-a9275ff0-c122-4c5d-90f8-5181f1099afa.png",
+      "sha256": "DFFAA11C305FCFFE53FB4ADFF7DC45085735C68A5F0BD5139D353BBE2A0F01D2",
+      "size": [
+        1310,
+        1200
+      ],
+      "brief": "An authored stone pier foundation with weathered ashlar, a continuous face, and rock toes beneath the sluice. The left asset is mirrored for the opposite bank.",
+      "outputs": [
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/TideSluiceStoneAbutmentV1.png",
+          "crop": [
+            166,
+            158,
+            937,
+            807
+          ],
+          "size": [
+            937,
+            807
+          ],
+          "sha256": "A32F92007BDC7152ABCF6F5918568D263860311BA289B030C078B7C768CD9A93"
+        }
+      ]
+    }
+  ],
+  "placement": {
+    "mapId": "M03",
+    "sluiceBedLocalRect": [
+      33.88,
+      51.43,
+      8.24,
+      3.851529
+    ],
+    "controlledBasin": [
+      34,
+      52,
+      8,
+      4
+    ],
+    "shellNode": [
+      39.4,
+      54.5
+    ],
+    "bayRecessFloorY": 54.33,
+    "bayRecessCenters": [
+      34.34,
+      38,
+      41.65
+    ],
+    "bayRecessSize": [
+      2.8,
+      5.517867
+    ],
+    "headwallLocalRect": [
+      31.8,
+      54.72,
+      12.4,
+      6.18
+    ],
+    "oldNorthFloorLocalRect": [
+      34,
+      54.76,
+      8,
+      1.24
+    ],
+    "westStoneAbutmentLocalRect": [
+      30.82,
+      52.33,
+      3.3,
+      2.842156
+    ],
+    "eastStoneAbutmentLocalRectMirrored": [
+      41.88,
+      52.3,
+      3.3,
+      2.842156
+    ]
+  },
+  "import": "Original RGBA crop only, one Full Rect sprite, bottom-center pivot, point filtering, no mipmaps or compression."
+}

@@ -74,6 +74,16 @@ namespace MistIsle.Tests
         {
             var map = Map("M03"); var water = Layer(map, "Water"); var solid = Layer(map, "Collision"); var ground = Layer(map, "Ground");
             var mechanism = Mechanism("M03_WATER_CHANNEL"); var atmosphere = map.GetComponentInChildren<DesignPackAtmosphere>();
+            var composition = map.GetComponentInChildren<DesignPackRuinsComposition>();
+            var raisedWater = composition.transform.Find("Raised sluice water and closed weir");
+            var exposedBed = composition.transform.Find("Exposed walkable sluice bed");
+            var bed = exposedBed.GetComponentInChildren<SpriteRenderer>(true);
+            var recesses = composition.GetComponentsInChildren<SpriteRenderer>()
+                .Where(renderer => renderer.sprite != null && renderer.sprite.name == "TideSluiceBayRecessV1").ToArray();
+            Assert.That(raisedWater.gameObject.activeSelf && !bed.gameObject.activeInHierarchy, Is.True);
+            Assert.That(bed.sprite.name, Is.EqualTo("TideSluiceExposedBedV1"));
+            Assert.That(recesses, Has.Length.EqualTo(3));
+            Assert.That(recesses.All(renderer => renderer.sortingOrder > bed.sortingOrder), Is.True);
             Assert.That(mechanism.LocalFootprint.size, Is.EqualTo(new Vector2(12f, 8f)));
             Assert.That(mechanism.ControlledWaterCells, Is.GreaterThan(0), "The water mechanism has no actual water to change.");
             var source = new Dictionary<Vector3Int, TileBase[]>();
@@ -95,6 +105,9 @@ namespace MistIsle.Tests
             int foamBefore = atmosphere.FoamSegmentCount;
 
             world.OpenField("M03_WATER_CHANNEL");
+            Assert.That(!raisedWater.gameObject.activeSelf && bed.gameObject.activeInHierarchy, Is.True);
+            Assert.That(bed.bounds.Contains((Vector2)water.GetCellCenterWorld(new Vector3Int(39, 54, 0))), Is.True,
+                "The shell cell should sit on the revealed artwork.");
             foreach (var pair in source)
             {
                 Assert.That(water.HasTile(pair.Key), Is.False, "Raised water remained visible at " + pair.Key);
@@ -107,6 +120,7 @@ namespace MistIsle.Tests
             Assert.That(water.GetTile(outside), Is.SameAs(outsideWater)); Assert.That(solid.GetTile(outside), Is.SameAs(outsideCollision));
             world.OpenField("M03_WATER_CHANNEL"); Assert.That(atmosphere.FoamSegmentCount, Is.EqualTo(foamOpen));
             world.SetFieldOpen("M03_WATER_CHANNEL", false);
+            Assert.That(raisedWater.gameObject.activeSelf && !bed.gameObject.activeInHierarchy, Is.True);
             foreach (var pair in source)
             {
                 Assert.That(water.GetTile(pair.Key), Is.SameAs(pair.Value[0])); Assert.That(solid.GetTile(pair.Key), Is.SameAs(pair.Value[1]));

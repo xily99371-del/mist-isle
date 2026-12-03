@@ -425,6 +425,8 @@ namespace MistIsle.Editor
             Shot("sluice-before", new Vector2(38, 54f));
             camera.orthographicSize = 6.65f;
             Shot("waterworks-routing-before", new Vector2(38, 55.45f));
+            camera.orthographicSize = 5.2f;
+            Shot("sluice-south-entrance-closed", new Vector2(38, 52.8f));
             camera.orthographicSize = 8.2f;
             Shot("crystal-court-before", new Vector2(91, 52));
             layout.SetCollected("M03_TIDE_RESTORED_SHELLS");
@@ -466,6 +468,8 @@ namespace MistIsle.Editor
             Shot("sluice-after", new Vector2(38, 54f));
             camera.orthographicSize = 6.65f;
             Shot("waterworks-routing-after", new Vector2(38, 55.45f));
+            camera.orthographicSize = 5.2f;
+            Shot("sluice-shell-bed-after", new Vector2(38, 52.8f));
             camera.orthographicSize = 8.2f;
             Shot("crystal-court-after", new Vector2(91, 52));
             Shot("ferry-quays-open", new Vector2(55, 43.5f));

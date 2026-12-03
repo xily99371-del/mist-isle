@@ -560,10 +560,11 @@ namespace MistIsle.Tests
             new Vector2(44.15f, 47.1f), new Vector2(44.15f, 45.9f), new Vector2(46.2f, 45.9f),
             new Vector2(46.2f, 43.4f), new Vector2(48.3f, 43.4f));
 
-        private IEnumerator DriveRealFeet(Vector2 direction)
+        private IEnumerator DriveRealFeet(Vector2 direction, Collider2D stopAt = null)
         {
             var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
             var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+            var feet = stopAt == null ? null : session.PlayerTransform.GetComponent<CapsuleCollider2D>();
             string startingRoom = session.Progress.roomId;
             bool wasEnabled = motor.enabled;
             motor.enabled = false;
@@ -572,6 +573,7 @@ namespace MistIsle.Tests
                 int steps = Mathf.CeilToInt(1.1f / Time.fixedDeltaTime);
                 for (int step = 0; step < steps && session.Progress.roomId == startingRoom; step++)
                 {
+                    if (feet != null && feet.IsTouching(stopAt)) break;
                     body.linearVelocity = direction * 4.2f;
                     yield return new WaitForFixedUpdate();
                 }
@@ -653,6 +655,13 @@ namespace MistIsle.Tests
             string lockedFerryPrompt = Target(WestPier).Prompt;
             var composition = ruins.GetComponentInChildren<DesignPackRuinsComposition>();
             var trialReflection = composition.transform.Find("Moving reflection from the temporary sluice test");
+            const string westRailName = "Foundation-West sluice stair inner cheek";
+            const string eastRailName = "Foundation-East sluice stair inner cheek";
+            EdgeCollider2D[] StairRails() => ruins.GetComponentsInChildren<EdgeCollider2D>(true)
+                .Where(rail => rail.name == westRailName || rail.name == eastRailName).ToArray();
+            var rails = StairRails();
+            Assert.That(rails, Has.Length.EqualTo(2));
+            Assert.That(rails.All(rail => !rail.gameObject.activeInHierarchy), Is.True);
             Assert.That(water.HasTile(cell) && collision.HasTile(cell), Is.True);
             Assert.That(Target(SluiceShells).CanInteract || session.NodeAvailable(SluiceShells), Is.False);
             session.HandleWorldAction("resource", SluiceShells);
@@ -670,6 +679,7 @@ namespace MistIsle.Tests
                 yield return TapNearby(trial.Id);
                 Assert.That(session.DialogueText, Does.Contain(trial.WrongFlow).And.Contain("试阀随即回位"));
                 Assert.That(trialReflection.gameObject.activeSelf, Is.True);
+                Assert.That(rails.All(rail => !rail.gameObject.activeInHierarchy), Is.True);
                 yield return OpeningTestDriver.FinishDialogue(session);
                 Assert.That(session.World.IsFieldOpen(WaterGate), Is.False);
                 Assert.That(water.HasTile(cell) && collision.HasTile(cell), Is.True);
@@ -689,6 +699,7 @@ namespace MistIsle.Tests
             Assert.That(drain.gameObject.activeSelf, Is.True);
             Assert.That(trialReflection.gameObject.activeSelf, Is.False);
             Assert.That(water.HasTile(cell) || collision.HasTile(cell), Is.False);
+            Assert.That(rails.All(rail => rail.gameObject.activeInHierarchy), Is.True);
             Assert.That(Target(SluiceShells).CanInteract && session.NodeAvailable(SluiceShells), Is.True);
             Assert.That(Target(WestPier).Prompt, Is.Not.EqualTo(lockedFerryPrompt));
             Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(originalCoins + 12));
@@ -710,6 +721,28 @@ namespace MistIsle.Tests
             Assert.That(session.Progress.completedFieldIds, Is.EquivalentTo(new[] { WaterGate }));
             Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(originalCoins + 12));
             Move(origin + new Vector2(38f, 51.0f));
+            rails = StairRails();
+            var travelerBody = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            var travelerFeet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            foreach (var probe in new[] {
+                (Y: 51.77f, WestStop: 37.11f, EastStop: 38.85f),
+                (Y: 52.41f, WestStop: 37.35f, EastStop: 38.65f)
+            })
+            {
+                Vector2 center = new Vector2(38f, probe.Y);
+                foreach (var side in new[] {
+                    (Name: westRailName, Direction: Vector2.left, Stop: probe.WestStop),
+                    (Name: eastRailName, Direction: Vector2.right, Stop: probe.EastStop)
+                })
+                {
+                    yield return WalkRealFeet(center);
+                    var rail = rails.Single(candidate => candidate.name == side.Name);
+                    yield return DriveRealFeet(side.Direction, rail);
+                    Assert.That(travelerFeet.IsTouching(rail), Is.True, "The traveler should touch the stone at " + side.Name);
+                    Assert.That(travelerBody.position.x - origin.x, Is.EqualTo(side.Stop).Within(.15f));
+                }
+                yield return WalkRealFeet(center);
+            }
             yield return WalkRealFeet(new Vector2(38f, 53.8f), new Vector2(39.15f, 54.09f));
             var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
             yield return new WaitForSecondsRealtime(.24f);
