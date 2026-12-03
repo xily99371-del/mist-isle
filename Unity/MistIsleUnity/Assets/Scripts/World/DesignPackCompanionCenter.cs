@@ -17,6 +17,7 @@ namespace MistIsle.World
         internal static readonly Rect Bounds = new Rect(1312f, 0f, 32f, 25f);
         private static readonly Vector2 Entry = new Vector2(16f, 1.16f);
         private static readonly Vector2 Spawn = new Vector2(16f, 2.57f);
+        private static readonly Rect ReceptionStairs = new Rect(12.55f, 9.73f, 6.9f, 3.45f);
         private static readonly Vector2[] PlotFeet = { new Vector2(24.3f, 3.7f), new Vector2(27.15f, 6.75f), new Vector2(23.9f, 9.04f) };
         private static readonly Vector2[] ResidentFeet = { new Vector2(4.4f, 6.55f), new Vector2(7.1f, 7.1f), new Vector2(9.3f, 6.1f),
             new Vector2(6.13f, 8.25f), new Vector2(8.52f, 8.63f), new Vector2(4.55f, 8.55f) };
@@ -77,14 +78,13 @@ namespace MistIsle.World
 
         private void BuildGround()
         {
-            var material = new Material(Resources.Load<Shader>("Art/MapDesignAdditions/CoastalComposition")) { name = "Courtyard grass and slate paving" };
+            var material = new Material(Resources.Load<Shader>("Art/MapDesignAdditions/CoastalComposition"))
+                { name = "Courtyard short turf and coastal slate" };
             material.SetFloat("_SurfaceMode", 5f);
             material.SetVector("_MapSize", new Vector4(Bounds.width, Bounds.height, 0, 0));
-            material.SetTexture("_GrassTex", Sprite("DesignPack/Tiles/Coastal/Tile_004").texture);
-            material.SetTexture("_GrassDetailTex", Sprite("DesignPack/Tiles/Coastal/Tile_006").texture);
-            material.SetTexture("_LowGrassArt", Resources.Load<Texture2D>("Art/MapDesignAdditions/LowGrassGroundV1"));
-            material.SetTexture("_SandTex", Sprite("DesignPack/Tiles/Coastal/Tile_028").texture);
-            material.SetTexture("_SandDetailTex", Sprite("DesignPack/Tiles/Coastal/Tile_029").texture);
+            material.SetTexture("_GrassTex", DesignPackCoastalComposition.RequiredGroundTexture("CampShortTurfV1"));
+            material.SetTexture("_SandTex", DesignPackCoastalComposition.RequiredGroundTexture("CampPackedSandV1"));
+            material.SetTexture("_CampPavingTex", DesignPackCoastalComposition.RequiredGroundTexture("CompanionCenterCourtyardSlateV1"));
             owned.Add(material);
             const int samples = 4;
             int width = (int)Bounds.width * samples, height = (int)Bounds.height * samples;
@@ -92,14 +92,20 @@ namespace MistIsle.World
                 name = "Painted shelter and garden walks", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear
             };
             var points = new Color32[width * height];
+            var terrace = Rect.MinMaxRect(5.5f, ReceptionStairs.yMax - .81f, 26.5f, 16.8f);
+            var hallSill = Rect.MinMaxRect(14.55f, 15.85f, 17.45f, 18.36f);
+            var landing = Rect.MinMaxRect(ReceptionStairs.xMin + .55f, ReceptionStairs.yMin - .68f,
+                ReceptionStairs.xMax - .55f, ReceptionStairs.yMin + .32f);
+            var nurseryFork = Rect.MinMaxRect(17.87f, 6.25f, 21.65f, 7.72f);
             var paths = new[] {
                 (new[] { new Vector2(16, 0), new Vector2(16, 5.5f), new Vector2(15.7f, 9.2f), new Vector2(16, 15.6f) }, 1f, 2.05f),
                 (new[] { new Vector2(5.5f, 4.45f), new Vector2(8.7f, 4.58f), new Vector2(12.1f, 5.62f), new Vector2(16, 5.5f),
                     new Vector2(19.6f, 5.86f), new Vector2(22.3f, 5.74f), new Vector2(24.3f, 5.61f), new Vector2(27.15f, 5.89f) }, .72f, 1.62f),
                 (new[] { new Vector2(15.7f, 9.2f), new Vector2(19.25f, 8.8f), new Vector2(22.8f, 8.28f),
-                    new Vector2(24.13f, 7.39f), new Vector2(24.3f, 5.61f) }, .56f, 1.42f),
+                    new Vector2(23.9f, 8.45f), new Vector2(24.13f, 7.39f), new Vector2(24.3f, 5.61f) }, .56f, 1.42f),
                 (new[] { new Vector2(20.76f, 5.82f), new Vector2(21.73f, 4.31f), new Vector2(22.04f, 3.06f),
-                    new Vector2(24.3f, 3.06f) }, .53f, 1.34f)
+                    new Vector2(24.3f, 3.06f) }, .53f, 1.34f),
+                (new[] { new Vector2(24.13f, 7.39f), new Vector2(25.0f, 8.51f), new Vector2(27.15f, 8.66f) }, .25f, .78f)
             };
             for (int y = 0; y < height; y++) for (int x = 0; x < width; x++)
             {
@@ -111,9 +117,14 @@ namespace MistIsle.World
                     Vector2 projection = walk[i - 1] + tangent * Mathf.Clamp01(Vector2.Dot(p - walk[i - 1], tangent) / tangent.sqrMagnitude);
                     path = Mathf.Max(path, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(inner, outer, Vector2.Distance(projection, p))));
                 }
-                float apron = 1f - Mathf.InverseLerp(0f, 1.3f, Vector2.Distance(p,
-                    new Vector2(Mathf.Clamp(p.x, 5.5f, 26.5f), Mathf.Clamp(p.y, 12.37f, 16.8f))));
-                points[y * width + x] = new Color32((byte)(Mathf.Max(path, apron) * 255f), 0, 0, 255);
+                path = Mathf.Max(path, RoundedCoverage(p, nurseryFork, 1.04f));
+                float upperPaving = Mathf.Max(RoundedCoverage(p, terrace, 1.04f), RoundedCoverage(p, hallSill, .42f));
+                float lowerPaving = RoundedCoverage(p, landing, .84f);
+                float mainApproach = (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.42f, 1.35f, Mathf.Abs(p.x - Entry.x))))
+                    * Mathf.InverseLerp(4.35f, 8.7f, p.y);
+                float walkCoverage = Mathf.Max(path, Mathf.Max(upperPaving, lowerPaving));
+                float stone = Mathf.Max(lowerPaving, path * mainApproach * .68f);
+                points[y * width + x] = new Color32((byte)(walkCoverage * 255f), (byte)(upperPaving * 255f), (byte)(stone * 255f), 255);
             }
             mask.SetPixels32(points);
             mask.Apply(false, true);
@@ -131,13 +142,19 @@ namespace MistIsle.World
             renderer.sortingOrder = -31995;
         }
 
+        private static float RoundedCoverage(Vector2 point, Rect inner, float edge)
+        {
+            var nearest = new Vector2(Mathf.Clamp(point.x, inner.xMin, inner.xMax), Mathf.Clamp(point.y, inner.yMin, inner.yMax));
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, edge, Vector2.Distance(nearest, point)));
+        }
+
         private void BuildHall()
         {
             const string slate = "MapDesignAdditions/CoastalSlateFaceV1";
             DesignPackWorldBuilder.PlaceArt(transform, "West terrace rock wall", slate, new Rect(1.65f, 9.6f, 11.95f, 2.95f), spriteLit, -31000);
             DesignPackWorldBuilder.PlaceArt(transform, "East terrace rock wall", slate, new Rect(18.4f, 9.58f, 11.95f, 2.97f), spriteLit, -31000).flipX = true;
             DesignPackWorldBuilder.PlaceArt(transform, "Walkable stairs to the reception terrace", "MapDesignAdditions/CampHutStoneStairV1",
-                new Rect(12.55f, 9.73f, 6.9f, 3.45f), spriteLit, -30990);
+                ReceptionStairs, spriteLit, -30990);
             Solid("West terrace", new Vector2(7.32f, 11.17f), new Vector2(12.65f, 1.4f));
             Solid("East terrace", new Vector2(24.67f, 11.17f), new Vector2(12.65f, 1.4f));
             DesignPackWorldBuilder.PlaceArt(transform, "Bell pavilion", "MapDesignAdditions/CoastalPartnerHallV1",

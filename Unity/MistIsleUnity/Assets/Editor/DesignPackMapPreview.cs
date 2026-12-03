@@ -77,6 +77,12 @@ namespace MistIsle.Editor
                 camera.aspect = courtyard.width / courtyard.height;
                 camera.transform.position = new Vector3(courtyard.center.x, courtyard.center.y, -10f);
                 Save(camera, 1280, 1000, Path.Combine(directory, "M00-companion-center-world-only.png"));
+                camera.orthographicSize = 5.6f;
+                camera.aspect = 16f / 9f;
+                camera.transform.position = new Vector3(courtyard.xMin + 16f, 11.3f, -10f);
+                Save(camera, 1280, 720, Path.Combine(directory, "M00-companion-center-stair-world-only.png"));
+                camera.transform.position = new Vector3(courtyard.xMax - 5.6f * camera.aspect, 7.6f, -10f);
+                Save(camera, 1280, 720, Path.Combine(directory, "M00-companion-center-nursery-world-only.png"));
                 camera.orthographicSize = 7.8f;
                 camera.aspect = 16f / 9f;
                 camera.transform.position = new Vector3(17.9f, 36.4f, -10f);

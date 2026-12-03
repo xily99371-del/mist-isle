@@ -88,6 +88,19 @@ namespace MistIsle.Tests
             Assert.That(sensor.Current, Is.SameAs(plot), "The paved north approach must activate that same plot without reaching through the trough.");
             Assert.That(sensor.TryInteractCurrent(), Is.True);
 
+            yield return ClearLeg(origin + new Vector2(16f, 13.45f), origin + new Vector2(16f, 9.3f));
+            yield return MoveToward(origin + new Vector2(19.25f, 8.8f));
+            yield return MoveToward(origin + new Vector2(23.9f, 8.46f));
+            Assert.That(Vector2.Distance(body.position, origin + new Vector2(23.9f, 8.46f)), Is.LessThan(.15f));
+            yield return null;
+            Assert.That(sensor.Current, Is.SameAs(layout.Interactions.Single(target => target.Id == "M00_CENTER_PLOT_C")));
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+
+            yield return ClearLeg(origin + new Vector2(24.3f, 5.61f), origin + new Vector2(27.15f, 5.89f));
+            yield return null;
+            Assert.That(sensor.Current, Is.SameAs(layout.Interactions.Single(target => target.Id == "M00_CENTER_PLOT_B")));
+            Assert.That(sensor.TryInteractCurrent(), Is.True);
+
             var deskFoot = origin + new Vector2(9.559814f, 4.857999f);
             yield return ClearLeg(origin + new Vector2(12.1f, deskFoot.y), deskFoot);
             Assert.That(PlayerFootprintSafety.IsClear(feet, deskFoot, layout.GetBounds("camp-companion-center")), Is.True,

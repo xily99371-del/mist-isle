@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-03",
+  "generator": "built-in image_gen.imagegen",
+  "originalFilename": "exec-92274245-de80-48bb-bee7-e0ca90aa4065.png",
+  "asset": "Assets/Resources/Art/MapDesignAdditions/CompanionCenterCourtyardSlateV1.png",
+  "sha256": "F301F9F962681A15DFD290F4C3C7C0E6CC0081869BF90E118968BD6EC6323763",
+  "size": [1536, 1024],
+  "import": { "type": "Texture2D", "filter": "Point", "wrap": "Clamp", "compression": "None", "maxSize": 2048 },
+  "placement": "One continuous field sampled in the courtyard's local space. The walking mask exposes it at the upper terrace, inside the bell pavilion entrance and across the lower stair landing.",
+  "existingGroundArtwork": ["CampShortTurfV1", "CampPackedSandV1"],
+  "prompt": "Create a production raster material for an orthographic top-down pixel-art RPG, a single uninterrupted wide rectangle of hand-set coastal slate flagstones. Entire frame is paving seen directly from overhead, packed edge to edge with a natural irregular arrangement of roughly 29 to 34 medium flagstones across the width, in offset imperfect courses. These are skillfully laid, softly squared, slightly chipped natural gray slabs, with slender subdued dusty grout and occasional tiny dull moss in the cracks. Warm pebble gray and cool muted blue-gray share the same low-saturation range, with slightly warmer gritty earth in the joints. Wide 3:2 aspect, consistent stone size across whole canvas. Crisp deliberate fine pixel-art clusters, clear stone planes with small material nicks and subtle thin sky-lit edges, terraced village courtyard flooring for a detailed indie RPG. Soft even neutral ambient light, with no vignetting or fixed directional scene shadow, suitable to be shaded by a game light. Readable individual slabs at 50 in-game screen pixels per world tile, texture variation with no obvious repeats, tiny grayscale microtexture restrained. Every edge continues the same stone field to the edge. Opaque image. No stairs, walls, paths, flowers, decorative border, borders inside the image, viewpoint tilt, 3D perspective, characters, signs, marks, props, text or emblem. No shiny sandstone, no heavy black cartoon outlines, no blur or photographic grain."
+}

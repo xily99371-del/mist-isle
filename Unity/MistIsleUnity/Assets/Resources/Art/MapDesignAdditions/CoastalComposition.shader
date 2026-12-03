@@ -4,7 +4,6 @@ Shader "MistIsle/Coastal Camp Composition"
     {
         _GrassTex("Approved grass",2D)="white" {} _SandTex("Approved sand",2D)="white" {}
         _GrassDetailTex("Alternate grass artwork",2D)="white" {}
-        _LowGrassArt("Painted low grass",2D)="white" {}
         _SandDetailTex("Approved sparse beach stones",2D)="white" {}
         _CampPavingTex("Approved camp paving",2D)="white" {}
         _ShallowTex("Approved tidal water",2D)="white" {} _DeepTex("Approved offshore water",2D)="white" {}
@@ -26,7 +25,6 @@ Shader "MistIsle/Coastal Camp Composition"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightShared.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/CombinedShapeLightShared.hlsl"
-            #include "LowGrassGround.hlsl"
             struct Attributes { float3 positionOS:POSITION; float2 uv:TEXCOORD0; half4 color:COLOR; };
             struct Varyings { float4 positionCS:SV_POSITION; float2 uv:TEXCOORD0; half2 lightingUV:TEXCOORD1; float2 local:TEXCOORD2; half4 color:COLOR; };
             TEXTURE2D(_GrassTex); SAMPLER(sampler_GrassTex);
@@ -108,6 +106,34 @@ Shader "MistIsle/Coastal Camp Composition"
                 half3 courtSand=lerp(pressedSand,lerp(cobbles,pressedSand,.46),exposed*.66);
                 return lerp(grass,lerp(sand,courtSand,wear*.83),sandCoverage);
             }
+            half3 CompanionCourtyardGround(float2 local,half3 coverage)
+            {
+                half turfValue;
+                half3 turf=CampShortTurf(local+float2(3.2,1.7),turfValue);
+                float wear=Noise(local*.73);
+                float edge=coverage.r-.5+(wear-.5)*.16+(Noise(local*3.4)-.5)*.075
+                    -clamp(turfValue*1.06,-.13,.13);
+                float trail=smoothstep(-.035,.045,edge);
+                float2 sandUV=float2(local.x-.12*local.y,local.y+.08*local.x)/13.5+float2(.12,.36);
+                half3 sandArt=SAMPLE_TEXTURE2D(_SandTex,sampler_SandTex,sandUV).rgb;
+                half sandGrain=dot(sandArt-half3(.988,.818,.561),half3(.24,.66,.10));
+                half3 pressedSoil=half3(.746,.645,.467)+sandGrain*(.9+wear*.33);
+
+                // Use different stone scales for the terrace slabs and the smaller rocks packed into its foot.
+                float2 terraceUV=(local-float2(4,2.7))/float2(24,16);
+                float2 landingUV=(local-float2(10.6,5))/float2(11.8,7.87);
+                half3 slate=SAMPLE_TEXTURE2D(_CampPavingTex,sampler_CampPavingTex,terraceUV).rgb;
+                half3 apronStone=SAMPLE_TEXTURE2D(_CampPavingTex,sampler_CampPavingTex,landingUV).rgb;
+                slate=slate*half3(.96,.98,1.035)+half3(.064,.064,.057);
+                apronStone=lerp(apronStone,pressedSoil,.18);
+                float underRoof=(1-smoothstep(1.45,1.85,abs(local.x-16)))*smoothstep(16.05,18.2,local.y);
+                slate*=lerp(half3(1,1,1),half3(.50,.52,.59),underRoof);
+                float terrace=smoothstep(.37,.78,coverage.g+(wear-.5)*.18);
+                half stoneFace=dot(apronStone,half3(.24,.66,.10));
+                float exposedStone=smoothstep(.25,.75,coverage.b+(wear-.5)*.28+(stoneFace-.5)*.54);
+                half3 path=lerp(lerp(pressedSoil,apronStone,exposedStone),slate,terrace);
+                return lerp(turf,path,trail);
+            }
             half4 Frag(Varyings input):SV_Target
             {
                 float2 terrainPosition=floor(input.local*16)/16;
@@ -185,22 +211,8 @@ Shader "MistIsle/Coastal Camp Composition"
                 }
                 else if (_SurfaceMode>4.5)
                 {
-                    float variation=Noise(terrainPosition*.3)*.65+Noise(terrainPosition*.84)*.35;
-                    float2 warp=float2(sin(terrainPosition.y*.49),cos(terrainPosition.x*.43))*.17;
-                    half3 grassPalette=lerp(half3(.29,.43,.23),half3(.49,.61,.31),variation);
-                    half3 grass;
-                    if (HasLowGrassArtwork())
-                        grass=SampleLowGrassGround(input.local,grassPalette);
-                    else
-                    {
-                        half3 primary=SAMPLE_TEXTURE2D(_GrassTex,sampler_GrassTex,frac(terrainPosition*.88+warp)).rgb;
-                        half3 detail=SAMPLE_TEXTURE2D(_GrassDetailTex,sampler_GrassDetailTex,frac(terrainPosition.yx*.53+warp+.315)).rgb;
-                        grass=lerp(grassPalette,lerp(primary,detail,smoothstep(.25,.72,variation)*.61),.45);
-                    }
-                    float edgeNoise=(variation-.5)*.35+(Noise(terrainPosition*2.6)-.5)*.20;
-                    float route=smoothstep(.34,.68,data.r+edgeNoise);
-                    half3 paving=lerp(half3(.52,.51,.46),SAMPLE_TEXTURE2D(_SandTex,sampler_SandTex,frac(terrainPosition*.62+warp)).rgb,.72);
-                    albedo=lerp(grass,paving,route);
+                    half3 yard=SAMPLE_TEXTURE2D(_SurfaceData,sampler_SurfaceData,input.local/_MapSize.xy).rgb;
+                    albedo=CompanionCourtyardGround(input.local,yard);
                     alpha=data.a;
                 }
                 else if (_SurfaceMode<1.5)

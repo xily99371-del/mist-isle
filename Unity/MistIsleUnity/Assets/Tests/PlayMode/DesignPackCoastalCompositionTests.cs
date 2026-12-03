@@ -55,7 +55,7 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
-        public IEnumerator OnlyTheOutdoorCampGroundUsesTheNewSandAndShortTurf()
+        public IEnumerator OutdoorCampAndCompanionCourtyardUseTheirOwnPavingWithTheCoastalTurf()
         {
             var composition = DesignPackCoastalComposition.Attach(camp);
             var groundMaterial = composition.transform.Find("Worn sand clearing and continuous camp paths")
@@ -83,12 +83,69 @@ namespace MistIsle.Tests
                 Assert.That(lawn.GetTexture("_GrassTex"), Is.SameAs(turf));
                 Assert.That(lawn.GetTexture("_SandTex"), Is.Not.SameAs(sand));
             }
-            var otherSurfaces = coastalMaterials.Where(mat => mat != groundMaterial).Except(lawns).ToArray();
+            var courtyard = root.GetComponentsInChildren<MeshRenderer>().Single(mesh => mesh.name == "Walkable stone and grass courtyard");
+            var paving = courtyard.sharedMaterial;
+            var slate = Resources.Load<Texture2D>("Art/MapDesignAdditions/CompanionCenterCourtyardSlateV1");
+            Assert.That(slate, Is.Not.Null);
+            Assert.That(slate.width, Is.EqualTo(1536));
+            Assert.That(slate.height, Is.EqualTo(1024));
+            Assert.That(slate.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(slate.wrapMode, Is.EqualTo(TextureWrapMode.Clamp));
+            Assert.That(paving.shader, Is.SameAs(groundMaterial.shader));
+            Assert.That(paving.GetFloat("_SurfaceMode"), Is.EqualTo(5f));
+            Assert.That(paving.GetTexture("_GrassTex"), Is.SameAs(turf));
+            Assert.That(paving.GetTexture("_SandTex"), Is.SameAs(sand));
+            Assert.That(paving.GetTexture("_CampPavingTex"), Is.SameAs(slate));
+            Assert.That(groundMaterial.GetTexture("_CampPavingTex"), Is.Not.SameAs(slate));
+            var otherSurfaces = coastalMaterials.Where(mat => mat != groundMaterial && mat != paving).Except(lawns).ToArray();
             Assert.That(otherSurfaces, Is.Not.Empty);
             foreach (var other in otherSurfaces)
             {
                 Assert.That(other.GetTexture("_GrassTex"), Is.Not.SameAs(turf), other.name);
                 Assert.That(other.GetTexture("_SandTex"), Is.Not.SameAs(sand), other.name);
+            }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator CourtyardPavingReachesBothSidesOfTheRealStepsAndAllThreeNurseryApproaches()
+        {
+            var floor = root.GetComponentsInChildren<MeshRenderer>().Single(mesh => mesh.name == "Walkable stone and grass courtyard");
+            var courtyard = floor.transform.parent;
+            var stair = courtyard.Find("Walkable stairs to the reception terrace").GetComponent<SpriteRenderer>();
+            var mask = (Texture2D)floor.sharedMaterial.GetTexture("_SurfaceData");
+            var mapSize = floor.sharedMaterial.GetVector("_MapSize");
+            var bottom = courtyard.InverseTransformPoint(new Vector3(stair.bounds.center.x, stair.bounds.min.y, 0f));
+            var top = courtyard.InverseTransformPoint(new Vector3(stair.bounds.center.x, stair.bounds.max.y, 0f));
+            var target = RenderTexture.GetTemporary(mask.width, mask.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            var previous = RenderTexture.active;
+            var copy = new Texture2D(mask.width, mask.height, TextureFormat.RGBA32, false, true);
+            try
+            {
+                Graphics.Blit(mask, target);
+                RenderTexture.active = target;
+                copy.ReadPixels(new Rect(0, 0, mask.width, mask.height), 0, 0, false);
+                copy.Apply(false);
+                Color At(float x, float y) => copy.GetPixelBilinear(x / mapSize.x, y / mapSize.y);
+                var below = At(bottom.x, bottom.y - .22f);
+                var above = At(top.x, top.y + .22f);
+                var lawn = At(12.5f, 2.1f);
+                Assert.That(below.r, Is.GreaterThan(.7f));
+                Assert.That(above.r, Is.GreaterThan(.7f));
+                Assert.That(above.g, Is.GreaterThan(below.g + .45f), "The upper terrace must reach the stair crest.");
+                Assert.That(At(16f, 17.6f).g, Is.GreaterThan(.75f), "The pavilion arch should open onto the same stone as its terrace.");
+                Assert.That(below.b, Is.GreaterThan(lawn.b + .2f), "The last tread should meet laid stone.");
+                Assert.That(lawn.r, Is.LessThan(.25f));
+                foreach (var foot in new[] { new Vector2(16f, 2.57f), new Vector2(8.53f, 4.25f),
+                    new Vector2(24.3f, 2.85f), new Vector2(23.39f, 5.13f),
+                    new Vector2(27.15f, 5.89f), new Vector2(23.9f, 8.46f) })
+                    Assert.That(At(foot.x, foot.y).r, Is.GreaterThan(.60f), "The painted path ends before the usable foot " + foot);
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(copy);
             }
             yield return null;
         }
