@@ -49,6 +49,7 @@ namespace MistIsle.Editor
             ImportLighthouseCrossing();
             ImportLighthouseResonanceTerrace();
             ImportLighthouseResonanceEastJoin();
+            ImportLighthouseGateEastAscent();
             ImportLighthouseSummit();
             ImportLighthouseSurf();
             ImportRuinsArrival();
@@ -165,6 +166,12 @@ namespace MistIsle.Editor
         {
             Import(Source + "LighthouseResonanceEastJoinV1-source.png", null, "LighthouseResonanceEastJoinV1", cutoutLongSide: 568);
             Validate("LighthouseResonanceEastJoinV1");
+        }
+
+        public static void ImportLighthouseGateEastAscent()
+        {
+            Import(Source + "LighthouseGateEastAscentV1-source.png", null, "LighthouseGateEastAscentV1", cutoutLongSide: 648);
+            Validate("LighthouseGateEastAscentV1");
         }
 
         public static void ImportLighthouseSummit()
@@ -569,6 +576,7 @@ namespace MistIsle.Editor
             ValidateLighthouseCrossing();
             Validate("LighthouseResonanceTerraceV1");
             Validate("LighthouseResonanceEastJoinV1");
+            Validate("LighthouseGateEastAscentV1");
             ValidateLighthouseSummit();
             ValidateLighthouseSurf();
             ValidateRuinsArrival();

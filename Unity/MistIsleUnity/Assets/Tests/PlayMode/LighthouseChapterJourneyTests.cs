@@ -188,6 +188,42 @@ namespace MistIsle.Tests
             Assert.That(Circuit().Find(movingLight).gameObject.activeSelf, Is.False);
             Assert.That(Interaction(Plaza).Prompt, Does.Contain("放入晶印"));
             Assert.That(session.Inventory.GetCount("unlit-wick"), Is.Zero);
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            var lighthouseBounds = session.World.GetBounds("lighthouse-0");
+            for (float x = 31.25f; x < 63f; x += .5f)
+            {
+                var seam = new Vector2(x, 48.8f);
+                Assert.That(PlayerFootprintSafety.IsClear(feet, LighthousePoint(seam), lighthouseBounds), Is.False,
+                    "The closed upper tier needs to block a traveler's capsule at " + seam + ".");
+            }
+            yield return WalkLocal(new Vector2(38.55f, 34.1f), new Vector2(38.55f, 40f), new Vector2(40f, 42f),
+                new Vector2(40f, 47.50f));
+            yield return TapNearby(Gate);
+            Assert.That(session.DialogueText, Does.Contain("共鸣广场"));
+            Assert.That(session.World.IsFieldOpen(Gate) || stage.IsGateOpening, Is.False,
+                "Two inserted seals must not open the door when the traveler responds.");
+            yield return OpeningTestDriver.FinishDialogue(session);
+
+            var legacyStairFoot = LighthousePoint(new Vector2(37.18f, 44.57f));
+            Assert.That(PlayerFootprintSafety.IsClear(feet, legacyStairFoot, lighthouseBounds), Is.False,
+                "The old save point now overlaps the solid west rail.");
+            session.Progress.playerX = legacyStairFoot.x;
+            session.Progress.playerY = legacyStairFoot.y;
+            session.Progress.hasPosition = true;
+            Assert.That(session.Saves.Save(session.Progress, out var saveError), Is.True, saveError);
+            yield return Restart();
+            Vector2 restoredStairFoot = session.PlayerTransform.position;
+            Assert.That(Vector2.Distance(restoredStairFoot, LighthousePoint(new Vector2(40f, 44.57f))), Is.LessThan(.08f));
+            feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            Assert.That(PlayerFootprintSafety.IsClear(feet, restoredStairFoot, session.World.GetBounds("lighthouse-0")), Is.True);
+            Assert.That(session.LighthouseCampPrepared, Is.True);
+            Assert.That(session.World.IsFieldOpen(Gate), Is.False);
+            Assert.That(session.World.IsFieldOpen(Return), Is.False);
+            Assert.That(session.Inventory.GetCount("unlit-wick"), Is.Zero);
+            CheckSeals(2);
+
+            yield return WalkLocal(new Vector2(40f, 42f), new Vector2(38.55f, 40f), new Vector2(38.55f, 34.1f),
+                new Vector2(39.2f, 33.65f));
             yield return TapNearby(Plaza);
             CheckSeals(3);
             var lastPulse = Circuit().Find(movingLight).GetComponent<Light2D>();
@@ -213,11 +249,34 @@ namespace MistIsle.Tests
                 "Revisiting the completed altar duplicated the quest item.");
             Assert.That(session.Progress.storyFlags.Count(flag => flag == "lighthouse:unlit-wick-recovered"), Is.EqualTo(1));
 
-            yield return WalkLocal(new Vector2(38.55f, 34.1f), new Vector2(38.55f, 40f),
-                new Vector2(40f, 42f), new Vector2(40f, 46.95f));
+            // Take the original lookout branch out of the plaza, then turn toward the gate above the east stair.
+            yield return WalkLocal(new Vector2(42.2f, 34.4f), new Vector2(48f, 35.50f), new Vector2(53.6f, 37.15f),
+                new Vector2(53.6f, 38.7f), new Vector2(51.90f, 39.25f), new Vector2(48.65f, 39.85f),
+                new Vector2(48.10f, 42.75f), new Vector2(48.04f, 44.04f), new Vector2(46.20f, 44.55f));
+            var switchback = new Vector2(45f, 45f);
+            yield return WalkLocal(switchback);
+            feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            var collision = stage.transform.parent.Find("Collision");
+            foreach (var (side, direction) in new[] { ("upper", Vector2.up), ("lower", Vector2.down) })
+            {
+                var rim = collision.Find("East gate switchback " + side + " stone rim");
+                Assert.That(rim, Is.Not.Null, side + " switchback rim is missing.");
+                var body = rim.GetComponent<EdgeCollider2D>();
+                Assert.That(body != null && body.enabled && !body.isTrigger, Is.True);
+                Vector2 start = feet.attachedRigidbody.position;
+                yield return PressDirection(direction, .45f);
+                Assert.That(feet.IsTouching(body), Is.True, "The traveler should meet the " + side + " rim at the bend.");
+                float travel = Vector2.Dot(feet.attachedRigidbody.position - start, direction);
+                Assert.That(travel, Is.InRange(.10f, 1.65f), "The traveler should stay between the walls of the switchback.");
+                yield return WalkLocal(switchback);
+            }
+            yield return WalkLocal(new Vector2(44.35f, 45.25f), new Vector2(42.45f, 46.10f), new Vector2(40f, 46.10f),
+                new Vector2(40f, 47.50f));
             yield return PressNorth();
             float gateFoot = session.PlayerTransform.position.y - LighthousePoint(Vector2.zero).y;
             Assert.That(gateFoot, Is.InRange(47.55f, 48.4f), "The closed three-seal gate must stop actual feet.");
+            var mainBarrier = stage.transform.parent.Find("Objects/FieldBarrier-" + Gate).GetComponent<BoxCollider2D>();
+            Assert.That(feet.IsTouching(mainBarrier), Is.True);
             Assert.That(session.World.IsFieldOpen(Gate) || stage.IsGateOpening, Is.False);
             yield return TapNearby(Gate);
             Assert.That(stage.IsGateOpening, Is.True);
@@ -227,8 +286,11 @@ namespace MistIsle.Tests
             Assert.That(IsSolid(new Vector2(40, 49)), Is.True);
             yield return WaitForOpen();
             yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(mainBarrier.gameObject.activeInHierarchy, Is.False);
             Assert.That(IsSolid(new Vector2(40, 49)), Is.False);
             Assert.That(IsSolid(new Vector2(34.9f, 49)), Is.True);
+            Assert.That(IsSolid(new Vector2(45.1f, 49)), Is.True);
+            Assert.That(IsSolid(new Vector2(48.05f, 48.8f)), Is.True, "Opening the door must keep the wall above the east bend intact.");
             Assert.That(IsSolid(new Vector2(58.5f, 49)), Is.True);
             yield return Restart();
             Assert.That(session.World.IsFieldOpen(Gate), Is.True);

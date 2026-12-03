@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 namespace MistIsle.World
@@ -42,6 +43,12 @@ namespace MistIsle.World
         internal static readonly Vector2[] GateAscent = {
             new Vector2(39, 33), new Vector2(40, 38), new Vector2(40, 47), new Vector2(40, 51), new Vector2(40, 55)
         };
+        internal static readonly Vector2[] GateEastAscent = {
+            EastStairOuterFoot, new Vector2(52.30f, 38.70f), new Vector2(50.55f, 39.40f), new Vector2(48.65f, 39.85f),
+            new Vector2(48.10f, 42.75f), new Vector2(48.04f, 44.04f),
+            new Vector2(46.20f, 44.55f), new Vector2(44.35f, 45.25f), new Vector2(42.45f, 46.10f), new Vector2(40f, 46.10f)
+        };
+        private static readonly Rect GateStairFootprints = Rect.MinMaxRect(36.55f, 43.30f, 48.40f, 47.78f);
         internal static readonly Vector2[] ResonancePillars = {
             new Vector2(36.82f, 36.15f), new Vector2(40f, 38.32f), new Vector2(43.18f, 36.15f)
         };
@@ -63,6 +70,34 @@ namespace MistIsle.World
         private static readonly float[] coastY = { 0, 5, 10, 18, 25, 35, 47, 53, 59, 64 };
         private static readonly float[] westX = { 32.5f, 28, 21, 14, 11, 7, 8, 12, 19, 25 };
         private static readonly float[] eastX = { 47.5f, 52, 58, 61, 65, 72, 72, 68, 63, 57 };
+
+        internal static Vector2[] DressTerrainRoute(Vector2[] route)
+        {
+            int cliff = System.Array.IndexOf(route, new Vector2(48f, 48f));
+            if (cliff < 2 || route[cliff - 1] != new Vector2(48f, 39f)) return route;
+            // Keep the authored route into the plaza. The switchback joins the central stair below the sealed cliff.
+            return route.Take(cliff - 2).Concat(GateAscent).Concat(route.Skip(cliff + 1)).ToArray();
+        }
+
+        internal static bool TryRecoverGateStairFoot(Vector2 local, out Vector2 foot)
+        {
+            foot = default;
+            if (!GateStairFootprints.Contains(local)) return false;
+
+            foot = new Vector2(40f, Mathf.Clamp(local.y, 43.52f, 47.48f));
+            float nearest = (local - foot).sqrMagnitude;
+            for (int i = 1; i < GateEastAscent.Length; i++)
+            {
+                Vector2 start = GateEastAscent[i - 1];
+                Vector2 along = GateEastAscent[i] - start;
+                Vector2 candidate = start + Mathf.Clamp01(Vector2.Dot(local - start, along) / along.sqrMagnitude) * along;
+                float distance = (local - candidate).sqrMagnitude;
+                if (distance >= nearest) continue;
+                nearest = distance;
+                foot = candidate;
+            }
+            return true;
+        }
 
         internal static bool Water(Vector2 p)
         {

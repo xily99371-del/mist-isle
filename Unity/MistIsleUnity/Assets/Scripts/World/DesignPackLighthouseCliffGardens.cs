@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace MistIsle.World
@@ -54,12 +55,13 @@ namespace MistIsle.World
         internal static void Build(DesignPackLighthouseScene scene)
         {
             var map = DesignPackCatalog.GetMap("M04");
-            var roads = new List<Vector2[]>(map.Routes) {
+            var roads = new List<Vector2[]>(map.Routes.Select(DesignPackLighthouseGeometry.DressTerrainRoute)) {
                 DesignPackLighthouseGeometry.SouthLandingTrail,
                 DesignPackLighthouseGeometry.HalfwayCampTrail,
                 DesignPackLighthouseGeometry.LowerPlazaTrail,
                 DesignPackLighthouseGeometry.GateAscent,
                 DesignPackLighthouseGeometry.GateApproach,
+                DesignPackLighthouseGeometry.GateEastAscent,
                 DesignPackLighthouseGeometry.WestCloisterTrail,
                 DesignPackLighthouseGeometry.ReturnTrail
             };

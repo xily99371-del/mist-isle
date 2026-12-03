@@ -2,7 +2,7 @@
 
 目标：第一章完整版，18–24 个可收集形态、四枚封印、观测者终局与初始伙伴超进化；60–90 分钟为尚待实际游玩验证的目标。
 
-当前分支为 **unity/design-pack-world**。本地 **0.4.96** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.96/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.96-20261203.zip`。完整地图包和第一章仍待逐区制作及验收。
+当前分支为 **unity/design-pack-world**。本地 **0.4.97** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.97/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.97-20261203.zip`。完整地图包和第一章仍待逐区制作及验收。
 
 ## 已接入的内容
 
@@ -43,6 +43,11 @@
 Unity 独立产品名与 persistentDataPath，**本轮仍为schema 4 / mapContentVersion 1**，原美术与既有迁移档保留。支持schema1/2/3迁移，保留队伍、寄存、封印、背包和开场进度；旧18房绝对坐标切到相应新图安全入口。迁移前原文件另存内容寻址 `.before-map-v1.*.history`，不被后续自动存档备份轮换抹去。当前格式保存采集刷新时刻、故事交接、到访图和一次性宝箱；中断的成功剧情可重播而不重复奖励。超额伙伴转寄存、坏档备份回退、未来版本拒读及新旅程归档继续保留。
 
 原 C/raylib v3.0.1 源码、发行文件与二进制旧档保持隔离。所有新内容均在 Unity/MistIsleUnity；当前工作分支unity/design-pack-world继承开场返工分支，未经用户另行授权不合并main。
+
+## 0.4.97 共鸣广场北路与东侧登门折阶
+
+- 东侧从原瞭望路绕到圆台外侧，沿短折阶汇入中央主阶的中途踏面。航图画出这条支路，中央直上三印门的路线也可通行。
+- 三印归位后仍须到门前交互开门。东崖与终战返梯保持各自的阻挡，压在新增石沿内的旧脚位会恢复到相邻踏面。
 
 ## 0.4.96 共鸣广场东阶与瞭望路
 

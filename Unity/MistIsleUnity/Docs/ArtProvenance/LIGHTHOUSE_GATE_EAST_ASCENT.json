@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-03",
+  "generator": "Built-in image_gen with transparent RGBA",
+  "references": [
+    "Assets/Resources/Art/MapDesignAdditions/NorthSealProcessionalStairsV1.png",
+    "Assets/Resources/Art/MapDesignAdditions/LighthouseResonanceWestJoinV1.png",
+    "Docs/MapDesignSource/v01/01_Maps/M04_LighthouseCourtyard/Blueprint.png"
+  ],
+  "source": {
+    "path": "Assets/Art/MapDesignAdditions/Source/LighthouseGateEastAscentV1-source.png",
+    "generatedFilename": "exec-b55e220d-348c-47af-b78e-738429796721.png",
+    "dimensions": [
+      1774,
+      887
+    ],
+    "sha256": "8df071edbc5122025fca788385daf3ec9bf0a07fe3b2fac32641521629775c9a"
+  },
+  "output": {
+    "path": "Assets/Resources/Art/MapDesignAdditions/LighthouseGateEastAscentV1.png",
+    "dimensions": [
+      650,
+      248
+    ],
+    "sha256": "a30c88c81e965d8215aa7a3a5469c8a0ce724d3fb4923be56dcf3b8636c85c62"
+  },
+  "import": "DesignPackArtAdditionsImporter.ImportLighthouseGateEastAscent trims the transparent matte, resamples the longest cutout edge to 648 pixels, and adds a one-pixel transparent border. Point filtering and a bottom-center 16 PPU pivot. At runtime the high landing is registered over the main stair rest deck and its lower fascia is omitted at the overlap.",
+  "prompt": "Use case: stylized-concept. Create one new independent RGBA pixel-art game sprite for the eastern half-flight of the Three Seal Gate staircase in our original 2D Unity title Mist Isle. First reference is the existing grand central stair; use its precise cool pearl-gray limestone, cool blue-gray shadowed risers, chiselled blocks, low square coping and lightly mossy mortar. Second reference is our already drawn west plaza stair, only for side-oriented top-down projection, stone edge thickness and where walkable landings end. Third reference is our M04 lighthouse blueprint for the white ruins aesthetic. The new asset is a single short oblique stair extension, the switchback from the grassy east shoulder toward the raised middle rest landing of the main stair. In the canvas the OPEN LEFT end is higher and farther up the image than the OPEN RIGHT end. The treads ascend from lower right toward upper left. It must be a broad diagonally placed side stair running left-to-right, NOT a vertically oriented front-facing grand staircase. Precise silhouette: a wide length about 2.2 to 2.6 times the sprite height including its front wall, left endpoint surface about 25–30 percent of total sprite height higher on the canvas than the right endpoint, exactly 4 short substantial stone rises (do not add a long stair). At the left edge the top landing is level, old large quadrangular ashlar, matched to the middle flat landing of the first reference and open side-on all the way to the left border, no lip across it. At the lower-right edge a flat long landing is open through its right edge and gently spreads into the walkway, with slightly crooked weathered stones. Low rails along both sides, no rails across either open approach; have both rails fade out short of the left landing so the stairs can fit into an existing side opening. Near face shows a continuous mortared wall bearing directly below the treads of the same stone, small realistic ledge shadows and a little moss on the lower right outer stone. Faded gray-white limestone and muted slate risers matching the main stairs, no broad purple tints, no golden insert line. Local hand-painted pixel clusters, sharp stone contours, top-down 3/4 ortho camera, no perspective vanishing point or depth blur, light from upper left. Fully isolated on truly transparent background with several pixels of clearance all around. No backdrop, terrain beyond the edges of the actual staircase, no pillars, architecture, gate, vegetation above the rails, props, light effects, text, shadows detached from the object, UI, fake checkerboard, or multiple objects. This sprite will fit the existing main staircase at its middle landing."
+}

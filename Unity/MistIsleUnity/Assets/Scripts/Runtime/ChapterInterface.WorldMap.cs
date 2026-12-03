@@ -858,8 +858,11 @@ namespace MistIsle.Runtime
             int seals = Session.LighthouseInsertedSeals;
             bool doorOpen = Session.World.IsFieldOpen(DesignPackLighthouseGeometry.Gate);
             if (seals > 0 || Session.Progress.storyFlags.Contains(DesignPackLighthouseGeometry.SouthEntry))
+            {
+                DrawChartPath(mapRect, bounds, bounds.min, DesignPackLighthouseGeometry.GateEastAscent, surveyed);
                 DrawChartPath(mapRect, bounds, bounds.min, DesignPackLighthouseGeometry.GateApproach,
                     seals == 3 ? new Color(.98f, .79f, .45f) : surveyed);
+            }
             if (DesignPackCatalog.TryGetInteraction(DesignPackLighthouseGeometry.Plaza, out var plaza))
                 DrawNamedPin(mapRect, bounds, plaza.Position, "共鸣广场 · " + seals + "/3", surveyed, 15f);
             if (DesignPackCatalog.TryGetInteraction(DesignPackLighthouseGeometry.Gate, out var gate))

@@ -246,6 +246,7 @@ namespace MistIsle.Editor
             GateChannels("lit");
             camera.orthographicSize = 8f;
             Shot("resonance-north-steps", new Vector2(40f, 44.05f));
+            Shot("seal-switchback-and-midway-landing", new Vector2(44.25f, 44.88f));
             Shot("seal-door-closed", new Vector2(40, 49.9f));
             layout.OpenField("M04_THREE_SEAL_GATE");
             layout.SetActorVisible("lighthouse-warden", true);

@@ -146,20 +146,7 @@ namespace MistIsle.World
 
             void Part(string name, Rect portion)
             {
-                Rect textureRect = new Rect(pixels.position + portion.position, portion.size);
-                var art = Sprite.Create(source.texture, textureRect, Vector2.zero, ppu, 0, SpriteMeshType.FullRect);
-                art.name = name;
-                scene.TrackAsset(art);
-
-                var child = new GameObject(name, typeof(SpriteRenderer));
-                child.transform.SetParent(original, false);
-                child.transform.localPosition = (portion.position - source.pivot) / ppu;
-                var renderer = child.GetComponent<SpriteRenderer>();
-                renderer.sprite = art;
-                renderer.sharedMaterial = terrace.sharedMaterial;
-                renderer.color = terrace.color;
-                renderer.sortingLayerID = terrace.sortingLayerID;
-                renderer.sortingOrder = terrace.sortingOrder;
+                scene.KeepSpriteSection(terrace, name, portion);
             }
         }
 
@@ -184,8 +171,9 @@ namespace MistIsle.World
             Place(stage, spriteLit, "East lighthouse gate parapet on the cliff shoulder", "LighthouseEastParapetV1",
                 new Rect(42.71f, 47.49f, 5.27f, 2.72f), PaleStone, GateTerraceOrder - 1).flipX = true;
 
-            Place(stage, spriteLit, "Main processional flight to the lighthouse seal gate", "NorthSealProcessionalStairsV1",
+            var mainFlight = Place(stage, spriteLit, "Main processional flight to the lighthouse seal gate", "NorthSealProcessionalStairsV1",
                 new Rect(36.34f, 42.79f, 7.32f, 6.00f), PaleStone, GateTerraceOrder + 1);
+            DesignPackLighthouseGateApproach.Build(scene, spriteLit, mainFlight, GateTerraceOrder);
             Place(stage, spriteLit, "Upper walking stair through the Three Seal arch", "TidewindRuinedStoneStairV1",
                 new Rect(37.07f, 48.60f, 5.86f, 3.25f), VeinedStone, GateTerraceOrder);
 

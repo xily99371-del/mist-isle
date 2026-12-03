@@ -119,7 +119,7 @@ namespace MistIsle.Runtime
                 float along = Mathf.Clamp01(Vector2.Dot(local - inner, path) / path.sqrMagnitude);
                 recovery = inner + along * path;
             }
-            else return;
+            else if (roomId != "lighthouse-0" || !DesignPackLighthouseGeometry.TryRecoverGateStairFoot(local, out recovery)) return;
 
             if (TrySafeMapPosition(roomId, origin + recovery, out point)) PlaceTravelerFoot(point);
         }

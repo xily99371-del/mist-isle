@@ -305,7 +305,7 @@ namespace MistIsle.World
                 new Vector2(48.75f, 16.85f), new Vector2(20.1f, 24.75f), new Vector2(25.3f, 26f), new Vector2(55, 24.65f),
                 new Vector2(13, 31.75f), new Vector2(20.35f, 32.56f), new Vector2(28.99f, 36.78f), new Vector2(45.28f, 36.28f),
                 new Vector2(67.1f, 36.45f), new Vector2(13.9f, 40.95f), new Vector2(24.9f, 41.6f), new Vector2(31.7f, 45.85f),
-                new Vector2(47.5f, 46.15f), new Vector2(62.65f, 47.1f), new Vector2(23.3f, 52), new Vector2(30.1f, 51.4f),
+                new Vector2(49.75f, 46.18f), new Vector2(62.65f, 47.1f), new Vector2(23.3f, 52), new Vector2(30.1f, 51.4f),
                 new Vector2(49, 51.35f), new Vector2(65, 51.7f), new Vector2(30.4f, 60.4f), new Vector2(48.7f, 60.66f) };
             foreach (Vector2 p in flowerBanks)
             {
@@ -357,6 +357,25 @@ namespace MistIsle.World
             var edge = host.gameObject.AddComponent<EdgeCollider2D>();
             edge.points = points;
             edge.edgeRadius = .065f;
+        }
+
+        internal void KeepSpriteSection(SpriteRenderer original, string name, Rect portion)
+        {
+            Sprite source = original.sprite;
+            float ppu = source.pixelsPerUnit;
+            var rectangle = new Rect(source.rect.position + portion.position, portion.size);
+            var section = Sprite.Create(source.texture, rectangle, Vector2.zero, ppu, 0, SpriteMeshType.FullRect);
+            section.name = name;
+            TrackAsset(section);
+
+            Transform child = Child(original.transform, name);
+            child.localPosition = (portion.position - source.pivot) / ppu;
+            var renderer = child.gameObject.AddComponent<SpriteRenderer>();
+            renderer.sprite = section;
+            renderer.sharedMaterial = original.sharedMaterial;
+            renderer.color = original.color;
+            renderer.sortingLayerID = original.sortingLayerID;
+            renderer.sortingOrder = original.sortingOrder;
         }
 
         internal SpriteRenderer AddArch(string name, Vector2 point, float height)

@@ -737,10 +737,13 @@ namespace MistIsle.World
                 map = data;
                 // Both shoreline harvests have authored footing. A generated approach would carve into their banks.
                 terrainNodes = data.Nodes.Where(node => node.Id != "M03_TIDE_KELP" && node.Id != DesignPackRuinsGeometry.BackwaterCoral).ToArray();
-                Vector2[][] routes = map.Id == "M01"
-                    ? map.Routes.Where(route => !DesignPackTidewindGeometry.IsLookoutSketch(route))
-                        .Append(DesignPackTidewindGeometry.LookoutPath).Append(DesignPackTidewindGeometry.LookoutEastLoop).ToArray()
-                    : map.Routes;
+                Vector2[][] routes = map.Id switch
+                {
+                    "M01" => map.Routes.Where(route => !DesignPackTidewindGeometry.IsLookoutSketch(route))
+                        .Append(DesignPackTidewindGeometry.LookoutPath).Append(DesignPackTidewindGeometry.LookoutEastLoop).ToArray(),
+                    "M04" => map.Routes.Select(DesignPackLighthouseGeometry.DressTerrainRoute).ToArray(),
+                    _ => map.Routes
+                };
                 corridors.AddRange(routes);
                 foreach (var node in terrainNodes)
                 {
@@ -799,6 +802,7 @@ namespace MistIsle.World
                 if (map.Id == "M04")
                 {
                     corridors.Add(DesignPackLighthouseGeometry.GateAscent);
+                    corridors.Add(DesignPackLighthouseGeometry.GateEastAscent);
                     corridors.Add(DesignPackLighthouseGeometry.WestCloisterTrail);
                     corridors.Add(DesignPackLighthouseGeometry.ReturnTrail);
                 }
