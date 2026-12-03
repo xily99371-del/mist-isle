@@ -2,7 +2,7 @@
 
 目标：第一章完整版，18–24 个可收集形态、四枚封印、观测者终局与初始伙伴超进化；60–90 分钟为尚待实际游玩验证的目标。
 
-当前分支为 **unity/design-pack-world**。本地 **0.4.80** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.80/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.80-20261203.zip`。完整地图包和第一章仍待逐区制作及验收。
+当前分支为 **unity/design-pack-world**。本地 **0.4.81** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.81/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.81-20261203.zip`。完整地图包和第一章仍待逐区制作及验收。
 
 ## 已接入的内容
 
@@ -43,6 +43,12 @@
 Unity 独立产品名与 persistentDataPath，**本轮仍为schema 4 / mapContentVersion 1**，原美术与既有迁移档保留。支持schema1/2/3迁移，保留队伍、寄存、封印、背包和开场进度；旧18房绝对坐标切到相应新图安全入口。迁移前原文件另存内容寻址 `.before-map-v1.*.history`，不被后续自动存档备份轮换抹去。当前格式保存采集刷新时刻、故事交接、到访图和一次性宝箱；中断的成功剧情可重播而不重复奖励。超额伙伴转寄存、坏档备份回退、未来版本拒读及新旅程归档继续保留。
 
 原 C/raylib v3.0.1 源码、发行文件与二进制旧档保持隔离。所有新内容均在 Unity/MistIsleUnity；当前工作分支unity/design-pack-world继承开场返工分支，未经用户另行授权不合并main。
+
+## 0.4.81 共鸣广场三印嵌纹
+
+- 广场圆印采用石面镶嵌和黄铜刻槽。森、潮、晶归位时依次点亮各自的绿、蓝、紫纹样。旅人可走过圆印并查看已插进度。
+- 第三印把脉冲沿北侧通门槽送上石阶。北阶亮起后可以到门前按 E 开启三印之门。
+- 已插印的旧档直接恢复对应亮纹和踏面嵌件。新圆印和三组亮纹各有原始图、对位和导入记录。
 
 ## 0.4.80 灯塔西回廊接共鸣广场
 

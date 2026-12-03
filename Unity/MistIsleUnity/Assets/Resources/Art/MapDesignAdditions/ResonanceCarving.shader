@@ -5,7 +5,6 @@ Shader "MistIsle/Lighthouse Resonance Carving"
         _Stone("Original authored carving", 2D) = "white" {}
         _Recolor("Map original relief luminance to mineral color", Range(0,1)) = 0
         _Circular("Soften the circular mesh contour", Float) = 0
-        _PavingBlend("Set relief into weathered limestone", Range(0,1)) = 0
         _Emission("Local awakened carving light", Range(0,1)) = 0
     }
     SubShader
@@ -36,7 +35,6 @@ Shader "MistIsle/Lighthouse Resonance Carving"
             CBUFFER_START(UnityPerMaterial)
                 half _Recolor;
                 half _Circular;
-                half _PavingBlend;
                 half _Emission;
             CBUFFER_END
 
@@ -59,10 +57,6 @@ Shader "MistIsle/Lighthouse Resonance Carving"
                 // Re-map luminance rather than multiply cyan/violet by original gold.
                 half3 mineral = input.color.rgb * (.19 + relief * 1.13);
                 half3 albedo = lerp(original.rgb * input.color.rgb, mineral, _Recolor);
-                half gold = saturate((original.r - original.b) * 3 + (original.g - original.b) * 1.5);
-                half3 limestone = half3(.67, .68, .71) * (.95 + luminance * .10);
-                half3 settled = lerp(limestone, original.rgb * half3(.84, .87, .92), .25 + gold * .29);
-                albedo = lerp(albedo, settled, _PavingBlend);
                 half radial = length((input.contour - .5) * 2);
                 half edge = lerp(1, 1 - smoothstep(.958, 1, radial), _Circular);
                 half alpha = original.a * input.color.a * edge;

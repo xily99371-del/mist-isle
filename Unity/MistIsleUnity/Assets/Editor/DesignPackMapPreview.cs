@@ -215,13 +215,13 @@ namespace MistIsle.Editor
             Shot("resonance-west-route-to-sockets", new Vector2(34.9f, 35.8f));
             Shot("east-headland", new Vector2(65.4f, 48.55f));
             Shot("east-lookout", new Vector2(62.65f, 42.48f));
-            Shot("resonance-plaza", new Vector2(40, 37.1f));
-            lighthouse.SetInsertedSeals(1);
-            Shot("resonance-forest-placed", new Vector2(40, 37.1f));
-            lighthouse.SetInsertedSeals(2);
-            Shot("resonance-tide-placed", new Vector2(40, 37.1f));
-            lighthouse.SetInsertedSeals(3);
-            Shot("resonance-plaza-complete", new Vector2(40, 37.1f));
+            SealState(0, "resonance-plaza");
+            GateChannels("dormant");
+            SealState(1, "resonance-forest-placed");
+            SealState(2, "resonance-tide-placed");
+            SealState(3, "resonance-plaza-complete");
+            GateChannels("lit");
+            camera.orthographicSize = 8f;
             Shot("resonance-north-steps", new Vector2(40f, 44.05f));
             Shot("seal-door-closed", new Vector2(40, 49.9f));
             layout.OpenField("M04_THREE_SEAL_GATE");
@@ -253,6 +253,22 @@ namespace MistIsle.Editor
             Shot("east-return-upper-join", new Vector2(58.2f, 43.45f));
             Shot("east-return-lookout-fork", new Vector2(58.3f, 38.75f));
             Shot("east-return-lower-stair", new Vector2(52.2f, 31.35f));
+
+            void SealState(int count, string overview)
+            {
+                lighthouse.SetInsertedSeals(count);
+                camera.orthographicSize = 8f;
+                Shot(overview, new Vector2(40, 37.1f));
+                camera.orthographicSize = 5.6f;
+                Shot("seal-inlay-" + count, new Vector2(40f, 36.4f));
+            }
+
+            void GateChannels(string state)
+            {
+                camera.orthographicSize = 5.6f;
+                Shot("seal-gate-floor-" + state, new Vector2(39.5f, 39.1f));
+                Shot("seal-gate-stairs-" + state, new Vector2(40f, 45.35f));
+            }
         }
 
         private static void CaptureGlowglade(Camera camera, CoastalWorldLayout layout, GameObject root, string directory)

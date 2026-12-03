@@ -33,7 +33,6 @@ namespace MistIsle.World
             var shaft = new Slice(column, new Rect(0, .209f, 1, .657f));
             var capital = new Slice(column, new Rect(0, 0, 1, .228f));
 
-            BuildInlaidKnot(scene, crests[1], shader, owned);
             var active = new GameObject[3];
             for (int i = 0; i < active.Length; ++i)
             {
@@ -77,17 +76,6 @@ namespace MistIsle.World
             var contact = new DesignPackSurfaceMesh();
             contact.Disc(p + new Vector2(.06f, -.21f), new Vector2(1.14f, .43f), new Color(.13f, .15f, .22f, .29f));
             scene.Draw(scene.StageRoot, "Ground contact beneath resonance pillar " + index, contact, 13, FloorOrder + 2);
-        }
-
-        private static void BuildInlaidKnot(DesignPackLighthouseScene scene, Slice knot, Shader shader,
-            List<UnityEngine.Object> owned)
-        {
-            var material = ArtMaterial(knot.Source, shader, "Weathered knot set into the plaza paving", 0, true, 0, owned);
-            material.SetFloat("_PavingBlend", 1);
-            var centre = new Vector2(40, 35.55f);
-            var host = Child(scene.StageRoot, "Authored interwoven three-seal floor mosaic");
-            Part(host, "Original three-current relief inset in limestone", knot, centre - Vector2.up * 1.39f,
-                new Vector2(4.95f, 2.78f), material, FloorOrder + 3, Color.white, true, owned);
         }
 
         private static Material ArtMaterial(Sprite source, Shader shader, string name, float recolor,

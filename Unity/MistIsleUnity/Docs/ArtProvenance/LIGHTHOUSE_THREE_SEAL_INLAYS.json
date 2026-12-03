@@ -1,0 +1,148 @@
+{
+    "date":  "2026-12-03",
+    "generator":  "Built-in image_gen.imagegen (RGBA)",
+    "references":  [
+                       "Docs/MapDesignSource/v01/01_Maps/M04_LighthouseCourtyard/Blueprint.png",
+                       "Assets/Resources/Art/MapDesignAdditions/LighthouseResonanceTerraceV1.png",
+                       "Assets/Resources/Art/MapDesignAdditions/NorthSealProcessionalStairsV1.png"
+                   ],
+    "sourceSheets":  [
+                         {
+                             "sha256":  "CBD8DB61DE8D300D78AA9B41E6BA950F5B84F041DD2727A45A2FCBDC794000F7",
+                             "generated":  "exec-aa7a03c7-cd3e-4291-a5b8-e7312d8fceb0.png",
+                             "brief":  "A low, weathered stone medallion with aged brass inlays, projected at the same top-down RPG angle as the M04 plaza paving.",
+                             "file":  "Assets/Art/MapDesignAdditions/Source/LighthouseSealMosaicV1-source.png",
+                             "role":  "Original stone and brass medallion"
+                         },
+                         {
+                             "sha256":  "AAF727394631E902153474BE717FBAC54E47EEC7D008976EF1437C90ACF73A42",
+                             "generated":  "exec-2c92cae0-df1d-41e7-a108-0e5aec705340.png",
+                             "brief":  "Three separate pixel-art inlay motifs for forest, tide, and crystal, with distinct silhouettes and edges suitable for transparent overlays.",
+                             "file":  "Assets/Art/MapDesignAdditions/Source/LighthouseSealSymbolsV1-source.png",
+                             "role":  "Original forest, tide and crystal tesserae"
+                         },
+                         {
+                             "sha256":  "5AC5130772BFBFD8A574DB148D816E9BD3AA43CC441C8825FF7DA8795FD89099",
+                             "generated":  "exec-a1fa35d1-ea21-4c96-9811-aacabd144319.png",
+                             "brief":  "A matching set of aged brass channels and small stair inlay fixtures for the three-seal route and the north stair treads.",
+                             "file":  "Assets/Art/MapDesignAdditions/Source/LighthouseSealMetalworkV1-source.png",
+                             "role":  "Original aged brass channel and step inlay"
+                         }
+                     ],
+    "atlasAssembly":  "Source cutouts are placed on registered transparent canvases. Brass strips are oriented at the authored Unity paths, and their stone marks and motifs are composited in dormant and energized grades. Bright layers share the same pivots and footprint as their dormant counterparts.",
+    "motifCenters":  [
+                         [
+                             39.04,
+                             35.2
+                         ],
+                         [
+                             40,
+                             36.22
+                         ],
+                         [
+                             40.97,
+                             35.2
+                         ]
+                     ],
+    "stairSourceRows":  [
+                            35,
+                            55,
+                            77,
+                            98,
+                            121,
+                            144,
+                            168,
+                            207,
+                            233,
+                            261,
+                            279,
+                            295,
+                            312,
+                            329,
+                            346,
+                            363,
+                            380,
+                            397,
+                            414,
+                            432,
+                            449,
+                            467
+                        ],
+    "registeredGroups":  [
+                             {
+                                 "outputs":  [
+                                                 {
+                                                     "sprite":  "Assets/Resources/Art/MapDesignAdditions/LighthouseSealInlayBaseV1.png",
+                                                     "sha256":  "188F63070D6695A1AEDD44F4426DE1F223F76EE9DE7B5B8D6797DF1F15F89C83"
+                                                 },
+                                                 {
+                                                     "sprite":  "Assets/Resources/Art/MapDesignAdditions/LighthouseSealInlayForestV1.png",
+                                                     "sha256":  "814CB29A566FEA25824AB829FB3063C58821B28C392936B6EFA61DD27FB7317B"
+                                                 },
+                                                 {
+                                                     "sprite":  "Assets/Resources/Art/MapDesignAdditions/LighthouseSealInlayTideV1.png",
+                                                     "sha256":  "B1714694BC0FE997D33D400A9B1E54B3DFD33BFBA733436CCC44AFB9DEF61DC9"
+                                                 },
+                                                 {
+                                                     "sprite":  "Assets/Resources/Art/MapDesignAdditions/LighthouseSealInlayCrystalV1.png",
+                                                     "sha256":  "250C132BEC1E4C609B5E624318AF92E073557ECEBE6865E59DB75711D92CFEA0"
+                                                 }
+                                             ],
+                                 "rect":  [
+                                              35.4,
+                                              33.86,
+                                              9.2,
+                                              7.74
+                                          ],
+                                 "pixels":  [
+                                                552,
+                                                464
+                                            ]
+                             },
+                             {
+                                 "outputs":  [
+                                                 {
+                                                     "sprite":  "Assets/Resources/Art/MapDesignAdditions/LighthouseSealGateFloorBaseV1.png",
+                                                     "sha256":  "D56F010D7180289420FCA519D4723015A18B5F315D32E3449F4556E82545B48B"
+                                                 },
+                                                 {
+                                                     "sprite":  "Assets/Resources/Art/MapDesignAdditions/LighthouseSealGateFloorLitV1.png",
+                                                     "sha256":  "1503033B70751738B0A4724E44F086D688ADC4A571E450812923403D297E5D94"
+                                                 }
+                                             ],
+                                 "rect":  [
+                                              37.94,
+                                              35.38,
+                                              2.78,
+                                              7.54
+                                          ],
+                                 "pixels":  [
+                                                167,
+                                                452
+                                            ]
+                             },
+                             {
+                                 "outputs":  [
+                                                 {
+                                                     "sprite":  "Assets/Resources/Art/MapDesignAdditions/LighthouseSealGateStairsBaseV1.png",
+                                                     "sha256":  "EF4151A2152B4187F0811FF5C36C815E95FBCFF245BD8B5032BC02CE1FE7A12F"
+                                                 },
+                                                 {
+                                                     "sprite":  "Assets/Resources/Art/MapDesignAdditions/LighthouseSealGateStairsLitV1.png",
+                                                     "sha256":  "23D3FD7A0586D8F265081503D90D2E7F3A53E8663D30ECF9883C701C21A7DF8B"
+                                                 }
+                                             ],
+                                 "rect":  [
+                                              39.68,
+                                              42.84,
+                                              0.64,
+                                              5.59
+                                          ],
+                                 "pixels":  [
+                                                38,
+                                                335
+                                            ]
+                             }
+                         ],
+    "import":  "Full Rect, 16 PPU, bottom-center pivot, point filtering, no mipmaps or compression. Group Rects are in M04 local coordinates."
+}

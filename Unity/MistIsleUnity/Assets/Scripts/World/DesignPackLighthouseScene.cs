@@ -246,7 +246,7 @@ namespace MistIsle.World
 
             var pillars = DesignPackLighthouseResonance.Build(this, spriteLit, materialsAndMeshes, SealColors);
             Array.Copy(pillars, sealLights, sealLights.Length);
-            sealCircuit = DesignPackLighthouseSealCircuit.Build(this, SealColors);
+            sealCircuit = DesignPackLighthouseSealCircuit.Build(this, spriteLit, SealColors);
         }
 
         private Transform DoorLeaf(string name, float x, float width)

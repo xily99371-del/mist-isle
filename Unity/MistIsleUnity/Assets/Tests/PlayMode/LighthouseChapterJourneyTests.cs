@@ -125,17 +125,13 @@ namespace MistIsle.Tests
         public IEnumerator TheWalkFromHalfwayCampThroughTheThreeSealRitualAndGateSurvivesRestarts()
         {
             const string movingLight = "Ritual light moving along the grooves";
-            string[] branches = { "Forest seal lit circuit", "Tide seal lit circuit", "Crystal seal lit circuit" };
             Transform Circuit() => stage.transform.Find("M04 seal circuit");
             WorldInteraction Interaction(string id) => session.World.Interactions.Single(item => item.Id == id);
             void CheckSeals(int inserted)
             {
-                for (int index = 0; index < branches.Length; index++)
-                {
+                for (int index = 0; index < 3; index++)
                     Assert.That(stage.transform.Find("Placed seal " + index).gameObject.activeSelf, Is.EqualTo(index < inserted));
-                    Assert.That(Circuit().Find(branches[index]).gameObject.activeSelf, Is.EqualTo(index < inserted));
-                }
-                Assert.That(Circuit().Find("Three-seal gate lit approach").gameObject.activeSelf, Is.EqualTo(inserted == 3));
+                CheckSealInlays(Circuit(), inserted);
             }
 
             Assert.That(stage.BeaconRelit, Is.False);
@@ -193,9 +189,16 @@ namespace MistIsle.Tests
             Assert.That(session.Inventory.GetCount("unlit-wick"), Is.Zero);
             yield return TapNearby(Plaza);
             CheckSeals(3);
-            Assert.That(Circuit().Find(movingLight).gameObject.activeSelf, Is.True, "The third seal must send a live pulse to the approach.");
+            var lastPulse = Circuit().Find(movingLight).GetComponent<Light2D>();
+            Assert.That(lastPulse.isActiveAndEnabled, Is.True, "The third seal must send a live pulse to the approach.");
+            Assert.That(lastPulse.transform.localPosition.y, Is.LessThan(40f), "The pulse should start on the plaza.");
             Assert.That(Interaction(Gate).Prompt, Does.Contain("回应三印之门"));
             Assert.That(session.World.IsFieldOpen(Gate), Is.False, "Lighting the approach must leave the door shut until the traveler responds.");
+            float deadline = Time.realtimeSinceStartup + 6f;
+            while (lastPulse.isActiveAndEnabled && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(lastPulse.isActiveAndEnabled, Is.False);
+            Assert.That(Vector2.Distance(lastPulse.transform.localPosition, new Vector2(40f, 48.18f)), Is.LessThan(.04f),
+                "The final pulse should finish on the last marked tread at the door.");
             yield return OpeningTestDriver.FinishDialogue(session);
             Assert.That(session.Inventory.GetCount("unlit-wick"), Is.EqualTo(1));
             yield return Restart();
@@ -207,12 +210,14 @@ namespace MistIsle.Tests
             yield return OpeningTestDriver.FinishDialogue(session);
             Assert.That(session.Inventory.GetCount("unlit-wick"), Is.EqualTo(1),
                 "Revisiting the completed altar duplicated the quest item.");
+            Assert.That(session.Progress.storyFlags.Count(flag => flag == "lighthouse:unlit-wick-recovered"), Is.EqualTo(1));
 
             yield return WalkLocal(new Vector2(38.55f, 34.1f), new Vector2(38.55f, 40f),
                 new Vector2(40f, 42f), new Vector2(40f, 46.95f));
             yield return PressNorth();
             float gateFoot = session.PlayerTransform.position.y - LighthousePoint(Vector2.zero).y;
             Assert.That(gateFoot, Is.InRange(47.55f, 48.4f), "The closed three-seal gate must stop actual feet.");
+            Assert.That(session.World.IsFieldOpen(Gate) || stage.IsGateOpening, Is.False);
             yield return TapNearby(Gate);
             Assert.That(stage.IsGateOpening, Is.True);
             Assert.That(IsSolid(new Vector2(40, 49)), Is.True);
@@ -693,6 +698,7 @@ namespace MistIsle.Tests
             Assert.That(session.World.IsFieldOpen(Return), Is.True);
             Assert.That(stage.BeaconRelit && session.World.IsFieldOpen(SummitThreshold), Is.True,
                 "An older completed save must restore the summit and relight the tower using its existing completion state.");
+            CheckSealInlays(stage.transform.Find("M04 seal circuit"), 3);
             Assert.That(session.Progress.storyFlags, Does.Contain(EastLookout));
             Assert.That(session.Progress.openedChestIds, Does.Contain(EastCache));
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(previousPollen + 3));
@@ -823,6 +829,40 @@ namespace MistIsle.Tests
             Assert.That(session.DialogueText, Does.Contain("西廊").And.Contain("三次呼叫"));
             yield return OpeningTestDriver.FinishDialogue(session);
             Assert.That(session.Progress.storyFlags, Does.Contain("chapter:reply-sent"));
+        }
+
+        private static void CheckSealInlays(Transform circuit, int inserted)
+        {
+            var renderers = circuit.GetComponentsInChildren<SpriteRenderer>(true);
+            Assert.That(renderers, Has.Length.EqualTo(8), "Each part of the seal mechanism must have its own artwork.");
+            var layers = renderers.ToDictionary(renderer => renderer.sprite.name);
+            CheckGroup(new Rect(35.40f, 33.86f, 9.20f, 7.74f), ("InlayBase", true),
+                ("InlayForest", inserted >= 1), ("InlayTide", inserted >= 2), ("InlayCrystal", inserted >= 3));
+            CheckGroup(new Rect(37.94f, 35.38f, 2.78f, 7.54f), ("GateFloorBase", true), ("GateFloorLit", inserted == 3));
+            CheckGroup(new Rect(39.68f, 42.84f, .64f, 5.59f), ("GateStairsBase", true), ("GateStairsLit", inserted == 3));
+
+            void CheckGroup(Rect footprint, params (string key, bool visible)[] group)
+            {
+                var foundation = layers["LighthouseSeal" + group[0].key + "V1"];
+                foreach (var (key, visible) in group)
+                {
+                    string asset = "LighthouseSeal" + key + "V1";
+                    var layer = layers[asset];
+                    Assert.That(layer.sprite, Is.EqualTo(Resources.Load<Sprite>("Art/MapDesignAdditions/" + asset)), asset);
+                    Assert.That(layer.enabled && layer.gameObject.activeInHierarchy, Is.EqualTo(visible), asset);
+                    var texture = layer.sprite.texture;
+                    Assert.That(UnityEngine.Experimental.Rendering.GraphicsFormatUtility.HasAlphaChannel(texture.graphicsFormat),
+                        Is.True, asset + " must retain its transparent background.");
+                    Assert.That(texture.filterMode, Is.EqualTo(FilterMode.Point), asset);
+                    Assert.That(layer.sprite.rect, Is.EqualTo(foundation.sprite.rect), asset + " must share the base canvas.");
+                    Assert.That(layer.sprite.pivot, Is.EqualTo(foundation.sprite.pivot), asset);
+                    if (layer != foundation)
+                        Assert.That(layer.sortingOrder, Is.GreaterThan(foundation.sortingOrder), asset);
+                    if (!visible) continue;
+                    Assert.That(Vector2.Distance(layer.bounds.center, LighthousePoint(footprint.center)), Is.LessThan(.01f), asset);
+                    Assert.That(Vector2.Distance(layer.bounds.size, footprint.size), Is.LessThan(.01f), asset);
+                }
+            }
         }
 
         private IEnumerator PressNorth() => PressDirection(Vector2.up, 1.3f);
