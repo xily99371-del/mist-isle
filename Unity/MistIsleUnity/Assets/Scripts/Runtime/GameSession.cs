@@ -66,6 +66,8 @@ namespace MistIsle.Runtime
             RefreshLighthouseProgress();
             CreatePlayer();
             lighthouse.WatchTraveler(motor.transform);
+            GetComponentInChildren<DesignPackCampEastTrail>(true)?.WatchTraveler(motor.transform,
+                () => Panel == GamePanel.Explore && Progress.roomId == "camp-0");
             GetComponentInChildren<DesignPackWorldConsequences>(true)?.WatchGuardian(motor.transform,
                 World.GetActor(DesignPackForestGeometry.Guardian), () => Panel == GamePanel.Explore && Progress.roomId == "glowglade-0");
             GetComponentInChildren<DesignPackRuinsComposition>(true)?.WatchTideShallows(motor.transform,

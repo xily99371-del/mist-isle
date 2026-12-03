@@ -310,6 +310,94 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator CampEastGateRestoresTheSavedApronAndBothReturnsAndOnlyFadesItsNearPostDuringExploration()
+        {
+            const string camp = "camp-0", coast = "coast-0";
+            var outgoing = DesignPackCatalog.GetExit(camp, coast);
+            var incoming = DesignPackCatalog.GetExit(coast, camp);
+            var savedApron = Local(camp, 60.916f, 24.204f);
+            // The .84 save records the boundary contact; arrival puts the capsule clear of the trigger.
+            var recordedDeparture = Local(camp, 61.808f, 24.151934f);
+            var rememberedReturn = Local(camp, 61.64f, 24.151934f);
+
+            IEnumerator UsePairedExit(string target)
+            {
+                var door = session.World.Interactions.Single(value => value.Kind == "exit" && value.Id == target
+                    && session.World.GetRoomId(value.transform.position) == session.Progress.roomId);
+                var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+                yield return new WaitForSecondsRealtime(.25f);
+                Assert.That(sensor.Current, Is.SameAs(door));
+                Assert.That(sensor.TryInteractCurrent(), Is.True);
+                Assert.That(session.Progress.roomId, Is.EqualTo(target));
+            }
+
+            MovePlayer(savedApron);
+            session.Save(false);
+            yield return Restart();
+            Assert.That(session.Progress.roomId, Is.EqualTo(camp));
+            AssertAt(savedApron);
+            var threshold = root.GetComponentsInChildren<Transform>().Single(value => value.name == "Camp east trail threshold");
+            var near = threshold.Find("East gate near post").GetComponent<SpriteRenderer>();
+            var far = threshold.Find("East gate far post").GetComponent<SpriteRenderer>();
+            var beam = threshold.Find("East gate blue banner beam").GetComponent<SpriteRenderer>();
+            MovePlayer(Local(camp, 58.27f, 24.20f));
+            yield return null;
+            Assert.That(near.color.a, Is.EqualTo(.30f).Within(.01f));
+            Assert.That(far.color.a, Is.EqualTo(1f));
+            Assert.That(beam.color.a, Is.EqualTo(1f));
+            session.OpenParty();
+            yield return null;
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Party));
+            Assert.That(near.color.a, Is.EqualTo(1f));
+            session.ReturnFromParty();
+            yield return null;
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            Assert.That(near.color.a, Is.EqualTo(.30f).Within(.01f));
+
+            // Enter the coast without recording a camp departure, as on a save with no return memory.
+            Assert.That(session.ChangeRoom(coast, false), Is.True);
+            MovePlayer(outgoing.Spawn);
+            yield return null;
+            Assert.That(near.color.a, Is.EqualTo(1f));
+            Assert.That(session.Progress.mapReturnPoints.Any(value => value.roomId == camp), Is.False);
+            yield return UsePairedExit(camp);
+            AssertAt(incoming.Spawn);
+
+            yield return new WaitForSecondsRealtime(.8f);
+            var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+            var body = session.PlayerTransform.GetComponent<Rigidbody2D>();
+            const float walkSpeed = 4.2f;
+            const int stridesToRecordedContact = 12;
+            MovePlayer(recordedDeparture - Vector2.right * (stridesToRecordedContact * walkSpeed * Time.fixedDeltaTime));
+            motor.enabled = false;
+            try
+            {
+                for (int step = 0; step < stridesToRecordedContact + 2 && session.Progress.roomId == camp; step++)
+                {
+                    body.linearVelocity = Vector2.right * walkSpeed;
+                    yield return new WaitForFixedUpdate();
+                }
+            }
+            finally
+            {
+                body.linearVelocity = Vector2.zero;
+                motor.enabled = true;
+            }
+            Assert.That(session.Progress.roomId, Is.EqualTo(coast), "The east boundary should record the real leaving foot.");
+            yield return Restart();
+            Assert.That(session.Progress.roomId, Is.EqualTo(coast));
+            var memory = session.Progress.mapReturnPoints.Single(value => value.roomId == camp && value.sourceExitId == outgoing.SourceExitId);
+            Assert.That(Vector2.Distance(new Vector2(memory.localX, memory.localY), recordedDeparture - session.World.GetBounds(camp).min),
+                Is.LessThan(.01f));
+            yield return UsePairedExit(camp);
+            AssertAt(rememberedReturn);
+            Assert.That(session.PlayerTransform.GetComponent<TopDownPlayerMotor>().Facing, Is.EqualTo(incoming.Facing));
+            yield return new WaitForSecondsRealtime(.8f);
+            Assert.That(session.Progress.roomId, Is.EqualTo(camp));
+            AssertAt(rememberedReturn);
+        }
+
+        [UnityTest]
         public IEnumerator SeparateHubExitsReturnToTheirOwnLeavingPositionsAndKeepInwardFacing()
         {
             Assert.That(session.ChangeRoom("coast-0", false), Is.True);

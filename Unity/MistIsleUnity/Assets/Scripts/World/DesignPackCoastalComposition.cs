@@ -123,8 +123,10 @@ namespace MistIsle.World
                     if (paths[sx, sy]) weight += amount;
                 }
                 var cell = new Vector3Int(cellX, cellY, 0);
-                float wetness = Mathf.Clamp01(.5f + DesignPackCampLanding.WaterDepth(new Vector2(px, py)));
-                colors[y * texture.width + x] = new Color32((byte)Mathf.RoundToInt(255f * weight / Mathf.Max(.001f, total)),
+                var point = new Vector2(px, py);
+                float sand = DesignPackCampEastTrail.SandWeight(point, weight / Mathf.Max(.001f, total));
+                float wetness = Mathf.Clamp01(.5f + DesignPackCampLanding.WaterDepth(point));
+                colors[y * texture.width + x] = new Color32((byte)Mathf.RoundToInt(255f * sand),
                     (byte)Mathf.RoundToInt(255f * wetness), wadingCells[cellX, cellY] ? (byte)255 : (byte)0,
                     ground.HasTile(cell) ? (byte)255 : (byte)0);
             }

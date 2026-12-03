@@ -98,7 +98,10 @@ Shader "MistIsle/Coastal Camp Composition"
                 float sandCoverage=smoothstep(-.024,.024,edge);
                 grass*=lerp(half3(1,1,1),half3(1.055,1.01,.94),smoothstep(-.14,0,edge));
 
-                float wear=1-smoothstep(.63,1.02,length(court/float2(5.15,3.85)));
+                float plazaWear=1-smoothstep(.63,1.02,length(court/float2(5.15,3.85)));
+                float laneWear=smoothstep(46.4,50.3,p.x)*smoothstep(22.2,23.8,p.y)
+                    *(1-smoothstep(26.5,28.05,p.y))*.43;
+                float wear=max(plazaWear,laneWear);
                 float exposed=smoothstep(.43,.76,Noise(p*.77));
                 half3 cobbles=SAMPLE_TEXTURE2D(_CampPavingTex,sampler_CampPavingTex,frac(p*.96)).rgb;
                 half3 pressedSand=sand*half3(.92,.91,.88);

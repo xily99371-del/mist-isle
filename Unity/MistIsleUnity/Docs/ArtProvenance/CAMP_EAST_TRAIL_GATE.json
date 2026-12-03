@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-03",
+  "generator": "built-in image_gen.imagegen (RGBA)",
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M00_CoastalCamp/Blueprint.png",
+    "Assets/Resources/Art/MapDesignAdditions/CampEastTrailGateV1.png",
+    "Assets/Resources/Art/MapDesignAdditions/GuideYardWornPavingV1.png"
+  ],
+  "sourceSheets": [
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/CampEastTrailPostsV1-source.png",
+      "generatedFilename": "exec-8db1e620-e110-413a-ba9e-6d1689f1a6d0.png",
+      "sha256": "54F4EC0759ECA826E4EA1D2BD0981B4F4E8AF67132DC2FECC0F87BA5141288EE",
+      "size": [
+        2172,
+        724
+      ],
+      "brief": "Original independent carved pine posts with blue rope and stone foundations, near and far.",
+      "outputs": [
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/CampEastTrailNearPostV1.png",
+          "crop": [
+            392,
+            7,
+            196,
+            694
+          ],
+          "size": [
+            196,
+            694
+          ],
+          "sourceKnotsTopLeft": [
+            491,
+            151
+          ],
+          "sha256": "410FF7466B177412042E5CC94789F25F76D46CA7C7E002955C98B9BD6BF33ABE"
+        },
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/CampEastTrailFarPostV1.png",
+          "crop": [
+            1618,
+            74,
+            167,
+            627
+          ],
+          "size": [
+            167,
+            627
+          ],
+          "sourceKnotsTopLeft": [
+            1694,
+            215
+          ],
+          "sha256": "5B2587BC04CAA666ABB112FDE54FDC66B86DB2310F7D26D91823BD68A9611E52"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/CampEastTrailBannerBeamV1-source.png",
+      "generatedFilename": "exec-3eea8b23-2d98-4953-96af-b5a9d84ca5e3.png",
+      "sha256": "E71839B8DC69D6726B0569408D36AFFD87872310F9CF7F50E1BA726709D69160",
+      "size": [
+        1024,
+        1536
+      ],
+      "brief": "An independent diagonal timber beam carrying the original blue four-petal pennant with two end lashings.",
+      "outputs": [
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/CampEastTrailBannerBeamV1.png",
+          "crop": [
+            66,
+            95,
+            895,
+            1368
+          ],
+          "size": [
+            895,
+            1368
+          ],
+          "sourceKnotsTopLeft": [
+            [
+              179,
+              1305
+            ],
+            [
+              847,
+              223
+            ]
+          ],
+          "sha256": "8BED795A5EBB69FA03BF7BA5A6041FE8C8C681B76263A7C4C37EA57E3A40EB27"
+        }
+      ]
+    }
+  ],
+  "placement": {
+    "mapId": "M00",
+    "nearPostLocalRect": [
+      57.697118,
+      22.37,
+      1.090144,
+      3.86
+    ],
+    "farPostLocalRect": [
+      59.322105,
+      25.92,
+      0.862967,
+      3.24
+    ],
+    "beamPreRotationLocalRect": [
+      57.987396,
+      25.102395,
+      2.351947,
+      3.594931
+    ],
+    "beamRotationAroundBottomPivotDegrees": 5.647681,
+    "beamDepthSortY": 24.325,
+    "nearFoot": [
+      58.27,
+      22.55
+    ],
+    "farFoot": [
+      59.72,
+      26.1
+    ],
+    "nearKnot": [
+      58.247752,
+      25.429078
+    ],
+    "farKnot": [
+      59.714833,
+      28.431388
+    ]
+  },
+  "import": "Original RGBA crops only, independent Full Rect sprites, bottom-center pivots, point filtering, no mipmaps or compression."
+}

@@ -435,6 +435,35 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator CampEastGateKeepsSavedCrossingsOpenAndBlocksBothPostFeet()
+        {
+            var threshold = root.GetComponentsInChildren<Transform>().Single(value => value.name == "Camp east trail threshold");
+            var near = threshold.Find("East gate near post").GetComponent<SpriteRenderer>();
+            var far = threshold.Find("East gate far post").GetComponent<SpriteRenderer>();
+            var banner = threshold.Find("East gate blue banner beam").GetComponent<SpriteRenderer>();
+            var foundations = root.GetComponentsInChildren<BoxCollider2D>();
+            var nearFoot = foundations.Single(value => value.name == "Foundation-East trail waygate near foot");
+            var farFoot = foundations.Single(value => value.name == "Foundation-East trail waygate far foot");
+            var grounding = threshold.parent.GetComponentInChildren<DesignPackGrounding>();
+            Assert.That(grounding.RendererFor(nearFoot).enabled, Is.True);
+            Assert.That(grounding.RendererFor(farFoot).enabled, Is.True);
+            Assert.That(far.sortingOrder, Is.LessThan(banner.sortingOrder));
+            Assert.That(banner.sortingOrder, Is.LessThan(near.sortingOrder));
+            Assert.That(banner.sortingOrder, Is.LessThan(Mathf.RoundToInt(-24.2f * 100f)));
+            Assert.That(near.bounds.min.y, Is.EqualTo(nearFoot.bounds.min.y).Within(.01f));
+            Assert.That(far.bounds.min.y, Is.EqualTo(farFoot.bounds.min.y).Within(.01f));
+
+            var savedApron = new Vector2(60.916f, 24.204f);
+            var rememberedReturn = new Vector2(61.64f, 24.152f);
+            var authoredReturn = DesignPackCatalog.GetExit("coast-0", "camp-0").Spawn;
+            yield return ClearLeg(new Vector2(47.392f, 24.204f), savedApron);
+            yield return ClearLeg(rememberedReturn, authoredReturn);
+            yield return ClearLeg(authoredReturn, new Vector2(55.676f, 24.236f));
+            yield return SolidLeg(new Vector2(58.27f, 23.23f), new Vector2(58.27f, 22.15f), nearFoot);
+            yield return SolidLeg(new Vector2(59.72f, 25.10f), new Vector2(59.72f, 26.35f), farFoot);
+        }
+
+        [UnityTest]
         public IEnumerator CampfirePlazaKeepsItsActualTravelerRoutesAndNoticeReadingApproachOpen()
         {
             var sensor = body.gameObject.AddComponent<PlayerInteractionSensor>();

@@ -90,6 +90,9 @@ namespace MistIsle.Editor
                 Save(camera, 1600, 900, Path.Combine(directory, "M00-harbor-market-stair-and-wall-world-only.png"));
                 camera.transform.position = new Vector3(54.0f, 25.15f, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M00-east-trail-world-only.png"));
+                camera.orthographicSize = 4.65f;
+                camera.transform.position = new Vector3(55.7f, 25.35f, -10f);
+                Save(camera, 1600, 900, Path.Combine(directory, "M00-east-gate-world-only.png"));
                 camera.orthographicSize = 5.6f;
                 camera.transform.position = new Vector3(48.8f, 32.45f, -10f);
                 Save(camera, 1600, 900, Path.Combine(directory, "M00-guide-workyard-world-only.png"));
