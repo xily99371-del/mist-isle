@@ -173,6 +173,7 @@ namespace MistIsle.Runtime
         {
             try { Saves.ArchiveBeforeNewJourney(); }
             catch (Exception ex) { Notify("旧进度备份失败，已保留原存档：" + ex.Message); return; }
+            FinishDesignReveal();
             Progress = new WorldSaveData();
             Party = new PartyRoster();
             Inventory = new Inventory();
@@ -199,6 +200,7 @@ namespace MistIsle.Runtime
             if (!Saves.TryLoad(Catalog, out var loaded, out var message)) { Notify(message); return; }
             if (loaded.roster.Count == 0 && (loaded.openingStage <= 0 || loaded.openingStage > (int)OpeningStage.ChooseCompanion))
             { Notify("存档没有有效伙伴，原文件已保留。可选择新旅程并自动备份。 "); return; }
+            FinishDesignReveal();
             Progress = loaded;
             Storage = new CompanionStorage(loaded.storedRoster);
             Party = new PartyRoster();
@@ -225,12 +227,7 @@ namespace MistIsle.Runtime
 
         public void SetPanel(GamePanel panel)
         {
-            if (panel != GamePanel.Dialogue && finishDesignReveal != null)
-            {
-                finishDesignReveal();
-                finishDesignReveal = null;
-                follow?.ClearFocus();
-            }
+            if (panel != GamePanel.Dialogue) FinishDesignReveal();
             if (panel != GamePanel.Dialogue) EndGuardianIntroduction();
             if (panel != GamePanel.Campfire) activeWorkbench = null;
             if (Panel == GamePanel.Battle && panel != GamePanel.Battle && guardianBattleSprite != null)
@@ -463,19 +460,22 @@ namespace MistIsle.Runtime
             Battle = null;
             if (encounterId == DesignPackForestGeometry.Guardian && outcome != BattleOutcome.Victory)
                 RefreshForestPassages();
-            SetPanel(GamePanel.Explore);
-            if (outcome == BattleOutcome.Victory && kind == BattleKind.Guardian)
+            bool guardianVictory = outcome == BattleOutcome.Victory && kind == BattleKind.Guardian;
+            if (!guardianVictory) SetPanel(GamePanel.Explore);
+            if (guardianVictory)
             {
-                const string crossing = DesignPackRuinsGeometry.TwinSealCrossingGate;
-                bool crossingWasOpen = World.IsFieldOpen(crossing);
+                bool firstSeal = !Progress.seals.HasSeal(encounterId);
                 bool firstForestVictory = encounterId == DesignPackForestGeometry.Guardian
-                    && Progress.roomId == "glowglade-0" && !Progress.seals.HasSeal(encounterId);
+                    && Progress.roomId == "glowglade-0" && firstSeal;
+                bool secondRuinsSeal = firstSeal && Progress.roomId == "tidal-0"
+                    && ((encounterId == "crystal-warden" && Progress.seals.HasSeal("tidal-warden"))
+                        || (encounterId == "tidal-warden" && Progress.seals.HasSeal("crystal-warden")));
                 Progress.seals.RecordGuardianVictory(encounterId);
                 RefreshDesignWorldConsequences();
                 Inventory.Add("resonance-capsule", 3);
                 Inventory.Add("berry-treat", 2);
                 Inventory.Add(ShopCatalog.CurrencyItemId, 25);
-                ObserveDesignStory("after:" + encounterId, frameTwinBridge: !crossingWasOpen && World.IsFieldOpen(crossing),
+                ObserveDesignStory("after:" + encounterId, frameTwinBridge: secondRuinsSeal,
                     frameForestReturn: firstForestVictory);
             }
             else if (outcome == BattleOutcome.Victory && kind == BattleKind.FinalBoss)

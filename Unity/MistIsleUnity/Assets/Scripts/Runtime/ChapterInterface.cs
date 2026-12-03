@@ -44,6 +44,7 @@ namespace MistIsle.Runtime
             title = new GUIStyle(body) { fontSize = 62, fontStyle = FontStyle.Bold, normal = { textColor = new Color(.99f, .95f, .81f) } };
             accent = new GUIStyle(small) { normal = { textColor = paleInk } };
             dialogueBody = new GUIStyle(body) { fontSize = 23, normal = { textColor = paleInk } };
+            causewayCaption = new GUIStyle(dialogueBody) { fontSize = 19, alignment = TextAnchor.MiddleLeft };
             dialogueName = new GUIStyle(heading) { fontSize = 24, normal = { textColor = new Color(.99f, .88f, .61f) } };
             trialHeading = new GUIStyle(heading) { fontSize = 29, normal = { textColor = new Color(1f, .94f, .75f) } };
             trialBody = new GUIStyle(body) { normal = { textColor = new Color(.96f, .96f, .88f) } };
@@ -241,8 +242,21 @@ namespace MistIsle.Runtime
             GUI.Label(new Rect(154, 139, 920, 44), label, heading);
         }
 
+        private GUIStyle causewayCaption;
+
         private void DrawDialogue()
         {
+            if (Session.ShowTwinSealCausewayCaption)
+            {
+                var words = new GUIContent(Session.DialogueText);
+                const float textWidth = 467f;
+                float textHeight = Mathf.Max(61f, Mathf.Ceil(causewayCaption.CalcHeight(words, textWidth)) + 16f);
+                GUI.DrawTexture(new Rect(315, 18, 625, textHeight + 20f), dark);
+                DrawRule(new Rect(315, 18, 625, 1), new Color(.83f, .71f, .45f, .68f));
+                GUI.Label(new Rect(334, 28, textWidth, textHeight), words, causewayCaption);
+                if (GUI.Button(new Rect(812, 10f + textHeight * .5f, 109, 36), "继续 · E", button)) Session.AdvanceDialogue();
+                return;
+            }
             bool hasSpeaker = DrawSpeaker(Session.DialogueSpeakerId, new Rect(38, 237, 260, 430));
             float left = hasSpeaker ? 310f : 91f;
             GUI.DrawTexture(new Rect(left, 460, 1189 - left, 207), dark);

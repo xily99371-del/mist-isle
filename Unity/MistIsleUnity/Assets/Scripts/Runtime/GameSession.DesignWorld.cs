@@ -13,6 +13,16 @@ namespace MistIsle.Runtime
         private float nextNodeRefresh;
         private DesignPackTideFerry tideFerry;
         private Action finishDesignReveal;
+        internal bool ShowTwinSealCausewayCaption { get; private set; }
+
+        private void FinishDesignReveal()
+        {
+            if (finishDesignReveal == null) return;
+            var finish = finishDesignReveal;
+            finishDesignReveal = null;
+            follow?.ClearFocus();
+            finish();
+        }
         public bool IsFerryRiding => tideFerry != null && tideFerry.IsRiding;
         internal (bool Moving, bool DockedAtWest, Vector2 Position)? LiveTideFerry => Progress.roomId == "tidal-0" && tideFerry != null
             ? (tideFerry.IsMoving, tideFerry.IsDockedAtWest, (Vector2)tideFerry.transform.position) : null;
@@ -89,6 +99,7 @@ namespace MistIsle.Runtime
             if (World == null) return;
             SyncDesignExitGates();
             World.SetFieldOpen(DesignPackRuinsGeometry.TwinSealCrossingGate, tide && crystal);
+            World.SetTwinSealCausewayLights(tide, crystal);
             RefreshForestPassages();
             RefreshLighthouseProgress();
             foreach (var target in World.Interactions.Where(value => value.Kind == "resource"))
@@ -537,9 +548,22 @@ namespace MistIsle.Runtime
             }
             if (frameTwinBridge)
             {
-                var path = DesignPackRuinsGeometry.TwinSealCrossing;
-                Vector2 focus = DesignPackCatalog.GetMap("M03").Origin + path[path.Length / 2] + Vector2.down * .9f;
-                framePage = page => { if (page == pages.Length - 1) FocusStory(focus); };
+                World.BeginTwinSealCausewayReveal(id == "after:crystal-warden");
+                finishDesignReveal = () =>
+                {
+                    ShowTwinSealCausewayCaption = false;
+                    World.FinishTwinSealCausewayReveal();
+                    follow.Snap();
+                };
+                framePage = page =>
+                {
+                    if (page != 2) return;
+                    ShowTwinSealCausewayCaption = true;
+                    FocusStory(DesignPackCatalog.GetMap("M03").Origin + new Vector2(78.55f, 48.9f));
+                    follow.FocusSize = 8.2f;
+                    follow.Snap();
+                    World.StartTwinSealCausewayReveal();
+                };
             }
             if (frameRootBridge)
             {

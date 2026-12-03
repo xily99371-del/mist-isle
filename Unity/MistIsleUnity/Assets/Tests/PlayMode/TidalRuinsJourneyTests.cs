@@ -891,6 +891,7 @@ namespace MistIsle.Tests
             Assert.That(composition.CrystalRecovered, Is.True);
             Assert.That(composition.TideRecovered, Is.False);
             Assert.That(session.World.IsFieldOpen(TwinSealCrossing), Is.False, "The Crystal Seal alone cannot connect the courts.");
+            AssertTwinBridgeClosed();
             Assert.That(Target(Prism).CanInteract, Is.True);
             Assert.That(session.NodeAvailable(Prism), Is.True);
             Assert.That(Target(Shells).CanInteract, Is.False);
@@ -935,11 +936,12 @@ namespace MistIsle.Tests
             Assert.That(session.World.IsFieldOpen(Conduit), Is.False);
             Assert.That(session.World.IsFieldOpen("C03_04"), Is.False);
             Assert.That(session.World.IsFieldOpen(TwinSealCrossing), Is.False, "The Tide Seal alone cannot connect the courts.");
+            AssertTwinBridgeClosed();
             Assert.That(Target(Shells).CanInteract, Is.True);
             Assert.That(Target(Prism).CanInteract, Is.False);
             yield return Interact(Conduit);
             yield return OpeningTestDriver.FinishDialogue(session);
-            yield return WinGuardian("crystal-warden", reportsTwinCrossing: true);
+            yield return WinGuardian("crystal-warden", reportsTwinCrossing: true, waitForBridge: true);
             Assert.That(session.World.IsFieldOpen(TwinSealCrossing), Is.True);
             yield return Restart();
             Assert.That(session.Progress.seals.Count, Is.EqualTo(2));
@@ -968,6 +970,9 @@ namespace MistIsle.Tests
             yield return Restart();
             Assert.That(session.OpeningPhase, Is.EqualTo(OpeningStage.None));
             Assert.That(session.World.IsFieldOpen(TwinSealCrossing), Is.True);
+            AssertTwinBridgeBuilt();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            Assert.That(Camera.main.GetComponent<CoastalCamera>().FocusPoint, Is.Null);
             Assert.That(session.Progress.completedFieldIds, Is.EquivalentTo(new[] { WaterGate, Conduit }));
             Assert.That(session.HasThreeSeals, Is.False);
             Assert.That(session.World.IsFieldOpen("C03_04"), Is.False);
@@ -1610,7 +1615,51 @@ namespace MistIsle.Tests
             finally { body.linearVelocity = Vector2.zero; motor.enabled = enabled; }
         }
 
-        private IEnumerator WinGuardian(string id, bool arrivedOnFoot = false, bool reportsTwinCrossing = false)
+        private Transform TwinBridge => ruins.Find("Sea wall and raised causeway between the two Seal courts");
+
+        private SpriteRenderer TwinBridgeDeck() => TwinBridge
+            .Find("Raised Twin Seal causeway/Dressed masonry causeway on four sea piers").GetComponent<SpriteRenderer>();
+
+        private SpriteRenderer[] TwinBridgeRisingSpans() => TwinBridge.Find("Rising causeway arches")
+            .GetComponentsInChildren<SpriteRenderer>(true);
+
+        private static bool IsVisible(SpriteRenderer sprite)
+            => sprite.enabled && !sprite.forceRenderingOff && sprite.gameObject.activeInHierarchy && sprite.color.a > .12f;
+
+        private void AssertTwinBridgePiersPresent()
+        {
+            var foundations = TwinBridge.Find("Fixed waterline foundations");
+            foreach (string name in new[] { "West footing", "West-middle footing", "East-middle footing", "East footing" })
+                Assert.That(IsVisible(foundations.Find(name).GetComponent<SpriteRenderer>()), Is.True,
+                    name + " should remain visible independently of the deck.");
+        }
+
+        private void AssertTwinBridgeMidspanIsWalkable(bool walkable)
+        {
+            Physics2D.SyncTransforms();
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            Assert.That(PlayerFootprintSafety.IsClear(feet, origin + new Vector2(78.05f, 50.15f),
+                session.World.GetBounds("tidal-0")), Is.EqualTo(walkable),
+                "The midspan foot should be clear only after the stone deck is fully in place.");
+        }
+
+        private void AssertTwinBridgeClosed()
+        {
+            AssertTwinBridgePiersPresent();
+            Assert.That(IsVisible(TwinBridgeDeck()) || TwinBridgeRisingSpans().Any(IsVisible), Is.False);
+            AssertTwinBridgeMidspanIsWalkable(false);
+        }
+
+        private void AssertTwinBridgeBuilt()
+        {
+            AssertTwinBridgePiersPresent();
+            Assert.That(IsVisible(TwinBridgeDeck()), Is.True, "The finished bridge should show the canonical stone deck.");
+            Assert.That(TwinBridgeRisingSpans().Any(IsVisible), Is.False, "Temporary arches should not outlive the reveal.");
+            AssertTwinBridgeMidspanIsWalkable(true);
+        }
+
+        private IEnumerator WinGuardian(string id, bool arrivedOnFoot = false, bool reportsTwinCrossing = false,
+            bool waitForBridge = false)
         {
             if (arrivedOnFoot) yield return TapNearby(id);
             else yield return Interact(id);
@@ -1618,26 +1667,63 @@ namespace MistIsle.Tests
             Assert.That(session.Panel, Is.EqualTo(GamePanel.Battle));
             for (int i = 0; i < 80 && session.Battle.Outcome == BattleOutcome.Ongoing; i++) session.Act(BattleAction.Attack);
             Assert.That(session.Battle.Outcome, Is.EqualTo(BattleOutcome.Victory));
+            Vector2 battleFoot = session.PlayerTransform.position;
             session.LeaveBattle();
             CoastalCamera crossingCamera = null;
             if (reportsTwinCrossing)
             {
-                Assert.That(session.DialogueText, Does.Contain("两座圆庭之间的石桥接通了"));
+                Assert.That(session.DialogueText, Does.Contain("两座圆庭之间的石桥"));
                 Assert.That(session.DialoguePageCount, Is.EqualTo(3));
+                AssertTwinBridgePiersPresent();
+                var deck = TwinBridgeDeck();
+                var spans = TwinBridgeRisingSpans();
+                Assert.That(spans, Has.Length.EqualTo(5));
+                Assert.That(IsVisible(deck) || spans.Any(IsVisible), Is.False, "The bridge should wait for its reveal page.");
+                AssertTwinBridgeMidspanIsWalkable(false);
                 crossingCamera = Camera.main.GetComponent<CoastalCamera>();
                 Vector2 firstFocus = crossingCamera.FocusPoint.Value;
                 yield return new WaitForSecondsRealtime(.18f);
                 session.AdvanceDialogue();
+                Assert.That(session.DialoguePageIndex, Is.EqualTo(1));
                 Assert.That(Vector2.Distance(crossingCamera.FocusPoint.Value, firstFocus), Is.LessThan(.2f));
+                Assert.That(IsVisible(deck) || spans.Any(IsVisible), Is.False);
+                AssertTwinBridgeMidspanIsWalkable(false);
                 yield return new WaitForSecondsRealtime(.18f);
                 session.AdvanceDialogue();
                 Assert.That(session.DialoguePageIndex, Is.EqualTo(2));
-                Assert.That(crossingCamera.FocusSize, Is.Null);
-                Assert.That(Vector2.Distance(crossingCamera.FocusPoint.Value, origin + new Vector2(78f, 50f)), Is.LessThan(4f));
+                Assert.That(crossingCamera.FocusSize, Is.EqualTo(8.20f).Within(.02f));
+                Assert.That(Vector2.Distance(crossingCamera.FocusPoint.Value, origin + new Vector2(78.55f, 48.90f)), Is.LessThan(.06f));
                 Assert.That(Vector2.Distance(crossingCamera.FocusPoint.Value, firstFocus), Is.GreaterThan(6f));
+                var fromSource = id == "tidal-warden" ? spans : spans.Reverse().ToArray();
+                float growthDeadline = Time.realtimeSinceStartup + 1.7f;
+                while ((!IsVisible(fromSource[0]) || !IsVisible(fromSource[1])) && Time.realtimeSinceStartup < growthDeadline)
+                    yield return null;
+                Assert.That(fromSource.Take(2).All(IsVisible), Is.True, "The first two spans should rise from the just-won court.");
+                Assert.That(IsVisible(fromSource[4]) || IsVisible(deck), Is.False, "The far bank should still be unbuilt.");
+                AssertTwinBridgeMidspanIsWalkable(false);
+                Assert.That(Vector2.Distance(session.PlayerTransform.position, battleFoot), Is.LessThan(.05f));
+                Assert.That(session.PlayerTransform.GetComponent<TopDownPlayerMotor>().InputEnabled, Is.False);
+                if (waitForBridge)
+                {
+                    float finishDeadline = Time.realtimeSinceStartup + 4f;
+                    while (!IsVisible(fromSource[4]) && !IsVisible(deck) && Time.realtimeSinceStartup < finishDeadline)
+                        yield return null;
+                    Assert.That(IsVisible(fromSource[4]), Is.True, "The remaining arch should rise at the far bank.");
+                    while (!IsVisible(deck) && Time.realtimeSinceStartup < finishDeadline) yield return null;
+                    AssertTwinBridgeBuilt();
+                    Assert.That(session.DialoguePageIndex, Is.EqualTo(2));
+                    Assert.That(crossingCamera.FocusSize, Is.EqualTo(8.20f).Within(.02f));
+                    Assert.That(session.PlayerTransform.GetComponent<TopDownPlayerMotor>().InputEnabled, Is.False);
+                }
             }
             yield return OpeningTestDriver.FinishDialogue(session);
-            if (crossingCamera != null) Assert.That(crossingCamera.FocusPoint, Is.Null);
+            if (crossingCamera != null)
+            {
+                Assert.That(crossingCamera.FocusPoint, Is.Null);
+                Assert.That(crossingCamera.FocusSize, Is.Null);
+                Assert.That(Vector2.Distance(session.PlayerTransform.position, battleFoot), Is.LessThan(.05f));
+                AssertTwinBridgeBuilt();
+            }
         }
 
         private static IEnumerator WaitForDock(DesignPackTideFerry ferry)

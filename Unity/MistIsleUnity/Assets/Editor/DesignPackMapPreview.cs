@@ -501,8 +501,13 @@ namespace MistIsle.Editor
             Shot("crystal-court-arrival-stair", new Vector2(91.1f, 52.85f));
             Shot("crystal-court-east-escarpment", new Vector2(101.5f, 58.8f));
             Shot("twin-seal-crossing-closed", new Vector2(78, 48.4f));
+            camera.orthographicSize = 8.2f;
+            var causewayView = new Vector2(78.55f, 48.9f);
+            Shot("twin-seal-foundations-overview", causewayView);
             layout.OpenField("M03_TWIN_SEAL_CROSSING");
             root.GetComponentInChildren<DesignPackRuinsComposition>().ApplyGuardianRecovery(true, true);
+            Shot("twin-seal-crossing-restored-overview", causewayView);
+            camera.orthographicSize = 5.6f;
             Shot("twin-seal-crossing-open", new Vector2(78, 48.4f));
             Shot("twin-seal-tide-landing", new Vector2(71.5f, 47.85f));
             Shot("twin-seal-crystal-landing", new Vector2(84.57f, 52.35f));

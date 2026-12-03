@@ -1011,6 +1011,7 @@ namespace MistIsle.World
         private readonly Dictionary<string, FieldRoute> fields = new Dictionary<string, FieldRoute>();
         private readonly Dictionary<string, Transform> actors = new Dictionary<string, Transform>();
         private readonly Dictionary<string, Vector2> landmarks = new Dictionary<string, Vector2>();
+        private DesignPackTwinSealCauseway twinSealCauseway;
         public Vector2 Spawn { get; internal set; }
         public Rect CameraBounds { get; internal set; }
         public IReadOnlyList<WorldInteraction> Interactions => interactions;
@@ -1026,6 +1027,11 @@ namespace MistIsle.World
         internal void RegisterField(string id, GameObject barrier, WorldInteraction interaction, GameObject openMarker)
             => fields.Add(id, new FieldRoute { Barrier = barrier, Interaction = interaction, OpenMarker = openMarker });
         internal void RegisterBarrierOnly(string id, GameObject barrier) => RegisterField(id, barrier, null, null);
+        internal void RegisterTwinSealCauseway(DesignPackTwinSealCauseway causeway) => twinSealCauseway = causeway;
+        internal void SetTwinSealCausewayLights(bool tide, bool crystal) => twinSealCauseway?.SetSeals(tide, crystal);
+        internal void BeginTwinSealCausewayReveal(bool fromEast) => twinSealCauseway?.Prepare(fromEast);
+        internal void StartTwinSealCausewayReveal() => twinSealCauseway?.Play();
+        internal void FinishTwinSealCausewayReveal() => twinSealCauseway?.Finish();
         public Vector2 GetSpawn(string id) => rooms.TryGetValue(id ?? "", out var room) ? room.Spawn : rooms["camp-0"].Spawn;
         public Rect GetBounds(string id) => rooms.TryGetValue(id ?? "", out var room) ? room.Bounds : rooms["camp-0"].Bounds;
         public string GetRoomName(string id) => rooms.TryGetValue(id ?? "", out var room) ? room.Name : "海岸营地";
