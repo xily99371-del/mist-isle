@@ -10,6 +10,7 @@ namespace MistIsle.World
         internal const string DewSite = "M01_LEEWARD_DEW";
         internal const float TriggerRadius = .52f;
         internal static readonly Vector2 Approach = new Vector2(58.55f, 20.25f);
+        internal static readonly Vector2 DewPosition = new Vector2(62.45f, 16.45f);
         internal static readonly Vector2[] ApproachRoute = {
             new Vector2(51f, 28f), new Vector2(56f, 28f), new Vector2(57f, 23f),
             new Vector2(57f, 20.25f), Approach

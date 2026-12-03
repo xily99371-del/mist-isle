@@ -7,6 +7,7 @@ namespace MistIsle.World
         private const int EastMasonryOrder = -29920;
         private const int EastWeatheredPaving = 14;
         private const string RuinArt = "MapDesignAdditions/";
+        private static readonly Rect CacheTerrace = new Rect(65.275f, 16.63f, 5.45f, 5.209f);
         private static readonly Color WornAshlar = new Color(.93f, .89f, .85f);
         private static readonly Color SandWornStone = new Color(1f, .88f, .76f);
         private static readonly Color EastSlate = new Color(.72f, .80f, .86f);
@@ -79,16 +80,23 @@ namespace MistIsle.World
         private void BuildShortcutSteps(DesignPackSurfaceMesh contact)
         {
             var terrace = new DesignPackSurfaceMesh();
-            terrace.Disc(new Vector2(68.25f, 21.76f), new Vector2(2.58f, .77f), SandWornStone);
-            terrace.Disc(new Vector2(68.73f, 25.72f), new Vector2(2.62f, 1.24f), SandWornStone);
+            terrace.Disc(new Vector2(68.38f, 21.74f), new Vector2(2.28f, .47f), SandWornStone);
+            terrace.Disc(new Vector2(68.65f, 25.71f), new Vector2(1.99f, .95f), SandWornStone);
             Draw("Sand-worn stone landings at both ends of the crystal shortcut", terrace, EastWeatheredPaving, EastMasonryOrder);
             var stair = DesignPackWorldBuilder.PlaceArt(transform, "Walkable stone steps beneath the collapsed shortcut",
                 RuinArt + "TidewindRuinedStoneStairV1", new Rect(65.74f, 21.66f, 5.08f, 4.28f),
                 spriteLit, EastMasonryOrder + 3);
             stair.color = new Color(.94f, .94f, .98f);
-            contact.Disc(new Vector2(68.31f, 21.76f), new Vector2(2.63f, .59f), EastShadow);
-            Collider("West stone-stair retaining cheek", new Vector2(66.21f, 23.65f), new Vector2(.44f, 2.12f));
-            Collider("East stone-stair retaining cheek", new Vector2(70.62f, 23.67f), new Vector2(.46f, 2.11f));
+            contact.Disc(new Vector2(68.31f, 21.73f), new Vector2(2.17f, .22f), EastShadow);
+            // Trace the inside faces of the stepped stone cheeks. The two landings stay open.
+            DesignPackWorldBuilder.Edge(solids, "Foundation-West stone-stair retaining cheek",
+                new Vector2(66.67f, 21.74f), new Vector2(66.95f, 22.38f), new Vector2(67.19f, 23.10f),
+                new Vector2(67.47f, 23.84f), new Vector2(67.76f, 24.55f), new Vector2(67.96f, 25.13f),
+                new Vector2(68.00f, 25.37f));
+            DesignPackWorldBuilder.Edge(solids, "Foundation-East stone-stair retaining cheek",
+                new Vector2(68.96f, 21.74f), new Vector2(69.04f, 22.31f), new Vector2(69.24f, 23.08f),
+                new Vector2(69.49f, 23.80f), new Vector2(69.69f, 24.50f), new Vector2(69.90f, 25.14f),
+                new Vector2(69.95f, 25.37f));
             Place("Fractured stone outside the east stair base", "Environment/RockSmall", new Vector2(70.63f, 21.57f), .68f);
             Place("White blooms rooted at the west stair cheek", "Environment/FlowerWhite", new Vector2(65.78f, 21.72f), .68f);
         }
@@ -100,21 +108,23 @@ namespace MistIsle.World
                 RuinArt + "CoastalSlateFaceV1", new Rect(shelf.xMin, shelf.yMin - .39f, shelf.width, 2.34f),
                 spriteLit, EastMasonryOrder + 3);
             face.color = new Color(.92f, .94f, 1f);
-            contact.Disc(new Vector2(73.55f, 22.77f), new Vector2(2.42f, .49f), EastShadow);
+            var cheek = DesignPackWorldBuilder.PlaceArt(transform, "Rock foot carrying the east stair cheek",
+                RuinArt + "TidewindHeadwaterLowerEastV1", new Rect(70.52f, 22.16f, 1.90f, 2.07f),
+                spriteLit, EastMasonryOrder + 2);
+            cheek.color = new Color(.90f, .92f, .94f);
+            cheek.flipX = true;
+            contact.Disc(new Vector2(73.55f, 22.66f), new Vector2(2.31f, .31f), EastShadow);
             Place("Slate fragments sunk into the trail verge", "Environment/RockSmall", new Vector2(72.28f, 22.57f), .58f);
             Place("Rockrose at the foot of the east shelf", "Environment/FlowerWhite", new Vector2(74.62f, 22.61f), .55f);
         }
 
         private void BuildCacheNiche(DesignPackSurfaceMesh contact)
         {
-            var foundation = DesignPackWorldBuilder.PlaceArt(transform, "Raised slate niche beneath the old tidewind cache",
-                RuinArt + "TidewindCacheTerraceV1", new Rect(65.34f, 16.19f, 5.34f, 2.38f),
-                spriteLit, EastMasonryOrder + 3);
+            var foundation = DesignPackWorldBuilder.PlaceArt(transform, "Stone terrace from the cache to the crystal stair",
+                RuinArt + "TidewindCacheNorthTerraceV1", CacheTerrace, spriteLit, EastMasonryOrder + 1);
             foundation.color = new Color(.94f, .95f, .94f);
-            contact.Disc(new Vector2(68, 16.70f), new Vector2(2.74f, .74f), EastShadow);
-            Place("Small stone at the retaining face of the cache", "Environment/RockSmall", new Vector2(65.85f, 16.85f), .67f);
-            Place("Violets at the eastern end of the cache wall", RuinArt + "ForestGlowFlowers", new Vector2(70.25f, 16.72f), .67f);
-            Place("Pale flower beside the cache's walking entrance", "Environment/FlowerWhite", new Vector2(69.37f, 16.18f), .58f);
+            // Render the north lip beneath the lowest tread and leave the old chest interaction and foot area unchanged.
+            contact.Disc(new Vector2(68, 16.79f), new Vector2(2.31f, .27f), EastShadow);
         }
 
         private static void AddRuinShelfFace(DesignPackSurfaceMesh wall, Vector2 left, Vector2 right, float depth)

@@ -55,7 +55,7 @@ namespace MistIsle.World
                 Plant("East stair stones", "Environment/RockSmall", new Vector2(63.67f, 37.67f), .62f);
             }
 
-            BuildLeewardPocket(shader, groundContact);
+            BuildLeewardPocket(groundContact);
 
             if (!groundContact.IsEmpty)
                 Draw("Slate and rock contact shadows", groundContact, shader, 13, null, ContactOrder);
@@ -123,36 +123,33 @@ namespace MistIsle.World
                 new Color(.16f, .19f, .15f, .35f));
         }
 
-        private void BuildLeewardPocket(Shader shader, DesignPackSurfaceMesh groundContact)
+        private void BuildLeewardPocket(DesignPackSurfaceMesh groundContact)
         {
             if (!BackedByShelf(59, 66, 23)) return;
 
-            // Frame the existing lower trail between the shelter on the west and the dew meadow on the south.
-            var face = new DesignPackSurfaceMesh();
-            face.Rect(new Rect(58.7f, 22.38f, 7.72f, 2.87f), Color.white);
-            Draw("Leeward meadow bluff", face, shader, 14, "MapDesignAdditions/CoastalSlateFaceV1", SlateOrder);
-            groundContact.Disc(new Vector2(62.42f, 22.64f), new Vector2(4.03f, .91f),
-                new Color(.15f, .18f, .14f, .5f));
-            groundContact.Disc(new Vector2(58.58f, 21.58f), new Vector2(1.14f, .51f),
-                new Color(.16f, .17f, .13f, .36f));
+            Rect shelf = DesignPackTidewindGeometry.LeewardWestShelf;
+            var crest = DesignPackWorldBuilder.PlaceArt(transform, "Slate cap marking the western end of the solid shelf",
+                "MapDesignAdditions/TidewindHeadwaterLowerWestV1",
+                new Rect(shelf.xMin + .02f, shelf.yMin + .12f, 2.11f, 1.95f), spriteLit, SlateOrder - 1);
+            crest.color = new Color(.91f, .94f, .91f);
+            var face = DesignPackWorldBuilder.PlaceArt(transform, "Leeward terrace joined to the west stair cheek",
+                "MapDesignAdditions/TidewindLeewardWestButtressV1",
+                new Rect(shelf.xMin - .16f, shelf.yMin - .28f, shelf.width + .20f, 1.908f), spriteLit, SlateOrder);
+            face.color = new Color(.96f, .97f, .94f);
+            groundContact.Disc(new Vector2(62.42f, 22.78f), new Vector2(3.57f, .25f),
+                new Color(.15f, .18f, .14f, .42f));
+            groundContact.Disc(new Vector2(58.61f, 21.67f), new Vector2(.65f, .25f),
+                new Color(.16f, .17f, .13f, .31f));
 
-            Plant("Fallen slate at the western shoulder", "Environment/RockLarge", new Vector2(59.46f, 22.34f), 1.08f);
-            Plant("Fallen slate at the eastern shoulder", "Environment/RockLarge", new Vector2(65.78f, 22.35f), 1.18f);
-            Plant("Crest flowers above the shelter", "Environment/BushPink", new Vector2(60.42f, 24.28f), .89f);
-            Plant("Crest scrub above the steep face", "MapDesignAdditions/ForestShrub", new Vector2(63.54f, 24.05f), 1.26f);
-            Plant("Pale flowers in a slate crevice", "Environment/FlowerWhite", new Vector2(64.52f, 24.1f), .57f);
-            Plant("Crest flowers where the slope falls away", "Environment/BushPink", new Vector2(65.22f, 23.66f), .72f);
-            Plant("Boulders beside the leeward trail", "Environment/RockSmall", new Vector2(60.23f, 21.7f), .52f);
-            Plant("Leeward blue flowers at the bluff's foot", "Environment/FlowerBlue", new Vector2(61.08f, 21.79f), .76f);
-            Plant("Leeward white flowers at the bluff's foot", "Environment/FlowerWhite", new Vector2(62.19f, 21.45f), .54f);
-            Plant("Leeward shrub under the eastern shoulder", "MapDesignAdditions/ForestShrub", new Vector2(64.78f, 21.47f), .96f);
-            Plant("Low blooms behind the treasure route", "Environment/BushPink", new Vector2(66.12f, 20.56f), .66f);
-
-            Plant("Loose slate at the meadow turn", "Environment/RockSmall", new Vector2(60.48f, 17.56f), .54f);
-            Plant("White flowers leading off the main track", "Environment/FlowerWhite", new Vector2(60.91f, 16.94f), .62f);
-            Plant("Low flowers on the opposite meadow edge", "Environment/BushPink", new Vector2(64.15f, 17.23f), .76f);
-            Plant("Low slate on the south meadow boundary", "Environment/RockSmall", new Vector2(63.56f, 15.36f), .63f);
-            Plant("White flowers below the dew pocket", "Environment/FlowerWhite", new Vector2(62.62f, 15.13f), .54f);
+            Plant("Blue flowers sheltered by the leeward terrace", "Environment/FlowerBlue", new Vector2(61.08f, 21.89f), .67f);
+            Plant("Shrub rooted outside the west stair cheek", "MapDesignAdditions/ForestShrub", new Vector2(64.78f, 21.49f), .85f);
+            Vector2 dew = DesignPackTidewindSupplies.DewPosition;
+            Plant("Low meadow fringe below the leeward dew grass", "MapDesignAdditions/ForestMeadowFlowerBankV1",
+                dew + new Vector2(.28f, -.97f), .58f);
+            Plant("Slope edge west of the leeward dew grass", "Environment/RockSmall",
+                dew + new Vector2(-1.5f, .14f), .49f);
+            Plant("White flowers on the dry outer meadow edge", "Environment/FlowerWhite",
+                dew + new Vector2(1.42f, -.47f), .53f);
         }
 
         private bool HasTile(Tilemap map, Vector2 point)

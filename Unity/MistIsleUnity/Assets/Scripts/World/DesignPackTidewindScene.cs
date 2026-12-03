@@ -110,6 +110,7 @@ namespace MistIsle.World
                     trail = DesignPackTidewindEntry.VisibleTrail(point, trail);
                     trail = HeadwaterTrail(point, trail);
                     trail = DesignPackTidewindGeometry.MeadowTrail(point, trail);
+                    trail = DesignPackTidewindGeometry.LeewardTrail(point, trail);
                     byte fordWeight = ford ? (byte)255 : (byte)0;
                     data[y * width + x] = new Color32((byte)(depth * 255), (byte)(trail * 255), (byte)(edge * 255), fordWeight);
                 }
@@ -136,7 +137,9 @@ namespace MistIsle.World
             var rocks = new DesignPackSurfaceMesh();
             foreach (Rect shelf in DesignPackTidewindGeometry.Shelves)
             {
-                if (shelf == DesignPackTidewindGeometry.EastStairShelf || shelf == DesignPackTidewindGeometry.ForkShelf) continue;
+                if (shelf == DesignPackTidewindGeometry.LeewardWestShelf
+                    || shelf == DesignPackTidewindGeometry.EastStairShelf
+                    || shelf == DesignPackTidewindGeometry.ForkShelf) continue;
                 if (shelf == DesignPackTidewindGeometry.MeadowWestShelf || shelf == DesignPackTidewindGeometry.MeadowEastShelf) continue;
                 if (shelf.height > 3f)
                 {
@@ -502,14 +505,10 @@ namespace MistIsle.World
                 return;
             }
 
-            Sprite sprite = Sprite("Environment/RockLarge");
-            const int count = 3;
-            for (int i = 0; i < count; i++)
-            {
-                float offset = Mathf.Lerp(-width * .38f, width * .38f, i / (float)(count - 1));
-                DesignPackWorldBuilder.Prop(barrier, "Fallen masonry", sprite,
-                    new Vector2(offset, -.39f), 1.62f + i % 2 * .22f, material);
-            }
+            Sprite rubble = Sprite("MapDesignAdditions/TidewindCrystalStairRubbleV1");
+            float rubbleHeight = (width + .12f) * rubble.bounds.size.y / rubble.bounds.size.x;
+            DesignPackWorldBuilder.Prop(barrier, "Weathered rubble wedged across the crystal stair", rubble,
+                new Vector2(0f, -.39f), rubbleHeight, material);
         }
 
         private float Jitter(float amount) => ((float)detail.NextDouble() * 2f - 1f) * amount;

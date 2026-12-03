@@ -135,6 +135,61 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheLeewardCacheAndDewStayReachableAroundTheClosedCrystalStair()
+        {
+            const string shortcut = "M01_ROCK_SHORTCUT";
+            Vector2 origin = DesignPackCatalog.GetMap("M01").Origin;
+            Vector2 Point(float x, float y) => origin + new Vector2(x, y);
+            var gate = root.GetComponentsInChildren<BoxCollider2D>().Single(value => value.name == "FieldBarrier-" + shortcut);
+            var rubble = gate.GetComponentInChildren<SpriteRenderer>();
+            Assert.That(rubble.sprite.name, Is.EqualTo("TidewindCrystalStairRubbleV1"));
+            Assert.That(rubble.bounds.min.x, Is.EqualTo(gate.bounds.min.x).Within(.01f));
+            Assert.That(rubble.bounds.max.x, Is.EqualTo(gate.bounds.max.x).Within(.01f));
+            Assert.That(rubble.bounds.min.y, Is.EqualTo(Point(68.5f, 23.61f).y).Within(.01f));
+            Vector2 upperStair = Point(68.48f, 25.76f);
+            Vector2 lowerStair = Point(68.48f, 22.45f);
+
+            Assert.That(layout.IsFieldOpen(shortcut), Is.False);
+            yield return SolidLeg(upperStair, lowerStair, gate);
+            Place(Point(56f, 28f));
+            yield return new WaitForFixedUpdate();
+            Vector2[] lowerTrail = {
+                Point(57f, 23f), Point(57f, 20.25f), Point(58.55f, 20.25f), Point(60.16f, 19.55f),
+                Point(61.47f, 18.44f), Point(62.45f, 16.45f), Point(63.60f, 16.88f), Point(64.30f, 18.53f),
+                Point(67.89f, 18.87f), Point(67.89f, 20.13f), Point(73.02f, 20.13f), Point(76.46f, 20.13f),
+                Point(76.46f, 26.17f), Point(76.46f, 27.94f)
+            };
+            foreach (Vector2 target in lowerTrail)
+            {
+                yield return MoveToward(target);
+                Assert.That(Vector2.Distance(body.position, target), Is.LessThan(.15f), "The lower trail was blocked at " + body.position);
+            }
+            Assert.That((Vector2)layout.Interactions.Single(target => target.Id == "M01_LEEWARD_DEW").transform.position,
+                Is.EqualTo(Point(62.45f, 16.45f)));
+            Assert.That(PlayerFootprintSafety.IsClear(feet, Point(67.89f, 18.87f), layout.GetBounds("coast-0")), Is.True,
+                "The old native chest approach must still be a lawful save position.");
+
+            Assert.That(layout.SetFieldOpen(shortcut, true), Is.True);
+            Assert.That(rubble.gameObject.activeInHierarchy, Is.False);
+            var rails = root.GetComponentsInChildren<EdgeCollider2D>();
+            var westRail = rails.Single(edge => edge.name == "Foundation-West stone-stair retaining cheek");
+            var eastRail = rails.Single(edge => edge.name == "Foundation-East stone-stair retaining cheek");
+            Vector2 midStair = Point(68.44f, 23.63f);
+            // Project each actual stop back to the sampled tread as the capsule slides along the sloping rail.
+            yield return SolidLeg(midStair, Point(66.50f, 23.63f), westRail);
+            float westX = body.position.x - origin.x - .37f * (body.position.y - midStair.y);
+            Assert.That(westX, Is.EqualTo(67.80f).Within(.12f), "The traveler's feet should stop inside the west stone rail.");
+            yield return SolidLeg(midStair, Point(70.50f, 23.63f), eastRail);
+            float eastX = body.position.x - origin.x - .32f * (body.position.y - midStair.y);
+            Assert.That(eastX, Is.EqualTo(69.16f).Within(.12f), "The traveler's feet should stop inside the east stone rail.");
+            yield return ClearLeg(upperStair, lowerStair);
+            yield return ClearLeg(lowerStair, upperStair);
+            yield return ClearLeg(lowerStair, Point(68.48f, 21.19f));
+            yield return MoveToward(Point(69.74f, 21.19f));
+            Assert.That(Vector2.Distance(body.position, Point(69.74f, 21.19f)), Is.LessThan(.15f));
+        }
+
+        [UnityTest]
         public IEnumerator TheHarborUnloadingShelterHasSolidPosedPostsAndAnOpenMarketApproach()
         {
             var foundations = root.GetComponentsInChildren<BoxCollider2D>();

@@ -13,6 +13,7 @@ namespace MistIsle.World
         internal static readonly Rect LookoutDeck = new Rect(57f, 41f, 8f, 6f);
         internal static readonly Vector2 LookoutWestStairJoin = new Vector2(59.68f, 38.27f);
         internal static readonly Vector2 LookoutEastStairJoin = new Vector2(62.29f, 38.27f);
+        internal static readonly Rect LeewardWestShelf = new Rect(59f, 23f, 7f, 2f);
         internal static readonly Rect EastStairShelf = new Rect(71f, 23f, 5f, 2f);
         internal static readonly Rect ForkShelf = new Rect(47f, 32f, 4f, 3f);
         internal static readonly Rect MeadowWestShelf = new Rect(14f, 23f, 4f, 2f);
@@ -72,6 +73,14 @@ namespace MistIsle.World
             new Vector2(68.5f,28), new Vector2(68.5f,24), new Vector2(68,18)
         };
 
+        private static readonly Vector2[] LeewardDewTrail = {
+            DesignPackTidewindSupplies.Approach, new Vector2(60.16f, 19.55f), new Vector2(61.47f, 18.44f),
+            DesignPackTidewindSupplies.DewPosition, new Vector2(63.60f, 16.88f), new Vector2(64.30f, 18.53f)
+        };
+        private static readonly Vector2[] LeewardSupplyTrail = {
+            new Vector2(57f, 23f), new Vector2(57f, 20.25f), DesignPackTidewindSupplies.Approach
+        };
+
         // Y, channel centre, half-width, from the lower pool to the headwater.
         private static readonly Vector3[] Channel = {
             new Vector3(0, 28.5f, 2.3f), new Vector3(10, 31.15f, 2.85f),
@@ -97,7 +106,7 @@ namespace MistIsle.World
             new Rect(0,0,80,2), new Rect(0,2,2,22), new Rect(0,32,2,24),
             new Rect(78,2,2,22), new Rect(78,32,2,24),
             new Rect(4,23,6,2), MeadowWestShelf, MeadowEastShelf,
-            new Rect(59,23,7,2), EastStairShelf,
+            LeewardWestShelf, EastStairShelf,
             new Rect(4,46,21,2), new Rect(4,51,20,2), new Rect(32,46,4,2),
             // The opening at x66–69 is the east lookout flight. Both shoulders remain solid.
             new Rect(52,39,7,2), new Rect(63,39,3,2), new Rect(69,39,1,2),
@@ -149,6 +158,20 @@ namespace MistIsle.World
             float banks = Mathf.Max(TrailWeight(point, MeadowForagingTrail, .61f, 1.11f),
                 TrailWeight(point, MeadowBankTrail, .60f, 1.15f));
             return Mathf.Lerp(surroundingTrail, Mathf.Max(paths, banks), coverage);
+        }
+
+        internal static float LeewardTrail(Vector2 point, float surroundingTrail)
+        {
+            float coverage = Mathf.InverseLerp(53.7f, 55.5f, point.x) * Mathf.InverseLerp(78.1f, 76.6f, point.x)
+                * Mathf.InverseLerp(14.75f, 16.05f, point.y) * Mathf.InverseLerp(28.75f, 26.35f, point.y);
+            if (coverage <= 0f) return surroundingTrail;
+            if (Wall(point)) return Mathf.Lerp(surroundingTrail, 0f, coverage);
+
+            float bypass = TrailWeight(point, RuinsFoothillRoute, .92f, 1.63f);
+            float shortcut = TrailWeight(point, RockStairTrail, .74f, 1.34f);
+            float supplies = TrailWeight(point, LeewardSupplyTrail, .64f, 1.12f);
+            float dew = TrailWeight(point, LeewardDewTrail, .43f, .91f);
+            return Mathf.Lerp(surroundingTrail, Mathf.Max(Mathf.Max(bypass, shortcut), Mathf.Max(supplies, dew)), coverage);
         }
 
         private static float TrailWeight(Vector2 point, Vector2[] route, float center, float edge)

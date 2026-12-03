@@ -167,6 +167,9 @@ namespace MistIsle.Editor
             Shot("bridge-fork-walking-scale", new Vector2(43.4f, 31.15f));
             camera.orthographicSize = 7.2f;
             Shot("leeward-supply-trail", new Vector2(61.8f, 20.35f));
+            camera.orthographicSize = 8.4f;
+            Shot("leeward-foothill-loop", new Vector2(66f, 21.9f));
+            camera.orthographicSize = 7.2f;
             Shot("lookout-steps", new Vector2(60.8f, 39.5f));
             Shot("lookout-east-loop", new Vector2(69f, 39.5f));
             Shot("headwater", new Vector2(27.5f, 47.5f));

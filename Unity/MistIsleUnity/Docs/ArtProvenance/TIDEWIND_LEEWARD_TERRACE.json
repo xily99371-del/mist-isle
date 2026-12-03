@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-03",
+  "generator": "built-in image_gen.imagegen (RGBA)",
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M02_Glowglade/Blueprint.png",
+    "Docs/MapDesignSource/v01/01_Maps/M01_TidewindPath/Layout.json",
+    "Assets/Resources/Art/MapDesignAdditions/TidewindRuinedStoneStairV1.png",
+    "Assets/Resources/Art/MapDesignAdditions/TidewindCacheTerraceV1.png"
+  ],
+  "referenceNotes": "The supplied illustration titled M01 Tidewind Path is stored in the M02_Glowglade directory. M01 Layout supplies the true chest and route coordinates.",
+  "sourceSheets": [
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/TidewindCacheNorthTerraceV1-source.png",
+      "generatedFilename": "exec-7222d723-7166-4110-aed1-cfc568ca0ead.png",
+      "sha256": "28747E0FA48107B63AD8A32A3A538CFA1A5A78A0897270FC0B0EF8FA49478C34",
+      "size": [
+        1263,
+        1246
+      ],
+      "brief": "An isolated original pixel-art cache dais with a north-facing stone approach that joins the existing stair and a visible raised south face.",
+      "outputs": [
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/TidewindCacheNorthTerraceV1.png",
+          "crop": [
+            160,
+            192,
+            927,
+            886
+          ],
+          "size": [
+            927,
+            886
+          ],
+          "sha256": "712EC796F6A21FD94878DF958D718276C07CB18716F7D0363AB09B51AE725DD0"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/TidewindLeewardWestButtressV1-source.png",
+      "generatedFilename": "exec-ad150bb4-5813-46d9-9ac2-afdcd5b3e598.png",
+      "sha256": "32038B046028E742733C3443335F19452A6D3374E84E9AC2D42D3D81A571DAB6",
+      "size": [
+        1919,
+        820
+      ],
+      "brief": "An isolated moss-covered slate retaining face with a low tapered west end and weathered blocks at the stair cheek.",
+      "outputs": [
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/TidewindLeewardWestButtressV1.png",
+          "crop": [
+            101,
+            165,
+            1736,
+            460
+          ],
+          "size": [
+            1736,
+            460
+          ],
+          "sha256": "7F14C784A2EC040254246F9AEF51ACEC33960BEF9AE0EF97C9B36965C847CCDE"
+        }
+      ]
+    },
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/TidewindCrystalStairRubbleV1-source.png",
+      "generatedFilename": "exec-6cc957a2-d1e8-4cdd-8e66-2af4829acfa4.png",
+      "sha256": "FEA496DA8BFBE983AA7459CB80B32643D843F79788A44C5CA0407CBC49CC3B3D",
+      "size": [
+        1998,
+        787
+      ],
+      "brief": "An isolated low line of fractured stair treads and slate with a subtle purple seam, tight to the old crystal stair stop.",
+      "outputs": [
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/TidewindCrystalStairRubbleV1.png",
+          "crop": [
+            231,
+            250,
+            1546,
+            340
+          ],
+          "size": [
+            1546,
+            340
+          ],
+          "sha256": "155780350218D6A048779AF89FAADDF4D35957B1D2C2B159CB6A424CAED9FCE0"
+        }
+      ]
+    }
+  ],
+  "placement": {
+    "mapId": "M01",
+    "chestFoot": [
+      68,
+      18
+    ],
+    "stairRect": [
+      65.74,
+      21.66,
+      5.08,
+      4.28
+    ],
+    "cacheTerraceLocalRect": [
+      65.275,
+      16.63,
+      5.45,
+      5.209
+    ],
+    "westButtressLocalRect": [
+      58.84,
+      22.72,
+      7.2,
+      1.908
+    ],
+    "crystalStairRubbleLocalRect": [
+      65.94,
+      23.61,
+      5.12,
+      1.126003
+    ],
+    "closedCrystalGateFootprint": [
+      65.94,
+      23.62,
+      5.12,
+      0.76
+    ]
+  },
+  "import": "Trimmed original RGBA, one Full Rect sprite, bottom-center pivot, point filtering, no mipmaps or compression."
+}
