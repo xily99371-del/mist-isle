@@ -8,7 +8,7 @@ namespace MistIsle.Runtime
 {
     public sealed partial class ChapterInterface
     {
-        private enum CenterLesson { HarborWard, ShellCalm, PrismRelay }
+        private enum CenterLesson { HarborWard, ShellCalm, PrismRelay, CoralWard }
         private CenterLesson centerLesson;
         private bool showStoredForHerbs;
         private Vector2 nurseryCareScroll;
@@ -159,14 +159,17 @@ namespace MistIsle.Runtime
             if (GUI.Button(new Rect(158, 193, 219, 42), "潮息护航", button)) centerLesson = CenterLesson.HarborWard;
             if (GUI.Button(new Rect(395, 193, 219, 42), "贝声安抚", button)) centerLesson = CenterLesson.ShellCalm;
             if (GUI.Button(new Rect(632, 193, 219, 42), "棱镜协练", button)) centerLesson = CenterLesson.PrismRelay;
+            if (GUI.Button(new Rect(869, 193, 219, 42), BattleSession.CoralWardName, button)) centerLesson = CenterLesson.CoralWard;
             DrawRule(new Rect(158 + (int)centerLesson * 237, 238, 219, 3), new Color(.30f, .56f, .46f));
             string supplies = centerLesson switch
             {
                 CenterLesson.ShellCalm => $"贝壳 ×{Session.Inventory.GetCount("shell")}  花粉 ×{Session.Inventory.GetCount("pollen")}",
                 CenterLesson.PrismRelay => $"{GameCatalog.ItemName("crystal")} ×{Session.Inventory.GetCount("crystal")}",
+                CenterLesson.CoralWard => $"回水珊枝 ×{Session.Inventory.GetCount(GameCatalog.BackwaterCoralId)}  贝壳 ×{Session.Inventory.GetCount("shell")}",
                 _ => $"花粉 ×{Session.Inventory.GetCount("pollen")}  露水 ×{Session.Inventory.GetCount("dew")}"
             };
-            GUI.Label(new Rect(873, 204, 241, 28), supplies, small);
+            if (centerLesson == CenterLesson.CoralWard) DrawItemIcon(GameCatalog.BackwaterCoralId, new Rect(837, 144, 31, 31));
+            GUI.Label(new Rect(873, 146, 241, 28), supplies, small);
             int calmBonus = Mathf.RoundToInt(BattleSession.ShellCalmCaptureBonus * 100f);
             string lesson = centerLesson switch
             {
@@ -176,6 +179,9 @@ namespace MistIsle.Runtime
                 CenterLesson.PrismRelay when Session.PrismRelayTrainingUnlocked =>
                     $"同一轮让两位伙伴先后以不同属性的技能命中守卫。\n受训者接力时额外削减最多 {BattleSession.PrismRelayGuardBonus} 点架势，全队每场一次。",
                 CenterLesson.PrismRelay => "先去晶簇档案馆的东廊查看晶样标签，带两份晶尘回到训练台。",
+                CenterLesson.CoralWard when Session.CoralWardTrainingUnlocked =>
+                    "恢复体力比例最低的出战伙伴，最多三成，并使它与下一位体力比例最低的出战伙伴本轮受护。\n与潮息护航共用次数，每位伙伴每场可施展一次。",
+                CenterLesson.CoralWard => "断潮蟹王稳住回水湾后，沿圆庭南阶去低礁拾回水珊枝，再带一枚贝壳来训练。",
                 _ => "回复体力最低的出战伙伴最多三成体力，并保护它一轮。每位学会的伙伴每场可施展一次。"
             };
             GUI.Label(new Rect(159, 248, 956, 64), lesson, body);
@@ -186,6 +192,7 @@ namespace MistIsle.Runtime
                 {
                     CenterLesson.ShellCalm => (Session.ShellCalmRequirement(creature), "贝壳 ×1、花粉 ×1 学习"),
                     CenterLesson.PrismRelay => (Session.PrismRelayRequirement(creature), "晶尘 ×2 学习"),
+                    CenterLesson.CoralWard => (Session.CoralWardRequirement(creature), "珊枝 ×1、贝壳 ×1 学习"),
                     _ => (Session.HarborWardRequirement(creature), "花粉 ×2、露水 ×1 学习")
                 };
                 if (!DrawCenterCompanionAction(creature, new Rect(158, 318 + i * 47, 960, 43), requirement, action)) continue;
@@ -193,6 +200,7 @@ namespace MistIsle.Runtime
                 {
                     case CenterLesson.ShellCalm: Session.TeachShellCalm(creature.instanceId); break;
                     case CenterLesson.PrismRelay: Session.TeachPrismRelay(creature.instanceId); break;
+                    case CenterLesson.CoralWard: Session.TeachCoralWard(creature.instanceId); break;
                     default: Session.TeachHarborWard(creature.instanceId); break;
                 }
             }

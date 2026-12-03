@@ -413,7 +413,8 @@ namespace MistIsle.World
         {
             tideRecovery = Child(transform, "Tide Seal restored shallow habitat").gameObject;
             crystalRecovery = Child(transform, "Crystal Seal restored archive relay").gameObject;
-            foreach (var point in new[] { new Vector2(62.42f, 40.17f), new Vector2(66.66f, 40.04f), new Vector2(68.51f, 40.79f) })
+            BuildBackwaterReef();
+            foreach (var point in new[] { new Vector2(62.42f, 40.17f), new Vector2(69.48f, 37.90f) })
             {
                 SpriteProp(tideRecovery.transform, "Fresh fronds at the restored waterline", "MapDesignAdditions/CanalSeaweedCoralV1", point, .72f);
                 Light(tideRecovery.transform, "Tide Seal pool glimmer", point, new Color(.34f, .89f, 1f), 2.45f, .23f);
@@ -439,6 +440,7 @@ namespace MistIsle.World
         {
             tideRecovery.SetActive(tide);
             crystalRecovery.SetActive(crystal);
+            SetBackwaterReefExposed(tide);
         }
 
         private void AddArch(string name, Vector2 point, float height)

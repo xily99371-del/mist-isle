@@ -1,0 +1,44 @@
+{
+  "source": "Built-in image_gen with transparent RGBA, including source-matched removal edit",
+  "mapReference": "Docs/MapDesignSource/v01/01_Maps/M03_TidalRuins/Blueprint.png",
+  "worldRegistration": "Align the two world frames by the visible width of their shared slate silhouette, with a common bottom anchor in Unity.",
+  "normalization": "Trim alpha below 16. Nearest-neighbor resize with a one pixel transparent border. Single-point sampled uncompressed textures, no mipmaps or generated physics shapes.",
+  "assets": [
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/BackwaterCoralReadyV1.png",
+      "dimensions": [
+        106,
+        57
+      ],
+      "rawImage": "exec-e068dbfd-e725-411c-8c6f-656d8d893d8a.png",
+      "rawSha256": "f7ab52f1a9e3195ca48b8a90e8c31fb78917c213d70d6253b3f39cf3193d686e",
+      "sha256": "b1025ecd60f2128f2c1027f25b32bf70dd3b3d6b7157f91cb66f5df1e40d0bd2",
+      "prompt": "Original environment sprite for Mist Isle, hand-painted 2D pixel adventure, orthographic 38 degree downward RPG camera. Cohesive stepped color clusters, no outline halo or watercolor haze. One low, complete, isolated sprite centered in the image. Genuinely transparent RGBA all around the object's silhouette and between its tiny branches. No image frames, letters, symbols, tiles, baked ground plane, sheet layout, photographic lighting, green screen, fake checkerboard or vignette. A small sprite at approximately 80 by 46 pixels in game, crisp local palette, light from upper left. A low irregular slate reef ledge, broadly horizontal, with a single loose weathered rose-orange coral branch and one small shorter branch washed ashore resting diagonally on the rock. Dry fallen branching specimen pale peach tips, subtle rounded branching, dark rust in creases, branch clearly breaks away from darker wet slate below. Pearl gray stone edge and muted blue-gray stone face with two naturally shaped shallow fractures; small olive seaweed flecks tucked near the edges. The stone is about twice as wide as its modest overall height, with a clearly grounded bottom and no perfectly straight rectangle. No living coral colony, no human hand, no water beyond the stone. Readable coral first, wet salt-darkened slate underneath."
+    },
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/BackwaterCoralPickedV1.png",
+      "dimensions": [
+        106,
+        42
+      ],
+      "rawImage": "exec-cd551255-a312-40ab-98e0-d1e7afbdeeb1.png",
+      "rawSha256": "c5095d755de8292178e50d4654c5371f854b684f627d0fac51c703beeebb0c57",
+      "sha256": "feed57f69e36abfe0e6a69b99db9a0c69dc42f94f3e1a18b954341d36e5d32b7",
+      "prompt": [
+        "Edit exactly this transparent hand-painted pixel sprite for Mist Isle. Remove only the two loose orange branching coral pieces and their shadows. Reconstruct the small patches of slate that they cover using the surrounding blue-gray wet surface, allowing a few tiny pale pink chips at the center. Preserve the stone's exact screen placement, outline, scale, oblique perspective, cracks outside the coral, all original stone pixel colors in visible areas, bottom contour and seaweed along the rim. Preserve the source canvas aspect ratio and its genuinely transparent RGBA outside this identical stone silhouette. The result is the same low reef slab after the player picked up the coral, so its base must not jump between frames. No extra objects, no glow, no text, no new rock silhouette.",
+        "Remove the entire large orange branching coral from this sprite, including every one of its thick orange branches, its shadow and its cut stump. The final object should be just the same bare low blue-gray wet stone ledge with little rim seaweed and a few tiny dull pink chips. Reconstruct the covered portion of the upper slate. Preserve the source sprite's original bottom silhouette, exact screen placement and scale, recognizable cracks and seaweed, and transparent alpha all around it. Absolutely no large orange or pink coral or other growing/branching objects remain anywhere on the rock."
+      ]
+    },
+    {
+      "path": "Assets/Resources/Art/UI/Items/backwater-coral.png",
+      "dimensions": [
+        88,
+        95
+      ],
+      "rawImage": "exec-18f729db-4147-4626-9f91-abd200f6b8d2.png",
+      "rawSha256": "2304a11bc22169ed35740ea8967eeca55ede483821dba04f70f87e3068c07633",
+      "sha256": "eeef8d6e5a5d056c70692896deec11a0aaa9b7172ede48166c955af851a31e73",
+      "prompt": "Original inventory icon for Mist Isle, a crisply hand-pixeled top-down RPG. One small complete graceful A-shaped dry branching coral sprig, bleached dusty salmon limbs, warm pale pink tips and deep rust underside. One main foot widening into three irregular branches, honest cut end, a tiny dark fracture for legibility. Readable at 32 pixels, front/oblique overhead, controlled color clusters, no outlines halos or glow. Isolated on genuinely transparent RGBA, no background, ground, scene, rocks, gold, UI elements, text or watermark."
+    }
+  ]
+}

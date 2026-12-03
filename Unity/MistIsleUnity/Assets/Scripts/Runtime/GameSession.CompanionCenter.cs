@@ -36,6 +36,7 @@ namespace MistIsle.Runtime
             && Progress.storyFlags.Contains(ForestNurseryClue);
         public bool ShellCalmTrainingUnlocked => Progress.storyFlags.Contains(DesignPackNarrative.CampShellSign);
         public bool PrismRelayTrainingUnlocked => Progress.storyFlags.Contains(DesignPackRuinsInterior.SpecimenLabel);
+        public bool CoralWardTrainingUnlocked => Progress.seals.HasSeal("tidal-warden");
         public int NurseryPlotIndex => nurseryPlotIndex;
         public bool WovenMatPlaced => Progress.storyFlags.Contains(WovenMatFlag);
         internal bool IsCenterStorage => CanUseCenterPanel(GamePanel.Storage);
@@ -250,6 +251,31 @@ namespace MistIsle.Runtime
             Inventory.TryConsume("dew");
             creature.knowsHarborWard = true;
             FinishCenterAction(creature.nickname + "学会了潮息护航。");
+        }
+
+        public string CoralWardRequirement(CreatureInstance creature)
+        {
+            if (creature == null) return "请选择随身伙伴";
+            if (creature.knowsCoralWard) return "已学会";
+            if (!CoralWardTrainingUnlocked) return "潮印稳住回水湾后开放";
+            if (creature.level < 4 || creature.bond < 6) return "需要四级和六点亲密度";
+            if (Inventory.GetCount(GameCatalog.BackwaterCoralId) < 1 || Inventory.GetCount("shell") < 1)
+                return "需要回水珊枝 ×1、贝壳 ×1";
+            return null;
+        }
+
+        public void TeachCoralWard(string instanceId)
+        {
+            if (!CanUseCenterPanel(GamePanel.CenterTraining)) return;
+            var creature = Party.Members.FirstOrDefault(member => member.instanceId == instanceId);
+            if (creature == null) return;
+            string reason = CoralWardRequirement(creature);
+            if (reason != null) { Notify(reason); return; }
+            Inventory.TryConsume(GameCatalog.BackwaterCoralId);
+            Inventory.TryConsume("shell");
+            creature.knowsHarborWard = true;
+            creature.knowsCoralWard = true;
+            FinishCenterAction(creature.nickname + "学会了" + BattleSession.CoralWardName + "。护航时还能保护另一位出战伙伴。");
         }
 
         public string ShellCalmRequirement(CreatureInstance creature)

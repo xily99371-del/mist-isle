@@ -761,6 +761,125 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheTideSealExposesTheBackwaterCoralShelfAndItsOwnHarvestDeadline()
+        {
+            const string coral = "M03_BACKWATER_CORAL";
+            const string item = "backwater-coral";
+            var stair = new Vector2(67.35f, 40.10f);
+            var reef = new Vector2(67.35f, 38.72f);
+            Move(origin + stair);
+            AssertCoral(false, false);
+            var flood = ruins.GetComponentsInChildren<BoxCollider2D>().Single(collider =>
+                collider.name == "Deep water across the unrecovered reef");
+            yield return DriveRealFeet(Vector2.down, flood);
+            Assert.That(session.PlayerTransform.GetComponent<CapsuleCollider2D>().IsTouching(flood), Is.True);
+            Assert.That(session.PlayerTransform.position.y - origin.y, Is.InRange(38.98f, 39.07f));
+            Target(coral).Interact();
+            Assert.That(session.Inventory.GetCount(item), Is.Zero);
+
+            // An existing Tide Seal save already at the same stair has no field or story flag for this reef.
+            session.Save(false);
+            Assert.That(session.Saves.TryLoad(session.Catalog, out var legacy, out var error), Is.True, error);
+            legacy.seals.RecordGuardianVictory("tidal-warden");
+            legacy.completedFieldIds.Add(WaterGate);
+            legacy.playerX = origin.x + stair.x;
+            legacy.playerY = origin.y + stair.y;
+            Assert.That(session.Saves.Save(legacy, out error), Is.True, error);
+            yield return Restart();
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, origin + stair), Is.LessThan(.05f));
+            AssertCoral(true, false);
+            yield return WalkRealFeet(reef);
+            var rim = ruins.Find("Collision/Foundation-Backwater reef seaward rim").GetComponent<EdgeCollider2D>();
+            yield return DriveRealFeet(Vector2.down, rim);
+            Assert.That(session.PlayerTransform.GetComponent<CapsuleCollider2D>().IsTouching(rim), Is.True);
+            Assert.That(session.PlayerTransform.position.y - origin.y, Is.InRange(38.10f, 38.25f));
+            yield return WalkRealFeet(reef);
+
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            var sideContacts = new List<Collider2D>();
+            foreach (var side in new[] {
+                (Direction: Vector2.left, StartX: 66.65f, MinX: 65.04f, MaxX: 65.60f, Cliff: "western"),
+                (Direction: Vector2.right, StartX: reef.x, MinX: 68.39f, MaxX: 68.99f, Cliff: "eastern")
+            })
+            {
+                yield return WalkRealFeet(new Vector2(side.StartX, reef.y));
+                // Keep pushing after first contact: the old angled lip let the feet slide around its north end.
+                yield return DriveRealFeet(side.Direction);
+                yield return DriveRealFeet(side.Direction);
+                Vector2 stopped = feet.attachedRigidbody.position - origin;
+                Assert.That(stopped.x, Is.InRange(side.MinX, side.MaxX), "Slid off the lateral reef at " + stopped);
+                Assert.That(stopped.y, Is.InRange(38.50f, 39.74f), "Slid beyond the shoulder of the low shelf at " + stopped);
+                feet.GetContacts(new ContactFilter2D { useTriggers = false }, sideContacts);
+                Assert.That(sideContacts.Any(hit => hit == rim || hit.name == "Foundation-Backwater " + side.Cliff + " cliff shoulder"), Is.True,
+                    "Expected sustained contact with the solid reef edge at " + stopped);
+                yield return WalkRealFeet(reef);
+            }
+
+            long before = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            yield return TapNearby(coral);
+            Assert.That(session.Inventory.GetCount(item), Is.EqualTo(1));
+            AssertCoral(false, true);
+            long coralDeadline = Deadline(coral);
+            Assert.That(coralDeadline, Is.InRange(before + 180, DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 180));
+            Assert.That(Target(Shells).CanInteract, Is.True);
+
+            var bend = new Vector2(66.15f, 39.65f);
+            var apron = new Vector2(65.25f, 40.55f);
+            yield return WalkRealFeet(bend, apron, new Vector2(64f, 41f));
+            yield return TapNearby(Shells);
+            Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(3));
+            long shellDeadline = Deadline(Shells);
+            Assert.That(Deadline(coral), Is.EqualTo(coralDeadline));
+            yield return WalkRealFeet(apron, bend, reef);
+            Vector2 savedFoot = session.PlayerTransform.position;
+            session.Save(false);
+            yield return Restart();
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, savedFoot), Is.LessThan(.05f));
+            AssertCoral(false, true);
+            Assert.That(Target(Shells).CanInteract, Is.False);
+            Assert.That(Deadline(coral), Is.EqualTo(coralDeadline));
+            Assert.That(Deadline(Shells), Is.EqualTo(shellDeadline));
+            Target(coral).Interact();
+            Assert.That(session.Inventory.GetCount(item), Is.EqualTo(1));
+            session.Progress.nodeRefreshStates.Single(state => state.id == coral).availableAtUtc =
+                DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 1;
+            session.Save(false);
+            yield return Restart();
+            AssertCoral(true, false);
+            Assert.That(Deadline(Shells), Is.EqualTo(shellDeadline));
+            Assert.That(Target(Shells).CanInteract, Is.False);
+            yield return TapNearby(coral);
+            Assert.That(session.Inventory.GetCount(item), Is.EqualTo(2));
+
+            // A save made at either cliff shoulder before it had collision must resume at the nearby stair.
+            session.Save(false);
+            Assert.That(session.Saves.TryLoad(session.Catalog, out var cliffSave, out error), Is.True, error);
+            foreach (var oldFoot in new[] { new Vector2(64.3458f, 39.0949f), new Vector2(69.4178f, 39.0968f) })
+            {
+                cliffSave.playerX = origin.x + oldFoot.x;
+                cliffSave.playerY = origin.y + oldFoot.y;
+                Assert.That(session.Saves.Save(cliffSave, out error), Is.True, error);
+                yield return Restart();
+                Assert.That(Vector2.Distance(session.PlayerTransform.position, origin + new Vector2(67.35f, 39.68f)), Is.LessThan(.05f));
+                Assert.That(session.Inventory.GetCount(item), Is.EqualTo(2));
+                Assert.That(session.Progress.seals.HasSeal("tidal-warden"), Is.True);
+            }
+
+            long Deadline(string id) => session.Progress.nodeRefreshStates.Single(state => state.id == id).availableAtUtc;
+            void AssertCoral(bool ready, bool picked)
+            {
+                var art = ruins.Find("Objects/" + coral);
+                var standing = art.Find(coral + "_Pickup").GetComponent<SpriteRenderer>();
+                var spent = art.Find(coral + "_Picked").GetComponent<SpriteRenderer>();
+                Assert.That(standing.sprite.name, Is.EqualTo("BackwaterCoralReadyV1"));
+                Assert.That(spent.sprite.name, Is.EqualTo("BackwaterCoralPickedV1"));
+                Assert.That(standing.gameObject.activeInHierarchy, Is.EqualTo(ready));
+                Assert.That(spent.gameObject.activeInHierarchy, Is.EqualTo(picked));
+                Assert.That(Target(coral).CanInteract, Is.EqualTo(ready));
+            }
+        }
+
+        [UnityTest]
         public IEnumerator WinningEachGuardianUnlocksOnlyItsOwnVisibleRecoveryAndHarvest()
         {
             var composition = root.GetComponentInChildren<DesignPackRuinsComposition>();

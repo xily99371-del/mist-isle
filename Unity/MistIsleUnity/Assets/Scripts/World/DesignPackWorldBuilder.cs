@@ -140,7 +140,8 @@ namespace MistIsle.World
                     // or punch holes in deep-water collision beside the one authored dock.
                     bool ruinsWet = map.Id == "M03" && wet;
                     bool ruinsDeepWater = ruinsWet && !DesignPackRuinsGeometry.TideShallows.Contains(point);
-                    bool twinSealDeck = map.Id == "M03" && DesignPackRuinsGeometry.TwinSealDeckCell(new Vector2Int(x, y));
+                    bool movableRuinsBarrier = map.Id == "M03" && (DesignPackRuinsGeometry.TwinSealDeckCell(new Vector2Int(x, y))
+                        || DesignPackRuinsGeometry.BackwaterReefCells.Contains(new Vector2Int(x, y)));
                     bool lighthouseSea = map.Id == "M04" && wet;
                     bool tidewindDeck = tidewind && wet && DesignPackTidewindGeometry.BridgeDeck.Contains(point);
                     if (tidewind && wet) route = false;
@@ -158,7 +159,7 @@ namespace MistIsle.World
                     if (wet && (!route || rootGap)) water[index] = tiles[44 + variant % 2];
                     if (tidewindDeck) bridgeFloor[index] = tiles[34];
                     if (landingDeck) bridgeFloor[index] = tiles[DesignPackCampLanding.Pier.Contains(point) ? 32 : 36];
-                    if (!twinSealDeck && (rootValley || ruinsDeepWater || lighthouseSea || plan.Blocked(point)))
+                    if (!movableRuinsBarrier && (rootValley || ruinsDeepWater || lighthouseSea || plan.Blocked(point)))
                     {
                         collision[index] = collider;
                         if (!wet && !tidewind && map.Id != "M04" &&
@@ -457,11 +458,13 @@ namespace MistIsle.World
                 GameObject visual = null;
                 if (node.Kind == "resource")
                 {
+                    Transform resourceLayer = node.Id == DesignPackRuinsGeometry.BackwaterCoral
+                        ? Child(layers["Objects"], node.Id) : layers["Objects"];
                     float height = node.ResourceHeight > 0f ? node.ResourceHeight : node.ItemId switch
                     {
                         "shell" => .55f, "crystal" => 1f, _ => .8f
                     };
-                    visual = Prop(layers["Objects"], node.Id + "_Pickup", node.SpriteKey != "" ? art.Get(node.SpriteKey) : art.Resource(node.ItemId),
+                    visual = Prop(resourceLayer, node.Id + "_Pickup", node.SpriteKey != "" ? art.Get(node.SpriteKey) : art.Resource(node.ItemId),
                         local, height, art.Material);
                     if (node.Id == DesignPackForestSporeCluster.ResourceId)
                         DesignPackForestSporeCluster.Attach(visual, node.ApproachPosition);
@@ -516,7 +519,7 @@ namespace MistIsle.World
                     var spent = art.Get(node.CollectedSpriteKey);
                     float spentHeight = visual.transform.localScale.y * spent.bounds.size.y;
                     string suffix = node.Kind == "chest" ? "_Open" : "_Picked";
-                    interaction.SetCollectedVisual(Prop(layers["Objects"], node.Id + suffix, spent, local, spentHeight, art.Material));
+                    interaction.SetCollectedVisual(Prop(visual.transform.parent, node.Id + suffix, spent, local, spentHeight, art.Material));
                 }
                 if (node.Id == DesignPackLighthouseGeometry.UpperCache)
                 {
@@ -732,8 +735,8 @@ namespace MistIsle.World
             public TerrainPlan(DesignPackMap data)
             {
                 map = data;
-                // Kelp grows on the existing wading bed. A path spur or cleared footprint would cut into its bank.
-                terrainNodes = data.Nodes.Where(node => node.Id != "M03_TIDE_KELP").ToArray();
+                // Both shoreline harvests have authored footing. A generated approach would carve into their banks.
+                terrainNodes = data.Nodes.Where(node => node.Id != "M03_TIDE_KELP" && node.Id != DesignPackRuinsGeometry.BackwaterCoral).ToArray();
                 Vector2[][] routes = map.Id == "M01"
                     ? map.Routes.Where(route => !DesignPackTidewindGeometry.IsLookoutSketch(route))
                         .Append(DesignPackTidewindGeometry.LookoutPath).Append(DesignPackTidewindGeometry.LookoutEastLoop).ToArray()

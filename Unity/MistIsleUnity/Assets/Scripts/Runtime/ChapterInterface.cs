@@ -526,7 +526,9 @@ namespace MistIsle.Runtime
             {
                 bool previous = GUI.enabled;
                 GUI.enabled = previous && battle.CanUseHarborWard;
-                if (GUI.Button(new Rect(907, 598, 251, 37), battle.CanUseHarborWard ? "潮息护航 · 回血与保护" : "潮息护航 · 本场已用", battleUiCommand))
+                string ward = actor.knowsCoralWard ? BattleSession.CoralWardName : "潮息护航";
+                string wardState = !battle.CanUseHarborWard ? "本场已用" : actor.knowsCoralWard ? "两位受护" : "回血与保护";
+                if (GUI.Button(new Rect(907, 598, 251, 37), ward + " · " + wardState, battleUiCommand))
                     Session.Act(BattleAction.HarborWard);
                 GUI.enabled = previous;
             }

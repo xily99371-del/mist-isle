@@ -17,6 +17,7 @@ namespace MistIsle.Creatures
         public int evolutionStage;
         public bool awakened;
         public bool knowsHarborWard;
+        public bool knowsCoralWard;
         public bool knowsShellCalm;
         public bool knowsPrismRelay;
 

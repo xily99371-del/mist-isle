@@ -105,6 +105,7 @@ namespace MistIsle.Creatures
         private const int SkillGuardDamage = 21;
         private const int AdvantageGuardBonus = 8;
         public const float ShellCalmCaptureBonus = .12f;
+        public const string CoralWardName = "珊枝护航";
         public const int PrismRelayGuardBonus = 12;
 
         public CreatureInstance Wild { get; }
@@ -460,22 +461,36 @@ namespace MistIsle.Creatures
 
         private void UseHarborWard(CreatureInstance actor)
         {
-            var ally = actor;
-            float lowest = HealthFraction(actor);
-            foreach (var candidate in participants)
-            {
-                if (candidate.currentHp <= 0) continue;
-                float fraction = HealthFraction(candidate);
-                if (fraction >= lowest) continue;
-                ally = candidate;
-                lowest = fraction;
-            }
+            var ally = LowestHealthParticipant(actor, null);
             int maximum = CreatureInstance.MaxHp(catalog[ally.speciesId], ally.level);
             int healing = HealCompanion(actor, ally, Mathf.CeilToInt(maximum * .3f));
             guarding.Add(ally.instanceId);
             RecordEffect(BattleEffectKind.Guard, actor, ally);
             usedHarborWard.Add(actor.instanceId);
-            log.Add(actor.nickname + "施展潮息护航，令" + ally.nickname + "恢复 " + healing + " 点体力，并在本轮受到保护。");
+            string move = actor.knowsCoralWard ? CoralWardName : "潮息护航";
+            log.Add(actor.nickname + "施展" + move + "，令" + ally.nickname + "恢复 " + healing + " 点体力，并在本轮受到保护。");
+            if (!actor.knowsCoralWard) return;
+
+            var second = LowestHealthParticipant(null, ally);
+            if (second == null) return;
+            guarding.Add(second.instanceId);
+            RecordEffect(BattleEffectKind.Guard, actor, second);
+            log.Add("珊枝的回响也护住了" + second.nickname + "。");
+        }
+
+        private CreatureInstance LowestHealthParticipant(CreatureInstance preferred, CreatureInstance excluded)
+        {
+            var ally = preferred;
+            float lowest = preferred != null ? HealthFraction(preferred) : float.PositiveInfinity;
+            foreach (var candidate in participants)
+            {
+                if (candidate == excluded || candidate.currentHp <= 0) continue;
+                float fraction = HealthFraction(candidate);
+                if (fraction >= lowest) continue;
+                ally = candidate;
+                lowest = fraction;
+            }
+            return ally;
         }
 
         private float HealthFraction(CreatureInstance creature)

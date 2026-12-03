@@ -31,8 +31,7 @@ namespace MistIsle.World
                 (new Vector2(51.02f, 39.74f), 1.03f, true),
                 (new Vector2(59.83f, 45.08f), 1.02f, false),
                 (new Vector2(60.66f, 40.01f), 1.31f, true),
-                (new Vector2(63.10f, 39.64f), 1.09f, false),
-                (new Vector2(66.36f, 39.52f), .86f, true)
+                (new Vector2(63.10f, 39.64f), 1.09f, false)
             };
             foreach (var (foot, height, slate) in plants)
             {

@@ -601,6 +601,15 @@ namespace MistIsle.Runtime
                 bool ready = Session.NodeAvailable(shellBed.Id);
                 DrawNamedPin(mapRect, bounds, shellBed.Position, ready ? "回水湾贝床 · 可采" : "回水湾贝床 · 恢复中",
                     ready ? new Color(.54f, 1f, .63f) : inactive, -44f);
+                if (DesignPackCatalog.TryGetInteraction(DesignPackRuinsGeometry.BackwaterCoral, out var coral))
+                {
+                    Vector2 stairFoot = WestToMap(new Vector2(66.15f, 39.65f));
+                    DrawChartDashes(MapPoint(mapRect, bounds, shellBed.Position), stairFoot, SurveyTrailColor);
+                    DrawChartDashes(stairFoot, MapPoint(mapRect, bounds, coral.Position), SurveyTrailColor);
+                    bool hasBranch = Session.NodeAvailable(coral.Id);
+                    DrawNamedPin(mapRect, bounds, coral.Position, hasBranch ? "回水珊枝 · 可拾" : "回水珊枝 · 等待退潮",
+                        hasBranch ? new Color(1f, .66f, .53f) : inactive, 21f);
+                }
             }
         }
 

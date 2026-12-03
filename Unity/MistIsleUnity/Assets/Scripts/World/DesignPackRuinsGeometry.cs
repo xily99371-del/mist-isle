@@ -22,6 +22,10 @@ namespace MistIsle.World
         internal const string TideHabitat = "M03_TIDE_ENCOUNTER";
         internal const string SluiceShells = "M03_SLUICE_SHELLS";
         internal const string BackwaterShells = "M03_TIDE_RESTORED_SHELLS";
+        internal const string BackwaterCoral = "M03_BACKWATER_CORAL";
+        internal static readonly RectInt BackwaterReefCells = new RectInt(65, 38, 4, 1);
+        internal static readonly Rect BackwaterCliffFootprints = Rect.MinMaxRect(63.95f, 38.53f, 70.02f, 39.80f);
+        internal static readonly Vector2 BackwaterSafeStair = new Vector2(67.35f, 39.68f);
         internal const string TwinSealCrossingGate = "M03_TWIN_SEAL_CROSSING";
         internal static readonly Vector2 ArrivalCompass = new Vector2(15f, 39.05f);
         internal static readonly Vector2 TempleForkStair = new Vector2(26.83f, 43.17f);

@@ -95,8 +95,20 @@ namespace MistIsle.Runtime
         private void RestoreSavedMapPosition()
         {
             if (!Progress.hasPosition) return;
-            if (!TrySafeMapPosition(Progress.roomId, new Vector2(Progress.playerX, Progress.playerY), out var point)) return;
-            PlaceTravelerFoot(point);
+            string roomId = Progress.roomId;
+            var saved = new Vector2(Progress.playerX, Progress.playerY);
+            if (TrySafeMapPosition(roomId, saved, out var point))
+            {
+                PlaceTravelerFoot(point);
+                return;
+            }
+
+            // A footprint inside the newly solid reef shoulders returns to the adjoining stair.
+            if (roomId != "tidal-0" || !Progress.seals.HasSeal("tidal-warden")) return;
+            Vector2 origin = World.GetBounds(roomId).min;
+            if (DesignPackRuinsGeometry.BackwaterCliffFootprints.Contains(saved - origin)
+                && TrySafeMapPosition(roomId, origin + DesignPackRuinsGeometry.BackwaterSafeStair, out point))
+                PlaceTravelerFoot(point);
         }
 
         private void PlaceTravelerFoot(Vector2 position)

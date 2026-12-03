@@ -6,6 +6,8 @@ namespace MistIsle.World
     public sealed partial class DesignPackRuinsComposition
     {
         private const string TideCourtArtRoot = "MapDesignAdditions/";
+        private GameObject floodedBackwater, backwaterCoralArt;
+        private SpriteRenderer reefLimestone;
 
         private void BuildTideCourt()
         {
@@ -88,6 +90,76 @@ namespace MistIsle.World
             var stone = DesignPackWorldBuilder.PlaceArt(parent, name, TideCourtArtRoot + art, area, spriteLit, order);
             stone.color = tint;
             return stone;
+        }
+
+        private void BuildBackwaterReef()
+        {
+            var reef = Child(transform, "Backwater reef below the Tide court stair");
+            var limestone = new Rect(64.62f, 37.18f, 4.85f, 3.26f);
+            reefLimestone = TideCourtStone(reef, "Tide-cut limestone shelf joined to the foot of the stair",
+                "TidewindCacheTerraceV1", limestone, CourtOrder - 3, Color.white);
+            TideCourtStone(reef, "Submerged coral in the western reef foot", "CanalSlateCoralV1",
+                new Rect(64.26f, 37.18f, 1.79f, .69f), CourtOrder - 4, new Color(.67f, .78f, .87f));
+            TideCourtStone(reef, "Slate toe below the eastern reef lip", "LighthouseSlateSkerryV1",
+                new Rect(68.13f, 37.02f, 1.74f, 1.02f), CourtOrder - 4, new Color(.71f, .80f, .88f));
+            AddBackwaterLandingSteps(reef);
+
+            // These four canal cells retain their water underneath the exposed masonry.
+            RectInt cells = DesignPackRuinsGeometry.BackwaterReefCells;
+            floodedBackwater = Child(reef, "Flooded coral basin before the Tide Seal").gameObject;
+            DesignPackWorldBuilder.Box(floodedBackwater.transform, "Deep water across the unrecovered reef",
+                cells.center, cells.size);
+            var wash = new SurfaceMesh();
+            wash.Quad(new Vector2(65.06f, 38.15f), new Vector2(68.82f, 37.99f),
+                new Vector2(69.07f, 39.35f), new Vector2(65.38f, 39.46f), new Color(.78f, .94f, 1f, .96f));
+            Render(floodedBackwater.transform, "Sea wash across the flooded limestone",
+                wash, CreateRuinsFoam("Breaking water over the unrecovered coral bed"), CourtOrder - 1);
+
+            var rim = Child(solids, "Foundation-Backwater reef seaward rim").gameObject.AddComponent<EdgeCollider2D>();
+            rim.points = new[] { new Vector2(65.03f, 39.05f), new Vector2(65.17f, 38.61f),
+                new Vector2(65.52f, 38.20f), new Vector2(66.36f, 38.14f), new Vector2(67.56f, 38.12f),
+                new Vector2(68.60f, 38.20f), new Vector2(68.86f, 38.54f), new Vector2(68.98f, 39.05f) };
+            rim.edgeRadius = .035f;
+
+            // The shelf meets solid bedrock on either side of the stair. Overlap the rim ends
+            // so a sliding capsule cannot round the corners onto the vertical cliff artwork.
+            var westShoulder = Child(solids, "Foundation-Backwater western cliff shoulder");
+            westShoulder.gameObject.AddComponent<PolygonCollider2D>().points = new[] {
+                new Vector2(63.99f, 38.66f), new Vector2(65.18f, 38.60f), new Vector2(65.09f, 39.05f),
+                new Vector2(65.14f, 39.75f), new Vector2(64.28f, 39.68f) };
+            var eastShoulder = Child(solids, "Foundation-Backwater eastern cliff shoulder");
+            eastShoulder.gameObject.AddComponent<PolygonCollider2D>().points = new[] {
+                new Vector2(68.85f, 38.53f), new Vector2(69.99f, 38.65f), new Vector2(69.89f, 39.69f),
+                new Vector2(68.95f, 39.78f), new Vector2(68.92f, 39.06f) };
+            backwaterCoralArt = transform.parent.Find("Objects/" + DesignPackRuinsGeometry.BackwaterCoral).gameObject;
+        }
+
+        private void AddBackwaterLandingSteps(Transform reef)
+        {
+            var source = Resources.Load<Sprite>("Art/MapDesignAdditions/LighthouseAshlarStairV1");
+            Rect courses = source.rect;
+            courses.height = Mathf.Round(courses.height * .29f);
+            var wornSteps = Sprite.Create(source.texture, courses, new Vector2(.5f, 0f),
+                source.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+            wornSteps.name = "Lower ashlar courses beneath the Tide court";
+            owned.Add(wornSteps);
+
+            var step = Child(reef, "Stair footing seated into the coral shelf");
+            step.localPosition = new Vector3(67.20f, 39.46f);
+            step.localScale = new Vector3(3.76f / wornSteps.bounds.size.x, 1.13f / wornSteps.bounds.size.y, 1f);
+            var stone = step.gameObject.AddComponent<SpriteRenderer>();
+            stone.sprite = wornSteps;
+            stone.sharedMaterial = spriteLit;
+            stone.color = new Color(.78f, .87f, .92f);
+            stone.sortingOrder = CourtOrder - 2;
+        }
+
+        private void SetBackwaterReefExposed(bool exposed)
+        {
+            floodedBackwater.SetActive(!exposed);
+            reefLimestone.color = exposed ? new Color(.84f, .90f, .87f) : new Color(.38f, .64f, .75f);
+            // Harvest cooldown selects the individual sprite. Both stay below the water until the Tide Seal is earned.
+            backwaterCoralArt.SetActive(exposed);
         }
 
         private void BuildTideCourtReturn(Transform court)

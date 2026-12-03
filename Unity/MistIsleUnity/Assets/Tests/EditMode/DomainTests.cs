@@ -253,6 +253,56 @@ namespace MistIsle.Tests
             Assert.That(battle.TryAct(BattleAction.HarborWard).Success, Is.False);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void HarborWardGuardsTheLowestHealthRatiosDuringATideWave(bool coralTrained)
+        {
+            var learner = Make("moatail", 6);
+            learner.knowsHarborWard = true;
+            learner.knowsCoralWard = coralTrained;
+            var mostInjured = Make("moatail", 12, false);
+            var nextInjured = Make("moatail", 6, false);
+            var reserve = Make("moatail", 6, false);
+            var party = new PartyRoster();
+            foreach (var companion in new[] { learner, mostInjured, nextInjured, reserve })
+                Assert.That(party.TryAdd(companion), Is.True);
+            var guardian = Make("tidal-warden", 7, false);
+            var battle = new BattleSession(party, catalog, new Inventory(), guardian, () => 0f, BattleKind.Guardian);
+            for (int i = 0; i < 3; i++) Assert.That(battle.TryAct(BattleAction.Defend).Success, Is.True);
+            Assert.That(battle.TideWaveIncoming, Is.True);
+            Assert.That(battle.CurrentActor, Is.SameAs(learner));
+
+            learner.currentHp = CreatureInstance.MaxHp(catalog[learner.speciesId], learner.level);
+            mostInjured.currentHp = 25;
+            nextInjured.currentHp = 23;
+            reserve.currentHp = 1;
+            int primaryMax = CreatureInstance.MaxHp(catalog[mostInjured.speciesId], mostInjured.level);
+            int healing = Mathf.CeilToInt(primaryMax * .30f);
+            Assert.That(battle.TryAct(BattleAction.HarborWard).Success, Is.True);
+            var guards = battle.LastEffects.Where(effect => effect.Kind == BattleEffectKind.Guard).ToArray();
+            Assert.That(guards.Select(effect => effect.TargetInstanceId), Is.EquivalentTo(coralTrained
+                ? new[] { mostInjured.instanceId, nextInjured.instanceId } : new[] { mostInjured.instanceId }));
+            Assert.That(guards.All(effect => effect.SourceInstanceId == learner.instanceId), Is.True);
+            var heal = battle.LastEffects.Single(effect => effect.Kind == BattleEffectKind.Heal);
+            Assert.That(heal.TargetInstanceId, Is.EqualTo(mostInjured.instanceId));
+            Assert.That(heal.Amount, Is.EqualTo(healing));
+            Assert.That(mostInjured.currentHp, Is.EqualTo(25 + healing));
+            Assert.That(nextInjured.currentHp, Is.EqualTo(23));
+
+            Assert.That(battle.TryAct(BattleAction.Attack).Success, Is.True);
+            Assert.That(battle.TryAct(BattleAction.Attack).Success, Is.True);
+            var wave = battle.LastEffects.Where(effect => effect.Kind == BattleEffectKind.Damage
+                && effect.SourceInstanceId == guardian.instanceId).ToArray();
+            int unguardedDamage = wave.Single(effect => effect.TargetInstanceId == learner.instanceId).Amount;
+            int expectedDamage = coralTrained ? Mathf.RoundToInt(unguardedDamage * .4f) : unguardedDamage;
+            Assert.That(wave.Single(effect => effect.TargetInstanceId == nextInjured.instanceId).Amount,
+                Is.EqualTo(expectedDamage).Within(coralTrained ? 1 : 0));
+            Assert.That(reserve.currentHp, Is.EqualTo(1));
+            Assert.That(battle.CurrentActor, Is.SameAs(learner));
+            Assert.That(battle.CanUseHarborWard, Is.False);
+            Assert.That(battle.TryAct(BattleAction.HarborWard).Success, Is.False);
+        }
+
         [Test]
         public void FullPartyPreventsCaptureBeforeConsumingTools()
         {

@@ -686,6 +686,67 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator CoralWardTrainingAcceptsALegacyHarborWardAndConsumesTheMaterialsOnlyOnce()
+        {
+            ResumeExploration(starterId: "moatail");
+            var starter = session.Party.Members.Single();
+            starter.level = 4;
+            var recruit = new CreatureInstance(session.Catalog["wild-03"], 4, false) { bond = 6 };
+            Assert.That(session.Party.TryAdd(recruit), Is.True);
+            session.Inventory.Add("pollen", 2);
+            session.Inventory.Add("dew");
+            session.Inventory.Add(GameCatalog.BackwaterCoralId, 3);
+            session.Inventory.Add("shell", 3);
+
+            yield return Interact(Target("M00_STORAGE"));
+            session.FinishCenterReveal();
+            var trainingFoot = new Vector2(.07f, -.76f);
+            yield return Interact(Target("M00_CENTER_TRAINING"), trainingFoot);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.CenterTraining));
+            Assert.That(session.CoralWardRequirement(starter), Is.Not.Null);
+            session.TeachCoralWard(starter.instanceId);
+            Assert.That(starter.knowsCoralWard, Is.False);
+            Assert.That(session.Inventory.GetCount(GameCatalog.BackwaterCoralId), Is.EqualTo(3));
+            Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(3));
+
+            Assert.That(session.HarborWardRequirement(starter), Is.Null);
+            session.TeachHarborWard(starter.instanceId);
+            Assert.That(starter.knowsHarborWard, Is.True);
+            Assert.That(session.Inventory.GetCount("pollen"), Is.Zero);
+            Assert.That(session.Inventory.GetCount("dew"), Is.Zero);
+            string legacy = JsonUtility.ToJson(session.Progress).Replace("\"knowsCoralWard\":false,", "")
+                .Replace(",\"knowsCoralWard\":false", "");
+            Assert.That(legacy, Does.Not.Contain("knowsCoralWard"));
+            File.WriteAllText(session.Saves.Path, legacy);
+
+            yield return RestartFromDisk();
+            starter = session.Party.Members.Single(companion => companion.isStarter);
+            recruit = session.Party.Members.Single(companion => !companion.isStarter);
+            Assert.That(starter.knowsHarborWard, Is.True);
+            Assert.That(starter.knowsCoralWard || recruit.knowsHarborWard, Is.False);
+            session.Progress.seals.RecordGuardianVictory("tidal-warden");
+            session.TeachCoralWard(starter.instanceId);
+            Assert.That(starter.knowsCoralWard, Is.False, "Training should require opening the real training station.");
+            yield return Interact(Target("M00_CENTER_TRAINING"), trainingFoot);
+            Assert.That(session.CoralWardRequirement(starter), Is.Null);
+            session.TeachCoralWard(starter.instanceId);
+            session.TeachCoralWard(starter.instanceId);
+            Assert.That(starter.knowsHarborWard && starter.knowsCoralWard, Is.True);
+            Assert.That(session.Inventory.GetCount(GameCatalog.BackwaterCoralId), Is.EqualTo(2));
+            Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(2));
+            Assert.That(session.CoralWardRequirement(recruit), Is.Null);
+            session.TeachCoralWard(recruit.instanceId);
+            Assert.That(recruit.knowsHarborWard && recruit.knowsCoralWard, Is.True);
+            Assert.That(session.Inventory.GetCount(GameCatalog.BackwaterCoralId), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(1));
+
+            yield return RestartFromDisk();
+            Assert.That(session.Party.Members.All(companion => companion.knowsHarborWard && companion.knowsCoralWard), Is.True);
+            Assert.That(session.Inventory.GetCount(GameCatalog.BackwaterCoralId), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("shell"), Is.EqualTo(1));
+        }
+
+        [UnityTest]
         public IEnumerator LegacyBerryAndHerbPlotsKeepTheirDeadlinesWhenTheFreeBedGrowsTidewindGrass()
         {
             ResumeExploration();
