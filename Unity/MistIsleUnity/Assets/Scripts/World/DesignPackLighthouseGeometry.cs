@@ -15,6 +15,9 @@ namespace MistIsle.World
         internal const string Threshold = "M04_FINAL_THRESHOLD";
         internal const string Shortcut = "M04_RETURN_STAIRS";
         internal const string EastLookout = "M04_EAST_LOOKOUT";
+        internal static readonly Rect EastStairLegacyFootprints = Rect.MinMaxRect(47.5f, 34.8f, 53.40f, 37.78f);
+        internal static readonly Vector2 EastStairInnerFoot = new Vector2(48f, 35.5f);
+        internal static readonly Vector2 EastStairOuterFoot = new Vector2(53.6f, 37.15f);
         internal const string WestRelay = "M04_WEST_RELAY";
         internal const string WestRelayKind = "lighthouse-west-relay";
         internal static readonly Vector2 WestRelayMarker = new Vector2(23.45f, 38.1f);

@@ -232,6 +232,8 @@ namespace MistIsle.Editor
             lighthouse.SetWestRelayRestored(false);
             Shot("resonance-south-join", new Vector2(39f, 31.8f));
             Shot("resonance-west-join", new Vector2(31.6f, 35.28f));
+            Shot("resonance-east-join", new Vector2(48.70f, 35.96f));
+            Shot("resonance-east-join-lookout-path", new Vector2(53.2f, 37f));
             camera.orthographicSize = 8f;
             Shot("resonance-west-route-to-sockets", new Vector2(34.9f, 35.8f));
             Shot("east-headland", new Vector2(65.4f, 48.55f));

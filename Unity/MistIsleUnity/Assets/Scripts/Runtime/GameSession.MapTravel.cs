@@ -103,12 +103,25 @@ namespace MistIsle.Runtime
                 return;
             }
 
-            // A footprint inside the newly solid reef shoulders returns to the adjoining stair.
-            if (roomId != "tidal-0" || !Progress.seals.HasSeal("tidal-warden")) return;
             Vector2 origin = World.GetBounds(roomId).min;
-            if (DesignPackRuinsGeometry.BackwaterCliffFootprints.Contains(saved - origin)
-                && TrySafeMapPosition(roomId, origin + DesignPackRuinsGeometry.BackwaterSafeStair, out point))
-                PlaceTravelerFoot(point);
+            Vector2 local = saved - origin;
+            Vector2 recovery;
+            if (roomId == "tidal-0" && Progress.seals.HasSeal("tidal-warden")
+                && DesignPackRuinsGeometry.BackwaterCliffFootprints.Contains(local))
+            {
+                recovery = DesignPackRuinsGeometry.BackwaterSafeStair;
+            }
+            else if (roomId == "lighthouse-0" && DesignPackLighthouseGeometry.EastStairLegacyFootprints.Contains(local))
+            {
+                // An old foot inside a new stair rim can resume at the adjacent tread.
+                Vector2 inner = DesignPackLighthouseGeometry.EastStairInnerFoot;
+                Vector2 path = DesignPackLighthouseGeometry.EastStairOuterFoot - inner;
+                float along = Mathf.Clamp01(Vector2.Dot(local - inner, path) / path.sqrMagnitude);
+                recovery = inner + along * path;
+            }
+            else return;
+
+            if (TrySafeMapPosition(roomId, origin + recovery, out point)) PlaceTravelerFoot(point);
         }
 
         private void PlaceTravelerFoot(Vector2 position)

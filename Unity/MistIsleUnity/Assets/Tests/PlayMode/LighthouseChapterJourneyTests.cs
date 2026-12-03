@@ -675,15 +675,38 @@ namespace MistIsle.Tests
                 .Where(body => body.name.StartsWith("Foundation-East lookout high arch pedestal", StringComparison.Ordinal)).ToArray();
             Assert.That(archFeet, Has.Length.EqualTo(2));
             Assert.That(archFeet.All(body => body.enabled && !body.isTrigger), Is.True);
+            var plaza = new Vector2(42.2f, 34.4f);
+            var stairFoot = new Vector2(48f, 35.5f);
+            var throat = new Vector2(49.70f, 36f);
+            var lookoutApproach = new[] {
+                new Vector2(53.6f, 37.15f), new Vector2(57.8f, 38.85f), new Vector2(60f, 40.65f)
+            };
+            var lowerReturnLanding = new Vector2(58.5f, 41f);
+            var closedReturnLanding = new Vector2(58.5f, 46.8f);
             // Use the plaza as the start of the test route. Every later landing uses the real body and colliders.
-            MoveTo(LighthousePoint(new Vector2(42.2f, 34.4f)));
+            MoveTo(LighthousePoint(plaza));
             var previousPollen = session.Inventory.GetCount("pollen");
             Assert.That(session.Progress.storyFlags, Does.Not.Contain(EastLookout));
             Assert.That(session.Progress.openedChestIds, Does.Not.Contain(EastCache));
             Assert.That(session.World.IsFieldOpen(Return), Is.False);
 
-            yield return WalkLocal(new Vector2(48f, 35.5f), new Vector2(53.6f, 37.15f),
-                new Vector2(57.8f, 38.85f), new Vector2(60.0f, 40.65f), new Vector2(62f, 40.65f));
+            yield return WalkLocal(stairFoot, throat);
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            foreach (var (side, direction) in new[] { ("north", Vector2.up), ("south", Vector2.down) })
+            {
+                var rim = stage.transform.parent.Find("Collision/East resonance stair " + side + " stone rim");
+                Assert.That(rim, Is.Not.Null, side + " stair rim is missing.");
+                var edge = rim.GetComponent<EdgeCollider2D>();
+                Assert.That(edge != null && edge.enabled && !edge.isTrigger, Is.True);
+                Vector2 startingFoot = feet.attachedRigidbody.position;
+                yield return PressDirection(direction, .45f);
+                Assert.That(feet.IsTouching(edge), Is.True, "The traveler should meet the " + side + " rim.");
+                float travel = Vector2.Dot(feet.attachedRigidbody.position - startingFoot, direction);
+                Assert.That(travel, Is.InRange(.10f, .74f), "The traveler should move to the rim and stay on the stair.");
+                yield return WalkLocal(throat);
+            }
+            yield return WalkLocal(lookoutApproach);
+            yield return WalkLocal(new Vector2(62f, 40.65f));
             yield return TapNearby(EastLookout);
             Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
             Assert.That(session.DialoguePageCount, Is.GreaterThan(0));
@@ -696,18 +719,55 @@ namespace MistIsle.Tests
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(previousPollen + 3));
             Assert.That(session.Progress.openedChestIds, Does.Contain(EastCache));
             Assert.That(session.World.IsFieldOpen(Return), Is.False, "The optional east route did not finish the chapter.");
+            Vector2 savedCacheFoot = session.PlayerTransform.position;
+            session.Save(false);
+            yield return Restart();
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, savedCacheFoot), Is.LessThan(.05f));
+            Assert.That(session.Progress.storyFlags, Does.Contain(EastLookout));
+            Assert.That(session.World.Interactions.Single(interaction => interaction.Id == EastCache).CanInteract, Is.False);
+            Assert.That(session.World.IsFieldOpen(Return), Is.False);
 
-            yield return WalkLocal(new Vector2(58.5f, 41f), new Vector2(58.5f, 46.8f));
+            yield return WalkLocal(lowerReturnLanding, closedReturnLanding);
             yield return PressNorth();
             Assert.That((session.PlayerTransform.position - (Vector3)LighthousePoint(Vector2.zero)).y, Is.LessThan(48f));
+            var closedFlight = stage.transform.Find("Collapsed eastern return flight").GetComponent<BoxCollider2D>();
+            feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            Assert.That(feet.IsTouching(closedFlight), Is.True, "The upper flight still blocks the traveler before the finale.");
+            yield return WalkLocal(closedReturnLanding, lowerReturnLanding);
+            yield return WalkLocal(lookoutApproach.Reverse().ToArray());
+            yield return WalkLocal(throat);
+
+            // Older maps allowed an F5 position on this side, where the new stone rim now stands.
+            var legacyFoot = new Vector2(49.45f, 36.32f);
+            Vector2 savedLegacyFoot = LighthousePoint(legacyFoot);
+            Assert.That(PlayerFootprintSafety.IsClear(feet, savedLegacyFoot, session.World.GetBounds("lighthouse-0")), Is.False);
+            session.Progress.playerX = savedLegacyFoot.x;
+            session.Progress.playerY = savedLegacyFoot.y;
+            session.Progress.hasPosition = true;
+            Assert.That(session.Saves.Save(session.Progress, out var saveError), Is.True, saveError);
+            yield return Restart();
+            var stairAxis = (lookoutApproach[0] - stairFoot).normalized;
+            Vector2 expected = LighthousePoint(stairFoot + stairAxis * Vector2.Dot(legacyFoot - stairFoot, stairAxis));
+            Vector2 restored = session.PlayerTransform.position;
+            Assert.That(Vector2.Distance(restored, expected), Is.LessThan(.08f));
+            feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            Assert.That(PlayerFootprintSafety.IsClear(feet, restored, session.World.GetBounds("lighthouse-0")), Is.True);
+            Assert.That(session.Progress.storyFlags, Does.Contain(EastLookout));
+            Assert.That(session.Progress.openedChestIds, Does.Contain(EastCache));
+            Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(previousPollen + 3));
+            Assert.That(session.World.IsFieldOpen(Gate), Is.False);
+            Assert.That(session.World.IsFieldOpen(Return), Is.False);
+            yield return WalkLocal(stairFoot, plaza);
 
             // This is the state a pre-lookout version wrote after the final battle.
+            Vector2 savedPlazaFoot = session.PlayerTransform.position;
             session.Progress.seals.RecordGuardianVictory("lighthouse-warden");
             session.Progress.completedFieldIds.Add(Gate);
             session.Progress.chapterCompleted = true;
             session.Save(false);
             yield return Restart();
 
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, savedPlazaFoot), Is.LessThan(.05f));
             Assert.That(session.World.IsFieldOpen(Return), Is.True);
             Assert.That(stage.BeaconRelit && session.World.IsFieldOpen(SummitThreshold), Is.True,
                 "An older completed save must restore the summit and relight the tower using its existing completion state.");
@@ -716,7 +776,9 @@ namespace MistIsle.Tests
             Assert.That(session.Progress.openedChestIds, Does.Contain(EastCache));
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(previousPollen + 3));
             Assert.That(session.World.Interactions.Single(interaction => interaction.Id == EastCache).CanInteract, Is.False);
-            yield return WalkLocal(new Vector2(58.5f, 51.6f), new Vector2(58.5f, 44.3f));
+            yield return WalkLocal(stairFoot, throat);
+            yield return WalkLocal(lookoutApproach);
+            yield return WalkLocal(lowerReturnLanding, closedReturnLanding, new Vector2(58.5f, 51.6f), new Vector2(58.5f, 44.3f));
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(previousPollen + 3));
         }
 

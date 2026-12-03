@@ -303,7 +303,7 @@ namespace MistIsle.World
             }
             var flowerBanks = new[] { new Vector2(32.6f, 5.9f), new Vector2(49.5f, 10), new Vector2(25.2f, 13.8f),
                 new Vector2(48.75f, 16.85f), new Vector2(20.1f, 24.75f), new Vector2(25.3f, 26f), new Vector2(55, 24.65f),
-                new Vector2(13, 31.75f), new Vector2(20.35f, 32.56f), new Vector2(28.99f, 36.78f), new Vector2(45.9f, 35.1f),
+                new Vector2(13, 31.75f), new Vector2(20.35f, 32.56f), new Vector2(28.99f, 36.78f), new Vector2(45.28f, 36.28f),
                 new Vector2(67.1f, 36.45f), new Vector2(13.9f, 40.95f), new Vector2(24.9f, 41.6f), new Vector2(31.7f, 45.85f),
                 new Vector2(47.5f, 46.15f), new Vector2(62.65f, 47.1f), new Vector2(23.3f, 52), new Vector2(30.1f, 51.4f),
                 new Vector2(49, 51.35f), new Vector2(65, 51.7f), new Vector2(30.4f, 60.4f), new Vector2(48.7f, 60.66f) };
@@ -349,6 +349,14 @@ namespace MistIsle.World
             var body = host.gameObject.AddComponent<BoxCollider2D>();
             body.size = size;
             return body;
+        }
+
+        internal void StoneRim(string name, params Vector2[] points)
+        {
+            var host = Child(solids, name);
+            var edge = host.gameObject.AddComponent<EdgeCollider2D>();
+            edge.points = points;
+            edge.edgeRadius = .065f;
         }
 
         internal SpriteRenderer AddArch(string name, Vector2 point, float height)

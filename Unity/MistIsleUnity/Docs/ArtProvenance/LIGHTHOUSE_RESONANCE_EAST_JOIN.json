@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-03",
+  "generator": "Built-in image_gen with transparent RGBA",
+  "references": [
+    "Assets/Resources/Art/MapDesignAdditions/LighthouseResonanceTerraceV1.png",
+    "Assets/Resources/Art/MapDesignAdditions/LighthouseResonanceWestJoinV1.png",
+    "Docs/MapDesignSource/v01/01_Maps/M04_LighthouseCourtyard/Blueprint.png"
+  ],
+  "source": {
+    "path": "Assets/Art/MapDesignAdditions/Source/LighthouseResonanceEastJoinV1-source.png",
+    "generatedFilename": "exec-1e465777-af82-44a5-80fd-b2911edaa897.png",
+    "dimensions": [
+      1860,
+      846
+    ],
+    "sha256": "47ad185ea47b4a7ef52d6609b9b357cf35a0dfad1292df25781db945bd266f79"
+  },
+  "output": {
+    "path": "Assets/Resources/Art/MapDesignAdditions/LighthouseResonanceEastJoinV1.png",
+    "dimensions": [
+      570,
+      189
+    ],
+    "sha256": "d4e8bfa430bec7353e7f150db2bb0e9d6462d247da9e7d7387e8628393a97d13"
+  },
+  "import": "DesignPackArtAdditionsImporter.ImportLighthouseResonanceEastJoin selects the alpha silhouette, trims the border, resamples it to a 568-pixel longest edge, and adds a one-pixel clear margin. The texture uses Point sampling and a bottom-center pivot at 16 PPU.",
+  "prompt": "Use case: stylized-concept. Create one NEW game-ready pixel-art environmental sprite, the short east staircase of the resonance plaza in our original Unity game Mist Isle. Use attached image 1 (existing oval plaza) for the exact palette, pale pearl-limestone ashlar, lightly chipped flags, thin aged bronze inlay and sparing moss. Image 2 (our existing opposite west stair) is a style reference only, not an edit target. Use image 3 (our map blueprint) for the fixed oblique overhead angle, stair-and-ramp silhouette and white ruin aesthetic. Draw a SINGLE fully isolated transverse ashlar staircase, compact side-on diagonal path. This is not a vertical front-facing stair: both open ends are on the lateral sides, LEFT entrance is slightly lower in the image (approximately left 25% of the image lower than the right entrance), and RIGHT exit is slightly higher in the image so the path rises gently toward the upper RIGHT at about 12–16 degrees on the canvas. Make the stair run exactly through the open left and right edges, with 3–4 short, clearly delineated treads perpendicular to the direction of walking. The inner LEFT paved landing sockets into a high oval terrace with flat horizontal ashlar flags and the open RIGHT landing joins a narrower ascending stone path with a similar gentle diagonal. Maintain the 3/4 overhead pixel RPG projection of the reference. Slightly lower the physical stone risers from the terrace to the right trail, long gradual exit, modest difference within this short traversal. No crash of perspective. Broad unobstructed pale stone walking surface at least 2/3 of the width between rails. Low narrow masonry curb on the back and front sides terminates before both ends; at most two shallow squared masonry end caps blended into the original plaza wall, no doorway, no pillars, no fence across an approach. Give the near-facing front cheek a visible short coursed stone profile ending in contact with bedrock, then keep edge profile low. Small restrained moss and chips at one outside corner only. Cool soft lighting from upper left as the plaza reference; crisp 2D pixel clusters with the same degree of detail as the supplied western join, neutral weathered beige-gray stone and a muted violet underside. Asset footprint silhouette wider than tall, target cropped aspect around 2.2:1, facing exactly described direction, completely within canvas with clearance around all corners. Genuinely transparent RGBA outside the staircase including corners; no other ground surface, checkerboard, pedestal, wave, fog, characters, objects, plants, text or framing. This is a transparent cutout game asset to fit between the two existing world paths, not an illustration of a level."
+}

@@ -51,20 +51,22 @@ namespace MistIsle.World
             var stage = scene.StageRoot;
             var shade = new DesignPackSurfaceMesh();
             shade.Disc(new Vector2(39.92f, 30.62f), new Vector2(8.88f, 1.34f), new Color(.21f, .23f, .32f, .51f));
-            shade.Disc(new Vector2(48.54f, 36.2f), new Vector2(1.64f, 2.64f), new Color(.26f, .28f, .34f, .31f));
+            shade.Disc(new Vector2(50.09f, 35.51f), new Vector2(3.04f, .67f), new Color(.26f, .28f, .34f, .38f));
+            shade.Disc(new Vector2(52.44f, 36.20f), new Vector2(1.43f, .40f), new Color(.26f, .28f, .34f, .29f));
             scene.Draw(stage, "The resonant stone courses cast shade on the grass and trail", shade, 13, PlazaOrder - 5);
 
             var eastTrail = new DesignPackSurfaceMesh();
-            var bendLow = new Vector2(51.22f, 36.34f);
-            var bendHigh = new Vector2(51.08f, 37.91f);
-            var oldStone = new Color(.88f, .90f, .93f);
-            eastTrail.Quad(new Vector2(47.08f, 35.43f), bendLow, bendHigh, new Vector2(48.20f, 37.34f), oldStone);
-            eastTrail.Quad(bendLow, new Vector2(54.33f, 36.54f), new Vector2(54.04f, 37.98f), bendHigh, oldStone);
-            scene.Draw(stage, "Worn flags linking the east fork to the resonance court", eastTrail, 2, PlazaOrder - 4);
+            eastTrail.Quad(new Vector2(52.11f, 35.96f), new Vector2(56.72f, 37.54f),
+                new Vector2(56.22f, 39.00f), new Vector2(52.06f, 37.64f), new Color(.88f, .86f, .85f, .75f));
+            scene.Draw(stage, "Worn flags fading into the lookout path", eastTrail, 18, PlazaOrder - 4);
+            Place(stage, spriteLit, "Low ashlar footing beneath the east stair's outer landing", "TidewindCacheTerraceV1",
+                new Rect(51.91f, 35.92f, 3.03f, 1.55f), VeinedStone, PlazaOrder - 3);
 
             var terrace = Place(stage, spriteLit, "Dressed oval resonance terrace with a load-bearing foundation", "LighthouseResonanceTerraceV1",
                 new Rect(30.68f, 29.94f, 18.64f, 12.18f), Color.white, PlazaOrder);
-            BuildWestPlazaJoin(scene, spriteLit, terrace);
+            OpenSideRims(scene, terrace);
+            BuildWestPlazaJoin(scene, spriteLit);
+            BuildEastPlazaJoin(scene, spriteLit);
             Place(stage, spriteLit, "Short diagonal flight into the south resonance opening", "TidewindRuinedStoneStairV1",
                 new Rect(36.11f, 29.26f, 5.48f, 3.03f), PaleStone, PlazaOrder + 1);
             // The broad north landing starts before the long gate flight so the return path has no visual gap.
@@ -72,11 +74,8 @@ namespace MistIsle.World
                 new Rect(36.10f, 40.78f, 7.90f, 2.98f), PaleStone, PlazaOrder - 1);
         }
 
-        private static void BuildWestPlazaJoin(DesignPackLighthouseScene scene, Material lit, SpriteRenderer terrace)
+        private static void BuildWestPlazaJoin(DesignPackLighthouseScene scene, Material lit)
         {
-            // Keep the original southern and northern openings. Only the west rim across
-            // the cloister footpath needs replacing, where the new stair meets the paved floor.
-            OpenWestRim(scene, terrace);
             Place(scene.StageRoot, lit, "West stair from the cloister into the resonance court", "LighthouseResonanceWestJoinV1",
                 new Rect(27.90f, 33.16f, 7.15f, 3.50f), Color.white, PlazaOrder + 1);
 
@@ -91,7 +90,17 @@ namespace MistIsle.World
             south.transform.localRotation = angle;
         }
 
-        private static void OpenWestRim(DesignPackLighthouseScene scene, SpriteRenderer terrace)
+        private static void BuildEastPlazaJoin(DesignPackLighthouseScene scene, Material lit)
+        {
+            Place(scene.StageRoot, lit, "East stair seated between the resonance court and lookout path",
+                "LighthouseResonanceEastJoinV1", new Rect(46.40f, 34.38f, 7.60f, 3.48f), PaleStone, PlazaOrder + 1);
+            scene.StoneRim("East resonance stair north stone rim", new Vector2(47.85f, 36.04f),
+                new Vector2(49.45f, 36.50f), new Vector2(51.15f, 36.95f), new Vector2(52.55f, 37.39f));
+            scene.StoneRim("East resonance stair south stone rim", new Vector2(48.53f, 34.98f),
+                new Vector2(49.70f, 35.48f), new Vector2(51.52f, 36.03f), new Vector2(53.10f, 36.51f));
+        }
+
+        private static void OpenSideRims(DesignPackLighthouseScene scene, SpriteRenderer terrace)
         {
             // Cut the rendered sprite into registered slices so that the remaining limestone
             // keeps its original UVs, nearest filtering and 2D lighting.
@@ -104,21 +113,35 @@ namespace MistIsle.World
             int PixelX(float x) => Mathf.RoundToInt(source.pivot.x + (x - origin.x) * ppu / scale.x);
             int PixelY(float y) => Mathf.RoundToInt(source.pivot.y + (y - origin.y) * ppu / scale.y);
             int splitX = PixelX(32.80f);
+            int eastStart = PixelX(47.24f);
+            int eastMiddle = PixelX(47.94f);
+            int eastOuter = PixelX(48.64f);
 
-            Part("Original court and east rim", new Rect(splitX, 0, pixels.width - splitX, pixels.height));
+            Part("Original court between the two side stairs", new Rect(splitX, 0, eastStart - splitX, pixels.height));
             Part("Original west rim south of the stair", new Rect(0, 0, splitX, PixelY(34f)));
             // Each cut finishes below the corresponding top of the sloped new rail.
             // The pieces overlap the stair art so the base tiles never show at the joint.
-            NorthRim(0, PixelX(31.44f), 35.90f);
-            NorthRim(PixelX(31.44f), PixelX(32.15f), 35.73f);
-            NorthRim(PixelX(32.15f), splitX, 35.46f);
+            NorthRim("west", 0, PixelX(31.44f), 35.90f);
+            NorthRim("west", PixelX(31.44f), PixelX(32.15f), 35.73f);
+            NorthRim("west", PixelX(32.15f), splitX, 35.46f);
+            // Bite into the east face in the direction of the ascending trail. Both
+            // remaining wall ends lap behind the low ashlar cheeks of the new stair.
+            EastRim(eastStart, eastMiddle, 34.57f, 35.99f);
+            EastRim(eastMiddle, eastOuter, 34.75f, 36.20f);
+            EastRim(eastOuter, (int)pixels.width, 35.00f, 36.49f);
             terrace.enabled = false;
 
-            void NorthRim(int fromPixel, int toPixel, float endHeight)
+            void NorthRim(string side, int fromPixel, int toPixel, float endHeight)
             {
                 int bottom = PixelY(endHeight);
-                Part("Original west rim north of the stair",
+                Part("Original " + side + " rim north of the stair",
                     new Rect(fromPixel, bottom, toPixel - fromPixel, pixels.height - bottom));
+            }
+
+            void EastRim(int fromPixel, int toPixel, float lowerJoin, float upperJoin)
+            {
+                Part("Original east retaining course below the stair", new Rect(fromPixel, 0, toPixel - fromPixel, PixelY(lowerJoin)));
+                NorthRim("east", fromPixel, toPixel, upperJoin);
             }
 
             void Part(string name, Rect portion)
