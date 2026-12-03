@@ -311,10 +311,104 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheSouthLandingStairKeepsBothCliffWingsSolidAndCarriesTheReturnJourney()
+        {
+            var lowerLanding = new Vector2(36.65f, 12.8f);
+            var stairMiddle = new Vector2(36.65f, 15.6f);
+            var upperLanding = new Vector2(36.65f, 17.7f);
+            var junction = new Vector2(32f, 19.25f);
+            var campApproach = new[] {
+                junction, new Vector2(29.62f, 21.9f), new Vector2(26f, 22f),
+                new Vector2(20.7f, 26.8f), new Vector2(19.1f, 27.72f)
+            };
+            var feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            var collision = stage.transform.parent.Find("Collision");
+            var cliff = collision.GetComponent<CompositeCollider2D>();
+            var origin = LighthousePoint(Vector2.zero);
+
+            yield return WalkLocal(new Vector2(39f, 8.05f), new Vector2(39f, 12f));
+            foreach (float side in new[] { 32.65f, 42.5f })
+            {
+                var wallApproach = new Vector2(side, 12f);
+                yield return WalkLocal(wallApproach);
+                yield return PressNorth();
+                Assert.That(feet.IsTouching(cliff), Is.True, "The traveler should meet the cliff face at x=" + side + ".");
+                float stop = feet.attachedRigidbody.position.y - origin.y;
+                Assert.That(stop, Is.InRange(14.20f, 14.95f), "The stone wing must hold the traveler below the first tier.");
+                yield return WalkLocal(wallApproach);
+            }
+
+            yield return WalkLocal(lowerLanding, stairMiddle);
+            foreach (var (side, direction, min, max) in new[] {
+                ("west", Vector2.left, 34f, 35.3f), ("east", Vector2.right, 38f, 39.4f)
+            })
+            {
+                var rail = collision.Find("Lower ascent " + side + " stair rim");
+                Assert.That(rail, Is.Not.Null, side + " stair rim is missing.");
+                yield return PressDirection(direction, .90f);
+                Assert.That(feet.IsTouching(rail.GetComponent<EdgeCollider2D>()), Is.True,
+                    "The traveler should meet the " + side + " edge of the staircase before the cliff.");
+                float stop = feet.attachedRigidbody.position.x - origin.x;
+                Assert.That(stop, Is.InRange(min, max), "The traveler must stop on the stone treads.");
+                yield return WalkLocal(stairMiddle);
+            }
+
+            var capOpening = new Vector2(32.65f, 20.55f);
+            var plazaTrail = new Vector2(34.25f, 23.62f);
+            yield return WalkLocal(upperLanding, junction, capOpening, plazaTrail);
+            yield return WalkLocal(capOpening, junction);
+            yield return WalkLocal(campApproach);
+            yield return TapNearby(HalfwayCamp);
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Campfire));
+            session.Recover();
+            session.ClosePanel();
+            Assert.That(session.LighthouseCampPrepared, Is.True);
+            yield return WalkLocal(campApproach.Reverse().ToArray());
+            yield return WalkLocal(upperLanding);
+
+            var returnBend = new Vector2(43f, 19f);
+            yield return WalkLocal(new Vector2(37.35f, 18.45f), returnBend, new Vector2(42.5f, 17.7f), returnBend);
+            Assert.That(session.World.IsFieldOpen(Return), Is.False);
+
+            // The old map could save a foot on the east wing now covered by the cliff.
+            Vector2 legacyWallFoot = LighthousePoint(new Vector2(42.4745f, 16.0921f));
+            Assert.That(PlayerFootprintSafety.IsClear(feet, legacyWallFoot, session.World.GetBounds("lighthouse-0")), Is.False);
+            session.Progress.playerX = legacyWallFoot.x;
+            session.Progress.playerY = legacyWallFoot.y;
+            session.Progress.hasPosition = true;
+            Assert.That(session.Saves.Save(session.Progress, out var saveError), Is.True, saveError);
+            yield return Restart();
+            Vector2 recovered = session.PlayerTransform.position;
+            Assert.That(Vector2.Distance(recovered, LighthousePoint(new Vector2(42.4745f, 17.7f))), Is.LessThan(.08f));
+            feet = session.PlayerTransform.GetComponent<CapsuleCollider2D>();
+            Assert.That(PlayerFootprintSafety.IsClear(feet, recovered, session.World.GetBounds("lighthouse-0")), Is.True);
+            Assert.That(session.LighthouseCampPrepared, Is.True);
+            Assert.That(session.Progress.seals.Count, Is.EqualTo(3));
+            Assert.That(session.World.IsFieldOpen(Gate), Is.False);
+            Assert.That(session.World.IsFieldOpen(Return), Is.False);
+            yield return WalkLocal(returnBend);
+
+            // Load the ordinary completed-chapter state at the east return road's lower bend.
+            session.Progress.seals.RecordGuardianVictory("lighthouse-warden");
+            session.Progress.completedFieldIds.Add(Gate);
+            session.Progress.chapterCompleted = true;
+            Vector2 savedReturnFoot = session.PlayerTransform.position;
+            session.Save(false);
+            yield return Restart();
+            Assert.That(session.World.IsFieldOpen(Return), Is.True);
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, savedReturnFoot), Is.LessThan(.05f));
+
+            yield return WalkLocal(new Vector2(37.35f, 18.45f), upperLanding, stairMiddle, lowerLanding,
+                new Vector2(39f, 12f), new Vector2(39f, 8.05f), new Vector2(39f, 3.4f));
+            Assert.That(session.Progress.roomId, Is.EqualTo("lighthouse-0"));
+        }
+
+        [UnityTest]
         public IEnumerator HalfwayRestAndMealSurviveReloadAndRecoverBothActualObserverDefeats()
         {
             MoveTo(LighthousePoint(new Vector2(38.85f, 4.5f)));
-            yield return WalkLocal(new Vector2(38.85f, 14.1f), new Vector2(38.85f, 21.6f),
+            yield return WalkLocal(new Vector2(38.85f, 12f), new Vector2(36.65f, 12.8f), new Vector2(36.65f, 17.7f),
+                new Vector2(32f, 19.25f), new Vector2(29.62f, 21.9f),
                 new Vector2(26f, 22f), new Vector2(22.5f, 23.8f), new Vector2(20.7f, 26.8f), new Vector2(19.1f, 28.1f));
             var recipient = session.Party.Members.Single(member => member.speciesId == "moatail");
             string recipientId = recipient.instanceId;
@@ -557,7 +651,8 @@ namespace MistIsle.Tests
             yield return WalkLocal(new Vector2(52f, 34f), new Vector2(52f, 29f), new Vector2(48f, 23f));
             Assert.That(session.Objective, Does.Contain("下到南入口").And.Contain("旅人小屋"));
             yield return WalkLocal(
-                new Vector2(43f, 19f), new Vector2(38f, 16f), new Vector2(39f, 12f),
+                new Vector2(43f, 19f), new Vector2(37.35f, 18.45f), new Vector2(36.65f, 17.7f),
+                new Vector2(36.65f, 15.6f), new Vector2(36.65f, 12.8f), new Vector2(39f, 12f),
                 new Vector2(39f, 8.05f), new Vector2(39f, 3.4f));
             Assert.That(session.Progress.roomId, Is.EqualTo("lighthouse-0"));
             Assert.That(stage.BeaconRelit && session.World.IsFieldOpen(Return), Is.True);

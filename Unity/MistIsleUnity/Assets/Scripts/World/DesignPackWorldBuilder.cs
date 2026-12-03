@@ -801,6 +801,7 @@ namespace MistIsle.World
                 }
                 if (map.Id == "M04")
                 {
+                    corridors.Add(DesignPackLighthouseGeometry.HalfwayCampTrail);
                     corridors.Add(DesignPackLighthouseGeometry.GateAscent);
                     corridors.Add(DesignPackLighthouseGeometry.GateEastAscent);
                     corridors.Add(DesignPackLighthouseGeometry.WestCloisterTrail);

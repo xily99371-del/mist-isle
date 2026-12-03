@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-03",
+  "generator": "Built-in image_gen with transparent RGBA",
+  "references": [
+    {
+      "role": "Unity camera and existing stair material",
+      "path": "Builds/Verification/20261202-design-0473/M04-south-landing-ascent-world-only.png",
+      "note": "Same lower stair and staging used by the 0.4.97 Unity preview supplied to the tool."
+    },
+    {
+      "role": "Official blueprint cliff and vegetation style",
+      "path": "Docs/MapDesignSource/v01/01_Maps/M04_LighthouseCourtyard/Blueprint.png"
+    }
+  ],
+  "source": {
+    "path": "Assets/Art/MapDesignAdditions/Source/LighthouseLowerCliffWingsV1-source.png",
+    "generatedFilename": "exec-5de77d90-0750-4e39-a7c6-390a7bc93c42.png",
+    "dimensions": [
+      2172,
+      724
+    ],
+    "sha256": "8511616b3fcef343524e51d696b6aaa5aef12e9b39ec5c2ccef923ec1f5ed6f7"
+  },
+  "prompt": "Derive one NEW TRANSPARENT production sprite atlas for the existing original Mist Isle pixel RPG shown in the first image. Output ONLY two separate moss-capped blue-slate rock retaining wall end pieces as two isolated cutouts, side by side with at least 25% canvas width of EMPTY transparent space in the middle. Reference 1 is the actual exact oblique top-down game camera, lighting and blue-gray columnar basalt colors. Reference 2 is the original M04 lighthouse visual design and the bottom tier of its flower-trimmed coastal staircase. The purpose is to seat a large existing blue-gray ashlar stair into the island's first tier. Do not draw the staircase itself or any background. LEFT piece is a cliff ledge cut facing to the RIGHT for the left side of stairs: tall irregular blue-grey basalt columns with moss and a few very small lavender and ivory flowers on the raised grass crown, an inner vertical jagged edge that comes down to the existing staircase side rail; lower stone skirt on ground at front. RIGHT piece is complementary and cut facing LEFT toward the right side of that stair, full-height organic cliff against the stairs, taller high ground at its right/back and a rock toe in front. Two cliff shoulders have a distinct moss-covered grassy top plane at about the same height and both visibly grounded vertical faces, blue shadows with lavender-gray facets. Local straight-on orthographic overhead 2D RPG terrain like exact first reference, parallel main axes, camera sees grass top and south cliff face. Each piece approximately width to height ratio 1.65 to 1, with full silhouette padding from canvas edges. Pixel-art manual cluster edges, square pixels, selective blue/lavender highlights and cool touches, clear crisp contact edges, controlled natural detail, no gradients or haze, soft plant-green only on the upper bedrock. Do not draw flat ground, a connection between the pieces, stairs, ramps, rails, buildings, tree, actors, sea, text, labels, borders, cast shadows outside the silhouettes, or checkerboard. Actual alpha transparency throughout the canvas outside the two separate pieces. Landscape canvas.",
+  "runtime": [
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/LighthouseLowerCliffWestV1.png",
+      "cropTopLeft": [
+        55,
+        145,
+        710,
+        510
+      ],
+      "dimensions": [
+        394,
+        282
+      ],
+      "sha256": "555ca5348a2108702b4c10600ee62b266f69b61c4552ce1adab219489c980e6e"
+    },
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/LighthouseLowerCliffEastV1.png",
+      "cropTopLeft": [
+        1311,
+        36,
+        807,
+        620
+      ],
+      "dimensions": [
+        418,
+        321
+      ],
+      "sha256": "e97e914c27f073cb5e3023a4a05309bccfb1277f9356eeb9911898a00fcf955a"
+    }
+  ],
+  "paving": [
+    {
+      "name": "LighthouseFirstAscentApronV1",
+      "references": [
+        "Builds/Verification/20261203-design-0498/native/first-candidate/geometry/Captures/02-original-central-lower-first-stair-incidence.png",
+        "Docs/MapDesignSource/v01/01_Maps/M04_LighthouseCourtyard/Blueprint.png"
+      ],
+      "source": {
+        "path": "Assets/Art/MapDesignAdditions/Source/LighthouseFirstAscentApronV1-source.png",
+        "generatedFilename": "exec-c50c7e4d-c2a8-494c-8d1a-a28cd4beb7f7.png",
+        "dimensions": [
+          1983,
+          793
+        ],
+        "sha256": "d4d1cfeb175c1fa04faeda079baa4e9b7d2fca93cd459064ddb3b963ce894e2a"
+      },
+      "prompt": "Generate one isolated production ground sprite for the original Mist Isle pixel RPG in the references, a short pale cool-gray flagstone connection between the lower south arch and the broad higher cliff staircase. Reference 1 is the existing actual game camera, scale and masonry material, plus the identified spot: the plain purplish ground between the bottom of the big blue-gray stairs and the keystone above the small arch. Look at those stone colors and viewing angle. Reference 2 is the original M04 blueprint's southern approach. Draw only a flat patch of quarried weathered limestone paving at the precise top-down oblique RPG ground angle. It sweeps a little to the LEFT as it runs from viewer bottom center to farther top center, centered at 54% width in the lower row and 43% width in the upper row. Roughly 2.5 wide to 1 tall, horizontal banner sprite. The patch is about 6 large irregular-width paving stones across and 3 staggered rows deep with opaque tightly joined interior. This is genuinely flat connected floor with varied ash-gray and lavender stones, restrained pixel grain, visible cool recessed seams, no single big rectangular rock or frame. Upper (far) edge has a near straight small join and slightly wider top to go UNDER the existing stair's foot; lower (near) stones also meet the small stair without a drop or dark vertical face. On the two sides only, existing grass should show through the irregular feathered stone silhouette: a few little missing edge stones and dirt flecks, occasional muted roots or moss in small joints. Actual alpha outside this irregular silhouette, feather very lightly only along rough sides. No tall railings, walls, cliffs, stairs, arches, grass backdrop, lamps, text, large visible depth, giant stones, characters, UI, shadow blobs or decorative signage. Dedicated crisp high fidelity RPG pixel-art bitmap sprite on transparent landscape canvas, with square pixel clusters and natural sandstone grain.",
+      "runtime": {
+        "path": "Assets/Resources/Art/MapDesignAdditions/LighthouseFirstAscentApronV1.png",
+        "dimensions": [
+          420,
+          122
+        ],
+        "sha256": "aa9cdf7788b6790632ac7d0abdb773d28bf744f86371a3d3624d98ddab652c91"
+      }
+    },
+    {
+      "name": "LighthouseLowerPlazaForkV1",
+      "references": [
+        "Assets/Resources/Art/MapDesignAdditions/LighthouseLowerSwitchbackV1.png",
+        "Builds/Verification/20261203-design-0498/native/first-candidate/geometry/Captures/06-actual-crest-fork-toward-the-halfway-camp.png"
+      ],
+      "source": {
+        "path": "Assets/Art/MapDesignAdditions/Source/LighthouseLowerPlazaForkV1-source.png",
+        "generatedFilename": "exec-79d299d8-f189-44c8-bf7d-ae808e1f7385.png",
+        "dimensions": [
+          1412,
+          1114
+        ],
+        "sha256": "ab4f0bd527ff4ee414281c9c8457e42d64baf9c1541835c440978775dbad0191"
+      },
+      "prompt": "Use the first reference as the precise existing pixel-art UV/style model. Draw ONE isolated small connecting neck of flat hand-laid ivory-lavender limestone flagstones for this exact existing ruin switchback scene. The new neck inserts into the artificial blue rectangle seen in reference 2. Output only the little replacement neck sprite, NO scene or old switchback around it. True orthographic oblique 2D RPG camera, almost straight down at the walking surface. Composition: short north-going branch with broad bottom laid stones flush onto old floor, a subtly narrower, irregularly tessellated top edge meeting older flagstones on ground. The branch climbs slightly toward top right (centerline bottom 43% width, top 57%), only through slope/paving seam orientation; it is FLAT with NO steps or tall front risers. Ground patch width about 1.27 of height, 3 to 4 old limestone slabs across, 4 courses front to back, natural irregular rectangular or softly chamfered slabs with the same scale/color as first reference. Match the muted warm pale lilac RGB (roughly sRGB 174/163/176 lit top, brighter chipped pixels) and cool purple-grey cracks, slight moss strictly in joints and tiny chips. Edges at top and bottom use staggered cuts of individual stone silhouettes with integrated dark joints so overlay blends; left/right silhouettes similarly irregular. No outline frame, solid boxing, straight perimeter outline, dark exterior shadow, cliff, cliff band, grass backdrop, wall, sign, actor, staircase, railing, blue cast, UI, gloss or tiled checkerboard. The result must be a genuinely transparent alpha cutout around this one small piece, precision crisp pixel-art production asset, full padding.",
+      "runtime": {
+        "path": "Assets/Resources/Art/MapDesignAdditions/LighthouseLowerPlazaForkV1.png",
+        "dimensions": [
+          174,
+          154
+        ],
+        "sha256": "3cceca59a58c38484f33e83f391e372e5f77558f6a2811bc63f00062836c428e"
+      }
+    }
+  ],
+  "import": "MistIsle.Editor.DesignPackArtAdditionsImporter.ImportLighthouseLowerCliffWings and ImportLighthouseLowerAscentPaving. 16 PPU, point sampling, isolated bottom-center pivots. Gameplay collision follows the stair geometry independently of the sprite bounds."
+}

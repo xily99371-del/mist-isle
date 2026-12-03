@@ -258,6 +258,23 @@ namespace MistIsle.Editor
             Validate("LighthouseCampCliffSillV1");
         }
 
+        public static void ImportLighthouseLowerCliffWings()
+        {
+            const string source = Source + "LighthouseLowerCliffWingsV1-source.png";
+            Import(source, new RectInt(55, 145, 710, 510), "LighthouseLowerCliffWestV1", cutoutLongSide: 392);
+            Import(source, new RectInt(1311, 36, 807, 620), "LighthouseLowerCliffEastV1", cutoutLongSide: 416);
+            Validate("LighthouseLowerCliffWestV1");
+            Validate("LighthouseLowerCliffEastV1");
+        }
+
+        public static void ImportLighthouseLowerAscentPaving()
+        {
+            Import(Source + "LighthouseFirstAscentApronV1-source.png", null, "LighthouseFirstAscentApronV1", cutoutLongSide: 418);
+            Import(Source + "LighthouseLowerPlazaForkV1-source.png", null, "LighthouseLowerPlazaForkV1", cutoutLongSide: 172);
+            Validate("LighthouseFirstAscentApronV1");
+            Validate("LighthouseLowerPlazaForkV1");
+        }
+
         public static void ImportTideCourtReturn()
         {
             Import(Source + "RuinsTideCourtSpillwallV1-source.png", null, "RuinsTideCourtSpillwallV1", cutoutLongSide: 820);
@@ -574,6 +591,10 @@ namespace MistIsle.Editor
         {
             ValidateCrystalConduit();
             ValidateLighthouseCrossing();
+            Validate("LighthouseLowerCliffWestV1");
+            Validate("LighthouseLowerCliffEastV1");
+            Validate("LighthouseFirstAscentApronV1");
+            Validate("LighthouseLowerPlazaForkV1");
             Validate("LighthouseResonanceTerraceV1");
             Validate("LighthouseResonanceEastJoinV1");
             Validate("LighthouseGateEastAscentV1");

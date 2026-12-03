@@ -25,11 +25,15 @@ namespace MistIsle.World
         internal static readonly Rect GateOpening = new Rect(33, 48, 14, 2);
         internal static readonly Rect ShortcutOpening = new Rect(56, 48, 5, 2);
         internal static readonly Rect FinalOpening = new Rect(36, 57, 8, 1);
+        internal static readonly Rect LowerAscentOpening = Rect.MinMaxRect(33f, 15f, 40f, 17f);
+        internal const float LowerAscentCenter = 36.65f;
+        internal static readonly Vector2 LowerAscentCrest = new Vector2(37.35f, 18.45f);
+        internal static readonly Vector2 LowerAscentPlazaFork = new Vector2(32.65f, 20.55f);
         internal static readonly Vector2 HalfwayCampReturn = new Vector2(19.1f, 27.72f);
         internal static readonly Vector2[] SouthLandingTrail = {
             new Vector2(39, 3), new Vector2(39, 8.05f), new Vector2(39, 12),
-            new Vector2(36.65f, 14.03f), new Vector2(36.65f, 17.7f),
-            new Vector2(32f, 19.25f), new Vector2(29f, 21.9f)
+            new Vector2(LowerAscentCenter, 14.03f), new Vector2(LowerAscentCenter, 17.7f),
+            new Vector2(32f, 19.25f), new Vector2(29.62f, 21.9f)
         };
         internal static readonly Vector2[] HalfwayCampTrail = {
             SouthLandingTrail[5], SouthLandingTrail[6], new Vector2(26f, 22f), new Vector2(20.7f, 26.8f), HalfwayCampReturn,
@@ -37,7 +41,7 @@ namespace MistIsle.World
         };
         internal static readonly Vector2 EastLowerJunction = new Vector2(38.85f, 21.6f);
         internal static readonly Vector2[] LowerPlazaTrail = {
-            SouthLandingTrail[5], new Vector2(34.25f, 23.62f), new Vector2(34.90f, 27.55f),
+            SouthLandingTrail[5], LowerAscentPlazaFork, new Vector2(34.25f, 23.62f), new Vector2(34.90f, 27.55f),
             new Vector2(36.60f, 31.25f), HalfwayCampTrail[^1]
         };
         internal static readonly Vector2[] GateAscent = {
@@ -64,7 +68,7 @@ namespace MistIsle.World
         internal static readonly Vector2[] ReturnTrail = {
             new Vector2(45, 55), new Vector2(53, 53.65f), new Vector2(58.5f, 51), new Vector2(58.5f, 46),
             new Vector2(57, 39), new Vector2(52, 34), new Vector2(52, 29), new Vector2(48, 23),
-            new Vector2(43, 19), new Vector2(38, 16), new Vector2(39, 12)
+            new Vector2(43, 19), LowerAscentCrest, SouthLandingTrail[4], SouthLandingTrail[3], SouthLandingTrail[2]
         };
 
         private static readonly float[] coastY = { 0, 5, 10, 18, 25, 35, 47, 53, 59, 64 };
@@ -75,8 +79,8 @@ namespace MistIsle.World
         {
             int cliff = System.Array.IndexOf(route, new Vector2(48f, 48f));
             if (cliff < 2 || route[cliff - 1] != new Vector2(48f, 39f)) return route;
-            // Keep the authored route into the plaza. The switchback joins the central stair below the sealed cliff.
-            return route.Take(cliff - 2).Concat(GateAscent).Concat(route.Skip(cliff + 1)).ToArray();
+            // The southern switchback and the northern approach follow the actual retaining-wall cuts.
+            return SouthLandingTrail.Take(6).Concat(LowerPlazaTrail.Skip(1)).Concat(GateAscent).Concat(route.Skip(cliff + 1)).ToArray();
         }
 
         internal static bool TryRecoverGateStairFoot(Vector2 local, out Vector2 foot)
@@ -99,6 +103,24 @@ namespace MistIsle.World
             return true;
         }
 
+        internal static bool TryRecoverLowerStairFoot(Vector2 local, out Vector2 foot)
+        {
+            foot = default;
+            if (Rect.MinMaxRect(28.4f, 17.36f, 34.2f, 22.16f).Contains(local))
+            {
+                foot = local.y >= 21.45f ? SouthLandingTrail[6]
+                    : local.x < 31f || local.y < 19.65f ? SouthLandingTrail[5] : LowerAscentPlazaFork;
+                return true;
+            }
+            if (!Rect.MinMaxRect(31.8f, 12.45f, 44.25f, 18.40f).Contains(local)) return false;
+
+            if (local.x >= 40.68f || local.x < 32.62f)
+                foot = new Vector2(local.x, local.y >= 16f ? 17.70f : 14.40f);
+            else
+                foot = new Vector2(LowerAscentCenter, Mathf.Clamp(local.y, 12.8f, 17.7f));
+            return true;
+        }
+
         internal static bool Water(Vector2 p)
         {
             if (p.x >= 33 && p.x < 47 && p.y < 4) return false;
@@ -112,7 +134,7 @@ namespace MistIsle.World
 
         internal static bool IsTierWall(Vector2 p)
         {
-            if (p.y >= 15 && p.y < 17) return p.x < 32 || p.x >= 44;
+            if (p.y >= LowerAscentOpening.yMin && p.y < LowerAscentOpening.yMax) return !LowerAscentOpening.Contains(p);
             if (p.y >= 28 && p.y < 31)
                 return (p.x < 15 || p.x >= 24) && (p.x < 31 || p.x >= 40) && (p.x < 49 || p.x >= 56);
             if (p.y >= 48 && p.y < 50) return !GateOpening.Contains(p) && !ShortcutOpening.Contains(p);

@@ -9,6 +9,8 @@ namespace MistIsle.World
         private const int PavingOrder = -31027;
         private static readonly Color Flags = new Color(.95f, .91f, .88f, .94f);
         private static readonly Color Stone = new Color(.85f, .83f, .93f);
+        private static readonly Rect Switchback = new Rect(28.26f, 16.97f, 11.23f, 5.16f);
+        private static readonly Rect PlazaForkCutout = Rect.MinMaxRect(32.18f, 19.60f, 33.98f, 21.22f);
 
         internal static void Build(DesignPackLighthouseScene scene, Material material)
         {
@@ -27,12 +29,11 @@ namespace MistIsle.World
             var main = DesignPackLighthouseGeometry.LowerPlazaTrail;
             for (int index = 1; index < main.Length; index++)
                 Pave(paving, main[index - 1], main[index], 1.62f, index > 2 ? 2.05f : 1.68f);
-            Pave(paving, main[1], DesignPackLighthouseGeometry.EastLowerJunction, 1.35f, 1.46f);
+            Pave(paving, main[2], DesignPackLighthouseGeometry.EastLowerJunction, 1.35f, 1.46f);
             // The lower path runs under the stair treads and the plaza's front masonry.
             scene.Draw(scene.StageRoot, "Salt-worn paving from the stair turn to the halfway camp and upper road", paving, 18, PavingOrder);
 
-            Place(scene, material, "Stone elbow bonded to the top of the south stair", "LighthouseLowerSwitchbackV1",
-                new Rect(28.26f, 16.97f, 11.23f, 5.16f), PathOrder + 2, new Color(.92f, .91f, .97f));
+            BuildSwitchback(scene, material);
             Place(scene, material, "Rock carrying the outer corner of the turn", "TidewindHeadwaterLowerWestV1",
                 new Rect(27.14f, 15.37f, 5.55f, 3.21f), PathOrder - 1, Stone);
             Place(scene, material, "Slate bearing below the camp trail", "TidewindHeadwaterLowerEastV1",
@@ -53,6 +54,38 @@ namespace MistIsle.World
                     Art + "ForestMeadowFlowerBankV1", point, 1.05f);
                 flowers.color = new Color(.92f, .94f, .99f);
             }
+        }
+
+        private static void BuildSwitchback(DesignPackLighthouseScene scene, Material material)
+        {
+            var stone = DesignPackWorldBuilder.PlaceArt(scene.StageRoot, "Stone elbow bonded to the top of the south stair",
+                Art + "LighthouseLowerSwitchbackV1", Switchback, material, PathOrder + 2);
+            stone.color = new Color(.92f, .91f, .97f);
+
+            // Keep the original landing and stone edges around the old north fork. Only its blocked mouth is recut.
+            Vector2 scale = stone.sprite.rect.size / Switchback.size;
+            Vector2 cutMin = (PlazaForkCutout.min - Switchback.min) * scale;
+            Vector2 cutMax = (PlazaForkCutout.max - Switchback.min) * scale;
+            cutMin = new Vector2(Mathf.Round(cutMin.x), Mathf.Round(cutMin.y));
+            cutMax = new Vector2(Mathf.Round(cutMax.x), Mathf.Round(cutMax.y));
+            Vector2 total = stone.sprite.rect.size;
+            scene.KeepSpriteSection(stone, "Western arc of the original landing", Rect.MinMaxRect(0, 0, cutMin.x, total.y));
+            scene.KeepSpriteSection(stone, "Eastern bend of the original landing", Rect.MinMaxRect(cutMax.x, 0, total.x, total.y));
+            scene.KeepSpriteSection(stone, "Original flagstones south of the fork", Rect.MinMaxRect(cutMin.x, 0, cutMax.x, cutMin.y));
+            scene.KeepSpriteSection(stone, "Original stones north of the fork", Rect.MinMaxRect(cutMin.x, cutMax.y, cutMax.x, total.y));
+            stone.enabled = false;
+
+            Place(scene, material, "Flagstone throat climbing from the switchback to the plaza lane", "LighthouseLowerPlazaForkV1",
+                new Rect(31.52f, 19.47f, 2.71f, 2.04f), PathOrder + 1, new Color(.96f, .94f, .98f));
+
+            scene.StoneRim("Lower switchback rim west of the plaza fork", new Vector2(30.78f, 21.94f),
+                new Vector2(31.43f, 21.46f), new Vector2(31.93f, 20.98f));
+            scene.StoneRim("Lower switchback rim east of the plaza fork", new Vector2(33.99f, 19.85f),
+                new Vector2(34.80f, 19.68f), new Vector2(35.63f, 19.67f));
+            scene.StoneRim("Lower switchback seaward stone lip", new Vector2(28.56f, 21.94f), new Vector2(29.06f, 21.50f),
+                new Vector2(29.55f, 20.99f), new Vector2(29.84f, 20.56f), new Vector2(29.75f, 20.03f),
+                new Vector2(29.49f, 19.42f), new Vector2(29.67f, 18.80f), new Vector2(30.21f, 18.13f),
+                new Vector2(31.17f, 17.64f), new Vector2(32.12f, 17.42f), new Vector2(34.04f, 17.45f));
         }
 
         private static void Pave(DesignPackSurfaceMesh paving, Vector2 from, Vector2 to, float halfWidthFrom, float halfWidthTo)

@@ -156,7 +156,8 @@ namespace MistIsle.World
         }
 
         private bool WallFoot(int x, int y)
-            => !DesignPackLighthouseMiddleTerrace.HasDressedCliffFace(x, y)
+            => !DesignPackLighthouseSouthLanding.HasDressedCliffFace(x, y)
+                && !DesignPackLighthouseMiddleTerrace.HasDressedCliffFace(x, y)
                 && !DesignPackLighthouseSummit.HasDressedCliffFace(x, y)
                 && !Wet(x, y) && DesignPackLighthouseGeometry.IsTierWall(new Vector2(x + .5f, y + .5f));
 
@@ -294,7 +295,7 @@ namespace MistIsle.World
                 SpriteProp("Pale clifftop flowers", "Environment/FlowerWhite", p + new Vector2(-1.05f, .25f), .89f);
             }
             AddArch("Pillars at the lighthouse forecourt", new Vector2(31, 55.2f), 4.3f);
-            foreach (Vector2 p in new[] { new Vector2(34, 12), new Vector2(41.8f, 14.8f), new Vector2(21, 34.5f),
+            foreach (Vector2 p in new[] { new Vector2(34, 12), new Vector2(46.48f, 13.99f), new Vector2(21, 34.5f),
                 new Vector2(26.5f, 35), new Vector2(49.2f, 40.5f), new Vector2(56.1f, 42.45f), new Vector2(32, 53.35f),
                 new Vector2(47, 55.7f), new Vector2(36.9f, 59.2f), new Vector2(45, 60) })
             {
