@@ -2,7 +2,7 @@
 
 目标：第一章完整版，18–24 个可收集形态、四枚封印、观测者终局与初始伙伴超进化；60–90 分钟为尚待实际游玩验证的目标。
 
-当前分支为 **unity/design-pack-world**。本地 **0.4.81** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.81/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.81-20261203.zip`。完整地图包和第一章仍待逐区制作及验收。
+当前分支为 **unity/design-pack-world**。本地 **0.4.82** Windows 试玩版位于 `Builds/DesignPack/Windows-0.4.82/MistIsle.exe`，也可解压 `Builds/MistIsle-Unity-DesignPack-0.4.82-20261203.zip`。完整地图包和第一章仍待逐区制作及验收。
 
 ## 已接入的内容
 
@@ -43,6 +43,11 @@
 Unity 独立产品名与 persistentDataPath，**本轮仍为schema 4 / mapContentVersion 1**，原美术与既有迁移档保留。支持schema1/2/3迁移，保留队伍、寄存、封印、背包和开场进度；旧18房绝对坐标切到相应新图安全入口。迁移前原文件另存内容寻址 `.before-map-v1.*.history`，不被后续自动存档备份轮换抹去。当前格式保存采集刷新时刻、故事交接、到访图和一次性宝箱；中断的成功剧情可重播而不重复奖励。超额伙伴转寄存、坏档备份回退、未来版本拒读及新旅程归档继续保留。
 
 原 C/raylib v3.0.1 源码、发行文件与二进制旧档保持隔离。所有新内容均在 Unity/MistIsleUnity；当前工作分支unity/design-pack-world继承开场返工分支，未经用户另行授权不合并main。
+
+## 0.4.82 辉光林地隐藏花圃
+
+- 从旧拱门进入林间空地，踏石阶登上根石承托的花圃。补给箱和苗床落在同一块台地，阶两侧石颊和路牌柱脚有碰撞。
+- 木牌和灯分开布置在东侧岩肩，留下攀瀑干路。宝箱脚位与旧读点沿用原坐标。取得森印后苗床返青，查看旧牌可将育苗方法带回伙伴中心。
 
 ## 0.4.81 共鸣广场三印嵌纹
 

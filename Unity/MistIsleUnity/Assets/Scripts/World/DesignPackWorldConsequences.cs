@@ -78,6 +78,7 @@ namespace MistIsle.World
             if (interactionRoot.Find("Readable world record") != null) return;
             bool sign = node.SourceId == "M04_ASCENT";
             bool northPlaque = node.SourceId == DesignPackRuinsGeometry.NorthPassRecord;
+            bool nursery = node.SourceId == "M02_HIDDEN_CLEARING";
             var record = new GameObject("Readable world record");
             record.transform.SetParent(interactionRoot, false);
             if (node.SourceId == DesignPackRuinsGeometry.ArrivalSurvey)
@@ -92,10 +93,22 @@ namespace MistIsle.World
                 return;
             }
             // StoneWall.png is a narrow ground strip in the existing import, not a readable upright tablet.
+            var boardFoot = nursery ? new Vector2(.33f, .82f) : Vector2.up * .12f;
             AddProp(record.transform, sign ? "Old patrol sign" : "Island record board", "Signpost",
-                Vector2.up * .12f, northPlaque ? 1.16f : 1.6f, Color.white);
+                boardFoot, northPlaque ? 1.16f : 1.6f, Color.white);
             if (!sign && !northPlaque)
-                AddProp(record.transform, "Record lamp", "Lantern", new Vector2(-1.4f, .15f), 1.4f, Color.white);
+            {
+                var lampFoot = nursery ? new Vector2(1.03f, 1.61f) : new Vector2(-1.4f, .15f);
+                AddProp(record.transform, "Record lamp", "Lantern", lampFoot, 1.4f, Color.white);
+                // The nursery marker stays beside its original interaction and clears the stairs.
+                if (nursery)
+                {
+                    DesignPackWorldBuilder.Box(record.transform, "Nursery record board foot",
+                        boardFoot + Vector2.up * .15f, new Vector2(.44f, .28f));
+                    DesignPackWorldBuilder.Box(record.transform, "Nursery record lamp foot",
+                        lampFoot + Vector2.up * .13f, new Vector2(.43f, .30f));
+                }
+            }
         }
 
         private static void AddProp(Transform parent, string name, string asset, Vector2 point, float height, Color color)

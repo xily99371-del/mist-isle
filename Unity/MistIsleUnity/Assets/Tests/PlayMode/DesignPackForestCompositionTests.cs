@@ -81,6 +81,47 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator NurseryStairCheeksStopSidewaysInputAndKeepTheSavedCacheFeetAndLookoutBranch()
+        {
+            var archFoot = new Vector2(12.62030f, 42.47794f);
+            var recordFoot = new Vector2(15.72772f, 42.98194f);
+            var cacheFoot = new Vector2(14.55194f, 44.74593f);
+            var westCacheFoot = new Vector2(13.46014f, 44.74593f);
+            var branch = new Vector2(16f, 44f);
+            Rect mapBounds = DesignPackCatalog.GetMap("M02").Bounds;
+            foreach (var oldFoot in new[] { archFoot, recordFoot, cacheFoot, westCacheFoot, branch })
+                Assert.That(PlayerFootprintSafety.IsClear(feet, origin + oldFoot, mapBounds), Is.True,
+                    "A documented nursery foot position is blocked: " + oldFoot);
+
+            Place(origin + archFoot);
+            yield return new WaitForFixedUpdate();
+            yield return Walk(origin + recordFoot);
+            yield return Walk(origin + cacheFoot);
+            yield return Walk(origin + westCacheFoot);
+            yield return Walk(origin + cacheFoot);
+            yield return Walk(origin + recordFoot);
+            yield return Walk(origin + branch);
+            yield return Walk(origin + new Vector2(19f, 45f));
+            yield return Walk(origin + new Vector2(17f, 50f));
+
+            var solids = forest.Find("Collision");
+            foreach (var side in new[] { (name: "west", targetX: 12.31f), (name: "east", targetX: 16.10f) })
+            {
+                var cheek = solids.Find("Foundation-Nursery stair " + side.name + " cheek").GetComponent<EdgeCollider2D>();
+                Place(origin + new Vector2(14.40f, 44.38f));
+                yield return new WaitForFixedUpdate();
+                yield return Drive(origin + new Vector2(side.targetX, 44.38f), cheek);
+                Assert.That(feet.IsTouching(cheek), Is.True, "Sideways input crossed the nursery " + side.name + " cheek.");
+            }
+
+            var rim = solids.Find("Foundation-Nursery terrace east rim").GetComponent<EdgeCollider2D>();
+            Place(origin + new Vector2(18.55f, 45.98f));
+            yield return new WaitForFixedUpdate();
+            yield return Drive(origin + new Vector2(16.62f, 45.98f), rim);
+            Assert.That(feet.IsTouching(rim), Is.True, "The still-walkable eastern branch must not admit a shortcut through the rock face.");
+        }
+
+        [UnityTest]
         public IEnumerator GuardianCourtRetainingWallsAndStairCheeksBlockTheVisibleStone()
         {
             var solids = forest.Find("Collision");

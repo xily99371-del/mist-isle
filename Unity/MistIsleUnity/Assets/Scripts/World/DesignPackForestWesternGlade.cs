@@ -38,21 +38,13 @@ namespace MistIsle.World
 
         private void BuildClearing(DesignPackSurfaceMesh contacts)
         {
-            // The stair is open from the south. Its upper slab continues under the cache at (14.4, 45.5).
-            Place("Root-bound stone under the seed keeper's terrace", "CoastalSlateFaceV1",
-                new Rect(12.4f, 44.33f, 4.18f, 1.19f), -29928, new Color(.7f, .78f, .65f));
-            var landing = new DesignPackSurfaceMesh();
-            var left = new Vector2(13.52f, 45.24f);
-            var middle = new Vector2(14.78f, 45.22f);
-            var right = new Vector2(15.76f, 45.38f);
-            var backMid = new Vector2(14.89f, 46.16f);
-            landing.Quad(left, middle, backMid, new Vector2(13.55f, 45.88f), new Color(.78f, .80f, .64f));
-            landing.Quad(middle, right, new Vector2(15.89f, 45.92f), backMid, new Color(.74f, .78f, .62f));
-            DrawMasonry("Weathered landing beneath the nursery cache", landing, 2, -29927,
-                Resources.Load<Texture2D>("Art/DesignPack/Tiles/Forest/Tile_026"));
+            // The landing rises from the arch path to the existing cache and seed bed.
+            Place("Root-bound nursery terrace and cache landing", "ForestHiddenNurseryTerraceV1",
+                new Rect(11.12f, 44.45f, 6.55f, 3.491f), -29928, Color.white);
             Place("Seed keeper's mossy terrace", "CampHutStoneStairV1",
                 new Rect(12.62f, 43.78f, 3.57f, 1.68f), -29926, new Color(.86f, .92f, .77f));
-            Shade(contacts, new Vector2(14.38f, 44.16f), new Vector2(2.37f, .82f), .48f);
+            BuildNurseryStairEdges();
+            Shade(contacts, new Vector2(14.40f, 43.86f), new Vector2(1.77f, .35f), .38f);
 
             if (Prop(transform, "Half-buried nursery arch", Art + "WestGladeBrokenArchV1", Entry, 3.14f) != null)
             {
@@ -70,9 +62,7 @@ namespace MistIsle.World
             // Rock and trunks make an enclosed side room while leaving the cache, the record and the ascent distinct.
             Prop(transform, "Sloping stone under the nursery oak", "Environment/RockLarge", new Vector2(11.13f, 43.12f), 1.32f);
             Prop(transform, "Rubble at the nursery steps", "Environment/RockSmall", new Vector2(12.32f, 43.78f), .79f);
-            Prop(transform, "Mossy joint in the terrace shoulder", "Environment/RockSmall", new Vector2(16.25f, 45.43f), .74f);
             Prop(transform, "Mossed bed retaining stone", "Environment/RockLarge", new Vector2(13.57f, 46.87f), .83f);
-            Foot("Nursery terrace shoulder", new Vector2(16.29f, 45.63f), new Vector2(.48f, .35f));
 
             Tree(contacts, "Amber woodland above the west trail", "ForestAmberOak", new Vector2(16.87f, 37.37f), 4.48f);
             Tree(contacts, "Nursery east bank fir", "ForestFir", new Vector2(20.46f, 40.77f), 4.62f);
@@ -83,6 +73,32 @@ namespace MistIsle.World
             Prop(transform, "Lilac ground cover at the stream edge", Art + "ForestMeadowFlowerBankV1", new Vector2(21.40f, 43.82f), .92f);
             Prop(transform, "Fallen stone at the south fork", "Environment/RockSmall", new Vector2(15.94f, 37.52f), .71f);
             Prop(transform, "White bloom on the clearing margin", "Environment/FlowerWhite", new Vector2(18.55f, 41.75f), .74f);
+        }
+
+        private void BuildNurseryStairEdges()
+        {
+            // Follow the painted cheeks, below the cache's western reading foot. There is
+            // no edge across the lower tread or over the landing at the top of the steps.
+            DesignPackWorldBuilder.Edge(solids, "Foundation-Nursery stair west cheek",
+                new Vector2(12.94f, 43.92f), new Vector2(13.02f, 44.31f),
+                new Vector2(13.04f, 44.84f), new Vector2(13.08f, 45.17f));
+            DesignPackWorldBuilder.Edge(solids, "Foundation-Nursery stair east cheek",
+                new Vector2(15.58f, 44.12f), new Vector2(15.56f, 44.31f),
+                new Vector2(15.52f, 44.72f), new Vector2(15.49f, 45.17f));
+            // The eastern woodland branch stays outside the shoulder on its way to (19, 45).
+            DesignPackWorldBuilder.Edge(solids, "Foundation-Nursery terrace west shoulder",
+                new Vector2(11.76f, 44.62f), new Vector2(12.42f, 44.58f), new Vector2(13.03f, 44.58f));
+            DesignPackWorldBuilder.Edge(solids, "Foundation-Nursery terrace east shoulder",
+                new Vector2(15.52f, 44.72f), new Vector2(16.42f, 44.79f), new Vector2(16.93f, 45.03f));
+            DesignPackWorldBuilder.Edge(solids, "Foundation-Nursery terrace west rim",
+                new Vector2(11.76f, 44.62f), new Vector2(11.40f, 44.87f), new Vector2(11.34f, 45.81f),
+                new Vector2(11.71f, 46.51f), new Vector2(12.32f, 47.06f), new Vector2(13.58f, 47.35f));
+            DesignPackWorldBuilder.Edge(solids, "Foundation-Nursery terrace east rim",
+                new Vector2(16.93f, 45.03f), new Vector2(17.05f, 45.58f), new Vector2(17.40f, 46.22f),
+                new Vector2(17.54f, 46.55f), new Vector2(17.36f, 47.16f), new Vector2(16.84f, 47.49f));
+            DesignPackWorldBuilder.Edge(solids, "Foundation-Nursery terrace back rim",
+                new Vector2(13.58f, 47.35f), new Vector2(14.40f, 47.59f), new Vector2(15.48f, 47.42f),
+                new Vector2(16.15f, 47.64f), new Vector2(16.84f, 47.49f));
         }
 
         private void BuildArchBanks(DesignPackSurfaceMesh contacts)

@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-03",
+  "generator": "built-in image_gen.imagegen (RGBA)",
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M01_TidewindPath/Blueprint.png",
+    "Docs/MapDesignSource/v01/01_Maps/M02_Glowglade/Layout.json",
+    "Assets/Resources/Art/MapDesignAdditions/CampHutStoneStairV1.png",
+    "Assets/Resources/Art/MapDesignAdditions/WestGladeSeedBedV1.png"
+  ],
+  "referenceNotes": "The supplied image that depicts M02 Glowglade is stored in the M01_TidewindPath directory. Positioning uses the M02 layout.",
+  "sourceSheets": [
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/ForestHiddenNurseryTerraceV1-source.png",
+      "generatedFilename": "exec-dc0a8614-e2b4-439d-86e2-bd23e338e230.png",
+      "sha256": "20ABA6940134E07F35F836710FFA908EF48258FC2046F8CB2E809C4B533075C4",
+      "size": [1536, 1024],
+      "brief": "A standalone root-bound nursery terrace with an open southern stair landing, clifftop planting space and a tapered woodland edge for the path to the waterfall.",
+      "outputs": [
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/ForestHiddenNurseryTerraceV1.png",
+          "crop": [54, 112, 1422, 758],
+          "size": [1422, 758],
+          "sha256": "BB4F14D598278B61F72CC49453C4799AF77C4F2269EB98107EE9FAF2B84F437D"
+        }
+      ]
+    }
+  ],
+  "placement": {
+    "mapId": "M02",
+    "localRect": [11.12, 44.45, 6.55, 3.491],
+    "stairRect": [12.62, 43.78, 3.57, 1.68],
+    "cacheFoot": [14.4, 45.5],
+    "seedBedFoot": [15.73, 46.91],
+    "recordBoardFoot": [16.33, 44.82],
+    "recordLampFoot": [17.03, 45.61]
+  },
+  "import": "Original alpha retained in the trimmed PNG. Single Full Rect sprite, bottom-center pivot, point filtering, no mipmaps or compression."
+}
