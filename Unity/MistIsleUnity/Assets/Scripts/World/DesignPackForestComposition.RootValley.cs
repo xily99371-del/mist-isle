@@ -29,6 +29,7 @@ namespace MistIsle.World
                 "MapDesignAdditions/RootBridgeV1", new Rect(center.x - 4.72f, center.y - 2.67f, 9.44f, 4.78f),
                 lit, -29900);
             span.color = new Color(.94f, .98f, .90f);
+            span.gameObject.AddComponent<DesignPackRootBridgeReveal>();
             return span.gameObject;
         }
 

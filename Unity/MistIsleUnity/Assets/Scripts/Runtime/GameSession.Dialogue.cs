@@ -18,6 +18,7 @@ namespace MistIsle.Runtime
         public OpeningStage OpeningPhase => (OpeningStage)Progress.openingStage;
         public Transform PlayerTransform => motor == null ? null : motor.transform;
         public bool IsGuardianIntroduction { get; private set; }
+        internal bool HideWorldHud => IsGuardianIntroduction || rootBridgeReveal != null;
 
         public void SayPages(StoryLine[] pages, Action afterward = null, Action<int> onPage = null)
             => BeginDialoguePages(pages, afterward, onPage, null);

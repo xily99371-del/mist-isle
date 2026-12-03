@@ -385,6 +385,10 @@ namespace MistIsle.Runtime
                 L("traveler", "把各处的见证带过北门。进岛后到共鸣广场插印，才会开启通往灯塔前庭的门。"));
         }
 
+        internal static StoryLine[] RootBridgeWake() => Lines(
+            L("narrator", "伙伴的回应顺着根脉传入峡谷。两岸的根须沿岩肩伸出，在流水上方逐渐接近。"),
+            L("traveler", "桥通了。过桥往东南走，可以到泉边采露水。古树西侧的瀑布近路也接上了，去找守卫就沿北阶向上。"));
+
         internal static StoryLine[] ForestWaterfallNotes(bool shortcutOpen) => Lines(
             L("narrator", "瀑布的水沿潮风小径流向海边。巡路人刻下提醒：‘水声变小时，先看上游的根。’"),
             L("traveler", (shortcutOpen ? "沿东侧新根径就能回古树。" : "东侧根径还断着，回去要走西崖石阶。")

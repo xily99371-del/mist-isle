@@ -418,19 +418,55 @@ namespace MistIsle.Tests
             Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(24));
             string successPage = DesignPackNarrative.Observe("M02_ROOT_BRIDGE")[0].text;
             Assert.That(session.DialogueText, Is.Not.EqualTo(successPage), "A blocked ability showed successful restoration prose.");
+            Assert.That(session.DialogueText, Does.Not.Contain("两岸的根须沿岩肩伸出"));
             yield return ReadDialogue();
             var helper = new CreatureInstance(session.Catalog["wild-01"], 2, false);
             Assert.That(session.Party.TryAdd(helper), Is.True);
             yield return Interact(field);
             Assert.That(session.World.IsFieldOpen(field.Id), Is.True);
             Assert.That(session.Progress.completedFieldIds, Does.Contain(field.Id));
-            Assert.That(session.DialogueText, Is.EqualTo(successPage));
+            Assert.That(session.DialogueText, Does.Contain("两岸的根须沿岩肩伸出"));
             Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(36));
             Assert.That(helper.bond, Is.EqualTo(3));
             Assert.That(field.CanInteract, Is.False);
-            yield return ReadDialogue();
-            session.Save(false);
+            Assert.That(session.Progress.pendingStoryId, Is.EqualTo(field.Id));
+            Vector2 savedFoot = session.PlayerTransform.position;
+            SpriteRenderer BridgeArt() => root.GetComponentsInChildren<SpriteRenderer>()
+                .Single(renderer => renderer.name == "OpenGate-M02_ROOT_BRIDGE");
+            var deck = BridgeArt();
+            var original = Resources.Load<Material>("Settings/MistIsleSpriteLit");
+            Assert.That(deck.sharedMaterial.shader.name, Is.EqualTo("MistIsle/2D/Root Bridge Growth"));
+            Assert.That(deck.sharedMaterial.HasProperty("_BridgeGrowth"), Is.True);
+            bool sawPartialGrowth = false;
+            float timeout = Time.realtimeSinceStartup + 4f;
+            while (deck.sharedMaterial != original && Time.realtimeSinceStartup < timeout)
+            {
+                float amount = deck.sharedMaterial.GetFloat("_BridgeGrowth");
+                if (amount > .01f && amount < .99f) sawPartialGrowth = true;
+                yield return null;
+            }
+            Assert.That(sawPartialGrowth, Is.True, "The live sprite never showed an intermediate growth frame.");
+            Assert.That(deck.sharedMaterial, Is.SameAs(original));
+            // The field itself has already saved the real crossing and its reward during the first page.
             yield return RestartFromDisk();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
+            Assert.That(session.DialogueText, Is.EqualTo(successPage));
+            Assert.That(BridgeArt().sharedMaterial, Is.SameAs(original));
+            Assert.That(Vector2.Distance(savedFoot, session.PlayerTransform.position), Is.LessThan(.15f));
+            var camera = Object.FindObjectsByType<CoastalCamera>(FindObjectsSortMode.None)
+                .Single(item => item.Target == session.PlayerTransform);
+            foreach (int page in new[] { 0, 1 })
+            {
+                Assert.That(session.DialoguePageIndex, Is.EqualTo(page));
+                Assert.That(camera.FocusPoint.HasValue, Is.True);
+                Assert.That(Vector2.Distance(camera.FocusPoint.Value, savedFoot), Is.LessThan(.15f),
+                    "A saved, already-restored bridge replayed its on-site reveal.");
+                yield return new WaitForSecondsRealtime(.18f);
+                session.AdvanceDialogue();
+            }
+            Assert.That(session.Progress.pendingStoryId, Is.Null);
+            Assert.That(camera.FocusPoint, Is.Null);
+            Assert.That(session.Toast ?? "", Does.Not.Contain("根桥已恢复"));
             Assert.That(session.World.IsFieldOpen("M02_ROOT_BRIDGE"), Is.True);
             Assert.That(session.Progress.completedFieldIds, Does.Contain("M02_ROOT_BRIDGE"));
             Assert.That(Target("M02_ROOT_BRIDGE").CanInteract, Is.False);

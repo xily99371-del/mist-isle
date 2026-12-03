@@ -12,6 +12,7 @@ namespace MistIsle.Runtime
     {
         private float nextNodeRefresh;
         private DesignPackTideFerry tideFerry;
+        private DesignPackRootBridgeReveal rootBridgeReveal;
         public bool IsFerryRiding => tideFerry != null && tideFerry.IsRiding;
         internal (bool Moving, bool DockedAtWest, Vector2 Position)? LiveTideFerry => Progress.roomId == "tidal-0" && tideFerry != null
             ? (tideFerry.IsMoving, tideFerry.IsDockedAtWest, (Vector2)tideFerry.transform.position) : null;
@@ -469,14 +470,16 @@ namespace MistIsle.Runtime
             if (openedConduit) GetComponentInChildren<DesignPackRuinsComposition>(true)?.PlayConduitWake();
             foreach (var creature in Party.Members) creature.bond = Mathf.Min(100, creature.bond + 3);
             Inventory.Add(ShopCatalog.CurrencyItemId, 12);
-            ObserveDesignStory(node.SourceId);
+            bool frameRootBridge = openedRootBridge && Progress.roomId == "glowglade-0";
+            ObserveDesignStory(node.SourceId, frameRootBridge: frameRootBridge);
             if (openedSluice) FocusStory(node.Position + Vector2.down * 2.34f);
-            Notify("机关已恢复，伙伴亲密度提升，获得共鸣贝 ×12。"
-                + (openedRootBridge ? "古树西侧的瀑布近路已通。" : ""));
+            if (!frameRootBridge)
+                Notify("机关已恢复，伙伴亲密度提升，获得共鸣贝 ×12。"
+                    + (openedRootBridge ? "古树西侧的瀑布近路已通。" : ""));
             Save(false); return true;
         }
 
-        private void ObserveDesignStory(string id, Action after = null, bool frameTwinBridge = false)
+        private void ObserveDesignStory(string id, Action after = null, bool frameTwinBridge = false, bool frameRootBridge = false)
         {
             if (id == DesignPackTravelerHut.Journal && Progress.roomId == DesignPackTravelerHut.RoomId
                 && Progress.chapterCompleted && !HomecomingReplySent)
@@ -488,6 +491,7 @@ namespace MistIsle.Runtime
             }
             var pages = id switch
             {
+                DesignPackForestGeometry.RootBridge when frameRootBridge => DesignPackNarrative.RootBridgeWake(),
                 DesignPackNarrative.ForestWaterfallLookout => DesignPackNarrative.ForestWaterfallNotes(
                     World.IsFieldOpen(DesignPackForestGeometry.LookoutShortcutGate)),
                 string story when story.StartsWith("after:", StringComparison.Ordinal) => DesignPackNarrative.AfterGuardian(story.Substring(6),
@@ -535,6 +539,20 @@ namespace MistIsle.Runtime
                 Vector2 focus = DesignPackCatalog.GetMap("M03").Origin + path[path.Length / 2] + Vector2.down * .9f;
                 framePage = page => { if (page == pages.Length - 1) FocusStory(focus); };
             }
+            if (frameRootBridge)
+            {
+                var reveal = GetComponentInChildren<DesignPackRootBridgeReveal>(true);
+                if (reveal != null)
+                {
+                    rootBridgeReveal = reveal;
+                    Vector2 bridge = reveal.Center;
+                    framePage = page =>
+                    {
+                        FocusStory(bridge + (page == 0 ? new Vector2(0f, -1.12f) : new Vector2(3.55f, -1.31f)));
+                        if (page == 0) reveal.Play();
+                    };
+                }
+            }
             SayPages(pages, () => {
                 bool newSurvey = survey && !TidewindLookoutSurveyed;
                 bool newBridgeFork = bridgeFork && !Progress.storyFlags.Contains(id);
@@ -555,6 +573,7 @@ namespace MistIsle.Runtime
                 if (newHeadwater) Notify("航图已记下双瀑东岸的小路。按 M 查看。");
                 if (newRuinsSurvey) Notify("航图已记录神殿、档案馆与西桥头支路。按 M 查看。");
                 if (newShellLesson) Notify("已记录贝声安抚的方法。伙伴中心训练台可查看。");
+                if (frameRootBridge) Notify("根桥已恢复，伙伴亲密度提升，获得共鸣贝 ×12。");
                 Save(false);
                 after?.Invoke();
             }, framePage);

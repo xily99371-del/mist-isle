@@ -188,7 +188,36 @@ namespace MistIsle.Tests
             yield return Interact("M02_ANCIENT_GROVE"); yield return ReadDialogue();
             Assert.That(session.World.IsFieldOpen("M02_ROOT_BRIDGE"), Is.False, "A fainted helper activated the bridge.");
             helper.currentHp = 1;
-            yield return Interact("M02_ANCIENT_GROVE"); yield return ReadDialogue();
+            yield return Interact("M02_ANCIENT_GROVE");
+            var camera = Object.FindObjectsByType<CoastalCamera>(FindObjectsSortMode.None)
+                .Single(item => item.Target == session.PlayerTransform);
+            Vector2 origin = DesignPackCatalog.GetMap("M02").Origin;
+            Vector2 groveFoot = session.PlayerTransform.position;
+            var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+            var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+            Assert.That(session.Progress.pendingStoryId, Is.EqualTo("M02_ROOT_BRIDGE"));
+            Assert.That(motor.InputEnabled || sensor.InputEnabled, Is.False);
+            Assert.That(session.Toast ?? "", Does.Not.Contain("根桥已恢复"));
+            var deck = root.GetComponentsInChildren<SpriteRenderer>()
+                .Single(renderer => renderer.name == "OpenGate-M02_ROOT_BRIDGE");
+            Assert.That(deck.sharedMaterial.shader.name, Is.EqualTo("MistIsle/2D/Root Bridge Growth"));
+            Assert.That(camera.FocusPoint.HasValue, Is.True);
+            Assert.That(Vector2.Distance(camera.FocusPoint.Value, origin + new Vector2(60, 35.60f)), Is.LessThan(.30f));
+            yield return new WaitForSecondsRealtime(.18f);
+            session.AdvanceDialogue();
+            Assert.That(session.DialoguePageIndex, Is.EqualTo(1));
+            Assert.That(camera.FocusPoint.HasValue, Is.True);
+            Assert.That(Vector2.Distance(camera.FocusPoint.Value, origin + new Vector2(63.55f, 35.41f)), Is.LessThan(.30f),
+                "From the distant grove the repaired bridge must appear in the camera's close-up.");
+            Assert.That(camera.FocusSize, Is.Null, "Repairing the crossing should keep the normal exploration scale.");
+            yield return ReadDialogue();
+            Assert.That(camera.FocusPoint, Is.Null);
+            Assert.That(deck.sharedMaterial, Is.SameAs(Resources.Load<Material>("Settings/MistIsleSpriteLit")),
+                "Fast-forward left a partially grown root visible after returning control.");
+            Assert.That(motor.InputEnabled && sensor.InputEnabled, Is.True);
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, groveFoot), Is.LessThan(.1f));
+            Assert.That(session.Toast, Does.Contain("根桥已恢复").And.Contain("共鸣贝 ×12"));
+            Assert.That(session.ToastPanel, Is.EqualTo(GamePanel.Explore));
             Assert.That(session.World.IsFieldOpen("M02_ROOT_BRIDGE"), Is.True);
             Assert.That(session.Progress.completedFieldIds, Does.Contain("M02_ROOT_BRIDGE"));
             yield return Restart();
