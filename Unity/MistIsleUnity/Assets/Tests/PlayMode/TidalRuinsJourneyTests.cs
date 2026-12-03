@@ -1077,6 +1077,64 @@ namespace MistIsle.Tests
                 new Vector2(99.2f, 43.8f), new Vector2(91f, 44f));
             yield return WalkRealFeet(new Vector2(99.2f, 43.8f), new Vector2(101.75f, 40f),
                 stairCentre, new Vector2(99.15f, 35.25f));
+
+            yield return Interact("M03_INDEX_DOOR");
+            Assert.That(session.Progress.roomId, Is.EqualTo("tidal-index"));
+            var record = Target("M03_INDEX_RECORD");
+            Transform archive = record.transform.parent;
+            SpriteRenderer Art(string name, string asset)
+            {
+                var renderer = archive.Find(name).GetComponent<SpriteRenderer>();
+                Assert.That(renderer.enabled && renderer.gameObject.activeInHierarchy, Is.True, name);
+                Assert.That(renderer.sprite, Is.SameAs(Resources.Load<Sprite>("Art/MapDesignAdditions/" + asset)), name);
+                return renderer;
+            }
+
+            var relief = Art("Carved conduit bulkhead between the archive stairs", "ArchiveConduitBulkheadV1");
+            var bulkhead = archive.Find("Foundation-Central terrace bulkhead").GetComponent<BoxCollider2D>().bounds;
+            Vector2 originalCenter = (Vector2)archive.position + new Vector2(15.075f, 12.505f);
+            Assert.That(Vector2.Distance(bulkhead.center, originalCenter), Is.LessThan(.015f));
+            Assert.That(relief.bounds.min.x, Is.EqualTo(bulkhead.min.x).Within(.02f));
+            Assert.That(relief.bounds.max.x, Is.EqualTo(bulkhead.max.x).Within(.02f));
+            Assert.That(relief.bounds.max.y, Is.EqualTo(bulkhead.max.y).Within(.02f));
+
+            var footings = archive.GetComponentsInChildren<MeshRenderer>()
+                .Where(r => r.name == "Continuous book-bay footing beside the stair").OrderBy(r => r.bounds.center.x).ToArray();
+            var copings = archive.GetComponentsInChildren<MeshRenderer>()
+                .Where(r => r.name == "Book-bay coping meets the landing").OrderBy(r => r.bounds.center.x).ToArray();
+            Assert.That(footings, Has.Length.EqualTo(2));
+            Assert.That(copings, Has.Length.EqualTo(2));
+            string[] sideWalls = { "Foundation-West lending wall", "Foundation-East specimen wall" };
+            for (int side = 0; side < footings.Length; side++)
+            {
+                var sill = footings[side];
+                Bounds wall = archive.Find(sideWalls[side]).GetComponent<BoxCollider2D>().bounds;
+                Assert.That(sill.enabled, Is.True);
+                Assert.That(sill.sharedMaterial.GetTexture("_Stone").name, Is.EqualTo("ArchiveLowerLendingV1"));
+                Assert.That(sill.bounds.min.x, Is.EqualTo(wall.min.x).Within(.02f));
+                Assert.That(sill.bounds.max.x, Is.EqualTo(wall.max.x).Within(.02f));
+                Assert.That(sill.bounds.min.y, Is.EqualTo(relief.bounds.min.y).Within(.02f));
+                Assert.That(sill.bounds.max.y, Is.GreaterThan(wall.min.y));
+                var coping = copings[side];
+                Assert.That(coping.bounds.min.x, Is.EqualTo(wall.min.x).Within(.02f));
+                Assert.That(coping.bounds.max.x, Is.EqualTo(wall.max.x).Within(.02f));
+                Assert.That(coping.bounds.max.y, Is.EqualTo(relief.bounds.max.y).Within(.02f));
+            }
+
+            var niche = Art("Recessed ashlar bay behind the relay crystal", "ArchiveCrystalRelayRecessV1");
+            var crystal = archive.Find("Archive — central relay crystal").GetComponent<SpriteRenderer>();
+            Assert.That(niche.bounds.center.x, Is.EqualTo(crystal.bounds.center.x).Within(.15f));
+            Assert.That(niche.sortingOrder, Is.LessThan(crystal.sortingOrder));
+            var compass = Art("Etched archive floor compass", "ArchiveEtchedCompassV1");
+            Assert.That(compass.bounds.Contains(record.transform.position), Is.True);
+            Assert.That(compass.sortingOrder, Is.LessThan(relief.sortingOrder));
+
+            yield return WalkRealFeet(new Vector2(8.9f, 4.85f), new Vector2(8.9f, 15.4f),
+                new Vector2(15f, 15.4f), new Vector2(15f, 15.92f));
+            yield return TapNearby("M03_INDEX_RECORD");
+            yield return OpeningTestDriver.FinishDialogue(session);
+            Assert.That(session.Progress.storyFlags, Does.Contain("M03_INDEX_RECORD"));
+            yield return WalkRealFeet(new Vector2(15f, 15.4f), new Vector2(21.25f, 15.4f), new Vector2(21.25f, 9.9f));
         }
 
         [UnityTest]

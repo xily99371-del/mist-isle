@@ -144,7 +144,7 @@ namespace MistIsle.Runtime
                 CenterLesson.PrismRelay => "先去晶簇档案馆的东廊查看晶样标签，带两份晶尘回到训练台。",
                 _ => "回复体力最低的出战伙伴最多三成体力，并保护它一轮。每位学会的伙伴每场可施展一次。"
             };
-            GUI.Label(new Rect(159, 248, 956, 55), lesson, body);
+            GUI.Label(new Rect(159, 248, 956, 64), lesson, body);
             for (int i = 0; i < Session.Party.Members.Count; i++)
             {
                 var creature = Session.Party.Members[i];
@@ -154,7 +154,7 @@ namespace MistIsle.Runtime
                     CenterLesson.PrismRelay => (Session.PrismRelayRequirement(creature), "晶尘 ×2 学习"),
                     _ => (Session.HarborWardRequirement(creature), "花粉 ×2、露水 ×1 学习")
                 };
-                if (!DrawCenterCompanionAction(creature, new Rect(158, 310 + i * 47, 960, 43), requirement, action)) continue;
+                if (!DrawCenterCompanionAction(creature, new Rect(158, 318 + i * 47, 960, 43), requirement, action)) continue;
                 switch (centerLesson)
                 {
                     case CenterLesson.ShellCalm: Session.TeachShellCalm(creature.instanceId); break;

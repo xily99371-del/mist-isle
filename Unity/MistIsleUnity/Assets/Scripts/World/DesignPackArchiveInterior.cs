@@ -10,9 +10,11 @@ namespace MistIsle.World
 
         private const string Additions = "MapDesignAdditions/";
         private const string Crystal = Additions + "CrystalClusterV1";
-        private const string ArchiveArt = Additions + "CrystalArchiveFacadeV1";
         private const string UpperRecess = Additions + "ArchiveUpperRecessV1";
         private const string LowerLending = Additions + "ArchiveLowerLendingV1";
+        private const string RelayRecess = Additions + "ArchiveCrystalRelayRecessV1";
+        private const string ConduitBulkhead = Additions + "ArchiveConduitBulkheadV1";
+        private const string EtchedCompass = Additions + "ArchiveEtchedCompassV1";
         private const float LowerWallFoot = 10.85f;
         private const float Landing = 14.16f;
         private const float UpperWallFoot = 18.88f;
@@ -27,16 +29,14 @@ namespace MistIsle.World
 
         internal static void Build(DesignPackRuinsInterior room)
         {
-            var facade = LoadArchiveArt(ArchiveArt);
-            var material = LitArt(room, facade);
             var shelfMaterial = Resources.Load<Material>("Settings/MistIsleSpriteLit");
-            BuildTerrace(room, facade, material, shelfMaterial);
+            BuildTerrace(room, shelfMaterial);
             BuildLibraryWall(room, shelfMaterial);
             FurnishWorkrooms(room);
-            BuildIndex(room);
+            BuildIndex(room, shelfMaterial);
         }
 
-        private static void BuildTerrace(DesignPackRuinsInterior room, Sprite facade, Material material, Material shelfMaterial)
+        private static void BuildTerrace(DesignPackRuinsInterior room, Material shelfMaterial)
         {
             const float stairHalfWidth = 1.43f;
             var west = Rect.MinMaxRect(1.95f, LowerWallFoot, WestStair - stairHalfWidth, Landing);
@@ -48,20 +48,33 @@ namespace MistIsle.World
             SetBookBay(room, "Archive east specimen bay", east, shelfMaterial, LowerLending, 25.38f, 5.27f, 2.95f, true);
 
             BuildWall(room, "Central terrace bulkhead", center);
-            room.Masonry("Terrace relief shadow",
-                new Rect(12.16f, 11.29f, 5.68f, 2.22f), ReturnStone, -30759);
-            room.Masonry("Recessed archive seal panel",
-                new Rect(12.35f, 11.37f, 5.30f, 1.98f), WallToe, -30758);
-            room.Vault("Vault over the central archive seal", new Vector2(15f, 12.36f), 2.40f, .94f, 2);
-            room.Masonry("Recessed archive seal sill",
-                new Rect(12.03f, 11.29f, 5.94f, .17f), Ashlar, -30757);
-            var badge = Cutout(room, facade, "Engraved archive badge from the original facade", new[]
+            var bulkheadPaint = Rect.MinMaxRect(center.xMin, LowerWallFoot - .19f, center.xMax, Landing);
+            DesignPackWorldBuilder.PlaceArt(room.Root, "Carved conduit bulkhead between the archive stairs", ConduitBulkhead,
+                bulkheadPaint, shelfMaterial, -30755);
+
+            var lendingArt = LoadArchiveArt(LowerLending);
+            var sillMaterial = LitArt(room, lendingArt);
+            var bulkheadArt = LoadArchiveArt(ConduitBulkhead);
+            var copingMaterial = LitArt(room, bulkheadArt);
+            foreach (Rect wall in new[] { west, east })
             {
-                (57f, 880f, 922f), (67f, 853f, 947f), (85f, 853f, 949f),
-                (139f, 856f, 946f), (156f, 901f, 902f)
-            });
-            room.CutoutProp("Archive seal set into the central bulkhead", badge, material,
-                new Vector2(15f, 11.61f), 1.63f);
+                // Draw the book bay's own stone base all the way to the adjoining stair cheek.
+                const float height = .24f;
+                var sill = Cutout(room, lendingArt, "Archive sill cut from the lending bay", new[]
+                {
+                    (492f, 20f, 942f), (520f, 20f, 942f)
+                }, (28f / 922f) * (wall.width / height));
+                room.CutoutProp("Continuous book-bay footing beside the stair", sill, sillMaterial,
+                    new Vector2(wall.center.x, LowerWallFoot - .19f), height, -30755);
+
+                const float copingHeight = .28f;
+                var coping = Cutout(room, bulkheadArt, "Archive landing coping from the central bulkhead", new[]
+                {
+                    (6f, 275f, 1782f), (54f, 275f, 1782f)
+                }, (48f / 1507f) * (wall.width / copingHeight));
+                room.CutoutProp("Book-bay coping meets the landing", coping, copingMaterial,
+                    new Vector2(wall.center.x, Landing - copingHeight), copingHeight, -30753);
+            }
 
             var stairArt = LoadArchiveArt(Additions + "CampHutStoneStairV1");
             var stairMaterial = LitArt(room, stairArt);
@@ -149,9 +162,8 @@ namespace MistIsle.World
                 room.Masonry("North shelf wall buttress capital",
                     new Rect(x - .40f, 23.39f, .80f, .23f), DressedStone, -30752);
             }
-            room.SurfaceShade("Shadow in the relay's central recess", new Vector2(15f, 20.14f), new Vector2(2.38f, 2.64f),
-                new Color(.20f, .15f, .29f, .54f), -30758);
-            room.Vault("Central crystal relay vault", new Vector2(15f, 20.63f), 1.97f, 1.79f, 2);
+            DesignPackWorldBuilder.PlaceArt(room.Root, "Recessed ashlar bay behind the relay crystal", RelayRecess,
+                new Rect(12.34f, UpperWallFoot + .05f, 5.32f, UpperBayHeight), material, -30754);
             room.Lamp("Western index niche reflected light",
                 new Vector2(7.38f, 19.60f), new Color(1f, .88f, .75f), 7.3f, .24f);
             room.Lamp("Eastern index niche reflected light",
@@ -230,14 +242,18 @@ namespace MistIsle.World
             return mesh;
         }
 
-        private static void BuildIndex(DesignPackRuinsInterior room)
+        private static void BuildIndex(DesignPackRuinsInterior room, Material shelfMaterial)
         {
-            room.Inlay("Cut-stone compass in the index gallery", new Rect(11.66f, 15.22f, 6.68f, 4.87f), 2);
+            var compass = DesignPackWorldBuilder.PlaceArt(room.Root, "Etched archive floor compass", EtchedCompass,
+                new Rect(11.72f, 14.95f, 6.56f, 3.91f), shelfMaterial, -30872);
+            compass.color = new Color(.82f, .82f, .90f, .74f);
 
             room.Prop("Archive — historical index desk", Additions + "TravelerHutDeskV1",
                 new Vector2(15f, 17.24f), 2.02f, new Vector2(1.97f, .69f));
             room.Record("M03_INDEX_RECORD", RecordPosition);
 
+            room.SurfaceShade("Relay crystal sill contact", new Vector2(15.04f, 18.87f), new Vector2(1.22f, .31f),
+                new Color(.14f, .105f, .21f, .49f), -30601);
             room.Prop("Archive — central relay crystal", Crystal, new Vector2(15f, 18.86f), 3.38f);
             room.Prop("Archive — small western relay", Crystal, new Vector2(12.76f, 18.39f), 1.37f, new Vector2(.92f, .52f));
             room.Prop("Archive — small eastern relay", Crystal, new Vector2(17.24f, 18.39f), 1.37f, new Vector2(.92f, .52f));

@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-03",
+  "generator": "built-in image_gen.imagegen",
+  "blueprint": "Docs/MapDesignSource/v01/01_Maps/M03_TidalRuins/Blueprint.png",
+  "preparation": "Each transparent source was cropped to the bounding box of alpha values at or above 96. The rectangular crop preserves the original pixels. Import with Point filtering, no compression and a bottom-center pivot. The two lower book bay footings sample their existing sprite pixels directly.",
+  "assets": [
+    {
+      "reference": "Assets/Resources/Art/MapDesignAdditions/ArchiveUpperRecessV1.png",
+      "generatedFilename": "exec-61a48ee5-ae3b-4612-8aa6-cebcb7abff63.png",
+      "sourceSha256": "3801ddcdeb4ae1b15af8fdd9824c45e132ce2239265a733b3290da58d002e806",
+      "asset": "Assets/Resources/Art/MapDesignAdditions/ArchiveCrystalRelayRecessV1.png",
+      "cropLeftTopRightBottom": [10, 11, 1244, 1239],
+      "sha256": "03454dd5ed73952441b36ce9c33ed6b40877921d9742ccc5e3983d5b1359c458",
+      "prompt": "Create one independent transparent RGBA game sprite derived from the source's carved violet-gray limestone, for the empty CENTRAL archive relay bay replacing the bookcase. Preserve exact old archive architectural style: clean fine pixel-art clusters and muted lilac/gray blocks, softened pale warm thin lit masonry edges, low ornamental gold, clearly layered sill, arch bevels and inset lateral jambs. Closed STONE chamber, no opening through wall. Replace ALL books, wooden shelves, the golden wooden arch and bookcases with dark recessed ashlar stone, with a darker smoothly graded closed stone back plane in the middle to frame a crystal that will be added later. No book, no large central star, no text, no carvings that resemble readable text, no banners, no loose objects, no crystals or glow, no faces, no light streaks. Raise the stone arch crown high and keep bottom center quietly dark and clear. The two slim side returns should blend naturally into the adjacent limestone wall, including some flat ashlar on the left and right edge. Straight front-facing architectural elevation for a top-down coastal fantasy RPG, no perspective distortion, about as tall as it is wide, simple long cornice line across top and physical broad two-course stone sill across bottom. Center the lone full masonry sprite with square-ish aspect, exact horizontal floor contact line and four visible corners. Transparent canvas outside the item, preserve real alpha, no room scene, no checkerboard, flat calm NEUTRAL illumination for Unity 2D lamps to animate. Do not recreate the shelves from the reference."
+    },
+    {
+      "reference": "Assets/Resources/Art/MapDesignAdditions/ArchiveLowerLendingV1.png",
+      "generatedFilename": "exec-c1a9a062-2158-4c35-aa0d-a74ee8ccfde5.png",
+      "sourceSha256": "6f1c4556a28333b4766d4afda132756c92dd7e43541dfc20c10a5e7167f1a6a2",
+      "asset": "Assets/Resources/Art/MapDesignAdditions/ArchiveConduitBulkheadV1.png",
+      "cropLeftTopRightBottom": [58, 165, 2115, 581],
+      "sha256": "eb4d37634847a60fad0709f396ba77ebc1dbeb285ec8dc4f26fd021711a37a3a",
+      "prompt": "Using the supplied lilac-gray stone archive bay as the exact style and palette reference, create one separate transparent game sprite of a very WIDE LOW STONE BULKHEAD in front elevation, approximately 3:1 width to height. It is the solid stone retaining wall standing between two separate shallow archive stair flights. Only draw the bulkhead itself, approximately 9 world units wide by 3 high. Its clean left, right, and top architectural cut edges end inside the canvas, with straight horizontal top landing cap and a continuous weight-bearing stepped base. Match the reference's highly readable warm glowing limestone edges, slightly cool muted gray-violet limestone, and subtle hand-pixel stone joints. It should be broad masonry with face, top ledge, darker face underneath and slightly projecting foot, not a portal. On the face put a single wide recessed ashlar band bearing a subtle shallow-relief antique bronze/rose stone circuit of one central diamond and symmetrical angular channels running out towards both sides, a quiet inscription of the old conduits as an architectural piece carved in stone. No bright sign, no active glow, no polygon fill, no words, no stars or high contrast white label, no doors, no full arch opening, no stair flight, no books or furniture, no vegetation. Edge pilasters should be low profile so they meet the stone treads beside the wall. One independent long rectangle with realistic stone courses, a believable ledge and a weighted foot. Direct front view with only a sliver of the horizontal stone cap visible, no diagonal full scene. Transparent outside it (genuine RGBA), color-stable alpha edge, zero floor/background. Place this low wide piece centrally in a wide image with transparent breathing room vertically. Crisp details in the same style as the original game asset."
+    },
+    {
+      "generatedFilename": "exec-db211eed-704a-42b6-a227-7052f3ebd686.png",
+      "sourceSha256": "c69324ab0de5bbd0960ab2f71890c87492972f2baacacfd24c11c4002841640c",
+      "asset": "Assets/Resources/Art/MapDesignAdditions/ArchiveEtchedCompassV1.png",
+      "cropLeftTopRightBottom": [23, 30, 1538, 981],
+      "sha256": "b8f73f3875c0a0b710c4755ab541bffd38d3326b4d77f0d1c3fede1c0415020d",
+      "prompt": "Create ONE game-ready transparent RGBA floor decal: a worn engraved brass and muted blue-violet surveyor's compass motif for a subtle crystal archive floor in a detailed pixel-art 2D RPG. Artwork only, no surrounding square surface. Draw the complete motif as an ellipse in orthographic overhead 3/4 view, horizontal width about 1.55 times vertical height. Thin aged inlaid metal lines and small indigo inset pieces follow the compass eye, four subtly tapered cardinal blades and worn masonry outlines around the ring. Very thin carved shadow to convey physical etching. Slight erosion and broken ends, softly worn against pale lilac gray stone; no glow or blue halos, no luminous disc, no saturated cyan, no solid filled background, no thick rim, no raised base, no stairs, no floating object, no objects or crystals, no text or letters, no directional shadow. The decal is entirely level with the floor. The space inside and outside the markings must be transparent, except for individual very small speckles from eroded bronze and stone where appropriate. Render actual sharp pixel-cluster texture and warm dusty brass subdued enough not to compete with a wooden desk. Opaque part is the engraved lines and actual small emissive-free metal, a few small dark partial chipped seams. Transparent corners, no checkerboard, centered full ellipse with generous margins."
+    }
+  ]
+}
