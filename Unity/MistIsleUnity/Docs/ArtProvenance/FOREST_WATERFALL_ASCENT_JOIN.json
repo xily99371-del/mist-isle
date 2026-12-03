@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-03",
+  "generator": "built-in image_gen.imagegen (RGBA)",
+  "references": [
+    "Docs/MapDesignSource/v01/01_Maps/M01_TidewindPath/Blueprint.png",
+    "Docs/MapDesignSource/v01/01_Maps/M02_Glowglade/Layout.json",
+    "Assets/Resources/Art/MapDesignAdditions/ForestWaterfallOverlookV1.png"
+  ],
+  "referenceNotes": "The supplied illustration titled M02 Glowglade is stored in the M01_TidewindPath directory. Route anchors are taken from the M02 layout and the existing lookout ascent.",
+  "sourceSheets": [
+    {
+      "path": "Assets/Art/MapDesignAdditions/Source/ForestWaterfallAscentJoinV1-source.png",
+      "generatedFilename": "exec-7ea4ebdb-481e-403b-815f-712a3a44aed5.png",
+      "sha256": "5DEBAF1EE226ADC33D78D35C8773B3EBA80EBBBDDF5976B7463255D00B6673E7",
+      "size": [1374, 1145],
+      "brief": "A continuous mossy western flight and turning landing carried by the exposed root-bound cliff, ending beneath the original waterfall overlook stairs.",
+      "outputs": [
+        {
+          "sprite": "Assets/Resources/Art/MapDesignAdditions/ForestWaterfallAscentJoinV1.png",
+          "crop": [98, 135, 1151, 992],
+          "size": [1151, 992],
+          "sha256": "B60ADB927449C84E81A67F47B5B69A71FD0FAD9497F0BE5BF2DA17D7A5C27882"
+        }
+      ]
+    }
+  ],
+  "placement": {
+    "mapId": "M02",
+    "localRect": [16.39, 50.04, 6.58, 5.671],
+    "overlookRect": [18.70, 53.92, 9.60, 6.42],
+    "sourceRenderOrder": -29890,
+    "overlookRenderOrder": -29888,
+    "westAscent": [[19, 45], [17, 50], [18, 54], [21, 56], [24, 58]]
+  },
+  "import": "Original alpha retained in the trimmed PNG. Single Full Rect sprite, bottom-center pivot, point filtering, no mipmaps or compression. The original overlook sprite provides the visible lip over the upper capstone."
+}

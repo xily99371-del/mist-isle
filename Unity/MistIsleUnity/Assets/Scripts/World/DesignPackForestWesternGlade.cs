@@ -129,16 +129,16 @@ namespace MistIsle.World
             Place("Stone viewing terrace braced against the waterfall cliff", "ForestWaterfallOverlookV1",
                 new Rect(18.70f, 53.92f, 9.60f, 6.42f), -29888, new Color(.95f, .98f, 1f));
 
-            var flights = new DesignPackSurfaceMesh();
-            AddLookoutFlight(flights, new Vector2(17.47f, 50.10f), new Vector2(17.59f, 53.52f), 3.19f);
-            AddLookoutFlight(flights, new Vector2(17.82f, 53.04f), new Vector2(19.08f, 54.83f), 3.03f);
-            DrawMasonry("Fitted stone flights climbing the west hillside", flights, 14, -29890,
-                Resources.Load<Texture2D>("Art/" + Art + "TidewindRuinedStoneStairV1"));
-            // Trace the stone cheeks of the lower flight, leaving the turn onto the upper treads open.
+            // The viewing terrace draws its original last tread over the top of this flight.
+            Place("Supported west stair joining the waterfall overlook", "ForestWaterfallAscentJoinV1",
+                new Rect(16.39f, 50.04f, 6.58f, 5.671f), -29890, new Color(.95f, .98f, 1f));
+            // Follow the long cheeks around the bend and keep the original turn at (18, 54).
             DesignPackWorldBuilder.Edge(solids, "Foundation-Waterfall climb west stair cheek",
-                new Vector2(16.55f, 50.46f), new Vector2(16.73f, 51.55f), new Vector2(16.94f, 52.88f));
+                new Vector2(16.55f, 50.46f), new Vector2(16.73f, 51.55f), new Vector2(16.94f, 52.88f),
+                new Vector2(17.19f, 53.52f), new Vector2(17.50f, 53.94f));
             DesignPackWorldBuilder.Edge(solids, "Foundation-Waterfall climb east stair cheek",
-                new Vector2(18.49f, 50.46f), new Vector2(18.61f, 51.55f), new Vector2(18.64f, 52.88f));
+                new Vector2(18.49f, 50.46f), new Vector2(18.61f, 51.55f), new Vector2(18.64f, 52.88f),
+                new Vector2(18.56f, 53.30f), new Vector2(18.87f, 53.75f), new Vector2(19.46f, 54.13f));
 
             Foot("Lookout retaining foot", new Vector2(24.89f, 53.42f), new Vector2(4.42f, .50f));
             Foot("West lookout rail pier", new Vector2(20.65f, 57.96f), new Vector2(.54f, .33f));
@@ -147,7 +147,7 @@ namespace MistIsle.World
             LookoutRail(new Vector2(24.63f, 59.40f), new Vector2(27.06f, 59.12f));
 
             Shade(contacts, new Vector2(24.29f, 51.62f), new Vector2(4.04f, .90f), .52f);
-            Shade(contacts, new Vector2(18.12f, 51.21f), new Vector2(1.53f, .78f), .45f);
+            Shade(contacts, new Vector2(17.34f, 50.10f), new Vector2(1.09f, .36f), .40f);
             Shade(contacts, new Vector2(28.24f, 55.68f), new Vector2(1.09f, .61f), .39f);
             Prop(transform, "Lichen on the lookout's lower rock foot", "Environment/RockSmall", new Vector2(27.45f, 52.03f), .70f);
             Prop(transform, "Blue flowers at the eastern lookout joining slab", Art + "ForestGlowFlowers", new Vector2(28.26f, 55.59f), .69f);
@@ -155,15 +155,6 @@ namespace MistIsle.World
             Prop(transform, "Flowers along the low bank of the climb", Art + "ForestMeadowFlowerBankV1", new Vector2(15.84f, 49.71f), .81f);
             Prop(transform, "Moss on the lower trail shoulder", "Environment/RockSmall", new Vector2(19.85f, 47.02f), .73f);
             Prop(transform, "White flower on the lower trail shoulder", "Environment/FlowerWhite", new Vector2(20.1f, 47.32f), .58f);
-        }
-
-        private static void AddLookoutFlight(DesignPackSurfaceMesh flights, Vector2 foot, Vector2 top, float width)
-        {
-            // The art's stair lane leans right as it rises. Shear its plan to follow the walkable bank.
-            Vector2 lower = foot + Vector2.right * (width * .10f);
-            Vector2 upper = top - Vector2.right * (width * .09f);
-            Vector2 halfSpan = Vector2.right * (width * .5f);
-            flights.Quad(lower - halfSpan, lower + halfSpan, upper + halfSpan, upper - halfSpan, Color.white);
         }
 
         private void LookoutRail(Vector2 from, Vector2 to)
@@ -233,15 +224,11 @@ namespace MistIsle.World
         }
 
         private void DrawContactShadows(DesignPackSurfaceMesh surface)
-            => DrawMasonry("West glade soft contact shadows", surface, 13, -30955);
-
-        private void DrawMasonry(string name, DesignPackSurfaceMesh surface, int mode, int order, Texture2D stone = null)
         {
             var shader = Resources.Load<Shader>("Art/MapDesignAdditions/RuinsMasonry");
             if (shader == null) return;
-            var material = new Material(shader) { name = name };
-            material.SetFloat("_Mode", mode);
-            if (stone != null) material.SetTexture("_Stone", stone);
+            var material = new Material(shader) { name = "West glade soft contact shadows" };
+            material.SetFloat("_Mode", 13f);
             var mesh = surface.Create(material.name);
             owned.Add(material);
             owned.Add(mesh);
@@ -250,7 +237,7 @@ namespace MistIsle.World
             host.GetComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = host.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
-            renderer.sortingOrder = order;
+            renderer.sortingOrder = -30955;
         }
 
         internal void ApplyForestRecovery(bool restored)

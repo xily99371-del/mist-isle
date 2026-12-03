@@ -68,6 +68,40 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator WaterfallStairBendBlocksBothCheeksAndConnectsTheLandingInBothDirections()
+        {
+            var lower = new Vector2(17f, 50f);
+            var westProbe = new Vector2(17.87f, 53.48f);
+            var turn = new Vector2(18f, 54f);
+            var eastProbe = new Vector2(18.68f, 54.45f);
+            var upper = new Vector2(21f, 56f);
+            var collision = forest.Find("Collision");
+            Place(origin + lower);
+            yield return new WaitForFixedUpdate();
+            yield return Walk(origin + westProbe);
+            yield return PushAgainstCheek("west", new Vector2(16.55f, 53.48f));
+            yield return Walk(origin + westProbe);
+            yield return Walk(origin + turn);
+            yield return Walk(origin + eastProbe);
+            yield return PushAgainstCheek("east", new Vector2(19.66f, 53.12f));
+            yield return Walk(origin + eastProbe);
+            yield return Walk(origin + upper);
+            yield return Walk(origin + eastProbe);
+            yield return Walk(origin + turn);
+            yield return Walk(origin + westProbe);
+            yield return Walk(origin + lower);
+
+            IEnumerator PushAgainstCheek(string side, Vector2 beyondWall)
+            {
+                var wall = collision.Find("Foundation-Waterfall climb " + side + " stair cheek").GetComponent<EdgeCollider2D>();
+                yield return Drive(origin + beyondWall, wall);
+                Assert.That(feet.IsTouching(wall), Is.True, "Traveler passed the " + side + " wall at the bend.");
+                Assert.That(feet.bounds.center.y - origin.y, Is.GreaterThan(53.28f),
+                    "The capsule must reach the new return above the old straight flight.");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator FallingWaterAndVisibleCliffFacesStopTheCapsuleOutsideTheOpenStairs()
         {
             var solid=forest.Find("Collision").GetComponent<CompositeCollider2D>();

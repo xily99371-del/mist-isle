@@ -307,6 +307,7 @@ namespace MistIsle.Editor
             Shot("waterfall-approach", new Vector2(22.5f, 55.2f));
             camera.orthographicSize = 5.6f;
             Shot("waterfall-steps-from-west", new Vector2(18.1f, 52.4f));
+            Shot("waterfall-stair-landing", new Vector2(19.8f, 54.0f));
             camera.orthographicSize = 7.6f;
             Shot("waterfall-two-tiers", new Vector2(19.4f, 59.75f));
             camera.orthographicSize = 5.6f;
