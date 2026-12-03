@@ -225,10 +225,10 @@ namespace MistIsle.Runtime
 
         public void SetPanel(GamePanel panel)
         {
-            if (panel != GamePanel.Dialogue && rootBridgeReveal != null)
+            if (panel != GamePanel.Dialogue && finishDesignReveal != null)
             {
-                rootBridgeReveal.Finish();
-                rootBridgeReveal = null;
+                finishDesignReveal();
+                finishDesignReveal = null;
                 follow?.ClearFocus();
             }
             if (panel != GamePanel.Dialogue) EndGuardianIntroduction();
@@ -468,12 +468,15 @@ namespace MistIsle.Runtime
             {
                 const string crossing = DesignPackRuinsGeometry.TwinSealCrossingGate;
                 bool crossingWasOpen = World.IsFieldOpen(crossing);
+                bool firstForestVictory = encounterId == DesignPackForestGeometry.Guardian
+                    && Progress.roomId == "glowglade-0" && !Progress.seals.HasSeal(encounterId);
                 Progress.seals.RecordGuardianVictory(encounterId);
                 RefreshDesignWorldConsequences();
                 Inventory.Add("resonance-capsule", 3);
                 Inventory.Add("berry-treat", 2);
                 Inventory.Add(ShopCatalog.CurrencyItemId, 25);
-                ObserveDesignStory("after:" + encounterId, frameTwinBridge: !crossingWasOpen && World.IsFieldOpen(crossing));
+                ObserveDesignStory("after:" + encounterId, frameTwinBridge: !crossingWasOpen && World.IsFieldOpen(crossing),
+                    frameForestReturn: firstForestVictory);
             }
             else if (outcome == BattleOutcome.Victory && kind == BattleKind.FinalBoss)
             {

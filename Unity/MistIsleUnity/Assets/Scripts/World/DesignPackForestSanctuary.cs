@@ -112,21 +112,36 @@ namespace MistIsle.World
         {
             Rect rect = DesignPackForestGeometry.SouthThreshold;
             var barrier = DesignPackWorldBuilder.Box(transform, "FieldBarrier-" + DesignPackForestGeometry.ReturnGate, rect.center, rect.size);
-            Prop(barrier.transform, "Thick sleeping forest roots", "Environment/Log", new Vector2(0f, -.44f), 1.65f);
-            Prop(barrier.transform, "Forest gate brambles", ArtRoot + "ForestShrub", new Vector2(-1.28f, -.11f), 1.66f);
-            Prop(barrier.transform, "Forest gate leaf mass", ArtRoot + "ForestShrub", new Vector2(1.1f, -.21f), 1.52f);
+            var rootOpening = new Rect(rect.xMin - .17f, rect.yMin + .32f, rect.width + .34f, 1.53f);
+            int rootsOrder = Mathf.RoundToInt(-(transform.position.y + rootOpening.yMin) * 100f);
+            var closed = Place("Closed roots across the forest return stair", "ForestReturnRootGateV1", rootOpening, rootsOrder);
+            closed.transform.SetParent(barrier.transform, true);
+            var retreat = Place("Retreating roots at the forest return stair", "ForestReturnRootGateV1", rootOpening, rootsOrder);
             var guide = Child(transform, "Reopened loop to ancient tree");
             Prop(guide, "New gold flowers on return path", ArtRoot + "ForestGlowFlowers", new Vector2(81.7f, 43.24f), .88f);
             Prop(guide, "Young flowers at the east turn out of the arena", ArtRoot + "ForestGlowFlowers",
                 new Vector2(83.78f, 45.86f), .68f);
-            PointLight(guide, "Forest seal return stair light", rect.center, ForestGold, 4.1f, .22f);
-            foreach (var lamp in new[] { new Vector2(84.14f, 46.72f), new Vector2(84.8f, 39.9f), new Vector2(87.5f, 34.45f) })
+            const string pier = "MapDesignAdditions/ForestSouthLanternPierV1";
+            const string patrol = "Environment/Lantern";
+            var lanterns = new[]
             {
-                Prop(guide, "Relit eastern patrol lamp", "Environment/Lantern", lamp, 1.58f);
-                PointLight(guide, "Warm light on the eastern return path", lamp + Vector2.up * .95f, ForestGold, 4.1f, .19f);
-            }
+                Lantern("Return stair west lantern", pier, new Vector2(80.55f, 43.72f), 2.32f, 1.75f, .34f, 1.22f),
+                Lantern("Return stair east lantern", pier, new Vector2(85.45f, 43.72f), 2.32f, 1.75f, .34f, 1.32f),
+                Lantern("Eastern court patrol lantern", patrol, new Vector2(84.14f, 46.72f), 1.58f, .98f, .22f, 1.48f),
+                Lantern("Lower landing patrol lantern", patrol, new Vector2(84.8f, 39.9f), 1.58f, .98f, .22f, 1.79f),
+                Lantern("Spring turn patrol lantern", patrol, new Vector2(87.5f, 34.45f), 1.58f, .98f, .22f, 2.10f)
+            };
             guide.gameObject.SetActive(false);
+            guide.gameObject.AddComponent<DesignPackForestReturnReveal>().Configure(retreat, lanterns);
             layout.RegisterField(DesignPackForestGeometry.ReturnGate, barrier.gameObject, null, guide.gameObject);
+
+            (SpriteRenderer fixture, Light2D light, float strength, float lightsAt) Lantern(
+                string name, string art, Vector2 foot, float height, float glassHeight, float strength, float lightsAt)
+            {
+                var fixture = Prop(transform, name, art, foot, height);
+                var light = PointLight(transform, name + " light", foot + Vector2.up * glassHeight, ForestGold, 4.1f, strength);
+                return (fixture, light, strength, lightsAt);
+            }
         }
 
         private float Arch(string name, string asset, Vector2 point, float width)
@@ -157,11 +172,11 @@ namespace MistIsle.World
         private void Foot(string name, Vector2 point, Vector2 size)
             => DesignPackWorldBuilder.Box(solids, "Foundation-" + name, point, size);
 
-        private void Prop(Transform parent, string name, string asset, Vector2 point, float height)
+        private SpriteRenderer Prop(Transform parent, string name, string asset, Vector2 point, float height)
         {
             var sprite = Resources.Load<Sprite>("Art/" + asset);
             if (sprite == null) throw new InvalidOperationException("Missing forest sprite " + asset);
-            DesignPackWorldBuilder.Prop(parent, name, sprite, point, height, spriteLit);
+            return DesignPackWorldBuilder.Prop(parent, name, sprite, point, height, spriteLit).GetComponent<SpriteRenderer>();
         }
 
         private SpriteRenderer Place(string name, string key, Rect footprint, int order)
@@ -188,7 +203,7 @@ namespace MistIsle.World
             renderer.sortingOrder = order;
         }
 
-        private static void PointLight(Transform parent, string name, Vector2 point, Color color, float radius, float intensity)
+        private static Light2D PointLight(Transform parent, string name, Vector2 point, Color color, float radius, float intensity)
         {
             var host = Child(parent, name);
             host.localPosition = point;
@@ -197,6 +212,7 @@ namespace MistIsle.World
             light.color = color;
             light.pointLightOuterRadius = radius;
             light.intensity = intensity;
+            return light;
         }
 
         private static Transform Child(Transform parent, string name)

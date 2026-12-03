@@ -7,7 +7,7 @@ namespace MistIsle.World
     {
         private const float CameraLead = .38f;
         private const float GrowthDuration = 1.30f;
-        private static readonly int GrowthId = Shader.PropertyToID("_BridgeGrowth");
+        internal static readonly int GrowthId = Shader.PropertyToID("_BridgeGrowth");
         private static readonly int FrameId = Shader.PropertyToID("_BridgeFrame");
 
         private SpriteRenderer bridge;
@@ -23,22 +23,26 @@ namespace MistIsle.World
         internal void Play()
         {
             if (playing) return;
-            if (growingMaterial == null)
-            {
-                var shader = Resources.Load<Shader>("Art/MapDesignAdditions/RootBridgeGrowth");
-                if (shader == null) return;
-                growingMaterial = new Material(shader) { name = "First growth of the root bridge" };
-                Rect frame = bridge.sprite.rect;
-                var texture = bridge.sprite.texture;
-                growingMaterial.SetVector(FrameId, new Vector4(frame.x / texture.width, frame.y / texture.height,
-                    texture.width / frame.width, texture.height / frame.height));
-            }
+            if (growingMaterial == null) growingMaterial = CreateGrowthMaterial(bridge.sprite, "First growth of the root bridge");
+            if (growingMaterial == null) return;
 
             ordinaryMaterial = bridge.sharedMaterial;
             growingMaterial.SetFloat(GrowthId, 0f);
             bridge.sharedMaterial = growingMaterial;
             startedAt = Time.unscaledTime;
             playing = true;
+        }
+
+        internal static Material CreateGrowthMaterial(Sprite sprite, string name)
+        {
+            var shader = Resources.Load<Shader>("Art/MapDesignAdditions/RootBridgeGrowth");
+            if (shader == null) return null;
+            var material = new Material(shader) { name = name };
+            Rect frame = sprite.rect;
+            var texture = sprite.texture;
+            material.SetVector(FrameId, new Vector4(frame.x / texture.width, frame.y / texture.height,
+                texture.width / frame.width, texture.height / frame.height));
+            return material;
         }
 
         private void Update()

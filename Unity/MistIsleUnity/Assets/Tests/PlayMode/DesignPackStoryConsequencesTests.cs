@@ -441,8 +441,32 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator DefeatAtTheForestTrialKeepsTheReturnRootsClosedAndPaysNoReward()
+        {
+            const string guardianId = "glowglade-warden";
+            Resume(room: "glowglade-0", rootBridge: true);
+            session.Party.Members.Single().currentHp = 1;
+            yield return Interact(guardianId); yield return ReadDialogue();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Battle));
+            int tokens = session.Inventory.GetCount("camp-token");
+            for (int i = 0; i < 30 && session.Battle.Outcome == BattleOutcome.Ongoing; i++) session.Act(BattleAction.Defend);
+            Assert.That(session.Battle.Outcome, Is.EqualTo(BattleOutcome.Defeat));
+            session.LeaveBattle();
+            Assert.That(session.Progress.seals.HasSeal(guardianId), Is.False);
+            Assert.That(session.World.IsFieldOpen("M02_SANCTUARY_RETURN"), Is.False);
+            Assert.That(session.Progress.pendingStoryId, Is.Not.EqualTo("after:" + guardianId));
+            Assert.That(session.Inventory.GetCount("camp-token"), Is.EqualTo(tokens));
+            var roots = root.GetComponentsInChildren<SpriteRenderer>(true)
+                .Single(sprite => sprite.name == "Retreating roots at the forest return stair");
+            Assert.That(roots.gameObject.activeInHierarchy, Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator GuardianVictoryRestoresTheGroveAndHerbsKeepTheirHealingAndCooldownAfterReload()
         {
+            const string guardianId = "glowglade-warden";
+            const string returnId = "M02_SANCTUARY_RETURN";
+            const string retreatingRoots = "Retreating roots at the forest return stair";
             Resume(room: "glowglade-0", rootBridge: true);
             var consequence = root.GetComponentInChildren<DesignPackWorldConsequences>(true);
             Assert.That(consequence, Is.Not.Null);
@@ -454,26 +478,65 @@ namespace MistIsle.Tests
             Assert.That(Target("M02_RECOVERY_HERBS").CanInteract, Is.False);
             Assert.That(session.World.IsFieldOpen("M02_SEAL_GATE"), Is.True,
                 "An already repaired root bridge did not open the north seal when loading.");
-            Assert.That(session.World.IsFieldOpen("M02_SANCTUARY_RETURN"), Is.False);
+            Assert.That(session.World.IsFieldOpen(returnId), Is.False);
+            var returnBarrier = root.GetComponentsInChildren<BoxCollider2D>(true)
+                .Single(body => body.name == "FieldBarrier-" + returnId);
+            var closedRoots = returnBarrier.GetComponentsInChildren<SpriteRenderer>(true)
+                .Single(sprite => sprite.name == "Closed roots across the forest return stair");
+            var roots = root.GetComponentsInChildren<SpriteRenderer>(true).Single(sprite => sprite.name == retreatingRoots);
+            Assert.That(closedRoots.gameObject.activeInHierarchy, Is.True);
+            Assert.That(roots.gameObject.activeInHierarchy, Is.False);
+            var lanterns = root.GetComponentsInChildren<Light2D>(true).Where(light =>
+                light.name is "Return stair west lantern light" or "Return stair east lantern light").ToArray();
+            Assert.That(lanterns, Has.Length.EqualTo(2));
+            Assert.That(lanterns.All(light => !light.isActiveAndEnabled || light.intensity <= 0f), Is.True);
             session.HandleWorldAction("resource", "M02_RECOVERY_HERBS");
             Assert.That(session.Inventory.GetCount("pollen"), Is.Zero, "A locked harvest paid out.");
-            yield return Interact("glowglade-warden"); yield return ReadDialogue();
+            yield return Interact(guardianId); yield return ReadDialogue();
             Assert.That(session.Panel, Is.EqualTo(GamePanel.Battle));
-            var guardianSprite = session.World.GetActor("glowglade-warden").GetComponentInChildren<SpriteRenderer>();
+            var guardianSprite = session.World.GetActor(guardianId).GetComponentInChildren<SpriteRenderer>();
             Assert.That(guardianSprite.forceRenderingOff, Is.True);
             Assert.That(session.World.IsFieldOpen("M02_SEAL_GATE"), Is.False, "The threshold stayed open during the trial.");
             var threshold = root.GetComponentsInChildren<BoxCollider2D>().Single(body => body.name == "FieldBarrier-M02_SEAL_GATE");
             Assert.That(threshold, Is.Not.Null);
             for (int i = 0; i < 80 && session.Battle.Outcome == BattleOutcome.Ongoing; i++) session.Act(BattleAction.Attack);
             Assert.That(session.Battle.Outcome, Is.EqualTo(BattleOutcome.Victory));
+            Vector2 trialFoot = session.PlayerTransform.position;
+            int capsules = session.Inventory.GetCount("resonance-capsule") + 3;
+            int treats = session.Inventory.GetCount("berry-treat") + 2;
+            int tokens = session.Inventory.GetCount("camp-token") + 25;
             session.LeaveBattle();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Dialogue));
             Assert.That(guardianSprite.forceRenderingOff, Is.False);
             Assert.That(threshold.gameObject.activeSelf, Is.False, "The seal did not lift after the trial.");
-            Assert.That(session.World.IsFieldOpen("M02_SANCTUARY_RETURN"), Is.True);
+            Assert.That(session.World.IsFieldOpen(returnId), Is.True);
+            Assert.That(returnBarrier.gameObject.activeInHierarchy || closedRoots.gameObject.activeInHierarchy, Is.False);
+            Assert.That(roots.gameObject.activeInHierarchy, Is.True);
+            Assert.That(roots.sharedMaterial.GetFloat("_BridgeGrowth"), Is.GreaterThanOrEqualTo(.95f));
             Assert.That(consequence.ForestRestored, Is.True, "The real victory path did not update the world.");
             Assert.That(consequence.GetComponentsInChildren<SpriteRenderer>(), Is.Not.Empty);
             Assert.That(Target("M02_RECOVERY_HERBS").CanInteract, Is.True);
-            yield return ReadDialogue();
+            var camera = Object.FindObjectsByType<CoastalCamera>(FindObjectsSortMode.None)
+                .Single(item => item.Target == session.PlayerTransform);
+            var motor = session.PlayerTransform.GetComponent<TopDownPlayerMotor>();
+            var sensor = session.PlayerTransform.GetComponent<PlayerInteractionSensor>();
+            Vector2 origin = DesignPackCatalog.GetMap("M02").Origin;
+            var views = new[] { new Vector2(83f, 43.10f), new Vector2(85.9f, 36.50f), new Vector2(81.15f, 26.80f) };
+            for (int page = 0; page < views.Length; page++)
+            {
+                Assert.That(session.DialoguePageIndex, Is.EqualTo(page));
+                Assert.That(camera.FocusPoint, Is.EqualTo(origin + views[page]));
+                Assert.That(Vector2.Distance(session.PlayerTransform.position, trialFoot), Is.LessThan(.05f));
+                Assert.That(motor.InputEnabled || sensor.InputEnabled, Is.False);
+                yield return new WaitForSecondsRealtime(.18f);
+                session.AdvanceDialogue();
+            }
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Explore));
+            Assert.That(camera.FocusPoint, Is.Null);
+            Assert.That(Vector2.Distance(session.PlayerTransform.position, trialFoot), Is.LessThan(.05f));
+            Assert.That(motor.InputEnabled && sensor.InputEnabled, Is.True);
+            Assert.That(roots.gameObject.activeInHierarchy, Is.False, "Fast-forward left the retreating roots on the open stairs.");
+            Assert.That(lanterns.All(light => light.isActiveAndEnabled && light.intensity > 0f), Is.True);
             var companion = session.Party.Members.First();
             companion.currentHp = CreatureInstance.MaxHp(session.Catalog[companion.speciesId], companion.level) - 10;
             int beforeHp = companion.currentHp;
@@ -491,6 +554,13 @@ namespace MistIsle.Tests
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2));
             Assert.That(session.Party.Members.First().currentHp, Is.EqualTo(beforeHp + 4));
             Assert.That(session.Progress.nodeRefreshStates.Single(state => state.id == "M02_RECOVERY_HERBS").availableAtUtc, Is.EqualTo(deadline));
+            roots = root.GetComponentsInChildren<SpriteRenderer>(true).Single(sprite => sprite.name == retreatingRoots);
+            Assert.That(roots.gameObject.activeInHierarchy, Is.False, "An earned seal restarted the scene after loading.");
+            yield return Interact(guardianId); yield return ReadDialogue();
+            Assert.That(roots.gameObject.activeInHierarchy, Is.False, "Talking to the guardian replayed the victory scene.");
+            Assert.That(session.Inventory.GetCount("resonance-capsule"), Is.EqualTo(capsules));
+            Assert.That(session.Inventory.GetCount("berry-treat"), Is.EqualTo(treats));
+            Assert.That(session.Inventory.GetCount("camp-token"), Is.EqualTo(tokens));
             session.HandleWorldAction("resource", "M02_RECOVERY_HERBS");
             Assert.That(session.Inventory.GetCount("pollen"), Is.EqualTo(2), "A saved cooldown was bypassed.");
 

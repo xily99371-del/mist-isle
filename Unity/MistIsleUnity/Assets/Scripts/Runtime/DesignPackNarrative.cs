@@ -389,6 +389,11 @@ namespace MistIsle.Runtime
             L("narrator", "伙伴的回应顺着根脉传入峡谷。两岸的根须沿岩肩伸出，在流水上方逐渐接近。"),
             L("traveler", "桥通了。过桥往东南走，可以到泉边采露水。古树西侧的瀑布近路也接上了，去找守卫就沿北阶向上。"));
 
+        internal static StoryLine[] ForestReturnWake() => Lines(
+            L("narrator", "花冠鹿灵收起枝冠，把森印交给你。微光循着根脉抵达南阶，紧扣石坎的枝栅缓缓松开。"),
+            L("traveler", "是给我们留的归路。绕过圆庭东侧，沿新亮起的灯下到林泉，再走根桥回去。"),
+            L("narrator", "泉边可以取露。古树旁的森息药草也重新舒展，草香能照料受伤的伙伴。想去看返青的花圃，可到萤火草甸北缘找护苗人的木牌。"));
+
         internal static StoryLine[] ForestWaterfallNotes(bool shortcutOpen) => Lines(
             L("narrator", "瀑布的水沿潮风小径流向海边。巡路人刻下提醒：‘水声变小时，先看上游的根。’"),
             L("traveler", (shortcutOpen ? "沿东侧新根径就能回古树。" : "东侧根径还断着，回去要走西崖石阶。")

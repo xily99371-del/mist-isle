@@ -1,0 +1,17 @@
+{
+  "source": "Built-in image_gen with transparent RGBA",
+  "mapReference": "Docs/MapDesignSource/v01/01_Maps/M01_TidewindPath/Blueprint.png (printed title M02 Glowglade)",
+  "asset": "Assets/Resources/Art/MapDesignAdditions/ForestReturnRootGateV1.png",
+  "width": 306,
+  "height": 85,
+  "rawImage": "exec-eda205b6-6944-4a3c-a295-7ae481c6883f.png",
+  "rawSha256": "94651ec2b2bcc06e5bb545014b91f2099d531abf739df7532a4308b221837bdb",
+  "sha256": "3833345cf70cd0162b97522970bf83b84ee46850338736f2b6ad17f55b93ff2c",
+  "normalization": "Remove alpha below 16, crop transparent margins, nearest-neighbor resize, and add one transparent pixel of padding. Unity uncompressed single sprite, Point sampling, no mipmaps, bottom-center pivot. Re-use the same sprite for closed and retreating artwork.",
+  "existingDoorwayAssets": [
+    "Assets/Resources/Art/MapDesignAdditions/ForestSouthLanternPierV1.png",
+    "Assets/Resources/Art/MapDesignAdditions/LighthouseAshlarStairV1.png",
+    "Assets/Resources/Art/MapDesignAdditions/ForestSanctuarySouthTerraceV1.png"
+  ],
+  "prompt": "Original in-game environment sprite for Mist Isle, a premium hand-painted 2D pixel adventure. Draw a single horizontal closed living root gate that spans a stone stair at the south edge of a mossy forest guardian courtyard. Only the intertwined woody plant material, no architectural stone or ground. Its two roots are firmly rooted at the far bottom-left and far bottom-right tips and reach laterally toward each other, interwoven like a low natural barred gate. The two low ends are visibly angled down into the foot of opposite masonry piers that will be added separately. In the center, several thick ocher-brown and weathered olive horizontal roots cross and lock, forming a chunky barrier with a few asymmetric cutouts where the existing steps behind will show through. A little forest moss and golden leaves grow on the upper edges. Shape is roughly three times wider than it is high, with clear steep-at-edges contacts and strong silhouettes at roughly 240 by 100 screen pixels. Foreground branches have crisp readable stepped highlights upper left with muted warm roots, fern green foliage, dark hollows and very few pale dappled pixels. Oblique orthographic 40 degree overhead RPG viewpoint, matching weathered blue-gray mossy archaeology. Entire isolated subject visible from end to end with breathing space and genuinely transparent RGBA all around and through gaps. No ground, shadow plane, backdrop, letters, characters, pots, flowers in the air, handles, giant log, entire bridge, boards, checkerboard, vignette, spray, bloom or detached props."
+}

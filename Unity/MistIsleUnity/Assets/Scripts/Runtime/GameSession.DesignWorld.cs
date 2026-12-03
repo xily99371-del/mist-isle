@@ -12,7 +12,7 @@ namespace MistIsle.Runtime
     {
         private float nextNodeRefresh;
         private DesignPackTideFerry tideFerry;
-        private DesignPackRootBridgeReveal rootBridgeReveal;
+        private Action finishDesignReveal;
         public bool IsFerryRiding => tideFerry != null && tideFerry.IsRiding;
         internal (bool Moving, bool DockedAtWest, Vector2 Position)? LiveTideFerry => Progress.roomId == "tidal-0" && tideFerry != null
             ? (tideFerry.IsMoving, tideFerry.IsDockedAtWest, (Vector2)tideFerry.transform.position) : null;
@@ -479,7 +479,8 @@ namespace MistIsle.Runtime
             Save(false); return true;
         }
 
-        private void ObserveDesignStory(string id, Action after = null, bool frameTwinBridge = false, bool frameRootBridge = false)
+        private void ObserveDesignStory(string id, Action after = null, bool frameTwinBridge = false,
+            bool frameRootBridge = false, bool frameForestReturn = false)
         {
             if (id == DesignPackTravelerHut.Journal && Progress.roomId == DesignPackTravelerHut.RoomId
                 && Progress.chapterCompleted && !HomecomingReplySent)
@@ -492,6 +493,7 @@ namespace MistIsle.Runtime
             var pages = id switch
             {
                 DesignPackForestGeometry.RootBridge when frameRootBridge => DesignPackNarrative.RootBridgeWake(),
+                "after:glowglade-warden" when frameForestReturn => DesignPackNarrative.ForestReturnWake(),
                 DesignPackNarrative.ForestWaterfallLookout => DesignPackNarrative.ForestWaterfallNotes(
                     World.IsFieldOpen(DesignPackForestGeometry.LookoutShortcutGate)),
                 string story when story.StartsWith("after:", StringComparison.Ordinal) => DesignPackNarrative.AfterGuardian(story.Substring(6),
@@ -544,11 +546,30 @@ namespace MistIsle.Runtime
                 var reveal = GetComponentInChildren<DesignPackRootBridgeReveal>(true);
                 if (reveal != null)
                 {
-                    rootBridgeReveal = reveal;
+                    finishDesignReveal = reveal.Finish;
                     Vector2 bridge = reveal.Center;
                     framePage = page =>
                     {
                         FocusStory(bridge + (page == 0 ? new Vector2(0f, -1.12f) : new Vector2(3.55f, -1.31f)));
+                        if (page == 0) reveal.Play();
+                    };
+                }
+            }
+            if (frameForestReturn)
+            {
+                var reveal = GetComponentInChildren<DesignPackForestReturnReveal>(true);
+                if (reveal != null)
+                {
+                    finishDesignReveal = reveal.Finish;
+                    Vector2 origin = DesignPackCatalog.GetMap("M02").Origin;
+                    framePage = page =>
+                    {
+                        FocusStory(origin + (page switch
+                        {
+                            0 => DesignPackForestReturnReveal.StairsFocus,
+                            1 => DesignPackForestReturnReveal.TrailFocus,
+                            _ => DesignPackForestReturnReveal.SpringFocus
+                        }));
                         if (page == 0) reveal.Play();
                     };
                 }
