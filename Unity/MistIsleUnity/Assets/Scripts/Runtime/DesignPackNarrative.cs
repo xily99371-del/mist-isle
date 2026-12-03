@@ -188,9 +188,9 @@ namespace MistIsle.Runtime
                     L("traveler", "坡上的灯通往瞭望高台。赶路的话，两条主路都能直接走。我先把这两个出口记进航图。"));
                 case "M01_GATHER_MEADOW": return Lines(
                     L("narrator", "草甸里成熟的野莓低垂着，嫩叶下藏着露水。割断植株会让下一次采集落空，摘下成熟的部分就够了。"));
-                case "M01_MEADOW_TRAIL_SIGN": return Lines(
+                case DesignPackTidewindGeometry.MeadowTrailSign: return Lines(
                     L("narrator", "短枝指着溪畔。守望者在背面刻了一行字：露水留在草叶背阴处，采完一株就绕开旁边的幼苗。"),
-                    L("traveler", "带几滴露水回篝火，就能给新同行的伙伴备一份食物。"));
+                    L("traveler", "沿小路往东，背风处的金黄草穗也熟了。带一粒潮风草籽和一滴露水回伙伴中心，正好试种一槽。"));
                 case "M01_FOREST_SCOUT_SIGN": return Lines(
                     L("narrator", "北路指引写着：路牌东北的高草里有露栗团鼠，它喜欢莓果团。慢慢走进草丛，或靠近草丛按 E 查看。"),
                     L("traveler", "去古树环庭前，可以请苔藓系的伙伴同行。进了林地，从南入口往西找萤火草甸，也能遇到藤角鹿。"));

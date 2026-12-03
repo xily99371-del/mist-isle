@@ -44,12 +44,17 @@ namespace MistIsle.World
         public List<CampfireDiscovery> campfireDiscoveries = new List<CampfireDiscovery>();
     }
 
+    public enum CompanionNurseryCrop { Berries, ForestHerbs, TidewindGrass }
+
     [Serializable]
     public sealed class CompanionNurseryPlot
     {
         public int index;
         public long readyAtUtc;
+        // Existing schema-4 plots only recorded forestHerbs. Missing crop defaults to berries.
+        public CompanionNurseryCrop crop;
         public bool forestHerbs;
+        public CompanionNurseryCrop Crop => forestHerbs ? CompanionNurseryCrop.ForestHerbs : crop;
     }
 
     [Serializable]

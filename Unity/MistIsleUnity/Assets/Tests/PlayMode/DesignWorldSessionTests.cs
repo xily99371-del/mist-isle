@@ -686,6 +686,123 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator LegacyBerryAndHerbPlotsKeepTheirDeadlinesWhenTheFreeBedGrowsTidewindGrass()
+        {
+            ResumeExploration();
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            long berryDeadline = now - 60, herbDeadline = now + 600;
+            // Load the actual pre-crop schema-4 representation through the save store.
+            string emptyPlots = "\"nurseryPlots\":[]";
+            string legacy = JsonUtility.ToJson(session.Progress);
+            Assert.That(legacy, Does.Contain(emptyPlots));
+            string oldPlots = "\"nurseryPlots\":[{\"index\":1,\"readyAtUtc\":" + berryDeadline + ",\"forestHerbs\":false},"
+                + "{\"index\":2,\"readyAtUtc\":" + herbDeadline + ",\"forestHerbs\":true}]";
+            File.WriteAllText(session.Saves.Path, legacy.Replace(emptyPlots, oldPlots));
+            yield return RestartFromDisk();
+
+            void AssertOldPlots()
+            {
+                Assert.That(session.GetNurseryPlot(1).Crop, Is.EqualTo(CompanionNurseryCrop.Berries));
+                Assert.That(session.GetNurseryPlot(1).readyAtUtc, Is.EqualTo(berryDeadline));
+                Assert.That(session.GetNurseryPlot(2).Crop, Is.EqualTo(CompanionNurseryCrop.ForestHerbs));
+                Assert.That(session.GetNurseryPlot(2).readyAtUtc, Is.EqualTo(herbDeadline));
+            }
+            AssertOldPlots();
+            const string seed = GameCatalog.TidewindGrassSeedId;
+            session.Inventory.Add(seed, 2);
+            yield return Interact(Target("M00_STORAGE"));
+            session.FinishCenterReveal();
+            yield return Interact(Target("M00_CENTER_PLOT_A"));
+            session.PlantTidewindGrass();
+            Assert.That(session.GetNurseryPlot(0), Is.Null, "Missing water must leave the seed in the bag.");
+            Assert.That(session.Inventory.GetCount(seed), Is.EqualTo(2));
+            session.Inventory.Add("dew", 2);
+            session.PlantTidewindGrass();
+            var grass = session.GetNurseryPlot(0);
+            Assert.That(grass.Crop, Is.EqualTo(CompanionNurseryCrop.TidewindGrass));
+            long grassDeadline = grass.readyAtUtc;
+            Assert.That(session.NurseryRemaining(grass), Is.InRange(GameSession.TidewindGrassSeconds - 2L, (long)GameSession.TidewindGrassSeconds));
+            session.PlantTidewindGrass();
+            session.HarvestNurseryPlot();
+            Assert.That(session.Inventory.GetCount(seed), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount(GameCatalog.TidewindGrassSheafId), Is.Zero);
+            yield return RestartFromDisk();
+            AssertOldPlots();
+            Assert.That(session.Progress.nurseryPlots, Has.Count.EqualTo(3));
+            Assert.That(session.GetNurseryPlot(0).Crop, Is.EqualTo(CompanionNurseryCrop.TidewindGrass));
+            Assert.That(session.GetNurseryPlot(0).readyAtUtc, Is.EqualTo(grassDeadline));
+            Assert.That(session.Inventory.GetCount(seed), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount("dew"), Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator MatureTidewindGrassSurvivesAFullBagAndPaysForOneVisibleShelterMat()
+        {
+            const string sheaf = GameCatalog.TidewindGrassSheafId;
+            ResumeExploration();
+            session.Inventory.Add(GameCatalog.TidewindGrassSeedId);
+            session.Inventory.Add("dew");
+            yield return Interact(Target("M00_STORAGE"));
+            session.FinishCenterReveal();
+            yield return Interact(Target("M00_CENTER_STORAGE"));
+            session.PlaceCompanionWovenMat();
+            Assert.That(session.WovenMatPlaced, Is.False);
+            SpriteRenderer Mat() => Target("M00_CENTER_STORAGE").transform.parent
+                .Find("Woven tidewind companion mat").GetComponent<SpriteRenderer>();
+            Assert.That(Mat().gameObject.activeInHierarchy, Is.False);
+            session.ClosePanel();
+            yield return Interact(Target("M00_CENTER_PLOT_A"));
+            session.PlantTidewindGrass();
+            long ripeAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 1L;
+            session.GetNurseryPlot(0).readyAtUtc = ripeAt;
+            session.Inventory.Add(sheaf, int.MaxValue - 1);
+            session.Save(false);
+            yield return RestartFromDisk();
+            yield return Interact(Target("M00_CENTER_PLOT_A"));
+            yield return new WaitForSecondsRealtime(.55f);
+            SpriteRenderer[] RipeShoots() => Target("M00_CENTER_PLOT_A").transform.parent.GetComponentsInChildren<SpriteRenderer>()
+                .Where(renderer => renderer.enabled && renderer.transform.parent.name == "Mature tidewind grass").ToArray();
+            var shoots = RipeShoots();
+            Assert.That(shoots, Is.Not.Empty);
+            Assert.That(shoots.All(shoot => shoot.sprite != null && Mathf.Abs(shoot.bounds.center.x
+                - Target("M00_CENTER_PLOT_A").transform.position.x) < 1.5f), Is.True, "Ripe grass should appear in the planted bed.");
+            session.HarvestNurseryPlot();
+            Assert.That(session.Inventory.GetCount(sheaf), Is.EqualTo(int.MaxValue - 1));
+            Assert.That(session.GetNurseryPlot(0).readyAtUtc, Is.EqualTo(ripeAt));
+            Assert.That(RipeShoots().Length, Is.EqualTo(shoots.Length));
+
+            // Free space, keeping two surplus sheaves so a second exchange could otherwise charge again.
+            Assert.That(session.Inventory.TryConsume(sheaf, int.MaxValue - 3), Is.True);
+            session.HarvestNurseryPlot();
+            session.HarvestNurseryPlot();
+            Assert.That(session.GetNurseryPlot(0), Is.Null);
+            Assert.That(session.Inventory.GetCount(sheaf), Is.EqualTo(4));
+            session.PlaceCompanionWovenMat();
+            Assert.That(session.WovenMatPlaced, Is.False, "Only the shelter counter can redeem the mat.");
+            session.ClosePanel();
+            yield return Interact(Target("M00_CENTER_STORAGE"));
+            Assert.That(RipeShoots(), Is.Empty);
+            session.PlaceCompanionWovenMat();
+            session.PlaceCompanionWovenMat();
+            Assert.That(session.Inventory.GetCount(sheaf), Is.EqualTo(2));
+            yield return RestartFromDisk();
+            yield return Interact(Target("M00_CENTER_STORAGE"));
+            session.PlaceCompanionWovenMat();
+            Assert.That(session.WovenMatPlaced, Is.True);
+            Assert.That(session.Inventory.GetCount(sheaf), Is.EqualTo(2));
+            Assert.That(Mat().enabled && Mat().gameObject.activeInHierarchy, Is.True);
+            Assert.That(Mat().sprite.texture.name, Is.EqualTo("CompanionWovenMatV1"));
+            session.ClosePanel();
+            yield return Interact(Target("M00_CENTER_EXIT"), Vector2.up * .8f);
+            yield return Interact(Target("M00_SUPPLY_SHOP"));
+            int coins = session.Inventory.GetCount(ShopCatalog.CurrencyItemId);
+            session.SellSupply(sheaf);
+            Assert.That(session.Inventory.GetCount(sheaf), Is.EqualTo(1));
+            Assert.That(session.Inventory.GetCount(ShopCatalog.CurrencyItemId), Is.EqualTo(coins + 3));
+        }
+
+        [UnityTest]
         public IEnumerator SproutCompostUsesOnePollenAndPersistsAShorterForestNurseryDeadline()
         {
             const string compost = "sprout-compost";

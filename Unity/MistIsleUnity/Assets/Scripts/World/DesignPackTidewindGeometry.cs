@@ -7,6 +7,8 @@ namespace MistIsle.World
         internal const string Lookout = "M01_LOOKOUT";
         internal const string EncounterGrass = "M01_ENCOUNTER_GRASS";
         internal const string VineShortcut = "M01_VINE_SHORTCUT";
+        internal const string MeadowTrailSign = "M01_MEADOW_TRAIL_SIGN";
+        internal const string MeadowGrassSeed = "M01_MEADOW_GRASS_SEED";
         internal const string RockShortcut = "M01_ROCK_SHORTCUT";
         internal const string RockLedgeCrystal = "M01_ROCK_LEDGE_CRYSTAL";
         internal static readonly Rect BridgeDeck = new Rect(33f, 29f, 10f, 2f);

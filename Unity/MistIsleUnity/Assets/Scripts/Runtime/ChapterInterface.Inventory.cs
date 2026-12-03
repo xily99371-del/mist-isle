@@ -14,7 +14,8 @@ namespace MistIsle.Runtime
         private const int RecipeMaterialColumns = 3;
         private const float RecipeMaterialHeight = 48f;
         private static readonly string[] BackpackOrder = {
-            "berry", "dew", "pollen", "shell", "crystal", GameCatalog.MistSporesId, GameCatalog.TideKelpId, "berry-treat", GameCatalog.SporeTreatId, "resonance-capsule", "camp-token",
+            "berry", "dew", "pollen", "shell", "crystal", GameCatalog.MistSporesId, GameCatalog.TideKelpId,
+            GameCatalog.TidewindGrassSeedId, GameCatalog.TidewindGrassSheafId, "berry-treat", GameCatalog.SporeTreatId, "resonance-capsule", "camp-token",
             "unlit-wick", "observer-core", "resonance-crystal", "lighthouse-relic"
         };
         private static readonly Color InventoryLineColor = new Color(.55f, .54f, .43f, .52f);
@@ -151,6 +152,8 @@ namespace MistIsle.Runtime
             GameCatalog.MistSporesId => "瀑布观景台采来的发光孢粉。带上野莓和露水，到拾光工作台可以制作雾孢莓团。",
             GameCatalog.SporeTreatId => "可投喂普通野生伙伴。吃下后更容易放松，下一次投喂或捕获也会受益。",
             GameCatalog.TideKelpId => "遗迹浅湾采来的鲜藻。按 Tab 选一位随身伙伴照料，可提升经验和亲密度。补给铺也收购。",
+            GameCatalog.TidewindGrassSeedId => "潮风小径的草籽。去伙伴中心，用一份露水播种，成熟后可采草穗。",
+            GameCatalog.TidewindGrassSheafId => "苗圃收获的干草穗。两份可在栖息庭编一张窝垫，也可出售给营地补给铺。",
             "resonance-capsule" => "在野生遭遇中建立共鸣。先削弱对方或施加状态，可提高捕获机会。",
             "camp-token" => "营地补给铺收取的货币。可购买食材、点心和共鸣捕获器。",
             "unlit-wick" => "灯塔三枚印记归位后取出的灯芯，记录在古守灯簿里。",

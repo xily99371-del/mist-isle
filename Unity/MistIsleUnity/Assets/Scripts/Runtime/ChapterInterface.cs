@@ -327,7 +327,7 @@ namespace MistIsle.Runtime
 
         private void DrawStorage()
         {
-            BeginWindow("Watcher · 伙伴寄存");
+            BeginWindow(Session.IsCenterStorage ? "栖息庭 · 伙伴寄存" : "Watcher · 伙伴寄存");
             GUI.Label(new Rect(158, 187, 940, 40), "随身最多六只。初始伙伴始终同行；寄存保留等级、经验与亲密度。", small);
             int count = Session.Party.Count + Session.Storage.Members.Count;
             scroll = GUI.BeginScrollView(new Rect(154, 234, 970, 350), scroll, new Rect(0, 0, 942, count * 65));
@@ -345,6 +345,7 @@ namespace MistIsle.Runtime
                 row++;
             }
             GUI.EndScrollView();
+            if (Session.IsCenterStorage) DrawWovenMatExchange();
             CloseButton();
         }
 

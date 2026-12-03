@@ -48,7 +48,8 @@ namespace MistIsle.Items
             new ShopOffer(CampfireExperiments.TideSalt, "潮纹盐", 0, 2),
             new ShopOffer(CampfireExperiments.SproutCompost, "森芽培土", 0, 2),
             new ShopOffer(CampfireExperiments.ResonanceSand, "共鸣砂", 0, 4),
-            new ShopOffer(GameCatalog.TideKelpId, GameCatalog.ItemName(GameCatalog.TideKelpId), 0, 3)
+            new ShopOffer(GameCatalog.TideKelpId, GameCatalog.ItemName(GameCatalog.TideKelpId), 0, 3),
+            new ShopOffer(GameCatalog.TidewindGrassSheafId, GameCatalog.ItemName(GameCatalog.TidewindGrassSheafId), 0, 3)
         });
 
         public static bool TryGetOffer(string id, out ShopOffer offer)

@@ -331,6 +331,14 @@ namespace MistIsle.Runtime
                     if (selectedRegion.Id == "M01" && Session.TidewindSupplyKnown && !surveyedTidewind)
                         MapDot(mapRect, bounds, selectedRegion.Origin + DesignPackTidewindSupplies.Approach,
                             new Color(.54f, 1f, .63f), 7);
+                    if (selectedRegion.Id == "M01" && Event.current.type == EventType.Repaint
+                        && Session.Progress.storyFlags.Contains(DesignPackTidewindGeometry.MeadowTrailSign)
+                        && DesignPackCatalog.TryGetInteraction(DesignPackTidewindGeometry.MeadowGrassSeed, out var grass))
+                    {
+                        bool ready = Session.NodeAvailable(grass.Id);
+                        DrawNamedPin(mapRect, bounds, grass.ApproachPosition, ready ? "草籽 · 可采" : "草籽 · 恢复中",
+                            ready ? new Color(.65f, .96f, .54f) : new Color(.77f, .82f, .85f), 18f);
+                    }
                     if (selectedRegion.Id == "M03")
                         foreach (var chamber in DesignPackRuinsInterior.Chambers)
                             if (Session.Progress.visitedMapIds.Contains(chamber.Id))

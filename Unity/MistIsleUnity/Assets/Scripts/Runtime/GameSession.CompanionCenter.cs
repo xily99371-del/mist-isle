@@ -11,6 +11,9 @@ namespace MistIsle.Runtime
     {
         internal const string CenterArrivalFlag = "center-arrival";
         public const int NurserySeconds = 120;
+        public const int TidewindGrassSeconds = 90;
+        public const int TidewindGrassYield = 2;
+        public const int WovenMatCost = 2;
         public const int ForestNurserySeconds = 180;
         public const int ForestNurseryCompostSeconds = 120;
         public const int ForestNurseryExperience = 24;
@@ -19,6 +22,7 @@ namespace MistIsle.Runtime
         public const int TideKelpBond = 2;
         public const int ForestNurserySeedReturn = 1;
         internal const string ForestNurseryClue = "M02_RESTORED_CLEARING";
+        internal const string WovenMatFlag = "center-tidewind-woven-mat";
         internal static readonly int[] CollectionTargets = { 3, 6, 12, 18 };
         private static readonly int[] CollectionCoins = { 12, 24, 42, 68 };
         private DesignPackCompanionCenter companionCenter;
@@ -33,6 +37,8 @@ namespace MistIsle.Runtime
         public bool ShellCalmTrainingUnlocked => Progress.storyFlags.Contains(DesignPackNarrative.CampShellSign);
         public bool PrismRelayTrainingUnlocked => Progress.storyFlags.Contains(DesignPackRuinsInterior.SpecimenLabel);
         public int NurseryPlotIndex => nurseryPlotIndex;
+        public bool WovenMatPlaced => Progress.storyFlags.Contains(WovenMatFlag);
+        internal bool IsCenterStorage => CanUseCenterPanel(GamePanel.Storage);
         public int CollectedSpeciesCount => Progress.adoptedSpeciesIds.Count;
         internal float CenterRevealTime => Time.unscaledTime - centerRevealStarted;
 
@@ -83,22 +89,30 @@ namespace MistIsle.Runtime
         public long NurseryRemaining(CompanionNurseryPlot plot)
             => plot == null ? 0 : Math.Max(0L, plot.readyAtUtc - DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 
-        public void PlantNurseryPlot() => PlantNurseryPlot(false);
+        public void PlantNurseryPlot() => PlantNurseryPlot(CompanionNurseryCrop.Berries);
+
+        public void PlantTidewindGrass() => PlantNurseryPlot(CompanionNurseryCrop.TidewindGrass);
 
         public void PlantForestNurseryPlot()
         {
-            if (ForestNurseryUnlocked) PlantNurseryPlot(true);
+            if (ForestNurseryUnlocked) PlantNurseryPlot(CompanionNurseryCrop.ForestHerbs);
         }
 
         public void PlantForestNurseryWithCompost()
         {
-            if (ForestNurseryUnlocked) PlantNurseryPlot(true, withCompost: true);
+            if (ForestNurseryUnlocked) PlantNurseryPlot(CompanionNurseryCrop.ForestHerbs, withCompost: true);
         }
 
-        private void PlantNurseryPlot(bool forestHerbs, bool withCompost = false)
+        private void PlantNurseryPlot(CompanionNurseryCrop crop, bool withCompost = false)
         {
             if (!CanUseCenterPanel(GamePanel.CenterNursery) || GetNurseryPlot(nurseryPlotIndex) != null) return;
-            string seed = forestHerbs ? "pollen" : "berry";
+            bool forestHerbs = crop == CompanionNurseryCrop.ForestHerbs;
+            string seed = crop switch
+            {
+                CompanionNurseryCrop.ForestHerbs => "pollen",
+                CompanionNurseryCrop.TidewindGrass => GameCatalog.TidewindGrassSeedId,
+                _ => "berry"
+            };
             int seeds = forestHerbs && !withCompost ? 2 : 1;
             if (Inventory.GetCount(seed) < seeds || Inventory.GetCount("dew") < 1
                 || withCompost && Inventory.GetCount(CampfireExperiments.SproutCompost) < 1)
@@ -110,13 +124,19 @@ namespace MistIsle.Runtime
             Inventory.TryConsume(seed, seeds);
             Inventory.TryConsume("dew");
             if (withCompost) Inventory.TryConsume(CampfireExperiments.SproutCompost);
-            int duration = withCompost ? ForestNurseryCompostSeconds : forestHerbs ? ForestNurserySeconds : NurserySeconds;
+            int duration = crop switch
+            {
+                CompanionNurseryCrop.ForestHerbs => withCompost ? ForestNurseryCompostSeconds : ForestNurserySeconds,
+                CompanionNurseryCrop.TidewindGrass => TidewindGrassSeconds,
+                _ => NurserySeconds
+            };
             Progress.nurseryPlots.Add(new CompanionNurseryPlot {
                 index = nurseryPlotIndex, readyAtUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + duration,
-                forestHerbs = forestHerbs
+                crop = crop, forestHerbs = forestHerbs
             });
             FinishCenterAction(withCompost ? "已拌入森芽培土，森息药草约 " + duration + " 秒后成熟。"
                 : forestHerbs ? "已种下森息药草。成熟后可选一位伙伴一起照料。"
+                : crop == CompanionNurseryCrop.TidewindGrass ? "潮风草已播种。约 90 秒后可回来割草穗。"
                 : "已播种。你可以继续探索，成熟后回苗圃采收。");
         }
 
@@ -124,10 +144,28 @@ namespace MistIsle.Runtime
         {
             if (!CanUseCenterPanel(GamePanel.CenterNursery)) return;
             var plot = GetNurseryPlot(nurseryPlotIndex);
-            if (plot == null || plot.forestHerbs || NurseryRemaining(plot) > 0) return;
-            if (!GrantCenterYield("berry", 3, "pollen", 2)) return;
+            if (plot == null || plot.Crop == CompanionNurseryCrop.ForestHerbs || NurseryRemaining(plot) > 0) return;
+            bool tidewindGrass = plot.Crop == CompanionNurseryCrop.TidewindGrass;
+            if (tidewindGrass)
+            {
+                if (Inventory.GetCount(GameCatalog.TidewindGrassSheafId) > int.MaxValue - TidewindGrassYield)
+                { Notify("潮风草穗已满，请先腾出位置。"); return; }
+                Inventory.Add(GameCatalog.TidewindGrassSheafId, TidewindGrassYield);
+            }
+            else if (!GrantCenterYield("berry", 3, "pollen", 2)) return;
             Progress.nurseryPlots.Remove(plot);
-            FinishCenterAction("采收野莓 ×3、花粉 ×2。");
+            FinishCenterAction(tidewindGrass ? "收获潮风草穗 ×2。可去栖息庭编窝垫，或卖给营地补给铺。"
+                : "采收野莓 ×3、花粉 ×2。");
+        }
+
+        public void PlaceCompanionWovenMat()
+        {
+            if (!IsCenterStorage || WovenMatPlaced) return;
+            if (!Inventory.TryConsume(GameCatalog.TidewindGrassSheafId, WovenMatCost))
+            { Notify("编窝垫需要两份潮风草穗。"); return; }
+            Progress.storyFlags.Add(WovenMatFlag);
+            SetPanel(GamePanel.Explore);
+            FinishCenterAction("草编窝垫已铺在栖息庭的围栏后。寄存的伙伴可以在这里休息。");
         }
 
         public string ForestNurseryCareRequirement(CreatureInstance creature)
@@ -142,7 +180,7 @@ namespace MistIsle.Runtime
         {
             if (!CanUseCenterPanel(GamePanel.CenterNursery)) return;
             var plot = GetNurseryPlot(nurseryPlotIndex);
-            if (plot == null || !plot.forestHerbs || NurseryRemaining(plot) > 0) return;
+            if (plot == null || plot.Crop != CompanionNurseryCrop.ForestHerbs || NurseryRemaining(plot) > 0) return;
             var creature = Party.Members.Concat(Storage.Members).FirstOrDefault(member => member.instanceId == instanceId);
             string requirement = ForestNurseryCareRequirement(creature);
             if (requirement != null) { Notify(requirement); return; }
@@ -308,7 +346,7 @@ namespace MistIsle.Runtime
         {
             if (Progress.roomId != DesignPackCompanionCenter.RoomId || Time.unscaledTime < nextCenterRefresh) return;
             nextCenterRefresh = Time.unscaledTime + .5f;
-            companionCenter.Refresh(Progress.nurseryPlots, Storage.Members, Catalog);
+            companionCenter.Refresh(Progress.nurseryPlots, Storage.Members, Catalog, WovenMatPlaced);
         }
 
         private void TryBeginCenterReveal()

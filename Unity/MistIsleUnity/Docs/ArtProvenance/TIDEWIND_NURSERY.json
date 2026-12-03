@@ -1,0 +1,52 @@
+{
+  "source": "Built-in image_gen with transparent RGBA",
+  "mapReference": "Docs/MapDesignSource/v01/01_Maps/M02_Glowglade/Blueprint.png (printed title M01 Tidewind Path)",
+  "normalization": "Trim alpha under 16 to remove imperceptible fringe, keep remaining source RGBA, resize with nearest-neighbor, pad one transparent pixel. Imported as one uncompressed point-filtered sprite without mipmaps. Pivot at bottom center for world props.",
+  "assets": [
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/TidewindGrassSeedReadyV1.png",
+      "width": 112,
+      "height": 114,
+      "originalImage": "exec-3d62d9f5-da8a-4f59-95db-571a96c1b3fe.png",
+      "sourceSha256": "107dc6e2658df4749270b9ebcbaf9128949d72caee3538f47c1fc8f18637ef57",
+      "sha256": "8e2e932444bda85ebf16694f291056f887b7cabfc8e1d2528a49ab7c0210f07c",
+      "prompt": "World gatherable prop. Original sprite asset for Mist Isle, premium hand-painted 2D pixel adventure, oblique orthographic RPG overhead camera 40 degrees downward. Paint solid color pixel clusters, clear stepped silhouette and readable highlights with a small artistic palette. Scale intended for roughly 60 pixels high on screen. One single isolated complete subject centered with breathing space and a genuinely transparent RGBA background. Transparent outside the carefully painted sprite, including under the sprite (no opaque ground or scene). No letters, frames, stickers, graphical outlines, invented glyphs, modern packaging, hard rectangular substrate, fake checkerboard, separate props or scene. A single irregular dense tufty rooted coastal wild-grass clump, seven to nine gently bent stems curling toward the right in a sea breeze. Ocher-golden mature tiny narrow seed panicles catch warmer light against dark petrol-green and moss-green pointed olive leaves. A compact tuft base opens outward as well-defined tapering leaves; keep all bottom leaves coherent to one planted point. Never draw wheat ears as thick blocks, dirt, flowers, grass field, stone or a sack. Show with natural silhouette and pixel clusters. Upper left outdoor lighting."
+    },
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/TidewindGrassSeedPickedV1.png",
+      "width": 108,
+      "height": 52,
+      "originalImage": "exec-01678e42-98dd-42c3-9431-07f58b3ca983.png",
+      "sourceSha256": "3272f0b69abd4fec2b0276fd8d9099ef4e6f8904a3f883e044a25a15520f0975",
+      "sha256": "17ea0ca0e7dfd818963ff53ddf1a13bd3119d4dc6c9a430f80100bccffddc595",
+      "prompt": "World prop for regrowth and recently cut grass. Original sprite asset for Mist Isle, premium hand-painted 2D pixel adventure, oblique orthographic RPG overhead camera 40 degrees downward. Paint solid color pixel clusters, clear stepped silhouette and readable highlights with a small artistic palette. Scale intended for roughly 60 pixels high on screen. One single isolated complete subject centered with breathing space and a genuinely transparent RGBA background. Transparent outside the carefully painted sprite, including under the sprite (no opaque ground or scene). No letters, frames, stickers, graphical outlines, invented glyphs, modern packaging, hard rectangular substrate, fake checkerboard, separate props or scene. A small low splayed rooted coastal grass tuft, irregular tapered spears and a few very short cut stems sitting in a tiny compact bunch, bare of seed heads. Mossy green and teal leaf undersides, visible crisp individual pointed leaves, warm green tips. Wide low shape, finely blended hand-pixel clusters. No soil, roots spilling out, stones, flowers, pot or dried wheat. Upper left outdoor lighting."
+    },
+    {
+      "path": "Assets/Resources/Art/MapDesignAdditions/CompanionWovenMatV1.png",
+      "width": 144,
+      "height": 84,
+      "originalImage": "exec-54f77fec-515a-4d8b-8466-86eed1d7a8d0.png",
+      "sourceSha256": "279abda386a20803ea2706e10799e02334c1a2f0b687d061b66efbe894bc70bd",
+      "sha256": "69b9132dd93b9a5f13b6de0c95bcdbe94ccc4197cde5c23db390dda9314312d8",
+      "prompt": "Original 2D game environment prop for a coastal pet refuge. Original sprite asset for Mist Isle, premium hand-painted 2D pixel adventure, oblique orthographic RPG overhead camera 40 degrees downward. Paint solid color pixel clusters, clear stepped silhouette and readable highlights with a small artistic palette. Scale intended for roughly 60 pixels high on screen. One single isolated complete subject centered with breathing space and a genuinely transparent RGBA background. Transparent outside the carefully painted sprite, including under the sprite (no opaque ground or scene). No letters, frames, stickers, graphical outlines, invented glyphs, modern packaging, hard rectangular substrate, fake checkerboard, separate props or scene. A handmade round pet resting nest-mat from braided dune straw, sized for one small creature, with a soft low thick curved raised rim and a visibly recessed central bull's-eye of quietly woven rush. Viewed obliquely from front-top, broad low ellipse about twice as wide as its height, visibly woven strand profiles at near edge; credible shallow thickness and dark self-occlusion under the rounded braid, near edge slightly lower for easy pet entry. A short dark teal-dyed reed binding integrated into a quarter of the braid, sparse dried yellow ends. Natural muted old gold and oat-brown, no cushion, toy, handles, creature or other object. Pixel clusters have weight, clear scale, matte indoor light from upper left."
+    },
+    {
+      "path": "Assets/Resources/Art/UI/Items/tidewind-grass-seed.png",
+      "width": 99,
+      "height": 92,
+      "originalImage": "exec-6ea22cb0-6b83-4311-85a6-d44b56d84c11.png",
+      "sourceSha256": "34d1785b43d4fa19f59fd8c5cc0ffb51747bb07ea66bcd2332f26729efd5f0b7",
+      "sha256": "fd9676393e2016f5c46fd39e7cc3342c025ec97f503001ec5c5aff3c3ecf4459",
+      "prompt": "Action RPG inventory icon. Original sprite asset for Mist Isle, premium hand-painted 2D pixel adventure, oblique orthographic RPG overhead camera 40 degrees downward. Paint solid color pixel clusters, clear stepped silhouette and readable highlights with a small artistic palette. Scale intended for roughly 60 pixels high on screen. One single isolated complete subject centered with breathing space and a genuinely transparent RGBA background. Transparent outside the carefully painted sprite, including under the sprite (no opaque ground or scene). No letters, frames, stickers, graphical outlines, invented glyphs, modern packaging, hard rectangular substrate, fake checkerboard, separate props or scene. Five to seven small angular tawny coastal grass seeds with pointed ends and dark brown seams grouped closely diagonally, some overlapping on a single short blue-green dry blade, identifiable at 32 pixels. Light ocher centers and earthy toasted brown seed walls. One tightly unified icon silhouette, a little space between the uppermost individual seeds. No container, bag, earth, frame, decorative star or gleam."
+    },
+    {
+      "path": "Assets/Resources/Art/UI/Items/tidewind-grass-sheaf.png",
+      "width": 102,
+      "height": 91,
+      "originalImage": "exec-048518ac-15a4-4c71-a718-9a2bae0fd88b.png",
+      "sourceSha256": "35179bfbb3a994dd3a637dfff69913c62992eb1b3e361cc490521b38615baf1a",
+      "sha256": "eb2d066ebcf72e91bea18a9a73365e3809bdeb4c93ece688ad957bef82e33c3b",
+      "prompt": "Action RPG inventory icon. Original sprite asset for Mist Isle, premium hand-painted 2D pixel adventure, oblique orthographic RPG overhead camera 40 degrees downward. Paint solid color pixel clusters, clear stepped silhouette and readable highlights with a small artistic palette. Scale intended for roughly 60 pixels high on screen. One single isolated complete subject centered with breathing space and a genuinely transparent RGBA background. Transparent outside the carefully painted sprite, including under the sprite (no opaque ground or scene). No letters, frames, stickers, graphical outlines, invented glyphs, modern packaging, hard rectangular substrate, fake checkerboard, separate props or scene. A tied bundle of harvested slender golden dune-grass stems, compact diagonal pose, a single teal-colored strand wrapped securely around its center; reeds have fine articulated curled ends, healthy mature straw in golden oat and honey shades, warm earthy lowlights. A distinct readable bunch of several stems across the top and clipped bottoms, no earth, container, background or attached object. Natural coastal craft material."
+    }
+  ]
+}

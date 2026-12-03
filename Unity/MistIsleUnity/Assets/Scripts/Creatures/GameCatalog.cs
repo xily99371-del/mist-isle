@@ -10,6 +10,8 @@ namespace MistIsle.Creatures
         public const string MistSporesId = "mist-spores";
         public const string SporeTreatId = "spore-treat";
         public const string TideKelpId = "tide-kelp";
+        public const string TidewindGrassSeedId = "tidewind-grass-seed";
+        public const string TidewindGrassSheafId = "tidewind-grass-sheaf";
         public static readonly string[] StarterIds = { "moss-lumi", "moatail", "crystal-gecko" };
         public static readonly string[] GuardianIds = { "glowglade-warden", "tidal-warden", "crystal-warden", "lighthouse-warden" };
 
@@ -131,6 +133,8 @@ namespace MistIsle.Creatures
                 case MistSporesId: return "瀑雾孢粉";
                 case SporeTreatId: return "雾孢莓团";
                 case TideKelpId: return "浅湾潮藻";
+                case TidewindGrassSeedId: return "潮风草籽";
+                case TidewindGrassSheafId: return "潮风草穗";
                 case CampfireExperiments.BerryGlaze: return "莓露蜜";
                 case CampfireExperiments.TideSalt: return "潮纹盐";
                 case CampfireExperiments.SproutCompost: return "森芽培土";

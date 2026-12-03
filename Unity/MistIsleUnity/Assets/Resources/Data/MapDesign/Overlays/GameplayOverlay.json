@@ -52,6 +52,7 @@
     { "id": "M00_SHELL_PATH_SIGN", "map_id": "M00", "name": "读旧贝滩路牌", "type": "vantage", "kind": "story", "xy": [51.2, 11.9], "narrative_record": true },
     { "id": "berry-coast-0-0", "map_id": "M01", "name": "草甸野莓", "type": "gather", "xy": [17, 20], "item_id": "berry", "amount": 2, "respawn_seconds": 120 },
     { "id": "dew-coast-0-1", "map_id": "M01", "name": "溪畔露水", "type": "gather", "xy": [23, 18], "item_id": "dew", "amount": 2, "respawn_seconds": 120 },
+    { "id": "M01_MEADOW_GRASS_SEED", "map_id": "M01", "name": "采潮风草籽", "type": "gather", "xy": [21.4, 15.72], "item_id": "tidewind-grass-seed", "amount": 1, "respawn_seconds": 150, "resource_height": 1.0, "sprite_key": "MapDesignAdditions/TidewindGrassSeedReadyV1", "collected_sprite_key": "MapDesignAdditions/TidewindGrassSeedPickedV1" },
     { "id": "M01_MEADOW_TRAIL_SIGN", "map_id": "M01", "name": "读草甸巡路记号", "type": "vantage", "kind": "story", "xy": [17.55, 15.05], "narrative_record": true },
     { "id": "M01_FOREST_SCOUT_SIGN", "map_id": "M01", "name": "读北路伙伴指引", "type": "vantage", "kind": "story", "xy": [23.0, 35.3], "narrative_record": true },
     { "id": "M01_BRIDGE_FORK_SIGN", "map_id": "M01", "name": "读溪桥岔口路牌", "type": "vantage", "kind": "story", "xy": [43.72, 31.62], "approach_xy": [43.72, 30.86] },

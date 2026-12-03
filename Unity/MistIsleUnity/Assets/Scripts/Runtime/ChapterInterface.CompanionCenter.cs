@@ -1,6 +1,7 @@
 using System.Linq;
 using MistIsle.Creatures;
 using MistIsle.Items;
+using MistIsle.World;
 using UnityEngine;
 
 namespace MistIsle.Runtime
@@ -27,61 +28,94 @@ namespace MistIsle.Runtime
         {
             BeginWindow("伙伴苗圃 · 第 " + (Session.NurseryPlotIndex + 1) + " 槽");
             var plot = Session.GetNurseryPlot(Session.NurseryPlotIndex);
+            if (plot == null)
+            {
+                DrawEmptyNursery();
+                CloseButton();
+                return;
+            }
+
             long remaining = Session.NurseryRemaining(plot);
-            bool forestHerbs = plot != null && plot.forestHerbs;
-            bool canGrowForestHerbs = Session.ForestNurseryUnlocked;
-            int compost = Session.Inventory.GetCount(CampfireExperiments.SproutCompost);
-            if (forestHerbs && remaining == 0)
+            if (plot.Crop == CompanionNurseryCrop.ForestHerbs && remaining == 0)
             {
                 DrawForestNurseryCare();
                 CloseButton();
                 return;
             }
 
+            var (name, icon) = plot.Crop switch
+            {
+                CompanionNurseryCrop.ForestHerbs => ("森息药草", "pollen"),
+                CompanionNurseryCrop.TidewindGrass => ("潮风草", remaining > 0 ? GameCatalog.TidewindGrassSeedId : GameCatalog.TidewindGrassSheafId),
+                _ => ("野莓丛", "berry")
+            };
             GUI.Box(new Rect(160, 209, 960, 234), GUIContent.none, card);
-            string plotTitle;
-            string instruction;
-            if (plot == null)
-            {
-                plotTitle = "空苗槽";
-                instruction = "消耗野莓 ×1、露水 ×1，种下伙伴的野莓。";
-                if (canGrowForestHerbs)
-                    instruction += "\n森息药草消耗花粉 ×2、露水 ×1，约 " + GameSession.ForestNurserySeconds / 60 + " 分钟成熟。"
-                        + "\n拌入森芽培土 ×1，只需花粉 ×1、露水 ×1，约 " + GameSession.ForestNurseryCompostSeconds / 60 + " 分钟成熟。";
-            }
-            else if (remaining > 0)
-            {
-                plotTitle = forestHerbs ? "森息药草生长中" : "幼苗生长中";
-                instruction = "还需约 " + remaining + " 秒。离开院馆或退出游戏后，幼苗仍会生长。";
-            }
-            else
-            {
-                plotTitle = "野莓丛已成熟";
-                instruction = "可采收野莓 ×3、花粉 ×2。花粉可在训练台换取招式指导。";
-            }
-            GUI.Label(new Rect(188, 233, 850, 44), plotTitle, heading);
-            GUI.Label(new Rect(188, 296, 885, 83), instruction, body);
-            GUI.Label(new Rect(188, 385, 885, 35), "背包  野莓 ×" + Session.Inventory.GetCount("berry") + "    露水 ×"
-                + Session.Inventory.GetCount("dew") + "    花粉 ×" + Session.Inventory.GetCount("pollen")
-                + (canGrowForestHerbs ? "    森芽培土 ×" + compost : ""), small);
-            if (plot == null)
-            {
-                bool enabledBefore = GUI.enabled;
-                bool hasDew = Session.Inventory.GetCount("dew") > 0;
-                int pollen = Session.Inventory.GetCount("pollen");
-                GUI.enabled = enabledBefore && hasDew && Session.Inventory.GetCount("berry") > 0;
-                if (GUI.Button(new Rect(161, 482, 248, 51), "播种并浇灌", button)) Session.PlantNurseryPlot();
-                if (canGrowForestHerbs)
-                {
-                    GUI.enabled = enabledBefore && hasDew && pollen >= 2;
-                    if (GUI.Button(new Rect(430, 482, 258, 51), "种植森息药草", button)) Session.PlantForestNurseryPlot();
-                    GUI.enabled = enabledBefore && hasDew && pollen > 0 && compost > 0;
-                    if (GUI.Button(new Rect(709, 482, 294, 51), "拌入森芽培土种植", button)) Session.PlantForestNurseryWithCompost();
-                }
-                GUI.enabled = enabledBefore;
-            }
-            else if (remaining == 0 && GUI.Button(new Rect(161, 482, 248, 51), "采收并整理苗槽", button)) Session.HarvestNurseryPlot();
+            DrawRule(new Rect(186, 238, 153, 153), InventorySlate);
+            DrawItemIcon(icon, new Rect(207, 257, 111, 111));
+            GUI.Label(new Rect(367, 251, 697, 44), name + (remaining > 0 ? "生长中" : "已成熟"), heading);
+            string instruction = remaining > 0
+                ? "还需约 " + remaining + " 秒。离开院馆或退出游戏后，幼苗仍会生长。"
+                : plot.Crop == CompanionNurseryCrop.TidewindGrass
+                    ? "可割得潮风草穗 ×2。栖息庭用草穗编窝垫，营地补给铺也收购。"
+                    : "可采收野莓 ×3、花粉 ×2。花粉可在训练台换取招式指导。";
+            GUI.Label(new Rect(367, 314, 697, 75), instruction, body);
+            if (remaining == 0 && GUI.Button(new Rect(161, 482, 248, 51), "采收并整理苗槽", button)) Session.HarvestNurseryPlot();
             CloseButton();
+        }
+
+        private void DrawEmptyNursery()
+        {
+            var inventory = Session.Inventory;
+            int dew = inventory.GetCount("dew"), berries = inventory.GetCount("berry"), pollen = inventory.GetCount("pollen");
+            int seeds = inventory.GetCount(GameCatalog.TidewindGrassSeedId), compost = inventory.GetCount(CampfireExperiments.SproutCompost);
+            bool herbsUnlocked = Session.ForestNurseryUnlocked;
+            DrawNurserySeedCard(160, "berry", "野莓", $"野莓 {berries}/1　露水 {dew}/1", "约 120 秒成熟\n野莓 ×3、花粉 ×2");
+            DrawNurserySeedCard(487, GameCatalog.TidewindGrassSeedId, "潮风草", $"草籽 {seeds}/1　露水 {dew}/1",
+                "约 90 秒成熟，收潮风草穗 ×2\n可编窝垫，也可出售");
+            DrawNurserySeedCard(814, "pollen", "森息药草", herbsUnlocked ? $"花粉 {pollen}/2　露水 {dew}/1" : "养成方法尚未解锁",
+                herbsUnlocked ? "约 180 秒成熟\n任选一位伙伴照料" : "取得森印后，调查返青的林地花圃。");
+
+            bool enabled = GUI.enabled;
+            GUI.enabled = enabled && dew > 0 && berries > 0;
+            if (GUI.Button(new Rect(160, 482, 305, 51), "种植野莓", button)) Session.PlantNurseryPlot();
+            GUI.enabled = enabled && dew > 0 && seeds > 0;
+            if (GUI.Button(new Rect(487, 482, 305, 51), "播种潮风草", button)) Session.PlantTidewindGrass();
+            if (herbsUnlocked)
+            {
+                GUI.enabled = enabled && dew > 0 && pollen >= 2;
+                if (GUI.Button(new Rect(814, 482, 305, 51), "种植森息药草", button)) Session.PlantForestNurseryPlot();
+                GUI.enabled = enabled && dew > 0 && pollen > 0 && compost > 0;
+                if (GUI.Button(new Rect(814, 540, 305, 43), "拌入森芽培土 · 持有 " + compost, button))
+                    Session.PlantForestNurseryWithCompost();
+                GUI.enabled = enabled;
+                GUI.Label(new Rect(817, 582, 300, 23), "花粉 ×1、露水 ×1、培土 ×1 · 120 秒", small);
+            }
+            GUI.enabled = enabled;
+        }
+
+        private void DrawNurserySeedCard(float x, string icon, string name, string materials, string detail)
+        {
+            GUI.Box(new Rect(x, 214, 305, 250), GUIContent.none, card);
+            DrawRule(new Rect(x + 16, 236, 92, 89), InventorySlate);
+            DrawItemIcon(icon, new Rect(x + 26, 246, 72, 69));
+            GUI.Label(new Rect(x + 122, 250, 169, 51), name, heading);
+            DrawRule(new Rect(x + 17, 341, 272, 1), InventoryLineColor);
+            GUI.Label(new Rect(x + 16, 351, 274, 30), materials, small);
+            GUI.Label(new Rect(x + 16, 391, 274, 65), detail, body);
+        }
+
+        private void DrawWovenMatExchange()
+        {
+            int sheaves = Session.Inventory.GetCount(GameCatalog.TidewindGrassSheafId);
+            GUI.Box(new Rect(157, 598, 733, 44), GUIContent.none, card);
+            DrawItemIcon(GameCatalog.TidewindGrassSheafId, new Rect(172, 603, 36, 34));
+            GUI.Label(new Rect(220, 604, 431, 32), Session.WovenMatPlaced ? "草编窝垫已铺好 · 围栏后可见"
+                : "栖息庭草编窝垫　潮风草穗 " + sheaves + "/" + GameSession.WovenMatCost, small);
+            if (Session.WovenMatPlaced) return;
+            bool enabled = GUI.enabled;
+            GUI.enabled = enabled && sheaves >= GameSession.WovenMatCost;
+            if (GUI.Button(new Rect(654, 601, 226, 38), "编好铺下", button)) Session.PlaceCompanionWovenMat();
+            GUI.enabled = enabled;
         }
 
         private void DrawForestNurseryCare()

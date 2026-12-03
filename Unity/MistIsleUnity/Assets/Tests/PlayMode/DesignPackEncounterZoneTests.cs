@@ -255,6 +255,8 @@ namespace MistIsle.Tests
         public IEnumerator TidewindMeadowLoopStaysWalkableWithTheVinesClosedAndTheLivingPartnerOpensTheStair()
         {
             const string gateId = "M01_VINE_SHORTCUT";
+            const string seedNodeId = "M01_MEADOW_GRASS_SEED";
+            const string seedItemId = "tidewind-grass-seed";
             var feet = player.GetComponent<CapsuleCollider2D>();
             var vines = root.GetComponentsInChildren<BoxCollider2D>().Single(solid => solid.name == "FieldBarrier-" + gateId);
             session.Party.Members.Single().currentHp = 0;
@@ -267,7 +269,25 @@ namespace MistIsle.Tests
                 new Vector2(25.65f, 29f), new Vector2(28f, 34f)
             };
             yield return PlaceAt(origin + bypass[0], false);
-            foreach (var waypoint in bypass.Skip(1)) yield return WalkTo(origin + waypoint);
+            foreach (var waypoint in bypass.Skip(1).Take(2)) yield return WalkTo(origin + waypoint);
+            yield return WalkTo(Point(16f, 16.4f));
+            yield return WalkTo(Point(18.85f, 15.66f));
+            yield return WalkTo(Point(21.65f, 16.22f));
+            Assert.That(session.Progress.storyFlags, Does.Not.Contain("M01_MEADOW_TRAIL_SIGN"));
+            Assert.That(session.World.IsFieldOpen(gateId), Is.False);
+            long beforeGather = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            yield return TapNearby(seedNodeId);
+            Assert.That(session.Inventory.GetCount(seedItemId), Is.EqualTo(1));
+            Assert.That(session.NodeAvailable(seedNodeId), Is.False);
+            Assert.That(session.NodeAvailable("berry-coast-0-0") && session.NodeAvailable("dew-coast-0-1"), Is.True);
+            Assert.That(session.Saves.TryLoad(session.Catalog, out var gathered, out var reason), Is.True, reason);
+            int seedSlot = gathered.inventoryItemIds.IndexOf(seedItemId);
+            Assert.That(seedSlot, Is.GreaterThanOrEqualTo(0));
+            Assert.That(gathered.inventoryCounts[seedSlot], Is.EqualTo(1));
+            long seedReady = gathered.nodeRefreshStates.Single(state => state.id == seedNodeId).availableAtUtc;
+            Assert.That(seedReady, Is.InRange(beforeGather + 150, DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 150));
+
+            foreach (var waypoint in bypass.Skip(3)) yield return WalkTo(origin + waypoint);
             yield return WalkTo(Point(19, 32));
             yield return WalkTo(origin + bypass[0]);
             Assert.That(session.World.IsFieldOpen(gateId), Is.False);
@@ -286,6 +306,11 @@ namespace MistIsle.Tests
             yield return OpeningTestDriver.FinishDialogue(session);
             Assert.That(session.World.IsFieldOpen(gateId), Is.True);
             yield return WalkTo(Point(20, 24));
+            yield return WalkTo(Point(20, 18));
+            yield return WalkTo(Point(21.65f, 16.22f));
+            Assert.That(session.NodeAvailable(seedNodeId), Is.False);
+            Assert.That(session.Progress.nodeRefreshStates.Single(state => state.id == seedNodeId).availableAtUtc,
+                Is.EqualTo(seedReady));
             yield return WalkTo(Point(20, 18));
             yield return WalkTo(Point(20, 24));
             yield return WalkTo(Point(20, 28));

@@ -13,19 +13,23 @@ namespace MistIsle.World
         internal const string DoorIn = "M00_STORAGE", DoorOut = "M00_CENTER_EXIT";
         internal const string Care = "M00_CENTER_CARE", Storage = "M00_CENTER_STORAGE";
         internal const string Mentor = "M00_CENTER_TRAINING", Register = "M00_CENTER_REGISTER";
+        private const string TidewindGrassYoung = "MapDesignAdditions/TidewindGrassSeedPickedV1";
+        private const string TidewindGrassRipe = "MapDesignAdditions/TidewindGrassSeedReadyV1";
         internal static readonly string[] PlotIds = { "M00_CENTER_PLOT_A", "M00_CENTER_PLOT_B", "M00_CENTER_PLOT_C" };
         internal static readonly Rect Bounds = new Rect(1312f, 0f, 32f, 25f);
         private static readonly Vector2 Entry = new Vector2(16f, 1.16f);
         private static readonly Vector2 Spawn = new Vector2(16f, 2.57f);
         private static readonly Rect ReceptionStairs = new Rect(12.55f, 9.73f, 6.9f, 3.45f);
         private static readonly Vector2[] PlotFeet = { new Vector2(24.3f, 3.7f), new Vector2(27.15f, 6.75f), new Vector2(23.9f, 9.04f) };
-        private static readonly Vector2[] ResidentFeet = { new Vector2(4.4f, 6.55f), new Vector2(7.1f, 7.1f), new Vector2(9.3f, 6.1f),
+        private static readonly Vector2[] ResidentFeet = { new Vector2(7.1f, 7.1f), new Vector2(4.4f, 6.55f), new Vector2(9.3f, 6.1f),
             new Vector2(6.13f, 8.25f), new Vector2(8.52f, 8.63f), new Vector2(4.55f, 8.55f) };
 
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
-        private readonly (GameObject growingBerries, GameObject ripeBerries, GameObject growingHerbs, GameObject ripeHerbs)[] growth
-            = new (GameObject, GameObject, GameObject, GameObject)[PlotIds.Length];
+        private readonly (GameObject growingBerries, GameObject ripeBerries, GameObject growingHerbs, GameObject ripeHerbs,
+            GameObject growingGrass, GameObject ripeGrass)[] growth
+            = new (GameObject, GameObject, GameObject, GameObject, GameObject, GameObject)[PlotIds.Length];
         private readonly SpriteRenderer[] residents = new SpriteRenderer[ResidentFeet.Length];
+        private GameObject wovenMat;
         private Material spriteLit;
         private Transform solids;
 
@@ -189,7 +193,8 @@ namespace MistIsle.World
                     p + Vector2.up * .89f, 1.34f, plantOrder + 1).gameObject;
                 growingBerries.SetActive(false);
                 ripeBerries.SetActive(false);
-                growth[i] = (growingBerries, ripeBerries, ForestHerbDisplay(p, plantOrder, false), ForestHerbDisplay(p, plantOrder, true));
+                growth[i] = (growingBerries, ripeBerries, ForestHerbDisplay(p, plantOrder, false), ForestHerbDisplay(p, plantOrder, true),
+                    TidewindGrassDisplay(p, plantOrder, false), TidewindGrassDisplay(p, plantOrder, true));
                 Art("Watering barrel", "Environment/Barrel", p + new Vector2(2.02f, .52f), 1.18f);
                 Solid("Watering barrel", p + new Vector2(2.02f, .72f), new Vector2(.68f, .43f));
             }
@@ -230,6 +235,9 @@ namespace MistIsle.World
                 Art("Enclosure rail", "Environment/FenceTimber", foot, 1.17f);
                 Solid("Enclosure rail", foot + Vector2.up * .14f, new Vector2(2.6f, .22f));
             }
+            wovenMat = Art("Woven tidewind companion mat", "MapDesignAdditions/CompanionWovenMatV1",
+                ResidentFeet[0] - Vector2.up * .43f, .91f, -30970).gameObject;
+            wovenMat.SetActive(false);
             for (int i = 0; i < residents.Length; i++)
             {
                 var resident = new GameObject("Resting companion " + (i + 1), typeof(SpriteRenderer));
@@ -238,6 +246,24 @@ namespace MistIsle.World
                 residents[i].sharedMaterial = spriteLit;
                 residents[i].sortingOrder = Mathf.RoundToInt(-ResidentFeet[i].y * 100f);
             }
+        }
+
+        private GameObject TidewindGrassDisplay(Vector2 foot, int sortingOrder, bool ripe)
+        {
+            var display = new GameObject(ripe ? "Mature tidewind grass" : "Growing tidewind grass");
+            display.transform.SetParent(transform, false);
+            Sprite sprite = Sprite(ripe ? TidewindGrassRipe : TidewindGrassYoung);
+            for (int i = 0; i < 3; i++)
+            {
+                var offset = new Vector2((i - 1) * .70f, i == 1 ? 1.06f : 1.21f);
+                float height = ripe ? .91f : .28f;
+                var shoot = DesignPackWorldBuilder.Prop(display.transform, "Tidewind grass", sprite, foot + offset, height, spriteLit)
+                    .GetComponent<SpriteRenderer>();
+                shoot.flipX = i == 0;
+                shoot.sortingOrder = sortingOrder + (i == 1 ? 2 : 0);
+            }
+            display.SetActive(false);
+            return display;
         }
 
         private void BuildBorders()
@@ -264,20 +290,23 @@ namespace MistIsle.World
         }
 
         internal void Refresh(IReadOnlyList<CompanionNurseryPlot> plots, IReadOnlyList<CreatureInstance> stored,
-            IReadOnlyDictionary<string, CreatureSpecies> catalog)
+            IReadOnlyDictionary<string, CreatureSpecies> catalog, bool matPlaced)
         {
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            wovenMat.SetActive(matPlaced);
             for (int i = 0; i < growth.Length; i++)
             {
                 CompanionNurseryPlot plot = null;
                 foreach (var candidate in plots) if (candidate.index == i) { plot = candidate; break; }
-                bool forestHerbs = plot != null && plot.forestHerbs;
+                var crop = plot?.Crop;
                 bool growing = plot != null && plot.readyAtUtc > now;
                 bool ripe = plot != null && !growing;
-                growth[i].growingBerries.SetActive(growing && !forestHerbs);
-                growth[i].ripeBerries.SetActive(ripe && !forestHerbs);
-                growth[i].growingHerbs.SetActive(growing && forestHerbs);
-                growth[i].ripeHerbs.SetActive(ripe && forestHerbs);
+                growth[i].growingBerries.SetActive(growing && crop == CompanionNurseryCrop.Berries);
+                growth[i].ripeBerries.SetActive(ripe && crop == CompanionNurseryCrop.Berries);
+                growth[i].growingHerbs.SetActive(growing && crop == CompanionNurseryCrop.ForestHerbs);
+                growth[i].ripeHerbs.SetActive(ripe && crop == CompanionNurseryCrop.ForestHerbs);
+                growth[i].growingGrass.SetActive(growing && crop == CompanionNurseryCrop.TidewindGrass);
+                growth[i].ripeGrass.SetActive(ripe && crop == CompanionNurseryCrop.TidewindGrass);
             }
             for (int i = 0; i < residents.Length; i++)
             {
