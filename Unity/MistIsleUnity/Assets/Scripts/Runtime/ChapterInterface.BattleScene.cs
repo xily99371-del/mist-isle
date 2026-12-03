@@ -14,17 +14,28 @@ namespace MistIsle.Runtime
         private BattleSession battleArtPreparedFor;
         private static readonly BattleSpritePose[] allBattlePoses = (BattleSpritePose[])System.Enum.GetValues(typeof(BattleSpritePose));
 
-        private void DrawBattleBackdrop()
-        {
-            if (Event.current.type != EventType.Repaint) return;
-            string mapId = DesignPackCatalog.GetMapId(Session.Progress.roomId);
-            string key = mapId switch
+        private const string SummitBackdrop = "BeaconSummitV1";
+
+        private static string BattleBackdropFor(BattleKind kind, string mapId)
+            => kind == BattleKind.FinalBoss ? SummitBackdrop : mapId switch
             {
                 "M02" => "ForestCourtV1",
                 "M03" => "TidalCourtV1",
                 "M04" => "BeaconV1",
                 _ => "TidewindV1"
             };
+
+        private static Rect BattleOpponentArea(BattleKind kind) => kind switch
+        {
+            BattleKind.FinalBoss => new Rect(788, 144, 444, 306),
+            BattleKind.Guardian => new Rect(825, 152, 400, 278),
+            _ => new Rect(875, 192, 320, 238)
+        };
+
+        private void DrawBattleBackdrop(BattleKind kind)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            string key = BattleBackdropFor(kind, DesignPackCatalog.GetMapId(Session.Progress.roomId));
             if (battleBackdropKey != key)
             {
                 battleBackdropKey = key;
@@ -34,10 +45,15 @@ namespace MistIsle.Runtime
             // The artwork fills the window while interactive controls keep their 16:9 safe area.
             Vector2 bleed = viewportOffset / viewportScale;
             var frame = new Rect(-bleed.x, -bleed.y, Width + 2f * bleed.x, Height + 2f * bleed.y);
-            if (battleBackdrop != null)
-                GUI.DrawTexture(frame, battleBackdrop, ScaleMode.ScaleAndCrop, false);
-            else
+            if (battleBackdrop == null)
                 DrawRule(frame, new Color(.055f, .12f, .17f));
+            else if (key == SummitBackdrop)
+            {
+                // Mirror only the margins, keeping the tower, platform and actor anchors in the same camera frame.
+                var uv = new Rect(-bleed.x / Width, -bleed.y / Height, frame.width / Width, frame.height / Height);
+                GUI.DrawTextureWithTexCoords(frame, battleBackdrop, uv, false);
+            }
+            else GUI.DrawTexture(frame, battleBackdrop, ScaleMode.ScaleAndCrop, false);
         }
 
         private void PrepareBattleActorArt(BattleSession battle)
@@ -117,12 +133,13 @@ namespace MistIsle.Runtime
             float width = area.width * (enemy ? 1f : .88f);
             bool registered = BattleSpriteClips.GetFrames(speciesId, pose).Length > 0;
             Vector2 framing = BattleSpriteClips.Framing(speciesId);
-            float feet = sprite.pivot.y;
+            // The pivot comes from the original frame. The drawn texture rectangle can be tightly cropped.
+            Vector2 pivot = sprite.pivot - sprite.textureRectOffset;
             if (!registered)
             {
                 Rect visible = ActorVisualSizing.GetVisibleLocalBounds(sprite);
                 if (visible.size.x > 0f && visible.size.y > 0f)
-                    source = new Rect(source.position + sprite.pivot + visible.position * sprite.pixelsPerUnit,
+                    source = new Rect(source.position + pivot + visible.position * sprite.pixelsPerUnit,
                         visible.size * sprite.pixelsPerUnit);
                 height *= pose switch
                 {
@@ -134,25 +151,30 @@ namespace MistIsle.Runtime
                     _ => 1f
                 };
                 framing = source.size;
-                feet = 0f;
+                pivot = new Vector2(source.width * .5f, 0f);
             }
 
             float fit = Mathf.Min(width / framing.x, height / framing.y);
-            var size = new Vector2(Mathf.Round(source.width * fit * viewportScale),
-                Mathf.Round(source.height * fit * viewportScale)) / viewportScale;
-            var topLeft = new Vector2(area.center.x - size.x * .5f,
-                area.yMax - size.y * (1f - feet / source.height));
-            Vector2 pixelPosition = topLeft * viewportScale + viewportOffset;
-            pixelPosition = new Vector2(Mathf.Round(pixelPosition.x), Mathf.Round(pixelPosition.y));
-            topLeft = (pixelPosition - viewportOffset) / viewportScale;
-
             float u = source.x / sprite.texture.width;
             float uSpan = source.width / sprite.texture.width;
             bool flip = enemy && (speciesId is "glowglade-warden" or "wild-01" or "wild-02" or "wild-03" or "wild-04" or "wild-05" or "wild-06")
                 || reversed && !enemy;
             var uv = new Rect(flip ? u + uSpan : u, source.y / sprite.texture.height,
                 flip ? -uSpan : uSpan, source.height / sprite.texture.height);
-            GUI.DrawTextureWithTexCoords(new Rect(topLeft, size), sprite.texture, uv, true);
+            Rect drawRect = PlaceBattleFrame(source, pivot, area, fit, flip, viewportScale, viewportOffset);
+            GUI.DrawTextureWithTexCoords(drawRect, sprite.texture, uv, true);
+        }
+
+        private static Rect PlaceBattleFrame(Rect source, Vector2 pivot, Rect area, float fit, bool flip, float scale, Vector2 offset)
+        {
+            var size = new Vector2(Mathf.Round(source.width * fit * scale), Mathf.Round(source.height * fit * scale));
+            float horizontalPivot = pivot.x / source.width;
+            var pivotOnScreen = new Vector2(size.x * (flip ? 1f - horizontalPivot : horizontalPivot),
+                size.y * (1f - pivot.y / source.height));
+            var feetOnScreen = new Vector2(area.center.x, area.yMax) * scale + offset;
+            Vector2 corner = feetOnScreen - pivotOnScreen;
+            corner = new Vector2(Mathf.Round(corner.x), Mathf.Round(corner.y));
+            return new Rect((corner - offset) / scale, size / scale);
         }
     }
 }

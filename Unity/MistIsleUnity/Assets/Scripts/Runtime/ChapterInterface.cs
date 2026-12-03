@@ -364,7 +364,7 @@ namespace MistIsle.Runtime
         {
             var battle = Session.Battle;
             if (battle == null) return;
-            DrawBattleBackdrop();
+            DrawBattleBackdrop(battle.Kind);
             PrepareBattleActorArt(battle);
             var shownOutcome = DisplayedBattleOutcome;
             bool captureSettled = shownOutcome == BattleOutcome.Captured;
@@ -375,14 +375,15 @@ namespace MistIsle.Runtime
             if (battlePartyOpen) { DrawBattleParty(); return; }
             EnsureBattleUiStyles();
             bool trial = battle.Kind != BattleKind.Wild;
+            bool summit = battle.Kind == BattleKind.FinalBoss;
             var (trialName, trialColor) = trial ? GuardianTrial(battle.Wild.speciesId)
                 : ("野生遭遇", BattleElementColor(battle.WildSpecies.primaryElement));
             // Scene HUD occupies the edges. The full-height battlefield remains open;
             // no central panel covers the dedicated backdrop or contains the actors.
-            DrawRule(new Rect(0, 0, Width, 146), new Color(.025f, .065f, .09f, .67f));
-            DrawRule(new Rect(0, 487, Width, Height - 487), new Color(.025f, .065f, .09f, .96f));
+            DrawRule(new Rect(0, 0, Width, 146), new Color(.025f, .065f, .09f, summit ? .60f : .67f));
+            DrawRule(new Rect(0, 487, Width, Height - 487), new Color(.025f, .065f, .09f, summit ? .86f : .96f));
             DrawRule(new Rect(0, 487, Width, 1), new Color(.72f, .78f, .79f, .34f));
-            string encounterTitle = battle.Kind == BattleKind.FinalBoss
+            string encounterTitle = summit
                 ? battle.WildSpecies.displayName : trialName + " · " + battle.WildSpecies.displayName;
             GUI.Label(new Rect(40, 23, 760, 50), encounterTitle, battleUiTitle);
             if (shownOutcome == BattleOutcome.Ongoing && shownStage != FinalBossStage.Silence && !ReactionActive && !FollowUpActive
@@ -432,8 +433,7 @@ namespace MistIsle.Runtime
 
             if (!captureSettled)
             {
-                var opponentArea = trial ? new Rect(825, 152, 400, 278) : new Rect(875, 192, 320, 238);
-                DrawAnimatedBattleOpponent(battle, opponentArea);
+                DrawAnimatedBattleOpponent(battle, BattleOpponentArea(battle.Kind));
                 int opponentHp = DisplayedBattleHp(battle.Wild);
                 int opponentMax = DisplayedBattleMaxHp(battle.Wild);
                 GUI.Label(new Rect(858, 29, 355, 27), "Lv." + DisplayedBattleLevel(battle.Wild) + "  ·  "

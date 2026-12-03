@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using MistIsle.Creatures;
 using MistIsle.Runtime;
 using NUnit.Framework;
 using UnityEditor;
@@ -126,10 +127,66 @@ namespace MistIsle.Tests
             }
         }
 
+        [TestCase("final-boss", 410f, 384f)]
+        [TestCase("moatail-evolved", 395f, 290f)]
+        [TestCase("moatail-awakened", 340f, 280f)]
+        public void SummitFramesKeepTheirFeetAndVisibleBodiesOnStageAtEveryAspect(string species, float bodyWidth, float bodyHeight)
+        {
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var place = typeof(ChapterInterface).GetMethod("PlaceBattleFrame", flags);
+            var opponentArea = typeof(ChapterInterface).GetMethod("BattleOpponentArea", flags);
+            bool enemy = species == "final-boss";
+            float allyHeight = species == "moatail-awakened" ? 202f * 1.16f : 202f;
+            Rect area = enemy ? (Rect)opponentArea.Invoke(null, new object[] { BattleKind.FinalBoss })
+                : new Rect(52, 426f - allyHeight, 220, allyHeight);
+            float fit = Mathf.Min(area.width * (enemy ? 1f : .88f) / bodyWidth,
+                area.height * (enemy ? 1f : .76f) / bodyHeight);
+
+            var texture = ReadFrames(species, "Rest")[0].texture;
+            var readable = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            try
+            {
+                string path = Path.Combine(Path.GetDirectoryName(Application.dataPath), AssetDatabase.GetAssetPath(texture));
+                Assert.That(ImageConversion.LoadImage(readable, File.ReadAllBytes(path)), Is.True);
+                Color32[] pixels = readable.GetPixels32();
+                foreach (string pose in new[] { "Rest", "Windup", "Strike" })
+                {
+                    var frames = ReadFrames(species, pose);
+                    Assert.That(frames, Is.Not.Empty, species + " " + pose);
+                    foreach (Sprite sprite in frames)
+                    {
+                        Rect source = sprite.textureRect;
+                        RectInt opaque = OpaqueBounds(pixels, readable.width, sprite.rect);
+                        Vector2 atlasFoot = sprite.rect.min + sprite.pivot;
+                        foreach (var screen in new[] { new Vector2(1280, 720), new Vector2(1440, 900), new Vector2(2560, 1080) })
+                        foreach (bool mirror in new[] { false, true })
+                        {
+                            float scale = Mathf.Min(screen.x / 1280f, screen.y / 720f);
+                            Vector2 offset = (screen - new Vector2(1280, 720) * scale) * .5f;
+                            var drawn = (Rect)place.Invoke(null, new object[] {
+                                source, sprite.pivot - sprite.textureRectOffset, area, fit, mirror, scale, offset });
+                            float u = (atlasFoot.x - source.xMin) / source.width;
+                            float v = (atlasFoot.y - source.yMin) / source.height;
+                            Vector2 foot = drawn.min + Vector2.Scale(drawn.size, new Vector2(mirror ? 1f - u : u, 1f - v));
+                            string label = species + "/" + sprite.name + " " + screen + " mirror=" + mirror;
+                            Assert.That(Mathf.Abs(foot.x - area.center.x) * scale, Is.LessThanOrEqualTo(.51f), label);
+                            Assert.That(Mathf.Abs(foot.y - area.yMax) * scale, Is.LessThanOrEqualTo(.51f), label);
+
+                            float top = drawn.yMax - (opaque.yMax - source.yMin) * drawn.height / source.height;
+                            float bottom = drawn.yMax - (opaque.yMin - source.yMin) * drawn.height / source.height;
+                            Assert.That(top, Is.GreaterThan(119f), label + " overlaps the top HUD");
+                            Assert.That(bottom, Is.LessThan(enemy ? 487f : 429f), label + " overlaps the controls or party HUD");
+                        }
+                    }
+                }
+            }
+            finally { Object.DestroyImmediate(readable); }
+        }
+
         private static Sprite[] ReadFrames(string species, string pose)
             => (Sprite[])GetFrames.Invoke(null, new[] { species, Enum.Parse(Pose, pose) });
 
-        private static string LocalSilhouette(Color32[] atlas, int atlasWidth, Rect sprite)
+        private static RectInt OpaqueBounds(Color32[] atlas, int atlasWidth, Rect sprite)
         {
             int minX = (int)sprite.xMax, minY = (int)sprite.yMax;
             int maxX = -1, maxY = -1;
@@ -146,8 +203,14 @@ namespace MistIsle.Tests
             }
             Assert.That(opaque, Is.InRange(1, (int)(sprite.width * sprite.height) - 1));
 
-            int width = maxX - minX + 1;
-            int height = maxY - minY + 1;
+            return new RectInt(minX, minY, maxX - minX + 1, maxY - minY + 1);
+        }
+
+        private static string LocalSilhouette(Color32[] atlas, int atlasWidth, Rect sprite)
+        {
+            RectInt bounds = OpaqueBounds(atlas, atlasWidth, sprite);
+            int width = bounds.width, height = bounds.height;
+            int minX = bounds.x, minY = bounds.y;
             var shape = new char[width * height];
             for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)

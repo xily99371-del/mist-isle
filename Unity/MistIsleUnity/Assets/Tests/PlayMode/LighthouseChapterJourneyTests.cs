@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using MistIsle.Creatures;
 using MistIsle.Player;
 using MistIsle.Runtime;
@@ -374,6 +375,10 @@ namespace MistIsle.Tests
             yield return TapNearby("lighthouse-warden");
             yield return OpeningTestDriver.FinishDialogue(session);
             Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.Guardian));
+            var selectBackdrop = typeof(ChapterInterface).GetMethod("BattleBackdropFor", BindingFlags.Static | BindingFlags.NonPublic);
+            string observerCourt = (string)selectBackdrop.Invoke(null, new object[] {
+                session.Battle.Kind, DesignPackCatalog.GetMapId(session.Progress.roomId) });
+            Assert.That(observerCourt, Is.EqualTo("BeaconV1"));
             string starterName = session.Party.Members.Single(creature => creature.isStarter).nickname;
             FinishCombat();
             Assert.That(session.Battle.Log.Any(line => line.StartsWith(starterName + "进化为 ", StringComparison.Ordinal)), Is.True);
@@ -406,6 +411,14 @@ namespace MistIsle.Tests
             yield return TapNearby("final-boss");
             yield return OpeningTestDriver.FinishDialogue(session);
             Assert.That(session.Battle.Kind, Is.EqualTo(BattleKind.FinalBoss));
+            string summit = (string)selectBackdrop.Invoke(null, new object[] {
+                session.Battle.Kind, DesignPackCatalog.GetMapId(session.Progress.roomId) });
+            Assert.That(summit, Is.EqualTo("BeaconSummitV1"));
+            var sky = Resources.Load<Texture2D>("Art/Battlefields/" + summit);
+            Assert.That(sky, Is.Not.Null);
+            Assert.That(sky.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(sky.wrapModeU, Is.EqualTo(TextureWrapMode.Mirror));
+            Assert.That(sky.wrapModeV, Is.EqualTo(TextureWrapMode.Mirror));
             bool sawCharge = false;
             for (int turn = 0; turn < 60 && session.Battle.FinalStage != FinalBossStage.Silence; ++turn)
             {
