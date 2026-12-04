@@ -32,8 +32,9 @@ namespace MistIsle.Runtime
 
         public static bool KnowsSpecies(WorldSaveData progress, string speciesId)
             => !string.IsNullOrEmpty(speciesId) && (progress.discoveredSpeciesIds.Contains(speciesId) || progress.adoptedSpeciesIds.Contains(speciesId)
-                || Locations.Any(location => location.NamedSpecies == speciesId
-                    && TryReadNode(progress, location.Sign, location.Encounter, out _)));
+                || Locations.Any(location => (location.NamedSpecies == null || location.NamedSpecies == speciesId)
+                    && TryReadNode(progress, location.Sign, location.Encounter, out var node)
+                    && node.EncounterSpeciesIds.Contains(speciesId)));
 
         public static IEnumerable<FieldHabitatRecord> ReadFor(WorldSaveData progress, string speciesId)
         {

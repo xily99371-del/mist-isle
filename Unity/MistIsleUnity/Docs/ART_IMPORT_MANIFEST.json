@@ -7,6 +7,7 @@
   "validation_entrypoint": "MistIsle.Editor.ApprovedArtImporter.ValidateImportedArt",
   "original_art_policy": "Original user boards and frozen course-edition assets were copied without modification. Reference boards are outside Resources and are never used as runtime sprite sheets.",
   "review_status": "Playable integration candidates. Approved designs remain canonical; AI extraction outputs require final pixel/style review. New wild-07 through wild-12 are newly authorized original candidates, not user-approved final character designs.",
+  "chapter_one_0_4_99": "The chapter roster uses the existing wild-07 through wild-12 sprite files and stable IDs. Their chapter entries now contain individual habitat lore and food preferences. The source art and formal designs are unchanged by this roster selection.",
   "awakening_portraits": {
     "tool": "built-in image_gen.imagegen",
     "format": "RGBA direct copy; independent 2D UI portraits, Bilinear, uncompressed, alpha preserved",

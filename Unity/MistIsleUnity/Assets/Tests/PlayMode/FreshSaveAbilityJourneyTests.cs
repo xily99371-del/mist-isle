@@ -171,6 +171,23 @@ namespace MistIsle.Tests
             yield return RideFerry("M03_FLOATING_PLATFORMS_EAST", "M03_FLOATING_PLATFORMS");
             yield return Travel("coast-0");
             yield return RestAtCamp();
+            yield return Tap("watcher");
+            yield return Read();
+            Assert.That(session.Panel, Is.EqualTo(GamePanel.Watcher));
+            int beforeReunion = session.Party.Count;
+            session.ReuniteStarter("moss-lumi");
+            Assert.That(session.DialogueText, Does.Contain("花圃"));
+            yield return Read();
+            Assert.That(session.Party.Count, Is.EqualTo(beforeReunion));
+            session.ReuniteStarter("crystal-gecko");
+            Assert.That(session.DialogueText, Does.Contain("双棱纹"));
+            Assert.That(session.Party.Count, Is.EqualTo(beforeReunion), "The companion should join after the reunion is read.");
+            yield return Read();
+            Assert.That(session.Party.Count, Is.EqualTo(beforeReunion + 1));
+            Assert.That(session.Progress.storyFlags, Does.Contain("reunited:crystal-gecko"));
+            session.ReuniteStarter("crystal-gecko");
+            Assert.That(session.Party.Members.Count(member => member.speciesId == "crystal-gecko"), Is.EqualTo(1));
+            session.ClosePanel();
             yield return Travel("coast-0");
             yield return Travel("tidal-0");
             Assert.That(session.World.IsFieldOpen("M03_CONDUIT"), Is.True);
@@ -255,8 +272,8 @@ namespace MistIsle.Tests
             Assert.That(session.Progress.seals.Count, Is.Zero);
         }
 
-        [UnityTest, Timeout(60000)]
-        public IEnumerator CrystalGeckoFreshSaveCanStartInRuinsThenRecruitAVerdantHelperWithCraftedFood()
+        [UnityTest, Timeout(240000)]
+        public IEnumerator CrystalGeckoFreshSaveClearsTheRuinsBeforeTheForestAndFinishesTheChapter()
         {
             yield return CompleteOpening("crystal-gecko");
             var starter = session.Party.Members.Single(member => member.isStarter);
@@ -292,11 +309,76 @@ namespace MistIsle.Tests
             Assert.That(starter.speciesId, Is.EqualTo("crystal-gecko-evolved"));
             Assert.That(HasAbility(ElementType.Verdant), Is.True);
 
+            Assert.That(session.Party.Deployed.Count, Is.EqualTo(3));
+            yield return RestAtCamp();
+            yield return Travel("coast-0");
+            yield return Travel("tidal-0");
+            yield return Tap("M03_CRYSTAL_ARCHIVE");
+            yield return Read();
+            foreach (var id in new[] { "wild-10", "wild-11", "wild-12" })
+            {
+                Assert.That(FieldHabitatRecords.ReadFor(session.Progress, id).Single().Node.Id, Is.EqualTo("M03_CRYSTAL_ENCOUNTER"));
+                Assert.That(session.Progress.adoptedSpeciesIds, Does.Not.Contain(id));
+            }
+            yield return Tap("M03_INDEX_DOOR");
+            yield return Tap("M03_INDEX_RECORD");
+            yield return Read();
+            yield return Tap("M03_INDEX_EXIT");
+            yield return WinGuardian("crystal-warden");
+            Assert.That(session.Progress.seals.HasSeal("glowglade-warden"), Is.False);
+            yield return Travel("coast-0");
+            yield return RestAtCamp();
+            yield return Travel("coast-0");
+            yield return Travel("tidal-0");
+            yield return Tap("M03_TIDE_TEMPLE");
+            yield return Read();
+            foreach (var id in new[] { "wild-07", "wild-08", "wild-09" })
+                Assert.That(FieldHabitatRecords.ReadFor(session.Progress, id).Any(habitat => habitat.Node.Id == "M03_TIDE_ENCOUNTER"), Is.True);
+            yield return Tap("M03_CISTERN_DOOR");
+            yield return Tap("M03_CISTERN_RECORD");
+            yield return Read();
+            yield return Tap("M03_CISTERN_EXIT");
+            yield return RideFerry("M03_FLOATING_PLATFORMS", "M03_FLOATING_PLATFORMS_EAST");
+            yield return WinGuardian("tidal-warden");
+            Assert.That(session.Progress.seals.Count, Is.EqualTo(2));
+            Assert.That(session.Progress.seals.HasSeal("glowglade-warden"), Is.False);
+            yield return RideFerry("M03_FLOATING_PLATFORMS_EAST", "M03_FLOATING_PLATFORMS");
+            yield return Travel("coast-0");
+            yield return RestAtCamp();
+            yield return Travel("coast-0");
             yield return Travel("glowglade-0");
             yield return Tap("M02_ANCIENT_GROVE");
             yield return Read();
             Assert.That(session.World.IsFieldOpen("M02_ROOT_BRIDGE"), Is.True);
-            Assert.That(session.Progress.seals.Count, Is.Zero);
+            yield return Tap("M02_HIDDEN_CLEARING");
+            yield return Read();
+            yield return WinGuardian("glowglade-warden");
+            Assert.That(session.HasThreeSeals, Is.True);
+            yield return Travel("coast-0");
+            yield return Travel("tidal-0");
+            yield return Travel("lighthouse-0");
+            yield return CompleteLighthouse();
+            yield return Travel("tidal-0");
+            yield return Travel("coast-0");
+            yield return Travel("camp-0");
+            yield return Tap("watcher");
+            yield return Read();
+            foreach (var id in new[] { "moss-lumi", "moatail" })
+            {
+                Assert.That(session.StarterReunionHint(id), Does.Contain("已有线索"));
+                session.ReuniteStarter(id);
+                yield return Read();
+                var companion = session.Party.Members.Single(member => member.speciesId == id);
+                Assert.That(companion.level, Is.EqualTo(5));
+                Assert.That(companion.bond, Is.EqualTo(9));
+                Assert.That(session.Progress.storyFlags, Does.Contain("reunited:" + id));
+            }
+            session.ClosePanel();
+            yield return Tap("M00_TRAVELER_HUT");
+            yield return Tap("M00_HUT_JOURNAL");
+            yield return Read();
+            Assert.That(session.Progress.storyFlags, Does.Contain("chapter:reply-sent"));
+            Assert.That(session.Inventory.GetCount("observer-core"), Is.EqualTo(1));
         }
 
         [UnityTest, Timeout(90000)]

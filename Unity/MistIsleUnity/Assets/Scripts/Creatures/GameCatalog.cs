@@ -46,8 +46,6 @@ namespace MistIsle.Creatures
                 Add(result, id, wildNames[i], wildElements[i], 20 + i, 6 + i / 3, 3 + i / 4);
                 result[id].temperamentResistance = i < 6 ? 0.12f : 0.3f;
                 result[id].contentReady = true;
-                result[id].designApprovalPending = i >= 6;
-                if (i >= 6) result[id].fieldLore = "原创候选伙伴，正式美术设计待审核。" + result[id].fieldLore;
                 result[id].preferredFoodIds.Add(i % 2 == 0 ? "berry-treat" : "berry");
             }
             Add(result, "glowglade-warden", "花冠鹿灵", ElementType.Verdant, 70, 10, 7, capturable: false);

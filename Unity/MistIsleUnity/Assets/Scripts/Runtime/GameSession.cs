@@ -561,17 +561,59 @@ namespace MistIsle.Runtime
             Notify(reason);
         }
 
+        private static (string record, string place, string clue, string reunion) StarterReunion(string id)
+            => id switch
+            {
+                "moss-lumi" => (DesignPackNarrative.ForestHiddenClearing, "林地西侧的隐藏花圃",
+                    "苔藓灵一直在照顾两盆快枯掉的幼苗。它想知道，老巡路人怎么让花圃的植株再次发芽。去林地西侧看看花圃的记录吧。",
+                    "你给苔藓灵画出花圃留根和留种的做法。它把两盆幼苗挪到同一片光下，随后把自己的叶芽伸向你。它想和你去看看还有哪些地方可以重新长起来。"),
+                "moatail" => ("M03_CISTERN_RECORD", "潮汐神殿的蓄水厅",
+                    "沫尾兽天天等在岸边，想弄明白以前回程的小艇怎样在涨潮时靠岸。潮汐神殿蓄水厅的水位记录里应该有答案。",
+                    "你用手指在湿沙上划出深槽和缓水湾。沫尾兽用尾尖补上一条折回岸边的水线。它在你脚旁停稳，等你一起去看那条路。"),
+                "crystal-gecko" => ("M03_INDEX_RECORD", "晶灯室楼上的总索引",
+                    "鸣晶蜥对着旧航单上的双棱纹回鸣了很久。去晶簇档案馆的晶灯室，上楼读一读总索引，看看守灯人怎样把信号送出海湾。",
+                    "你把总索引里的双棱纹描给鸣晶蜥。它先敲两下木桌，听完你的回应，才转过身在门边等你。它也想把那些等回音的航单送出去。"),
+                _ => default
+            };
+
+        private bool HasReunitedStarter(string id)
+            => Progress.selectedStarterSpeciesId == id || Progress.storyFlags.Contains("reunited:" + id)
+                || Party.Members.Concat(Storage.Members).Any(c => c.speciesId == id || c.speciesId == id + "-evolved");
+
+        public string StarterReunionHint(string id)
+        {
+            var reunion = StarterReunion(id);
+            if (reunion.record == null) return string.Empty;
+            if (HasReunitedStarter(id)) return "已结伴";
+            if (Progress.seals.Count < 2) return "取得两枚封印后可问拾光";
+            return Progress.storyFlags.Contains(reunion.record) ? "已有线索，可以重逢" : "线索 · " + reunion.place;
+        }
+
         public void ReuniteStarter(string id)
         {
-            if (Progress.seals.Count < 2) { Notify("完成两个区域封印后，拾光会带来新的伙伴线索。 "); return; }
-            if (Party.Members.Concat(Storage.Members).Any(c => c.speciesId == id || c.speciesId == id + "-evolved")
-                || Progress.storyFlags.Contains("reunited:" + id)) { Notify("这位伙伴已经与你重逢。 "); return; }
-            var c = new CreatureInstance(Catalog[id], 5, false);
-            if (!Party.TryAdd(c)) { Notify("旅队已经满员。 "); return; }
-            Discover(id);
-            Progress.storyFlags.Add("reunited:" + id);
-            Notify("循着拾光的线索，" + Catalog[id].displayName + "回应了你的邀请。 ");
-            Save(false);
+            var reunion = StarterReunion(id);
+            if (Panel != GamePanel.Watcher || reunion.record == null) return;
+            if (HasReunitedStarter(id)) { Notify("这位伙伴已经结伴。"); return; }
+            if (Progress.seals.Count < 2) { Notify("取得两枚封印后，拾光会带来伙伴的近况。"); return; }
+            if (!Progress.storyFlags.Contains(reunion.record))
+            {
+                Say("拾光 · 伙伴近况", reunion.clue, () => SetPanel(GamePanel.Watcher));
+                return;
+            }
+            if (Party.Count >= PartyRoster.Capacity)
+            {
+                Notify("旅队已经满员。可以请 Watcher 照护一位伙伴，再来邀请。");
+                return;
+            }
+            Say(Catalog[id].displayName + " · 重逢", reunion.reunion, () =>
+            {
+                SetPanel(GamePanel.Watcher);
+                if (HasReunitedStarter(id) || !Party.TryAdd(new CreatureInstance(Catalog[id], 5, false) { bond = 9 })) return;
+                Discover(id);
+                Progress.storyFlags.Add("reunited:" + id);
+                Notify(Catalog[id].displayName + "加入了旅队。");
+                Save(false);
+            });
         }
 
         private void UseFieldAbility(string id)

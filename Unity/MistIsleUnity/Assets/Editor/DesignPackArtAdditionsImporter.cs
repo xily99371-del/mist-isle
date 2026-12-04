@@ -275,6 +275,25 @@ namespace MistIsle.Editor
             Validate("LighthouseLowerPlazaForkV1");
         }
 
+        public static void ImportCampArrivalBerth()
+        {
+            const string deck = Source + "CampArrivalDeckV1-source.png";
+            // Separate at the inside corner so both lengths match the authored walkable rectangles.
+            Import(deck, new RectInt(0, 0, 772, 1060), "CampArrivalDeckWestV1", cutoutLongSide: 512);
+            Import(deck, new RectInt(772, 0, 712, 1060), "CampArrivalDeckEastV1", cutoutLongSide: 600);
+            Import(Source + "CampArrivalSkiffV1-source.png", null, "CampArrivalSkiffV1", cutoutLongSide: 314);
+            Import(Source + "CampArrivalMooringV1-source.png", null, "CampArrivalMooringV1", cutoutLongSide: 208);
+            ValidateCampArrivalBerth();
+        }
+
+        private static void ValidateCampArrivalBerth()
+        {
+            Validate("CampArrivalDeckWestV1");
+            Validate("CampArrivalDeckEastV1");
+            Validate("CampArrivalSkiffV1");
+            Validate("CampArrivalMooringV1");
+        }
+
         public static void ImportTideCourtReturn()
         {
             Import(Source + "RuinsTideCourtSpillwallV1-source.png", null, "RuinsTideCourtSpillwallV1", cutoutLongSide: 820);
@@ -591,6 +610,7 @@ namespace MistIsle.Editor
         {
             ValidateCrystalConduit();
             ValidateLighthouseCrossing();
+            ValidateCampArrivalBerth();
             Validate("LighthouseLowerCliffWestV1");
             Validate("LighthouseLowerCliffEastV1");
             Validate("LighthouseFirstAscentApronV1");

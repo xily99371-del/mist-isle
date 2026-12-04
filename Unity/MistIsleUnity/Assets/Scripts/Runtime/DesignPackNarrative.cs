@@ -257,7 +257,8 @@ namespace MistIsle.Runtime
                     L("traveler", "晶能系伙伴能接通档案馆的导能机关。要是它今天躲起来了，先去看看前庭，过一会儿再回来。"));
                 case "M03_TIDE_TEMPLE": return Lines(
                     L("narrator", "神殿的水位尺旁刻着三种走水方式：西槽直泄，东槽回蓄，中槽分流。下面是巡路人的提醒：‘留浅湾的缓水，也留出浮台的靠泊线。’"),
-                    L("traveler", "西侧浅湾有野生伙伴，北端的潮藻可以剪给同行伙伴吃。神殿里有水位刻度，石阶东边可以试阀。水路恢复后，从西码头乘浮台去见蟹王。"));
+                    L("traveler", "北端的潮藻可以剪给同行伙伴吃。神殿里有水位刻度，石阶东边可以试阀。水路恢复后，从西码头乘浮台去见蟹王。"),
+                    L("narrator", "水位尺下的草图画了三位浅湾住客。缓水边会遇见潮泡海獭，露芽绵羊和晶角蜗牛喜欢背风的石阶。旅人把三处踪迹记进图鉴。"));
                 case "M03_CISTERN_RECORD": return Lines(
                     L("narrator", "西槽直泄会冲过浅湾贝床，东槽蓄水会淹过浮台的靠泊线。要把急流分进中间的深槽，把缓水留给浅湾。正式开闸还得请懂潮水的伙伴帮忙。"),
                     L("traveler", "水位尺还画着巡路人面向浪头的站法。等浪退了才起身，是为了让岸上的人和水里的伙伴都能安稳通过。"));
@@ -282,7 +283,8 @@ namespace MistIsle.Runtime
                 case "M03_CRYSTAL_ARCHIVE": return Lines(
                     L("narrator", "档案残页：‘灯塔接收根系、水道与各巡路站的回报，给出航路预警。遇险者仍保有请求援助与返航的权利。’\n残页旁写着：‘沿南侧晶簇缓步，常能碰见野生伙伴。进馆请走北侧石路。’"),
                     L("narrator", "较新的记录却只有一行反复的批注：‘保护条件不满足，出入请求暂缓。’回执一直空着。页边记着：‘试送时看灯往哪走，要把求援送出馆，认准中央的双棱晶。’"),
-                    L("traveler", "求援不是没有送到。它被当成了需要继续关门的理由。我们得把完整的消息送上去。"));
+                    L("traveler", "求援不是没有送到。它被当成了需要继续关门的理由。我们得把完整的消息送上去。"),
+                    L("narrator", "南晶隙的巡查表记着三种新踪迹。暖石留有余烬小狐的爪印，风铃飞蛾在晶缝间穿行，礁岩石龟等退潮才登岸。旅人把它们记进图鉴。"));
                 case DesignPackRuinsGeometry.ConduitArchiveTrial: return ConduitTrialNotes(true, false);
                 case DesignPackRuinsGeometry.ConduitTideTrial: return ConduitTrialNotes(false, false);
                 case DesignPackRuinsGeometry.Conduit: return Lines(

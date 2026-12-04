@@ -1,0 +1,107 @@
+{
+  "dateAuthored": "2026-12-03",
+  "dateIntegrated": "2026-12-04",
+  "generator": "Built-in image_gen with transparent RGBA",
+  "artwork": [
+    {
+      "source": {
+        "path": "Assets/Art/MapDesignAdditions/Source/CampArrivalDeckV1-source.png",
+        "generatedFilename": "exec-93b6a1d5-c52c-4675-8924-51b6ef18402b.png",
+        "dimensions": [
+          1484,
+          1060
+        ],
+        "sha256": "fcb6153e92a45a1b341e87d2549ffc73e511eb6a638e71892bbe59bc6d59c6b3"
+      },
+      "references": [
+        "Assets/Resources/Art/MapDesignAdditions/CampWharfJoinV1.png",
+        "Builds/Verification/20261203-design-0484/native/tide-first/02-new-dock-foot-after-three-pages.png",
+        "Docs/MapDesignSource/v01/01_Maps/M00_CoastalCamp/Blueprint.png"
+      ],
+      "prompt": "Create one isolated transparent production sprite for the LOWER seaward landing deck of the original Mist Isle pixel RPG in references, viewed with the SAME flat orthographic top-down oblique 2D RPG camera and crisp high-resolution handmade pixel texture as reference #1. Reference #1 is the original upper ramp to attach, exact warm weathered honey-umber wood grain and board edges. Reference #2 is actual game with the old lower dock visible, preserve the shape and replace its flat rectangles. Reference #3 is the designer's dock diagram. Output only one continuous deck with an L-shaped footprint: broad main rectangle exactly 7 horizontal units wide by 3 units deep. Far north edge is straight level, horizontal, unobstructed, to align over the end of the existing ramp. The frontmost right 3 of the 7 horizontal units continue ONE additional unit south as a flush rectangular finger pier, leaving the left 4 units cut back by that one unit. This finger must visibly continue the SAME wooden floor of the main landing, with contiguous uninterrupted deck planks and a staggered joint, no large contrasting rectangle, no stair at this connection, no right-angle left projection other than the empty cut-back. Mostly east-west transverse timber planks across both planes; evenly weathered pixel-grain, credible nail heads and individual staggered joints matching existing ramp's texture. A substantial side/fascia beam exactly follows the L outline and projects a little down from the front edge. Four restrained dark wooden pile ends visible immediately beneath fascia, actual connected mortise or beam support, descending into empty alpha, length around 0.8 units. The lowest piles belong to south finger, secondary shorter piles in front of the cut-back western half. No railings, ropes, upright posts above the walkable floor, flags, boat, shore, water, foam, ramps, steps, large highlights, labels, props, people or shadows outside the texture shape. True transparent RGBA, no ground or checkerboard. Full silhouette padding, wide landscape sprite close to 7:5 aspect, no isometric rotation. Brightest wood across north, deep planks and fascias at the south. The whole deck follows straight horizontal and vertical axes like the old footprint exactly.",
+      "runtime": [
+        {
+          "path": "Assets/Resources/Art/MapDesignAdditions/CampArrivalDeckWestV1.png",
+          "dimensions": [
+            508,
+            514
+          ],
+          "sha256": "319c81212ef2530e0d8b1948e8b5e633c6c21075d54db2aed423a9eee97ff238",
+          "cropTopLeft": [
+            0,
+            0,
+            772,
+            1060
+          ]
+        },
+        {
+          "path": "Assets/Resources/Art/MapDesignAdditions/CampArrivalDeckEastV1.png",
+          "dimensions": [
+            472,
+            602
+          ],
+          "sha256": "e7130c6eded50343305b200d066c2c9ac1b15066d8a34645863db935bf763d79",
+          "cropTopLeft": [
+            772,
+            0,
+            712,
+            1060
+          ]
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "Assets/Art/MapDesignAdditions/Source/CampArrivalSkiffV1-source.png",
+        "generatedFilename": "exec-296a2149-dbd5-4c77-95e4-854ec1f03ea5.png",
+        "dimensions": [
+          1774,
+          887
+        ],
+        "sha256": "da69df5e547322713473d4e714d15c5bbdee1bfdc45db240dfc233a9676e1b91"
+      },
+      "references": [
+        "Docs/MapDesignSource/v01/01_Maps/M00_CoastalCamp/Blueprint.png",
+        "Assets/Resources/Art/MapDesignAdditions/CampWharfJoinV1.png"
+      ],
+      "prompt": "Create one isolated transparent production sprite of the small open wooden oar skiff moored at the initial dock in the original Mist Isle 2D pixel RPG. Reference 1 is the official Coastal Camp blueprint, use the little open craft in its Wooden Dock Set, rightmost item: oval brown gunwales, blue-green interior shadow, ordinary small vessel. Reference 2 is the actual warm golden-brown handcrafted timber ramp it will attach to, same lighting and detailed clean hand-pixel style. Orthographic 2D RPG raised overhead view, starboard hull and near interior visible. Boat long axis runs lower-left (short broad stern) to upper-right (slightly pointed bow), angle only 25-30 degrees up from horizontal, no isometric tile. Body aspect about 2.0 wide to 1 tall including vertical hull. A honey-amber gunwale, restrained midnight teal band on the hull, interior dark wood floor, two transverse wood benches, one neatly laid oar inside boat. Add a small practical buff rope coil attached inside the left stern, no long exterior line. Human-scale 2-3 person skiff, low sides, genuine depth, high-fidelity pixel clusters and defined shadow under near rim. Smooth matte shading only through clustered square pixel shades, analogous to the reference, artwork readable at 3 world units wide. No cabin, canopy, sail, flag, motor, mast, sea, waves, external reflection, background, visible movement, people, typography, panels, border or checkerboard. Whole isolated silhouette with transparent outside and adequate padding.",
+      "runtime": [
+        {
+          "path": "Assets/Resources/Art/MapDesignAdditions/CampArrivalSkiffV1.png",
+          "dimensions": [
+            316,
+            147
+          ],
+          "sha256": "c718acb0540cd2b19613ebd3980382669ca6df377527e7594f55c9bf14772273"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "Assets/Art/MapDesignAdditions/Source/CampArrivalMooringV1-source.png",
+        "generatedFilename": "exec-c9a641ac-4c93-4cb2-bf54-59dfd0c83d7e.png",
+        "dimensions": [
+          1888,
+          833
+        ],
+        "sha256": "90252ae35da293fd672bf95c14db4dd1e9aa0d0c79cbd9650320b6b354764d5d"
+      },
+      "references": [
+        "Assets/Art/MapDesignAdditions/Source/CampArrivalSkiffV1-source.png"
+      ],
+      "prompt": "For the original Mist Isle RPG, produce one isolated TINY foreground sprite representing a deck cleat with an attached mooring rope leading away from it into a boat. Same crisp orthographic raised top-down manual pixel texture and golden desaturated natural rope as the oar skiff in reference. Tall-ish diagonal cutout. At LOWER LEFT, a small dark weathered cast-iron T-cleat with a tiny flat gold-brown mounting plate and two dark bolts gripping the figure-eight tie. Keep the cleat low and readable as only a little hardware on top of the dock edge. From it one continuous tan taut twisted rope goes UP and slightly RIGHT to the UPPER RIGHT, with a mildly curved sag between the ends; the upper right end terminates plainly, ready to disappear over the gunwale. The result consists of the small iron fixed point and a slender tether only. In silhouette the full rope span is about two-and-a-half times the width of the cleat; rope thickness about one ninth the cleat width. Near-black shaded pixel clusters beneath overlaps, no opaque shadow outside it. No ground, wood planks outside the immediate mounting plate, dock, boat, room, waves, letter, pattern background or checkerboard. Actual transparent alpha and all edges fully included.",
+      "runtime": [
+        {
+          "path": "Assets/Resources/Art/MapDesignAdditions/CampArrivalMooringV1.png",
+          "dimensions": [
+            210,
+            86
+          ],
+          "sha256": "3f4487475ddcdd4b090a37788a8cfc2266330cc6eca049574e12416ac524f018"
+        }
+      ]
+    }
+  ],
+  "import": "MistIsle.Editor.DesignPackArtAdditionsImporter.ImportCampArrivalBerth. Point sampling, transparent trim, 16 pixels per unit, bottom-center pivot.",
+  "placement": "Main deck and finger share a source. Matched world dimensions preserve the M00 (9,5) initial foot, pier, neck, and sea boundary. Skiff is tied behind the north edge of the main platform."
+}

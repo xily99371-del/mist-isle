@@ -64,6 +64,7 @@ namespace MistIsle.World
                 surfaces[mode] = material;
                 owned.Add(material);
             }
+            surfaces[1].SetTexture("_BankFaceArt", Resources.Load<Texture2D>("Art/MapDesignAdditions/CoastalSlateFaceV1"));
 
             contactShade = new Material(shader) { name = "Ruins architectural contact shade" };
             contactShade.SetFloat("_Mode", 13);

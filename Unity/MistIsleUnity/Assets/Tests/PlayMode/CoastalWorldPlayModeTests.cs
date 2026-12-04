@@ -211,6 +211,95 @@ namespace MistIsle.Tests
         }
 
         [UnityTest]
+        public IEnumerator TheDesignPackDockKeepsItsBerthAndShoreConnectedInsideTheSolidRails()
+        {
+            Object.Destroy(root);
+            yield return null;
+            root = new GameObject("DesignPack dock physics");
+            var design = DesignPackWorldBuilder.Build(root.transform, (_, __) => { });
+            var player = new GameObject("Dock traveler", typeof(Rigidbody2D), typeof(CapsuleCollider2D));
+            player.transform.SetParent(root.transform, false);
+            var body = player.GetComponent<Rigidbody2D>();
+            body.gravityScale = 0f;
+            body.freezeRotation = true;
+            body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            var feet = player.GetComponent<CapsuleCollider2D>();
+            feet.direction = CapsuleDirection2D.Horizontal;
+            feet.size = new Vector2(.52f, .34f);
+            feet.offset = new Vector2(0f, .17f);
+            var spawn = design.GetSpawn("camp-0");
+            Assert.That(spawn, Is.EqualTo(new Vector2(9f, 5f)));
+            player.transform.position = spawn;
+            body.position = spawn;
+            Physics2D.SyncTransforms();
+            yield return null;
+
+            var deck = new Vector2(10.65f, 5.45f);
+            var berthMouth = new Vector2(13.5f, 5.45f);
+            var berthFoot = new Vector2(13.5f, 3.35f);
+            var neck = new Vector2(10.65f, 7.75f);
+            var ramp = new Vector2(10.65f, 10.65f);
+            var shore = new Vector2(11.2f, 11.75f);
+            var camp = root.transform.Find("DesignPackWorld").GetChild(0);
+            var sea = camp.Find("Collision").GetComponent<CompositeCollider2D>();
+            var dock = camp.Find("South landing and tidal berth");
+            var frictionless = new PhysicsMaterial2D("Dock traveler soles") { friction = 0f, bounciness = 0f };
+            feet.sharedMaterial = frictionless;
+            try
+            {
+                yield return WalkTo(deck, new Vector2(10.5f, 5.2f));
+                yield return Press(Vector2.down, .55f);
+                Assert.That(feet.IsTouching(sea), Is.True, "The open seaward edge stops at the water off the front beam.");
+                Assert.That(body.position.y, Is.InRange(3.97f, 4.18f));
+                yield return WalkTo(deck, berthMouth);
+                var rail = dock.Find("Berth rail contact");
+                Assert.That(rail, Is.Not.Null, "The visible retaining rail must have an upright collider.");
+                yield return Press(Vector2.up, .55f);
+                Assert.That(feet.IsTouching(rail.GetComponent<Collider2D>()), Is.True,
+                    "The retaining rail should stop the traveler before the water north of the landing.");
+                Assert.That(body.position.y, Is.InRange(6.15f, 6.67f));
+                yield return WalkTo(berthMouth, new Vector2(12.8f, 4.7f), berthFoot,
+                    new Vector2(13.65f, 4.6f), berthMouth, deck);
+                yield return WalkTo(neck, ramp, shore);
+                yield return WalkTo(ramp, neck, deck, spawn);
+            }
+            finally
+            {
+                body.linearVelocity = Vector2.zero;
+                Object.Destroy(frictionless);
+            }
+
+            IEnumerator Press(Vector2 direction, float seconds)
+            {
+                int steps = Mathf.CeilToInt(seconds / Time.fixedDeltaTime);
+                for (int tick = 0; tick < steps; tick++)
+                {
+                    body.linearVelocity = direction * 4.2f;
+                    yield return new WaitForFixedUpdate();
+                }
+                body.linearVelocity = Vector2.zero;
+            }
+
+            IEnumerator WalkTo(params Vector2[] route)
+            {
+                foreach (Vector2 target in route)
+                {
+                    Vector2 start = body.position;
+                    int steps = Mathf.CeilToInt(Vector2.Distance(start, target) / (4.2f * Time.fixedDeltaTime)) + 30;
+                    for (int tick = 0; tick < steps && Vector2.Distance(body.position, target) > .05f; tick++)
+                    {
+                        Vector2 delta = target - body.position;
+                        body.linearVelocity = delta.normalized * Mathf.Min(4.2f, delta.magnitude / Time.fixedDeltaTime);
+                        yield return new WaitForFixedUpdate();
+                    }
+                    body.linearVelocity = Vector2.zero;
+                    Assert.That(Vector2.Distance(body.position, target), Is.LessThan(.10f),
+                        "The dock route from " + start + " to " + target + " stopped at " + body.position + ".");
+                }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator StoryActorsMoveTheirPhysicalFootprintAndTheThreeStartersAreRealInteractables()
         {
             var actor=world.GetActor("shiguang");

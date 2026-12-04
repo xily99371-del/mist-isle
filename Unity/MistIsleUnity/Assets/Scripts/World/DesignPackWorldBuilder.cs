@@ -727,6 +727,23 @@ namespace MistIsle.World
             return renderer;
         }
 
+        internal static void PlaceSideCliff(Transform parent, Rect wall, Material material, int order, bool eastFacing)
+        {
+            string[] rockFaces = { "MapDesignAdditions/TidewindHeadwaterLowerWestV1", "MapDesignAdditions/CoastalSlateFaceV1",
+                "MapDesignAdditions/TidewindHeadwaterLowerEastV1" };
+            const float spacing = 2.72f;
+            for (int section = 0; wall.yMin + section * spacing < wall.yMax; section++)
+            {
+                float y = wall.yMin + section * spacing;
+                float height = Mathf.Min(3.42f, wall.yMax - y);
+                var portion = new Rect(wall.xMin, y, wall.width, height);
+                var sprite = PlaceArt(parent, "Upright rocks along the side escarpment", rockFaces[section % rockFaces.Length], portion, material, order);
+                sprite.flipX = eastFacing;
+                float shade = Mathf.Lerp(.82f, .98f, Mathf.PerlinNoise(wall.xMin * .13f, y * .19f));
+                sprite.color = new Color(shade, shade * .99f, shade);
+            }
+        }
+
         private sealed class TerrainPlan
         {
             private readonly DesignPackMap map;

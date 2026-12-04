@@ -74,10 +74,10 @@ Shader "MistIsle/Forest Composition"
                         grass=lerp(grass,SAMPLE_TEXTURE2D(_GrassTex,sampler_GrassTex,frac(p*1.41+warp)).rgb,.21);
                         grass=lerp(grass,litLeaves,meadow*.83);
                     }
-                    half3 earth=SAMPLE_TEXTURE2D(_PathTex,sampler_PathTex,frac(p*.85+warp)).rgb;
-                    earth=lerp(half3(.57,.48,.32),earth,.24)*(.97+grain*.055);
+                    half3 earth=SAMPLE_TEXTURE2D(_PathTex,sampler_PathTex,frac(p*.107+warp*.24)).rgb;
+                    earth=half3(.65,.55,.39)*(.70+dot(earth,half3(.23,.69,.08))*.39+macro*.17);
                     float court=1-smoothstep(4.5,6.4,length((p-float2(47,42))*float2(1,.89))+(macro-.5)*1.15);
-                    float route=smoothstep(.24,.78,data.r+(macro-.5)*.13+grain*.07);
+                    float route=smoothstep(.27,.81,data.r+(macro-.5)*.15+grain*.17);
                     albedo=lerp(grass,earth,max(route,court*.86));
                     // Fine roots follow the worn clearing, with sparse detail rather than a repeated busy tile.
                     float roots=pow(saturate(sin(p.x*2.2+sin(p.y*.71)*1.6)),28)*court*.055;

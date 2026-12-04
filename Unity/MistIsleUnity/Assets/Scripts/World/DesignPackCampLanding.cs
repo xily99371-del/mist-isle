@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace MistIsle.World
@@ -6,6 +5,8 @@ namespace MistIsle.World
     /// <summary>Timber landing and tidal shelves around the surveyed M00 spawn.</summary>
     internal sealed class DesignPackCampLanding : MonoBehaviour
     {
+        private const string Art = "MapDesignAdditions/";
+        private const int DeckOrder = -31500;
         internal static readonly Rect Pier = new Rect(8, 4, 7, 3);
         internal static readonly Rect Finger = new Rect(12, 3, 3, 1);
         internal static readonly Rect Neck = new Rect(9, 7, 3, 2);
@@ -36,7 +37,9 @@ namespace MistIsle.World
             return Mathf.Lerp(shelf, 5.75f, Mathf.SmoothStep(0f, 1f, (x - 48f) / 6f));
         }
 
-        private readonly List<Object> owned = new List<Object>();
+        private Sprite rampPile;
+        private Transform skiff;
+        private Vector3 mooredPosition;
 
         internal static void Attach(Transform parent, Material material)
         {
@@ -47,7 +50,8 @@ namespace MistIsle.World
 
         private void Build(Material material)
         {
-            DesignPackWorldBuilder.PlaceArt(transform, "M00_SPAWN_DOCK_Art", "MapDesignAdditions/CampWharfJoinV1",
+            BuildBerth(material);
+            DesignPackWorldBuilder.PlaceArt(transform, "M00_SPAWN_DOCK_Art", Art + "CampWharfJoinV1",
                 new Rect(8.98f, 6.93f, 5.38f, 4.31f), material, -31487);
             DesignPackWorldBuilder.Edge(transform, "West narrow wharf rail",
                 new Vector2(9.06f, 7.1f), new Vector2(9.14f, 8.88f));
@@ -60,64 +64,59 @@ namespace MistIsle.World
 
             var originalDock = Resources.Load<Sprite>("Art/MapDesignAdditions/Dock");
             Rect source = originalDock.rect;
-            // Reuse the original pile from the wharf sprite for the seaward supports.
-            var pile = Sprite.Create(originalDock.texture, new Rect(source.x + 86, source.y + 2, 18, 80),
+            // The lower deck has its own beams. The original pile supports the overhanging shore ramp.
+            rampPile = Sprite.Create(originalDock.texture, new Rect(source.x + 86, source.y + 2, 18, 80),
                 new Vector2(.5f, 0f), originalDock.pixelsPerUnit, 0, SpriteMeshType.FullRect);
-            owned.Add(pile);
-            BuildTimber();
-            foreach (var foot in new[]
+            foreach (var foot in new[] { new Vector2(10.12f, 8.02f), new Vector2(13.99f, 8.51f) })
             {
-                new Vector2(8.15f, 2.92f), new Vector2(9.95f, 3.02f), new Vector2(11.72f, 3.02f),
-                new Vector2(12.12f, 2.03f), new Vector2(14.78f, 2.03f), new Vector2(14.82f, 5.56f),
-                new Vector2(8.18f, 5.88f), new Vector2(10.12f, 8.02f), new Vector2(13.82f, 8.55f)
-            })
-            {
-                var support = DesignPackWorldBuilder.Prop(transform, "Timber pile beneath the jetty", pile, foot, 1.46f, material);
-                support.GetComponent<SpriteRenderer>().sortingOrder = -31515;
+                var support = DesignPackWorldBuilder.Prop(transform, "Timber pile beneath the shore ramp", rampPile, foot, 1.46f, material);
+                support.GetComponent<SpriteRenderer>().sortingOrder = DeckOrder - 4;
             }
 
             var rail = new Vector2(13.45f, 6.82f);
-            Place("Eastern berth rail", "FenceTimber", rail, .83f, material);
+            DesignPackWorldBuilder.PlaceArt(transform, "Eastern berth rail", "Environment/FenceTimber",
+                new Rect(12.29f, rail.y, 2.32f, .57f), material, WorldOrder(rail.y));
             DesignPackWorldBuilder.Box(transform, "Berth rail contact", rail + Vector2.up * .12f, new Vector2(2.3f, .18f));
 
-            Place("Lantern pointing to sea", "Lantern", new Vector2(14.6f, 3.32f), 1.1f, material);
-            Place("Harbour berth sign", "Signpost", new Vector2(8.42f, 6.38f), 1.15f, material);
-            Place("Arrival skiff", "HarborBoat", new Vector2(16.16f, 2.68f), 3.2f, material).sortingOrder = -31488;
+            Place("Lantern at the shore end of the dock", "Lantern", new Vector2(13.28f, 11.31f), 1.28f, material);
+            Place("Harbour berth sign", "Signpost", new Vector2(16.24f, 11.44f), 1.15f, material);
             var barrel = new Vector2(15.03f, 11.08f);
             Place("Landing freight barrel", "Barrel", barrel, .82f, material);
             DesignPackWorldBuilder.Box(transform, "Foundation-Landing freight barrel", barrel + Vector2.up * .18f,
                 new Vector2(.46f, .35f));
         }
 
-        private void BuildTimber()
+        private void BuildBerth(Material material)
         {
-            var shader = Resources.Load<Shader>("Art/MapDesignAdditions/CoastalComposition");
-            var timber = Resources.Load<Sprite>("Art/DesignPack/Tiles/Coastal/Tile_032").texture;
-            RenderTimber("Seaward timber crossing", new[] { Pier }, 8, -31500, shader, timber);
-            RenderTimber("Seaward finger deck", new[] { Finger }, 9, -31500, shader, timber);
-            RenderTimber("Shadowed exposed dock fascia", new[]
+            // Fit both sides of the same deck texture to the inside corner of the collision footprint.
+            DesignPackWorldBuilder.PlaceArt(transform, "Western landing deck and front beam", Art + "CampArrivalDeckWestV1",
+                new Rect(7.96f, 2.64f, 4.07f, 4.42f), material, DeckOrder);
+            DesignPackWorldBuilder.PlaceArt(transform, "Eastern landing deck with the continuous finger pier", Art + "CampArrivalDeckEastV1",
+                new Rect(11.99f, 1.94f, 3.06f, 5.12f), material, DeckOrder + 1);
+
+            var boat = DesignPackWorldBuilder.PlaceArt(transform, "Arrival skiff", Art + "CampArrivalSkiffV1",
+                new Rect(12.52f, 6.94f, 2.47f, 1.61f), material, DeckOrder - 1);
+            boat.flipX = true;
+            skiff = boat.transform;
+            mooredPosition = skiff.localPosition;
+            DesignPackWorldBuilder.PlaceArt(transform, "Tether from the berth cleat to the skiff", Art + "CampArrivalMooringV1",
+                new Rect(13.67f, 6.82f, 1.18f, .76f), material, WorldOrder(6.81f));
+
+            AddWash("Water at the moored hull", new Vector2(13.58f, 7.15f), 2.34f, .29f, .43f);
+            AddWash("Water at the west deck pile", new Vector2(8.25f, 3.17f), .70f, .20f, .53f);
+            AddWash("Water at the middle deck pile", new Vector2(10.08f, 3.14f), .64f, .18f, .47f);
+            AddWash("Water at the inner finger pile", new Vector2(12.19f, 2.04f), .66f, .19f, .49f);
+            AddWash("Water at the outer finger pile", new Vector2(14.80f, 2.05f), .72f, .21f, .54f);
+
+            void AddWash(string label, Vector2 point, float width, float height, float alpha)
             {
-                new Rect(8f, 3.67f, 7f, .33f), new Rect(12f, 2.67f, 3f, .33f)
-            }, 10, -31502, shader, timber);
+                var wash = DesignPackWorldBuilder.PlaceArt(transform, label, Art + "LighthouseBreakerFoamV1",
+                    new Rect(point.x - width * .5f, point.y - height * .5f, width, height), material, DeckOrder - 3);
+                wash.color = new Color(.72f, .90f, 1f, alpha);
+            }
         }
 
-        private void RenderTimber(string name, Rect[] sections, int mode, int order, Shader shader, Texture timber)
-        {
-            var surface = new DesignPackSurfaceMesh();
-            foreach (var section in sections) surface.Rect(section, Color.white);
-            var mesh = surface.Create(name);
-            var material = new Material(shader) { name = name };
-            material.SetTexture("_RockTex", timber);
-            material.SetFloat("_SurfaceMode", mode);
-            owned.Add(mesh);
-            owned.Add(material);
-            var host = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
-            host.transform.SetParent(transform, false);
-            host.GetComponent<MeshFilter>().sharedMesh = mesh;
-            var renderer = host.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            renderer.sortingOrder = order;
-        }
+        private int WorldOrder(float localY) => Mathf.RoundToInt(-(transform.position.y + localY) * 100f);
 
         private SpriteRenderer Place(string name, string key, Vector2 foot, float height, Material material)
         {
@@ -125,13 +124,16 @@ namespace MistIsle.World
             return DesignPackWorldBuilder.Prop(transform, name, sprite, foot, height, material).GetComponent<SpriteRenderer>();
         }
 
+        private void LateUpdate()
+        {
+            if (skiff != null) skiff.localPosition = mooredPosition + Vector3.up * (Mathf.Sin(Time.time * 1.64f) * .04f);
+        }
+
         private void OnDestroy()
         {
-            foreach (var asset in owned)
-            {
-                if (Application.isPlaying) Destroy(asset);
-                else DestroyImmediate(asset);
-            }
+            if (rampPile == null) return;
+            if (Application.isPlaying) Destroy(rampPile);
+            else DestroyImmediate(rampPile);
         }
     }
 }

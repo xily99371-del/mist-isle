@@ -66,6 +66,7 @@ namespace MistIsle.World
                 materials[mode] = material; owned.Add(material);
             }
             materials[0].SetTexture("_LowGrassArt", Resources.Load<Texture2D>("Art/MapDesignAdditions/LowGrassGroundV1"));
+            materials[0].SetTexture("_PathTex", DesignPackCoastalComposition.RequiredGroundTexture("CampPackedSandV1"));
             materials[10].SetTexture("_FallTex", RequiredSprite("MapDesignAdditions/TidewindHeadwaterFallV1").texture);
             materials[11].SetTexture("_FallTex", RequiredSprite("MapDesignAdditions/ForestWaterfallCurtainV1").texture);
             materials[RootValleyWaterMode].SetTexture("_WaterTex", RequiredSprite("DesignPack/Tiles/Forest/Tile_044").texture);
@@ -130,22 +131,20 @@ namespace MistIsle.World
         private void BuildContinuousScarps()
         {
             var rock = new Batch();
+            Material lit = Resources.Load<Material>("Settings/MistIsleSpriteLit");
             foreach (Rect wall in DesignPackForestGeometry.RimWalls)
-                AddScarp(rock, wall, 2.7f);
-            AddScarp(rock, new Rect(62f, 2f, 5f, 19f), 2f);
-            AddScarp(rock, new Rect(31f, 35f, 2.8f, 6f), 1.9f);
+            {
+                if (wall.height > wall.width)
+                    DesignPackWorldBuilder.PlaceSideCliff(transform, wall, lit, -31005, wall.xMin > 48f);
+                else AddScarp(rock, wall, 2.7f);
+            }
+            DesignPackWorldBuilder.PlaceSideCliff(transform, new Rect(62f, 2f, 5f, 19f), lit, -31005, true);
+            DesignPackWorldBuilder.PlaceSideCliff(transform, new Rect(31f, 35f, 2.8f, 6f), lit, -31005, true);
             Render("Continuous forest perimeter and interior escarpments", rock, 9, -31005);
         }
 
         private static void AddScarp(Batch rock, Rect wall, float height)
         {
-            if (wall.height > wall.width * 1.6f)
-            {
-                // The side cliff's face profile runs across its width, continuously along the path.
-                rock.Quad(new Vector2(wall.xMax, wall.yMin), new Vector2(wall.xMax, wall.yMax),
-                    new Vector2(wall.xMin, wall.yMax), new Vector2(wall.xMin, wall.yMin));
-                return;
-            }
             Vector2 Foot(float x) => new Vector2(x, wall.yMin - .14f + .19f * Mathf.Sin(x * .79f));
             Vector2 Crest(float x) => new Vector2(x, wall.yMin + height + .28f * Mathf.Sin(x * 1.23f + wall.yMin));
             for (float left = wall.xMin; left < wall.xMax;)

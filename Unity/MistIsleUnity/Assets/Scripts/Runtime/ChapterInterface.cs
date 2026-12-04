@@ -281,7 +281,9 @@ namespace MistIsle.Runtime
             for (int i = 0; i < starters.Length; i++)
             {
                 string id = starters[i];
-                if (GUI.Button(new Rect(160 + i * 316, 465, 296, 65), "拾光的线索 · " + Session.Catalog[id].displayName, button)) Session.ReuniteStarter(id);
+                int x = 160 + i * 316;
+                if (GUI.Button(new Rect(x, 458, 296, 56), Session.Catalog[id].displayName, button)) Session.ReuniteStarter(id);
+                GUI.Label(new Rect(x, 521, 296, 58), Session.StarterReunionHint(id), small);
             }
             CloseButton();
         }

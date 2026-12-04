@@ -73,8 +73,9 @@ namespace MistIsle.Runtime
 
             string abilities = string.Join("、", JournalAbilities.Where(entry => GameSession.SupportsDesignFieldAbility(species, entry.Ability))
                 .Select(entry => entry.Label));
-            if (abilities.Length != 0) GUI.Label(new Rect(583, 364, 510, 31), "探索能力　" + abilities, small);
-            else GUI.Label(new Rect(583, 362, 510, 53), species.fieldLore, small);
+            if (abilities.Length != 0) GUI.Label(new Rect(583, 362, 510, 29), "探索能力　" + abilities, small);
+            if (abilities.Length == 0 || (species.evolutionTarget == null && species.dislikedFoodIds.Count == 0))
+                GUI.Label(new Rect(583, abilities.Length == 0 ? 362 : 389, 510, abilities.Length == 0 ? 53 : 45), species.fieldLore, small);
             if (species.evolutionTarget != null)
                 GUI.Label(new Rect(583, 396, 510, 32), $"进化条件　Lv.{species.evolutionLevel}　亲密 {species.evolutionBond}", small);
             else if (species.dislikedFoodIds.Count > 0)

@@ -60,6 +60,7 @@ namespace MistIsle.World
                 surfaces.Add(mode, material);
             }
             surfaces[0].SetTexture("_LowGrassArt", Resources.Load<Texture2D>("Art/MapDesignAdditions/LowGrassGroundV1"));
+            surfaces[0].SetTexture("_TrailArt", DesignPackCoastalComposition.RequiredGroundTexture("CampPackedSandV1"));
             surfaces[5].SetFloat("_TidewindFordMask", 1f);
             var groundMesh = new DesignPackSurfaceMesh();
             groundMesh.Rect(new Rect(0, 0, map.Width, map.Height), Color.white);
@@ -143,8 +144,8 @@ namespace MistIsle.World
                 if (shelf == DesignPackTidewindGeometry.MeadowWestShelf || shelf == DesignPackTidewindGeometry.MeadowEastShelf) continue;
                 if (shelf.height > 3f)
                 {
-                    // The flank is continuous up to the west and east trail mouths.
-                    rocks.Rect(new Rect(shelf.xMin, shelf.yMin, shelf.width, shelf.height), Stone);
+                    // Keep the columns upright even where the cliff runs north to south.
+                    DesignPackWorldBuilder.PlaceSideCliff(transform, shelf, spriteLit, TerrainOrder + 126, shelf.xMin > 40f);
                     continue;
                 }
                 float crest = shelf.yMin >= 46f ? 3.55f : shelf.yMin >= 39f ? 2.8f : 2.12f;

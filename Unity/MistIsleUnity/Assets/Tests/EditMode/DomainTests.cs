@@ -41,15 +41,18 @@ namespace MistIsle.Tests
         }
 
         [Test]
-        public void CatalogProvidesEighteenReadyFormsAndDistinguishesSixDesignCandidates()
+        public void ChapterCatalogProvidesEighteenCollectibleFormsWithAuthoredHabitats()
         {
             Assert.That(catalog.Count, Is.EqualTo(23));
             Assert.That(catalog.Values.Count(x => x.capturable), Is.EqualTo(18));
             Assert.That(catalog.Values.Count(x => x.isStarterSpecies), Is.EqualTo(3));
             Assert.That(catalog.Values.Count(x => x.capturable && x.contentReady), Is.EqualTo(18));
-            Assert.That(catalog.Values.Count(x => x.capturable && x.designApprovalPending), Is.EqualTo(6));
-            Assert.That(catalog["wild-07"].contentReady, Is.True);
-            Assert.That(catalog["wild-07"].designApprovalPending, Is.True);
+            Assert.That(catalog.Values.Count(x => x.capturable && x.designApprovalPending), Is.Zero);
+            var addedSpecies = Resources.LoadAll<CreatureSpecies>("Data/Species").Where(species =>
+                Enumerable.Range(7, 6).Any(index => species.speciesId == "wild-" + index.ToString("00"))).ToArray();
+            Assert.That(addedSpecies, Has.Length.EqualTo(6));
+            Assert.That(addedSpecies.All(species => species.contentReady && !species.designApprovalPending), Is.True);
+            Assert.That(addedSpecies.Select(species => species.fieldLore).Distinct().Count(), Is.EqualTo(6));
             foreach (string id in GameCatalog.GuardianIds) Assert.That(catalog[id].capturable, Is.False);
             Assert.That(catalog["final-boss"].capturable, Is.False);
             Assert.That(catalog.Values.All(x => !string.IsNullOrEmpty(x.spriteResourcePath)), Is.True);

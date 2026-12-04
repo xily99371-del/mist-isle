@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: MistIsle.Runtime::MistIsle.Creatures.CreatureSpecies
   speciesId: wild-09
   displayName: "\u6676\u89D2\u8717\u725B"
-  fieldLore: "\u539F\u521B\u5019\u9009\u4F19\u4F34\uFF0C\u6B63\u5F0F\u7F8E\u672F\u8BBE\u8BA1\u5F85\u5BA1\u6838\u3002\u751F\u6D3B\u5728\u96FE\u5C7F\u7684\u91CE\u751F\u4F19\u4F34\uFF1B\u53EF\u4EE5\u901A\u8FC7\u524A\u5F31\u6216\u504F\u597D\u98DF\u7269\u5EFA\u7ACB\u5171\u9E23\u3002"
+  fieldLore: "\u58F3\u4E0A\u7684\u6676\u89D2\u4F1A\u5BF9\u65E7\u5BFC\u80FD\u67F1\u53D1\u51FA\u56DE\u5E94\u3002\u7F57\u76D8\u524D\u5EAD\u4E1C\u5317\u7684\u6696\u5CA9\u548C\u795E\u6BBF\u6D45\u6E7E\u90FD\u6709\u8E2A\u8FF9\uFF0C\u559C\u6B22\u8393\u679C\u56E2\u3002"
   primaryElement: 6
   artKey: wild-09
   spriteResourcePath: Art/Creatures/wild-09
   isStarterSpecies: 0
   capturable: 1
   contentReady: 1
-  designApprovalPending: 1
+  designApprovalPending: 0
   baseMaxHp: 28
   baseAttack: 8
   baseDefense: 5

@@ -271,7 +271,9 @@ namespace MistIsle.World
                 new Vector2(40f,36.5f),new Vector2(29f,30.5f),new Vector2(24f,19f),new Vector2(43f,18f),
                 new Vector2(9.4f,21.1f),new Vector2(12.8f,16.7f),new Vector2(18.7f,34.2f),new Vector2(19.6f,38.2f),
                 new Vector2(38.4f,41.25f),new Vector2(54f,32.8f),new Vector2(56.8f,13.85f),new Vector2(37.9f,14.3f),
-                new Vector2(31.3f,12.9f),new Vector2(15f,11.9f)
+                new Vector2(31.3f,12.9f),new Vector2(15f,11.9f),new Vector2(23.25f,13.15f),
+                new Vector2(28.45f,10.85f),new Vector2(34.8f,12.25f),new Vector2(42.15f,13.45f),
+                new Vector2(46.4f,16.05f),new Vector2(48.8f,10.25f),new Vector2(55.45f,10.85f)
             };
             for (int index = 0; index < candidates.Length; index++)
             {

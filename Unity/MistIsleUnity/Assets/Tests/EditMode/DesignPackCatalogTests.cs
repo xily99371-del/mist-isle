@@ -84,12 +84,19 @@ namespace MistIsle.Tests
 
             progress.visitedMapIds.Add("tidal-0");
             progress.storyFlags.Add("M03_CRYSTAL_SNAIL_SIGN");
+            Assert.That(FieldHabitatRecords.ReadFor(progress, "wild-07"), Is.Empty);
             var sighting = FieldHabitatRecords.ReadFor(progress, "wild-09").Single();
             Assert.That(sighting.ChartPosition, Is.EqualTo(sighting.Node.Position));
             progress.storyFlags.Add("M03_TIDE_TEMPLE");
             Assert.That(FieldHabitatRecords.ReadFor(progress, "wild-09").Select(record => record.Node.Id),
                 Is.EqualTo(new[] { "M03_CRYSTAL_SNAIL_SIGHTING", "M03_TIDE_ENCOUNTER" }));
-            Assert.That(FieldHabitatRecords.ReadFor(progress, "wild-07"), Is.Empty);
+            foreach (string id in new[] { "wild-07", "wild-08" })
+                Assert.That(FieldHabitatRecords.ReadFor(progress, id).Single().Node.Id, Is.EqualTo("M03_TIDE_ENCOUNTER"));
+            Assert.That(FieldHabitatRecords.ReadFor(progress, "wild-10"), Is.Empty);
+            progress.storyFlags.Add("M03_CRYSTAL_ARCHIVE");
+            foreach (string id in new[] { "wild-10", "wild-11", "wild-12" })
+                Assert.That(FieldHabitatRecords.ReadFor(progress, id).Single().Node.Id, Is.EqualTo("M03_CRYSTAL_ENCOUNTER"));
+            Assert.That(progress.discoveredSpeciesIds, Is.EqualTo(new[] { "wild-04" }));
             Assert.That(progress.adoptedSpeciesIds, Is.Empty);
         }
 
